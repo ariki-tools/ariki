@@ -51,26 +51,39 @@ fn wait(child: &mut std::process::Child, timeout: Duration) -> Option<i32> {
     }
 }
 
-/// Run a command, feeding `stdin`, and never panic: a missing program is exit 127,
-/// a timeout is exit 124, as a shell would say.
-pub fn run_with(cmd: &[&str], cwd: Option<&Path>, stdin: Option<&str>, secs: u64) -> Output {
+fn command(cmd: &[&str], cwd: Option<&Path>, stdin: bool) -> Command {
     let mut command = Command::new(cmd[0]);
     command
         .args(&cmd[1..])
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    command.stdin(if stdin.is_some() {
-        Stdio::piped()
-    } else {
-        Stdio::null()
-    });
+        .stderr(Stdio::piped())
+        .stdin(if stdin { Stdio::piped() } else { Stdio::null() });
     if let Some(dir) = cwd {
         command.current_dir(dir);
     }
+    command
+}
+
+fn finish(code: Option<i32>, text: String, name: &str, secs: u64) -> Output {
+    match code {
+        Some(code) => Output {
+            code,
+            text: text.trim().to_string(),
+        },
+        None => Output {
+            code: 124,
+            text: format!("{name}: timed out after {secs}s"),
+        },
+    }
+}
+
+/// Spawn, feed, collect, never panic: a missing program is exit 127, a timeout is exit 124,
+/// as a shell would say.
+fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> Output {
     let Ok(mut child) = command.spawn() else {
         return Output {
             code: 127,
-            text: format!("{}: not found", cmd[0]),
+            text: format!("{name}: not found"),
         };
     };
     if let (Some(input), Some(mut pipe)) = (stdin, child.stdin.take()) {
@@ -85,16 +98,39 @@ pub fn run_with(cmd: &[&str], cwd: Option<&Path>, stdin: Option<&str>, secs: u64
         out.join().unwrap_or_default(),
         err.join().unwrap_or_default()
     );
-    match code {
-        Some(code) => Output {
-            code,
-            text: text.trim().to_string(),
-        },
-        None => Output {
-            code: 124,
-            text: format!("{}: timed out after {secs}s", cmd[0]),
-        },
+    finish(code, text, name, secs)
+}
+
+/// Run a command, feeding `stdin`.
+pub fn run_with(cmd: &[&str], cwd: Option<&Path>, stdin: Option<&str>, secs: u64) -> Output {
+    execute(command(cmd, cwd, stdin.is_some()), cmd[0], stdin, secs)
+}
+
+/// What git exports to its hooks. A project command (tests, lint, CI steps) must find its
+/// repository from its own directory: a test suite that creates repositories would otherwise
+/// write into the user's, as `GIT_DIR` is absolute when git runs a hook from a worktree.
+pub const GIT_HOOK_ENV: [&str; 8] = [
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_PREFIX",
+    "GIT_QUARANTINE_PATH",
+];
+
+pub(crate) fn project_command(cmd: &str, cwd: &Path) -> Command {
+    let mut command = command(&["sh", "-c", cmd], Some(cwd), false);
+    for var in GIT_HOOK_ENV {
+        command.env_remove(var);
     }
+    command
+}
+
+/// A project's own command (`just test`, a CI step), outside git's hook environment.
+pub fn run_project(cmd: &str, cwd: &Path, secs: u64) -> Output {
+    execute(project_command(cmd, cwd), "sh", None, secs)
 }
 
 pub fn run(cmd: &[&str], cwd: &Path, secs: u64) -> Output {
