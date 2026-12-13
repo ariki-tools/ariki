@@ -1,0 +1,11 @@
+# Managed by `ariki init`. Named git hooks (git >= 2.54): they run alongside
+# any other hook manager. Enable with: git config include.path ../.ariki/hooks.gitconfig
+[hook "ariki-stage"]
+	event = pre-commit
+	command = sh .ariki/git-hook pre-commit
+[hook "ariki-commit-msg"]
+	event = commit-msg
+	command = sh .ariki/git-hook commit-msg
+[hook "ariki-push"]
+	event = pre-push
+	command = sh .ariki/git-hook pre-push

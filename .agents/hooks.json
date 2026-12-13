@@ -1,0 +1,39 @@
+{
+  "ariki-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ariki hook agy pre-tool",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ariki-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ariki hook agy post-edit",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  },
+  "ariki-stop": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "ariki hook agy stop",
+        "timeout": 180
+      }
+    ]
+  }
+}

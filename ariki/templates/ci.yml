@@ -1,0 +1,34 @@
+# Written by `ariki init --ci`. The same full kimün gate as `git push`, as the source of truth.
+name: ariki
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kimun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Install kimün
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo lnds/kimun --pattern 'km-x86_64-unknown-linux-gnu.tar.gz' -O km.tgz
+          tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
+      - name: Score must not drop, nor fall below the floor
+        run: km score --trend "origin/${{ github.base_ref }}" --fail-if-worse --fail-below B --format github
+      - name: Duplication
+        run: km dups --max-dup-ratio 5.0 --format short
+      - name: Infrastructure security smells
+        run: km infra smells --since-ref "origin/${{ github.base_ref }}" --fail-on hard-coded-secret,empty-password,ci-permissions --format github
+      - name: Dead references in docs
+        run: km docs refs --since-ref "origin/${{ github.base_ref }}" --fail-on-dead --format github
+      - name: Agent context budget
+        run: km docs context --max-tokens 12000 --format short
+      - name: Impact (informative)
+        run: km impact --since-ref "origin/${{ github.base_ref }}" --format github || true

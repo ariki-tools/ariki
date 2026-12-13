@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "ariki hook cursor pre-tool"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "ariki hook cursor post-edit"
+      }
+    ],
+    "stop": [
+      {
+        "command": "ariki hook cursor stop"
+      }
+    ]
+  }
+}

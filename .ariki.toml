@@ -1,0 +1,47 @@
+# ariki — quality gates for coding agents and git. Every key is optional;
+# the values shown are the defaults. Docs: https://github.com/<owner>/ariki
+
+[gate]
+commit_tolerance = 0.5      # score points a touched file may lose before the stage gate fails
+push_tolerance = 0.01       # project score points a push may lose
+fail_below = "A-"           # minimum project grade on push (A++ … F--)
+max_dup_ratio = 5.0         # % of duplicated lines allowed on push
+infra_fail_on = ["hard-coded-secret", "empty-password", "ci-permissions"]
+context_max_tokens = 12000  # what an agent loads from AGENTS.md/CLAUDE.md/rules, per directory
+cognitive_max = 15          # per function, checked on every edit and in the stage
+dead_doc_refs = true        # push fails on links to files or headings that no longer exist
+
+[hooks]
+post_edit = true            # check each file right after the agent writes it
+stop_gate = true            # gate the agent's changes when it says it is done
+session_context = true      # one-line briefing at session start (~60 tokens)
+max_feedback_lines = 20     # cap what goes back to the model
+
+[guard]
+block_no_verify = true
+block_force_push = true
+protected_branches = ["main", "master"]
+block_push_to_protected = false   # true: asks before pushing straight to them
+ask_destructive = true            # reset --hard, clean -f, sudo… need a human
+ask_secrets = true                # reading .env, keys, credentials needs a human
+extra_deny = []                   # your own regexes, e.g. ["terraform\\s+destroy"]
+
+[commit]
+conventional = true
+
+[checks]
+linters = true              # ruff, biome, shellcheck, gofmt, rustfmt, rubocop, dart, actionlint, hadolint
+secrets = true              # gitleaks on the stage and on agent changes
+lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"
+test = "python3 -m unittest discover -s tests -t ."                   # tests run before push
+
+[review]
+mode = "auto"               # never | auto (by risk) | always
+agents = ["claude"]         # CLIs for the panel: claude, codex, agy, cursor
+risk_fast = 25              # from this risk: one agent, fast model
+risk_deep = 60              # from this risk: every agent, deep model
+block_on = "critical"       # a finding at this severity blocks the push
+models.claude = { fast = "haiku", deep = "opus" }
+
+[telemetry]
+enabled = true              # local SQLite only (~/.local/share/ariki/ariki.db)

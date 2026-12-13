@@ -1,0 +1,25 @@
+[project]
+name = "ariki"
+version = "0.1.0"
+description = "Quality gates, guardrails and observability for coding agents (Claude Code, Codex, Antigravity, Cursor) on top of kimün"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["ai-agents", "claude-code", "codex", "git-hooks", "code-quality", "kimun"]
+
+[project.scripts]
+ariki = "ariki.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ariki"]
+
+[tool.setuptools.package-data]
+ariki = ["templates/*", "templates/.*"]
+
+[tool.ruff]
+line-length = 110

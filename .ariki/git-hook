@@ -1,0 +1,8 @@
+#!/bin/sh
+# Managed by `ariki init`. Called by the named git hooks in .ariki/hooks.gitconfig.
+event="$1"; shift
+if ! command -v ariki >/dev/null 2>&1; then
+  echo "ariki not installed: skipping $event (CI still checks)." >&2
+  exit 0
+fi
+exec ariki git "$event" "$@"
