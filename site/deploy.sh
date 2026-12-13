@@ -5,6 +5,6 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-cp -R "$here"/index.html "$here"/assets "$here"/docs "$here"/es "$out"/
+cp -R "$here"/index.html "$here"/_headers "$here"/assets "$here"/docs "$here"/es "$out"/
 cp "$here/../install.sh" "$out/install.sh"
 npx --yes wrangler pages deploy "$out" --project-name ariki --branch main
