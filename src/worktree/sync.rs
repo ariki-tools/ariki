@@ -1,7 +1,7 @@
 //! Keep the base and the branches current: fetch, fast-forward the base, and bring a clean
 //! branch up to date (rebase when it was never pushed, merge when others may have it).
 
-use super::{Tree, base_branch, base_ref, catch_up, dirty, has_remote, list, stack};
+use super::{Tree, base_branch, base_ref, catch_up, has_remote, list, modified, stack};
 use crate::config::Config;
 use crate::util::{git, run};
 use std::path::Path;
@@ -34,7 +34,7 @@ fn move_base(root: &Path, base: &str, remote: &str) -> String {
         git(&["branch", "-f", base, remote], root);
         return format!("{base} → {remote}");
     };
-    if dirty(&tree.path) {
+    if modified(&tree.path) {
         return format!(
             "{base} has local changes in {}: not updated",
             tree.path.display()
@@ -83,7 +83,7 @@ fn update(root: &Path, tree: &Tree, base: &Base) -> Option<String> {
     let behind_by = behind(&tree.path, &target);
     let status = if behind_by == 0 {
         format!("up to date with {target}")
-    } else if dirty(&tree.path) {
+    } else if modified(&tree.path) {
         format!(
             "{behind_by} behind {target}, has uncommitted changes: commit, then `ariki wt sync`"
         )

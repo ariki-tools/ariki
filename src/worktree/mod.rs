@@ -172,6 +172,12 @@ pub fn create(
 }
 
 /// Whether a checkout has changes git would lose: modified, staged or untracked files.
+/// Changes to tracked files only: what a fast-forward, merge or rebase could clash with.
+/// Untracked files (an editor's or the Finder's) never stop a sync; they do stop a clean.
+pub(crate) fn modified(path: &Path) -> bool {
+    !git(&["status", "--porcelain", "--untracked-files=no"], path).is_empty()
+}
+
 pub(crate) fn dirty(path: &Path) -> bool {
     !git(&["status", "--porcelain"], path).is_empty()
 }
