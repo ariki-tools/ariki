@@ -62,7 +62,7 @@ ariki doctor         # qué está instalado y qué está configurado en este rep
 <h2 id="existente">Tu configuración existente</h2>
 <p><code>ariki init</code> lee lo que el repositorio ya tiene antes de escribir nada, escribe solo lo que falta y te dice qué respetó.</p>
 <ul>
-<li><strong>Gestores de hooks.</strong> husky, lefthook, pre-commit, simple-git-hooks y lint-staged siguen corriendo: los hooks de ariki son hooks con nombre junto a los suyos, nunca un reemplazo. Si tu pre-commit ya hace lint, pon <code>checks.linters = false</code>.</li>
+<li><strong>Gestores de hooks.</strong> husky, lefthook, pre-commit, simple-git-hooks y lint-staged siguen corriendo: los hooks de ariki son hooks con nombre junto a los suyos, nunca un reemplazo. Al hacer commit, ariki lee su configuración y se salta los linters, y gitleaks, que ya corren; mientras el agente edita los corre todos, porque los otros hooks solo corren en el commit.</li>
 <li><strong>Estilo.</strong> Con una configuración de eslint o prettier, ariki los corre desde <code>node_modules/.bin</code> en vez de biome. Con <code>[tool.black]</code> y sin configuración de ruff, revisa el formato con black en vez de <code>ruff format</code>. Cada linter lee los archivos de configuración del propio proyecto.</li>
 <li><strong>Comandos.</strong> <code>checks.lint</code> pasa a ser tu <code>npm run lint</code>, <code>make lint</code> o <code>just lint</code> si lo tienes; si no, el habitual del ecosistema (<code>cargo clippy</code>, <code>go vet</code>). <code>checks.test</code> es tu script de tests.</li>
 <li><strong>Configuración de los agentes.</strong> Los archivos de hooks se combinan: tus hooks, modelo, permisos y todo lo demás se quedan; solo se reemplazan las entradas que llaman a <code>ariki hook</code>. Un archivo que no se puede leer se respalda antes de escribir.</li>
@@ -206,7 +206,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <h3>La salud del código no cubre uno de mis lenguajes</h3>
 <p><code>km loc</code> muestra lo que lee el analizador. Los archivos que no lee no pueden hacer fallar los gates de salud; sus linters, la detección de secretos y tus tests igual corren.</p>
 <h3>Mi proyecto ya hace lint en pre-commit</h3>
-<p>Pon <code>checks.linters = false</code> en <code>.ariki.toml</code> para que el mismo linter no corra dos veces. ariki mantiene los gates de salud, secretos, commits y push.</p>
+<p>No hay que hacer nada: al hacer commit ariki lee <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged y simple-git-hooks, se salta las herramientas que ya corren y lo avisa. Para correrlas dos veces de todos modos, pon <code>checks.skip_duplicates = false</code>.</p>
 </div>
 </main>
 <footer>

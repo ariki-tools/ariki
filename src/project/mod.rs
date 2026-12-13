@@ -3,6 +3,10 @@
 //! ariki works with them, not over them: the project's eslint beats ariki's biome, its
 //! `npm run lint` beats a guessed one, and its husky or pre-commit hooks keep running.
 
+mod others;
+
+pub use others::run_at_commit;
+
 use crate::util::git;
 use crate::wiring::load_json;
 use std::path::Path;
@@ -162,5 +166,5 @@ pub fn lint_command(root: &Path) -> String {
 }
 
 #[cfg(test)]
-#[path = "project_test.rs"]
+#[path = "mod_test.rs"]
 mod tests;

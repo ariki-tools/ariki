@@ -70,9 +70,18 @@ fn ariki_toml(root: &Path) -> io::Result<Option<String>> {
 /// Hook managers and style tools the project already uses: kept, and said so.
 fn existing(root: &Path) -> Vec<String> {
     let managers = project::hook_managers(root);
+    let twice: Vec<&str> = project::run_at_commit(root).into_iter().collect();
+    let skipped = if twice.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "; at commit ariki skips what they already run: {}",
+            twice.join(", ")
+        )
+    };
     let hooks = (!managers.is_empty()).then(|| {
         format!(
-            "git: {} kept; ariki's named hooks run next to it (set checks.linters = false if it already lints)",
+            "git: {} kept; ariki's named hooks run next to it{skipped}",
             managers.join(", ")
         )
     });

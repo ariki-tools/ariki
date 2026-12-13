@@ -146,7 +146,8 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 `ariki init` reads what the repository already has, writes only what is missing, and says what it kept.
 
 - **Hook managers** (husky, lefthook, pre-commit, simple-git-hooks, lint-staged) keep running; ariki's
-  are named hooks beside them. If yours already lints, set `checks.linters = false`.
+  are named hooks beside them. At commit, ariki reads their config and skips the linters (and
+  gitleaks) they already run; while the agent edits, it still runs them all.
 - **Style**: an eslint or prettier config makes ariki run them from `node_modules/.bin` instead of
   biome; `[tool.black]` without ruff config means black instead of `ruff format`. Every linter
   reads the project's own config.

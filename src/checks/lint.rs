@@ -4,7 +4,7 @@
 use super::Findings;
 use crate::project::Style;
 use crate::util::{run, which};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 type Linter = (&'static str, &'static [&'static str]);
@@ -105,15 +105,20 @@ fn available(root: &Path, program: &str) -> bool {
     }
 }
 
-/// Files grouped by the installed linter that reads them, so each tool runs once.
-fn by_linter<'a>(root: &Path, files: &'a [String]) -> BTreeMap<Linter, Vec<&'a str>> {
+/// Files grouped by the installed linter that reads them, so each tool runs once. Tools in
+/// `skip` already run elsewhere.
+fn by_linter<'a>(
+    root: &Path,
+    files: &'a [String],
+    skip: &BTreeSet<&str>,
+) -> BTreeMap<Linter, Vec<&'a str>> {
     let style = Style::detect(root);
     let mut groups: BTreeMap<Linter, Vec<&str>> = BTreeMap::new();
     let existing = files.iter().filter(|f| root.join(f).is_file());
     for file in existing {
         let installed = linters(file_kind(file), &style)
             .iter()
-            .filter(|(_, argv)| available(root, argv[0]));
+            .filter(|(name, argv)| !skip.contains(name) && available(root, argv[0]));
         for linter in installed {
             groups.entry(*linter).or_default().push(file);
         }
@@ -139,9 +144,9 @@ fn run_linter(root: &Path, (tool, argv): Linter, files: &[&str]) -> Option<Strin
 }
 
 /// Run the installed linters over the files that exist, one call per tool.
-pub fn lint(root: &Path, files: &[String]) -> Findings {
+pub fn lint(root: &Path, files: &[String], skip: &BTreeSet<&str>) -> Findings {
     let mut res = Findings::default();
-    for (linter, group) in by_linter(root, files) {
+    for (linter, group) in by_linter(root, files, skip) {
         if let Some(problem) = run_linter(root, linter, &group) {
             res.fail(problem);
         }

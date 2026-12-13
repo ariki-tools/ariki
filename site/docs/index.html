@@ -62,7 +62,7 @@ ariki doctor         # what is installed, what this repository has wired</pre>
 <h2 id="existing">Your existing setup</h2>
 <p><code>ariki init</code> reads what the repository already has before writing anything, writes only what is missing, and tells you what it kept.</p>
 <ul>
-<li><strong>Hook managers.</strong> husky, lefthook, pre-commit, simple-git-hooks and lint-staged keep running: ariki's hooks are named hooks next to theirs, never a replacement. If your pre-commit already lints, set <code>checks.linters = false</code>.</li>
+<li><strong>Hook managers.</strong> husky, lefthook, pre-commit, simple-git-hooks and lint-staged keep running: ariki's hooks are named hooks next to theirs, never a replacement. At commit, ariki reads their config and skips the linters, and gitleaks, they already run; while the agent edits, it still runs them all, since the other hooks only run at commit.</li>
 <li><strong>Style.</strong> An eslint or prettier config makes ariki run them from <code>node_modules/.bin</code> instead of biome. A <code>[tool.black]</code> without ruff config makes ariki check with black instead of <code>ruff format</code>. Every linter reads the project's own config files.</li>
 <li><strong>Commands.</strong> <code>checks.lint</code> becomes your <code>npm run lint</code>, <code>make lint</code> or <code>just lint</code> when you have one, otherwise the ecosystem's usual (<code>cargo clippy</code>, <code>go vet</code>). <code>checks.test</code> is your test script.</li>
 <li><strong>Agent settings.</strong> Hook files are merged: your hooks, model, permissions and anything else stay; only entries that call <code>ariki hook</code> are replaced. A file that does not parse is backed up before ariki writes.</li>
@@ -206,7 +206,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <h3>The health score does not cover one of my languages</h3>
 <p><code>km loc</code> shows what the analyzer reads. Files it does not read cannot fail the health gates; their linters, secret scanning and your tests still run.</p>
 <h3>My project already lints in pre-commit</h3>
-<p>Set <code>checks.linters = false</code> in <code>.ariki.toml</code> so the same linter does not run twice. ariki keeps the health, secrets, commit and push gates.</p>
+<p>Nothing to do: at commit ariki reads <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged and simple-git-hooks, skips the tools they already run and says so. To run them twice anyway, set <code>checks.skip_duplicates = false</code>.</p>
 </div>
 </main>
 <footer>

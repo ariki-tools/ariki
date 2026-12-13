@@ -114,7 +114,7 @@ ariki stage: FAILED
       <p>Most repositories already have opinions. <code>ariki init</code> reads them first and writes only what is missing; running it again changes nothing.</p>
     </div>
     <ul class="checks">
-      <li><b>Hook managers keep running.</b> husky, lefthook, pre-commit: ariki adds named git hooks beside them, never in their place.</li>
+      <li><b>Hook managers keep running.</b> husky, lefthook, pre-commit: ariki adds named git hooks beside them, never in their place, and at commit skips the linters they already run.</li>
       <li><b>Your style wins.</b> With eslint or prettier configured, ariki runs them from your <code>node_modules</code> instead of biome; with black, black.</li>
       <li><b>Your commands run.</b> <code>npm run lint</code>, <code>make lint</code>, <code>just lint</code> and your test script become the push checks.</li>
       <li><b>Agent settings are merged.</b> Your own hooks, models and permissions in <code>.claude/settings.json</code> and the rest stay; only entries that call ariki are replaced.</li>

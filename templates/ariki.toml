@@ -33,6 +33,7 @@ types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "c
 
 [checks]
 linters = true              # ruff, biome, shellcheck, gofmt, rustfmt, rubocop, dart, actionlint, hadolint
+skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run
 secrets = true              # gitleaks on the stage and on agent changes
 lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"
 test = ""                   # tests run before push

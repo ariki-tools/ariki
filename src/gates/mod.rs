@@ -8,8 +8,10 @@ pub use push::{pre_push, push_base};
 
 use crate::checks::{self, Findings, Source};
 use crate::config::Config;
+use crate::project;
 use crate::util::{changed_files, git, now, read_json, staged_files, state_dir};
 use serde_json::json;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// Remember the last result of each gate; the status line reads it.
@@ -29,13 +31,31 @@ fn secrets(root: &Path, files: &[String], source: Source) -> Findings {
     }
 }
 
+/// At commit, the tools another hook manager already runs (they would run twice).
+fn duplicates(root: &Path, source: Source, cfg: &Config) -> BTreeSet<&'static str> {
+    let at_commit = matches!(source, Source::Index) && cfg.checks.skip_duplicates;
+    if at_commit {
+        project::run_at_commit(root)
+    } else {
+        BTreeSet::new()
+    }
+}
+
 fn change_checks(root: &Path, files: &[String], source: Source, cfg: &Config) -> Findings {
     let mut res = Findings::default();
-    if cfg.checks.secrets {
+    let skip = duplicates(root, source, cfg);
+    if cfg.checks.secrets && !skip.contains("gitleaks") {
         res.extend(secrets(root, files, source));
     }
     if cfg.checks.linters {
-        res.extend(checks::lint(root, files));
+        res.extend(checks::lint(root, files, &skip));
+    }
+    if !skip.is_empty() {
+        let names: Vec<&str> = skip.into_iter().collect();
+        res.note(format!(
+            "already run by your other commit hooks, skipped here: {}",
+            names.join(", ")
+        ));
     }
     res.extend(checks::snapshot_gate(root, files, source, cfg));
     res

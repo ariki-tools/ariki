@@ -114,7 +114,7 @@ ariki stage: FAILED
       <p>La mayoría de los repositorios ya tiene sus opiniones. <code>ariki init</code> las lee primero y escribe solo lo que falta; correrlo de nuevo no cambia nada.</p>
     </div>
     <ul class="checks">
-      <li><b>Tus gestores de hooks siguen corriendo.</b> husky, lefthook, pre-commit: ariki agrega hooks de git con nombre a su lado, nunca en su lugar.</li>
+      <li><b>Tus gestores de hooks siguen corriendo.</b> husky, lefthook, pre-commit: ariki agrega hooks de git con nombre a su lado, nunca en su lugar, y al hacer commit se salta los linters que ellos ya corren.</li>
       <li><b>Gana tu estilo.</b> Si tienes eslint o prettier configurados, ariki los corre desde tu <code>node_modules</code> en vez de biome; si usas black, black.</li>
       <li><b>Corren tus comandos.</b> <code>npm run lint</code>, <code>make lint</code>, <code>just lint</code> y tu script de tests pasan a ser las revisiones del push.</li>
       <li><b>La configuración de tus agentes se combina.</b> Tus hooks, modelos y permisos en <code>.claude/settings.json</code> y los demás se quedan; solo se reemplazan las entradas que llaman a ariki.</li>

@@ -114,7 +114,7 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
     let files: Vec<String> = ev.files.iter().filter_map(|f| relative(root, f)).collect();
     let mut res = Findings::default();
     if cfg.checks.linters {
-        res.extend(checks::lint(root, &files));
+        res.extend(checks::lint(root, &files, &Default::default()));
     }
     for f in &files {
         res.extend(checks::km_functions(root, f, cfg));

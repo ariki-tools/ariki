@@ -100,8 +100,9 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 `ariki init` es idempotente: lee lo que el repositorio ya tiene, escribe solo lo que falta y te dice qué respetó.
 
 - **Gestores de hooks** (husky, lefthook, pre-commit, simple-git-hooks, lint-staged) siguen
-  corriendo; los de ariki son hooks con nombre a su lado. Si el tuyo ya hace lint, pon
-  `checks.linters = false`.
+  corriendo; los de ariki son hooks con nombre a su lado. Al hacer commit, ariki lee su
+  configuración y se salta los linters (y gitleaks) que ya corren; mientras el agente edita, los
+  corre todos.
 - **Estilo**: con eslint o prettier configurados, ariki los corre desde `node_modules/.bin` en vez
   de biome; con `[tool.black]` sin configuración de ruff, black en vez de `ruff format`. Cada
   linter lee la configuración del propio proyecto.
