@@ -39,12 +39,14 @@ mueve cuando se integra trabajo, y un commit en una rama protegida falla.
 
 ```bash
 ariki wt new feat/carro   # fetch, avanza main, rama nueva en ../repo.worktrees/feat-carro
+ariki wt new f1 --from f0 # apilada: sync pone f1 al día con f0 (con --all, las madres primero)
 ariki wt sync             # fetch, avanza main, rebase (sin subir) o merge (ya subida) de esta rama
 ariki wt clean            # borra los worktrees cuyo trabajo ya está en main: merge, rebase o squash
 ```
 
 Al iniciar la sesión, ariki avanza la base en segundo plano y le avisa al agente cuando su rama va
-atrasada; la statusline muestra `↓N`. `clean` nunca borra un worktree con cambios sin commit, con
+atrasada; la statusline muestra `↓N`. Las ramas apiladas siguen a su madre (de `--from`, del
+upstream o de la base del pull request) y `worktree.update = "merge"` nunca reescribe historia subida. `clean` nunca borra un worktree con cambios sin commit, con
 un commit que la base no tiene, o todavía sin commits.
 
 ## CI local y tareas con just

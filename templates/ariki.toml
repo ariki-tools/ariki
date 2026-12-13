@@ -58,6 +58,8 @@ dir = "../{repo}.worktrees" # where `ariki wt new` puts worktrees, relative to t
 base = ""                   # branch work starts from; "" = the remote's default, else main/master
 sync_on_start = true        # at session start: fetch, fast-forward the base (in the background)
 protect_base = true         # commits on protected branches fail: work in a worktree branch
+update = "auto"             # how sync catches a branch up: auto (rebase if never pushed, else merge),
+                            # merge (never rewrites history), rebase
 
 [ci]
 steps = []                  # more commands `ariki ci` runs in parallel, e.g. ["just e2e"]

@@ -95,6 +95,7 @@ git commit -s -m "chore: wire ariki"</pre>
 <h2 id="worktrees">Worktrees: never on main</h2>
 <p>Every change happens in its own branch and folder, from the freshest base. Agents can work in parallel without stepping on each other, and <code>main</code> only moves when work is merged.</p>
 <pre>ariki wt new feat/cart     # fetch, fast-forward main, new branch in ../your-repo.worktrees/feat-cart
+ariki wt new f1 --from f0  # stacked on f0: sync keeps it up to date with f0, not main
 ariki wt list              # every worktree, and how far behind main (↓N)
 ariki wt sync              # fetch, fast-forward main, bring this branch up to date
 ariki wt sync --all        # …every clean worktree
@@ -104,6 +105,7 @@ ariki wt clean             # remove the worktrees whose work is in main (--dry-r
 <li><strong>Always current.</strong> At session start ariki fetches and fast-forwards the base in the background; the agent is told when its branch is behind and to run <code>ariki wt sync</code>; the status line shows <code>↓N</code>.</li>
 <li><strong>Sync never rewrites shared history.</strong> A branch that was never pushed is rebased; a pushed one gets a signed-off merge. A conflict is aborted and reported, never left half-done. A branch with uncommitted changes is not touched.</li>
 <li><strong>Clean never loses work.</strong> A worktree goes only when its commits are in the base: merged, rebased or squashed (a squash is recognized by comparing the branch's whole change). It stays when it has uncommitted changes, any commit the base lacks, or no commit yet.</li>
+<li><strong>Stacked branches</strong> (f0 → f1 → f2, one pull request per level) follow their parent: the one given with <code>--from</code>, else the branch's upstream when it tracks another branch, else the base of its pull request on GitHub (asked once with <code>gh</code>, then remembered). <code>sync --all</code> updates parents before the branches on them; a parent whose work landed in main stops counting, and the branch follows main. Set <code>worktree.update = "merge"</code> to always merge and never rewrite pushed history (<code>"rebase"</code> always rebases; <code>"auto"</code>, the default, rebases only what was never pushed).</li>
 <li>Without a remote, land a branch from the main checkout with <code>git merge --ff-only feat/cart</code>.</li>
 </ul>
 

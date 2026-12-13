@@ -53,7 +53,7 @@ fn new_sync_and_clean() {
     let (_dir, app) = repo();
     let cfg = Config::default();
     assert_eq!(base_branch(&app, &cfg), "main");
-    let wt = create(&app, &cfg, "feat/x").unwrap();
+    let wt = create(&app, &cfg, "feat/x", None).unwrap();
     assert!(wt.ends_with("app.worktrees/feat-x"));
     // a fresh worktree is never cleaned, even though its tip is in main
     assert!(
@@ -95,7 +95,7 @@ fn new_sync_and_clean() {
 fn unmerged_work_stays() {
     let (_dir, app) = repo();
     let cfg = Config::default();
-    let wt = create(&app, &cfg, "feat/y").unwrap();
+    let wt = create(&app, &cfg, "feat/y", None).unwrap();
     sh(&wt, &["commit", "-q", "--allow-empty", "-m", "feat: y"]);
     let report = clean(&app, &cfg, true).join("\n");
     assert!(report.contains("kept feat/y: not merged"), "{report}");
@@ -106,7 +106,7 @@ fn unmerged_work_stays() {
 fn squash_merged_work_goes_extra_work_stays() {
     let (_dir, app) = repo();
     let cfg = Config::default();
-    let wt = create(&app, &cfg, "feat/z").unwrap();
+    let wt = create(&app, &cfg, "feat/z", None).unwrap();
     std::fs::write(wt.join("z.txt"), "z").unwrap();
     sh(&wt, &["add", "z.txt"]);
     sh(&wt, &["commit", "-q", "-m", "feat: z1"]);
@@ -130,5 +130,54 @@ fn tidy_paths() {
     assert_eq!(
         tidy(Path::new("/a/shop/../shop.worktrees")),
         PathBuf::from("/a/shop.worktrees")
+    );
+}
+
+fn log(dir: &Path) -> String {
+    let out = Command::new("git")
+        .args(["log", "--format=%s"])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).to_string()
+}
+
+#[test]
+fn stacked_branches_follow_their_parent_by_merge() {
+    let (_dir, app) = repo();
+    let mut cfg = Config::default();
+    cfg.worktree.update = "merge".into();
+    let f0 = create(&app, &cfg, "f0", None).unwrap();
+    sh(&f0, &["commit", "-q", "--allow-empty", "-m", "feat: f0"]);
+    let f1 = create(&app, &cfg, "f1", Some("f0")).unwrap();
+    sh(&f1, &["commit", "-q", "--allow-empty", "-m", "feat: f1"]);
+    assert_eq!(
+        stack::parent(&app, "f1", "main", "origin/main", false),
+        "f0"
+    );
+    assert_eq!(stack::depth(&app, "f1", "main", "origin/main"), 1);
+    // main and f0 both move on
+    sh(
+        &app,
+        &["commit", "-q", "--allow-empty", "-m", "feat: on main"],
+    );
+    sh(&app, &["push", "-q", "origin", "main"]);
+    sh(
+        &f0,
+        &["commit", "-q", "--allow-empty", "-m", "feat: f0 more"],
+    );
+    let report = sync(&f1, &cfg, true).join("\n");
+    assert!(report.contains("f0: merged origin/main"), "{report}");
+    assert!(report.contains("f1: merged f0"), "{report}");
+    let history = log(&f1);
+    for subject in ["feat: f1", "feat: f0 more", "feat: on main"] {
+        assert!(history.contains(subject), "{subject} missing:\n{history}");
+    }
+    // once f0 lands in main, f1 follows main
+    sh(&app, &["merge", "-q", "--ff-only", "f0"]);
+    sh(&app, &["push", "-q", "origin", "main"]);
+    assert_eq!(
+        stack::parent(&app, "f1", "main", "origin/main", false),
+        "origin/main"
     );
 }

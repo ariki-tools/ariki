@@ -111,6 +111,7 @@ pub struct Worktree {
     pub base: String,
     pub sync_on_start: bool,
     pub protect_base: bool,
+    pub update: String,
 }
 
 #[derive(Deserialize, Clone)]

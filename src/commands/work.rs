@@ -43,10 +43,10 @@ pub(crate) fn cmd_ci(base: Option<String>, signoff: bool, fresh: bool) -> Result
     Ok(0)
 }
 
-pub(crate) fn cmd_wt_new(name: &str) -> Result<u8, String> {
+pub(crate) fn cmd_wt_new(name: &str, from: Option<&str>) -> Result<u8, String> {
     let root = root()?;
     let cfg = load(&root)?;
-    let path = worktree::create(&root, &cfg, name)?;
+    let path = worktree::create(&root, &cfg, name, from)?;
     println!(
         "worktree {} on branch {name}\ncd {}",
         path.display(),

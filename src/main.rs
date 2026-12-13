@@ -113,8 +113,13 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum WtAction {
-    /// A new branch and worktree from the freshest base
-    New { name: String },
+    /// A new branch and worktree from the freshest base, or stacked on another branch
+    New {
+        name: String,
+        /// Stack it on this branch: sync then keeps it up to date with that one
+        #[arg(long)]
+        from: Option<String>,
+    },
     /// The worktrees, their branch and how far behind the base they are
     List,
     /// Fetch, fast-forward the base, bring this branch up to date (or every clean one)
@@ -147,7 +152,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             fresh,
         } => cmd_ci(base, signoff, fresh),
         Cmd::Wt { action } => match action {
-            WtAction::New { name } => cmd_wt_new(&name),
+            WtAction::New { name, from } => cmd_wt_new(&name, from.as_deref()),
             WtAction::List => cmd_wt_list(),
             WtAction::SyncBase => cmd_wt_lines(|root, cfg| {
                 vec![worktree::sync_base(root, &worktree::base_branch(root, cfg))]

@@ -1,7 +1,7 @@
 //! Keep the base and the branches current: fetch, fast-forward the base, and bring a clean
 //! branch up to date (rebase when it was never pushed, merge when others may have it).
 
-use super::{Tree, base_branch, base_ref, dirty, has_remote, list};
+use super::{Tree, base_branch, base_ref, catch_up, dirty, has_remote, list, stack};
 use crate::config::Config;
 use crate::util::{git, run};
 use std::path::Path;
@@ -66,67 +66,49 @@ pub fn sync_base(root: &Path, base: &str) -> String {
     }
 }
 
-fn has_upstream(path: &Path) -> bool {
-    run(&["git", "rev-parse", "--verify", "-q", "@{u}"], path, 10).ok()
+/// The base, as one sync sees it.
+struct Base {
+    name: String,
+    reference: String,
+    mode: String,
 }
 
-/// Merge when the branch is pushed (others may have it), rebase when it is only here.
-fn strategy<'a>(path: &Path, base_ref: &'a str) -> (&'static str, &'static str, Vec<&'a str>) {
-    if has_upstream(path) {
-        let argv = vec![
-            "git",
-            "merge",
-            "--no-edit",
-            "--signoff",
-            "--quiet",
-            base_ref,
-        ];
-        ("merged", "merge", argv)
-    } else {
-        (
-            "rebased onto",
-            "rebase",
-            vec!["git", "rebase", "--quiet", base_ref],
-        )
-    }
-}
-
-fn catch_up(tree: &Tree, base_ref: &str, behind_by: usize) -> String {
-    let (verb, op, argv) = strategy(&tree.path, base_ref);
-    if run(&argv, &tree.path, 300).ok() {
-        return format!("{verb} {base_ref} (+{behind_by})");
-    }
-    run(&["git", op, "--abort"], &tree.path, 60);
-    format!("conflicts with {base_ref}: left as it was; resolve with `git {op} {base_ref}`")
-}
-
-/// Bring one branch up to date with the base, or say why not.
-fn update(tree: &Tree, base: &str, base_ref: &str) -> Option<String> {
+/// Bring one branch up to date with its parent (or the base), or say why not.
+fn update(root: &Path, tree: &Tree, base: &Base) -> Option<String> {
     let name = &tree.branch;
-    if name.is_empty() || name == base {
+    if name.is_empty() || *name == base.name {
         return None;
     }
-    let behind_by = behind(&tree.path, base_ref);
+    let target = stack::parent(root, name, &base.name, &base.reference, true);
+    let behind_by = behind(&tree.path, &target);
     let status = if behind_by == 0 {
-        "up to date".to_string()
+        format!("up to date with {target}")
     } else if dirty(&tree.path) {
         format!(
-            "{behind_by} behind {base_ref}, has uncommitted changes: commit, then `ariki wt sync`"
+            "{behind_by} behind {target}, has uncommitted changes: commit, then `ariki wt sync`"
         )
     } else {
-        catch_up(tree, base_ref, behind_by)
+        catch_up::catch_up(tree, &base.mode, &target, behind_by)
     };
     Some(format!("{name}: {status}"))
 }
 
-/// Fetch, fast-forward the base, update this checkout's branch (or every clean one).
+/// Fetch, fast-forward the base, update this checkout's branch (or every clean one, parents
+/// before the branches stacked on them).
 pub fn sync(root: &Path, cfg: &Config, all: bool) -> Vec<String> {
-    let base = base_branch(root, cfg);
-    let mut report = vec![sync_base(root, &base)];
-    let base_ref = base_ref(root, &base);
+    let name = base_branch(root, cfg);
+    let mut report = vec![sync_base(root, &name)];
+    let base = Base {
+        reference: base_ref(root, &name),
+        name,
+        mode: cfg.worktree.update.clone(),
+    };
     let here = git(&["rev-parse", "--show-toplevel"], root);
-    let trees = list(root).into_iter();
-    let chosen = trees.filter(|t| all || t.path.to_string_lossy() == here);
-    report.extend(chosen.filter_map(|t| update(&t, &base, &base_ref)));
+    let mut trees: Vec<Tree> = list(root)
+        .into_iter()
+        .filter(|t| all || t.path.to_string_lossy() == here)
+        .collect();
+    trees.sort_by_cached_key(|t| stack::depth(root, &t.branch, &base.name, &base.reference));
+    report.extend(trees.iter().filter_map(|t| update(root, t, &base)));
     report
 }

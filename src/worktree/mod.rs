@@ -2,11 +2,14 @@
 //! freshest base, `sync` keeps the base and the branches current, `clean` removes the
 //! worktrees whose work has landed, and never one with work that exists nowhere else.
 
+mod catch_up;
 mod clean;
 mod landed;
+mod stack;
 mod sync;
 
 pub use clean::clean;
+pub use stack::parent;
 pub use sync::{behind, sync, sync_base};
 
 use crate::config::Config;
@@ -126,29 +129,44 @@ pub(crate) fn tidy(path: &Path) -> PathBuf {
     out
 }
 
-/// A new branch in a new worktree, from the freshest base.
-pub fn create(root: &Path, cfg: &Config, name: &str) -> Result<PathBuf, String> {
+/// Where a new branch starts: its parent when stacked (local, else the remote copy), or the
+/// freshest base.
+fn start_point(root: &Path, base: &str, from: Option<&str>) -> String {
+    match from {
+        Some(parent) if stack::local_branch(root, parent) => parent.to_string(),
+        Some(parent) => format!("origin/{parent}"),
+        None => base_ref(root, base),
+    }
+}
+
+/// A new branch in a new worktree, from the freshest base or, stacked, from `from`.
+pub fn create(
+    root: &Path,
+    cfg: &Config,
+    name: &str,
+    from: Option<&str>,
+) -> Result<PathBuf, String> {
     let base = base_branch(root, cfg);
     sync_base(root, &base);
     let path = path_for(root, cfg, name);
-    let start = base_ref(root, &base);
+    let start = start_point(root, &base, from);
     let target = path.to_string_lossy();
-    let out = run(
-        &[
-            "git",
-            "worktree",
-            "add",
-            "--no-track",
-            "-b",
-            name,
-            &target,
-            &start,
-        ],
-        root,
-        120,
-    );
+    let argv = [
+        "git",
+        "worktree",
+        "add",
+        "--no-track",
+        "-b",
+        name,
+        &target,
+        &start,
+    ];
+    let out = run(&argv, root, 120);
     if !out.ok() {
         return Err(out.text);
+    }
+    if let Some(parent) = from {
+        stack::set_parent(root, name, parent);
     }
     Ok(path)
 }

@@ -95,6 +95,7 @@ git commit -s -m "chore: wire ariki"</pre>
 <h2 id="worktrees">Worktrees: nunca en main</h2>
 <p>Cada cambio vive en su propia rama y carpeta, a partir de la base más reciente. Los agentes pueden trabajar en paralelo sin pisarse, y <code>main</code> solo se mueve cuando se integra trabajo.</p>
 <pre>ariki wt new feat/carro    # fetch, avanza main, rama nueva en ../tu-repo.worktrees/feat-carro
+ariki wt new f1 --from f0  # apilada sobre f0: sync la pone al día con f0, no con main
 ariki wt list              # cada worktree y cuánto va detrás de main (↓N)
 ariki wt sync              # fetch, avanza main, pone al día esta rama
 ariki wt sync --all        # …todos los worktrees limpios
@@ -104,6 +105,7 @@ ariki wt clean             # borra los worktrees cuyo trabajo ya está en main (
 <li><strong>Siempre al día.</strong> Al iniciar la sesión, ariki hace fetch y avanza la base en segundo plano; al agente se le avisa cuando su rama va atrasada y que corra <code>ariki wt sync</code>; la statusline muestra <code>↓N</code>.</li>
 <li><strong>Sync nunca reescribe historia compartida.</strong> Una rama que nunca se subió se rebasea; una ya subida recibe un merge firmado. Un conflicto se aborta y se informa, nunca queda a medias. Una rama con cambios sin commit no se toca.</li>
 <li><strong>Clean nunca pierde trabajo.</strong> Un worktree se borra solo si sus commits ya están en la base: integrados por merge, rebase o squash (el squash se reconoce comparando el cambio completo de la rama). Se queda si tiene cambios sin commit, algún commit que la base no tiene, o todavía ningún commit.</li>
+<li><strong>Ramas apiladas</strong> (f0 → f1 → f2, un pull request por nivel) siguen a su rama madre: la que se da con <code>--from</code>; si no, el upstream de la rama cuando sigue a otra rama; si no, la base de su pull request en GitHub (se consulta una vez con <code>gh</code> y se recuerda). <code>sync --all</code> actualiza las madres antes que las ramas sobre ellas; una madre cuyo trabajo ya está en main deja de contar y la rama sigue a main. Con <code>worktree.update = "merge"</code> siempre hace merge y nunca reescribe historia subida (<code>"rebase"</code> siempre rebasea; <code>"auto"</code>, por defecto, rebasea solo lo que nunca se subió).</li>
 <li>Sin remoto, integra una rama desde el checkout principal con <code>git merge --ff-only feat/carro</code>.</li>
 </ul>
 

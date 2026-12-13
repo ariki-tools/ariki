@@ -27,9 +27,10 @@ fn workplace(root: &Path, cfg: &Config) -> String {
     }
     let base = worktree::base_branch(root, cfg);
     let base_ref = worktree::base_ref(root, &base);
-    match worktree::behind(root, &base_ref) {
+    let target = worktree::parent(root, &branch, &base, &base_ref, false);
+    match worktree::behind(root, &target) {
         0 => String::new(),
-        n => format!(" This branch is {n} commits behind {base_ref}: run `ariki wt sync` first."),
+        n => format!(" This branch is {n} commits behind {target}: run `ariki wt sync` first."),
     }
 }
 

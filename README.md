@@ -43,12 +43,15 @@ when work is merged, and a commit on a protected branch fails.
 
 ```bash
 ariki wt new feat/cart    # fetch, fast-forward main, new branch in ../repo.worktrees/feat-cart
+ariki wt new f1 --from f0 # stacked: sync keeps f1 up to date with f0 (parents first with --all)
 ariki wt sync             # fetch, fast-forward main, rebase (unpushed) or merge (pushed) this branch
 ariki wt clean            # remove worktrees whose work is in main: merged, rebased or squashed
 ```
 
 At session start ariki fast-forwards the base in the background and tells the agent when its
-branch is behind; the status line shows `↓N`. `clean` never removes a worktree with uncommitted
+branch is behind; the status line shows `↓N`. Stacked branches follow their parent (from
+`--from`, the upstream, or the pull request's base) and `worktree.update = "merge"` never rewrites
+pushed history. `clean` never removes a worktree with uncommitted
 changes, a commit the base lacks, or no commit yet.
 
 ## Local CI and tasks with just
