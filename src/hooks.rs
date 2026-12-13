@@ -9,6 +9,7 @@ use crate::checks::{self, Findings};
 use crate::config::{self, Config};
 use crate::gates;
 use crate::guard::{self, Verdict};
+use crate::session;
 use crate::telemetry::{self, Record};
 use crate::util::{cap, now, read_json, repo_root, spawn_background, state_dir};
 use serde_json::{Value, json};
@@ -81,7 +82,8 @@ fn on_pre_tool(agent: Agent, ev: &Event, cfg: &Config) -> Outcome {
     )
 }
 
-fn on_session_start(agent: Agent, root: &Path, cfg: &Config) -> Outcome {
+fn on_session_start(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
+    session::record_baseline(root, &ev.session);
     if cfg.worktree.sync_on_start {
         spawn_background(&["wt", "sync-base"], root);
     }
@@ -129,11 +131,30 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
     )
 }
 
+/// The session's own changes, or why the stop is not gated.
+fn stop_scope(ev: &Event, root: &Path) -> Result<Vec<String>, &'static str> {
+    if ev.read_only {
+        return Err("plan mode: the session cannot edit");
+    }
+    match session::changed_since_start(root, &ev.session) {
+        Some(files) if files.is_empty() => Err("the session changed nothing"),
+        Some(files) => Ok(files),
+        None => {
+            session::record_baseline(root, &ev.session);
+            Err("no baseline for this session: gating its changes from now on")
+        }
+    }
+}
+
 fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
     if !cfg.hooks.stop_gate {
         return Outcome::skip("");
     }
-    let res = gates::working_changes(root, cfg);
+    let files = match stop_scope(ev, root) {
+        Ok(files) => files,
+        Err(why) => return Outcome::skip(why),
+    };
+    let res = gates::session_changes(root, cfg, &files);
     if res.ok() {
         reset_stop_budget(root, &ev.session);
         return Outcome::new(None, "ok", "");
@@ -163,7 +184,7 @@ pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &C
         return Outcome::skip("not a git repository");
     };
     match kind {
-        Kind::SessionStart => on_session_start(agent, root, cfg),
+        Kind::SessionStart => on_session_start(agent, ev, root, cfg),
         Kind::PostEdit => on_post_edit(agent, ev, root, cfg),
         _ => on_stop(agent, ev, root, cfg),
     }

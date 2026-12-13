@@ -21,7 +21,7 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 | Tier | When | What runs | Typical time |
 |---|---|---|---|
 | 0 · edit | the agent writes a file | linters for that file · functions above cognitive complexity 15 | ~25 ms + linter |
-| 1 · change | the agent says it is done (Stop hook) | the uncommitted changes vs HEAD: linters, secrets, code health per file and per function | < 1 s |
+| 1 · change | the agent says it is done (Stop hook) | what this session changed, vs HEAD (never another session's work; plan mode only reports): linters, secrets, code health per file and per function | < 1 s |
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
 | 2 · push | `git push` | the whole project vs the base of the push: health trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |

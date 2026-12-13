@@ -12,6 +12,7 @@ pub mod hooks;
 pub mod install;
 pub mod project;
 pub mod review;
+pub mod session;
 pub mod setup;
 pub mod statusline;
 pub mod telemetry;

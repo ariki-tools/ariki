@@ -131,7 +131,7 @@ ariki ci --fresh           # run even if this tree already passed</pre>
 <h3>Edit, about 25 ms</h3>
 <p>Right after the agent writes a file: the installed linters for its language, and the cognitive complexity of each function in it. A function above <code>cognitive_max</code> (15) goes back to the agent at once.</p>
 <h3>Change and stage, under a second</h3>
-<p>When the agent says it is done (the Stop hook), ariki gates its uncommitted changes. At <code>git commit</code> it gates <strong>only the stage</strong>. Each touched file is written, as the commit will hold it, into a temporary directory next to its HEAD version, and both are measured:</p>
+<p>When the agent says it is done (the Stop hook), ariki gates what that session changed: at session start it records the uncommitted state, so another session's or person's work is never charged to it, and a session in plan mode, which cannot edit, is only told. At <code>git commit</code> it gates <strong>only the stage</strong>. Each touched file is written, as the commit will hold it, into a temporary directory next to its HEAD version, and both are measured:</p>
 <ul>
 <li>a file fails when it gets worse by more than <code>commit_tolerance</code> and ends below the project's score;</li>
 <li>a new file fails when it starts below the project's score;</li>

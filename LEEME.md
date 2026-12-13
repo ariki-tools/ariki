@@ -17,7 +17,7 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 | Nivel | Cuándo | Qué corre | Tiempo típico |
 |---|---|---|---|
 | 0 · edición | el agente escribe un archivo | linters de ese archivo · funciones con complejidad cognitiva sobre 15 | ~25 ms + linter |
-| 1 · cambio | el agente dice que terminó (hook Stop) | los cambios sin commit contra HEAD: linters, secretos, salud del código por archivo y por función | < 1 s |
+| 1 · cambio | el agente dice que terminó (hook Stop) | lo que cambió esta sesión, contra HEAD (nunca el trabajo de otra; en plan mode solo avisa): linters, secretos, salud del código por archivo y por función | < 1 s |
 | 1 · stage | `git commit` | **solo el stage**, exactamente lo que va a contener el commit, contra HEAD | < 1 s |
 | 2 · push | `git push` | el proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tu lint y tus tests | segundos |
 | 3 · revisión | push, cuando el riesgo lo amerita | revisión agéntica: nada, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |

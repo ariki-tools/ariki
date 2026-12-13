@@ -214,6 +214,7 @@ fn stop_hook_hands_problems_back_until_fixed() {
     }
     let repo = Repo::new();
     let payload = json!({"session_id": "s1", "cwd": repo.dir.path(), "stop_hook_active": false});
+    repo.hook("claude", "session-start", payload.clone());
     repo.write("app.py", TANGLED);
     let out: Value = serde_json::from_str(&repo.hook("claude", "stop", payload.clone())).unwrap();
     assert_eq!(out["decision"], "block");
@@ -233,13 +234,43 @@ fn stop_hook_never_traps_the_agent() {
         return;
     }
     let repo = Repo::new();
-    repo.write("app.py", TANGLED);
     let payload = json!({"session_id": "s2", "cwd": repo.dir.path(), "stop_hook_active": true});
+    repo.hook("claude", "session-start", payload.clone());
+    repo.write("app.py", TANGLED);
     let answers: Vec<String> = (0..4)
         .map(|_| repo.hook("claude", "stop", payload.clone()))
         .collect();
     assert!(answers[..3].iter().all(|a| a.contains("block")));
     assert_eq!(answers[3], "", "after the budget the agent is let go");
+}
+
+#[test]
+fn stop_gates_only_what_the_session_changed() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    // another session left tangled, uncommitted work behind
+    repo.write("app.py", TANGLED);
+    let payload = json!({"session_id": "s3", "cwd": repo.dir.path()});
+    repo.hook("claude", "session-start", payload.clone());
+    assert_eq!(
+        repo.hook("claude", "stop", payload.clone()),
+        "",
+        "not this session's"
+    );
+    // plan mode never blocks, even on its own changes
+    repo.write("other.py", TANGLED);
+    let plan = json!({"session_id": "s3", "cwd": repo.dir.path(), "permission_mode": "plan"});
+    assert_eq!(repo.hook("claude", "stop", plan), "");
+    // outside plan mode the session's own file is gated
+    let out: Value = serde_json::from_str(&repo.hook("claude", "stop", payload)).unwrap();
+    assert_eq!(out["decision"], "block");
+    let reason = out["reason"].as_str().unwrap();
+    assert!(
+        reason.contains("other.py") && !reason.contains("app.py"),
+        "{reason}"
+    );
 }
 
 #[test]

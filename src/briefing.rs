@@ -49,7 +49,7 @@ fn tasks(root: &Path) -> String {
 pub fn session_context(root: &Path, cfg: &Config) -> String {
     format!(
         "ariki quality gates are on.{}{}{} Each edit is checked (linters, cognitive complexity ≤ {}); \
-         when you finish, your changes are gated against HEAD; commits gate only the stage; `ariki ci` \
+         when you finish, what this session changed is gated against HEAD; commits gate only the stage; `ariki ci` \
          runs the whole CI locally before a push. Never bypass hooks (--no-verify).",
         health(root),
         workplace(root, cfg),

@@ -131,7 +131,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <h3>Edición, unos 25 ms</h3>
 <p>Justo después de que el agente escribe un archivo: los linters instalados para su lenguaje y la complejidad cognitiva de cada función del archivo. Una función sobre <code>cognitive_max</code> (15) vuelve de inmediato al agente.</p>
 <h3>Cambio y stage, menos de un segundo</h3>
-<p>Cuando el agente dice que terminó (el hook Stop), ariki revisa sus cambios sin commit. En <code>git commit</code> revisa <strong>solo el stage</strong>. Cada archivo tocado se escribe, tal como quedará en el commit, en un directorio temporal junto a su versión de HEAD, y se miden ambos:</p>
+<p>Cuando el agente dice que terminó (el hook Stop), ariki revisa lo que cambió esa sesión: al iniciarla registra el estado sin commitear, así el trabajo de otra sesión o persona nunca se le atribuye, y una sesión en plan mode, que no puede editar, solo recibe el aviso. En <code>git commit</code> revisa <strong>solo el stage</strong>. Cada archivo tocado se escribe, tal como quedará en el commit, en un directorio temporal junto a su versión de HEAD, y se miden ambos:</p>
 <ul>
 <li>un archivo falla si empeora más que <code>commit_tolerance</code> y queda bajo el puntaje del proyecto;</li>
 <li>un archivo nuevo falla si parte bajo el puntaje del proyecto;</li>

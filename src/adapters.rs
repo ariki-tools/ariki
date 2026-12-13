@@ -65,6 +65,8 @@ pub struct Event {
     pub command: String,
     pub files: Vec<String>,
     pub continuation: bool,
+    /// The session cannot edit (Claude Code plan mode): gates report, never block.
+    pub read_only: bool,
 }
 
 const SHELL_TOOLS: &[&str] = &[
@@ -117,6 +119,7 @@ fn parse_claude_like(data: &Value) -> Event {
         session: text(data, &["session_id"]).into(),
         tool: text(data, &["tool_name"]).into(),
         continuation: data["stop_hook_active"].as_bool().unwrap_or(false),
+        read_only: data["permission_mode"] == "plan",
         ..Event::default()
     };
     targets(
@@ -180,6 +183,7 @@ fn parse_cursor(data: &Value) -> Event {
         command,
         files: Some(file).filter(|f| !f.is_empty()).into_iter().collect(),
         continuation: data["loop_count"].as_u64().unwrap_or(0) > 0,
+        read_only: false,
     }
 }
 

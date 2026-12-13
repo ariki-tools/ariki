@@ -63,8 +63,13 @@ fn change_checks(root: &Path, files: &[String], source: Source, cfg: &Config) ->
 
 /// What the agent changed and has not committed: run when it says it is done.
 pub fn working_changes(root: &Path, cfg: &Config) -> Findings {
+    session_changes(root, cfg, &changed_files(root))
+}
+
+/// The uncommitted changes in `files` only: what one session did.
+pub fn session_changes(root: &Path, cfg: &Config, files: &[String]) -> Findings {
     let started = now();
-    let files = changed_files(root);
+    let files = files.to_vec();
     if files.is_empty() {
         return Findings::default();
     }
