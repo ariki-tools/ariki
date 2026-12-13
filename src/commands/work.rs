@@ -3,6 +3,7 @@
 use super::{load, root};
 use ariki::ci;
 use ariki::config::Config;
+use ariki::util::git;
 use ariki::worktree::{self, Tree};
 use std::path::Path;
 
@@ -72,4 +73,17 @@ pub(crate) fn cmd_wt_lines(f: impl Fn(&Path, &Config) -> Vec<String>) -> Result<
         println!("{line}");
     }
     Ok(0)
+}
+
+/// After `init`: where the wiring can be committed.
+pub(crate) fn how_to_commit(root: &Path, cfg: &Config) -> String {
+    let branch = git(&["symbolic-ref", "--short", "-q", "HEAD"], root);
+    let on_base = cfg.worktree.protect_base && cfg.guard.protected_branches.contains(&branch);
+    if on_base {
+        format!(
+            "you are on {branch}, where commits fail: `git switch -c chore/ariki` (the files come along), then commit"
+        )
+    } else {
+        "commit .ariki/, .ariki.toml, justfile and the agent hook files".into()
+    }
 }

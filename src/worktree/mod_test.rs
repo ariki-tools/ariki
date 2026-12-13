@@ -55,16 +55,26 @@ fn new_sync_and_clean() {
     assert_eq!(base_branch(&app, &cfg), "main");
     let wt = create(&app, &cfg, "feat/x").unwrap();
     assert!(wt.ends_with("app.worktrees/feat-x"));
+    // a fresh worktree is never cleaned, even though its tip is in main
+    assert!(
+        clean(&app, &cfg, true)
+            .join("\n")
+            .contains("nothing committed yet")
+    );
     // main moves on origin: the branch falls behind, sync rebases it (never pushed)
     sh(
         &app,
         &["commit", "-q", "--allow-empty", "-m", "feat: upstream"],
     );
     sh(&app, &["push", "-q", "origin", "main"]);
+    sh(&wt, &["commit", "-q", "--allow-empty", "-m", "feat: x"]);
     assert_eq!(behind(&wt, "origin/main"), 1);
     let report = sync(&wt, &cfg, false).join("\n");
     assert!(report.contains("rebased onto origin/main"), "{report}");
     assert_eq!(behind(&wt, "origin/main"), 0);
+    // its work lands in main
+    sh(&app, &["merge", "-q", "--ff-only", "feat/x"]);
+    sh(&app, &["push", "-q", "origin", "main"]);
     // uncommitted work is never removed
     std::fs::write(wt.join("wip.txt"), "x").unwrap();
     assert!(
@@ -72,7 +82,6 @@ fn new_sync_and_clean() {
             .join("\n")
             .contains("kept feat/x: uncommitted changes")
     );
-    // once its commits are in main, it goes
     std::fs::remove_file(wt.join("wip.txt")).unwrap();
     assert!(
         clean(&app, &cfg, true)
@@ -114,4 +123,12 @@ fn squash_merged_work_goes_extra_work_stays() {
             .contains("removed feat/z")
     );
     assert!(!wt.exists());
+}
+
+#[test]
+fn tidy_paths() {
+    assert_eq!(
+        tidy(Path::new("/a/shop/../shop.worktrees")),
+        PathBuf::from("/a/shop.worktrees")
+    );
 }

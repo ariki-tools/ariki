@@ -69,7 +69,8 @@ pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool) -> Result<u8, String> {
     for line in install::init(&root, &agents, ci).map_err(|e| e.to_string())? {
         println!("  {line}");
     }
-    println!("\nnext: ariki doctor · commit .ariki/, .ariki.toml and the agent hook files");
+    let cfg = load(&root)?;
+    println!("\nnext: ariki doctor · {}", how_to_commit(&root, &cfg));
     Ok(0)
 }
 

@@ -15,7 +15,26 @@ fn blocker(tree: &Tree, base: &str) -> Option<&'static str> {
     if tree.branch == base {
         return Some("it is the base");
     }
-    dirty(&tree.path).then_some("uncommitted changes")
+    if dirty(&tree.path) {
+        return Some("uncommitted changes");
+    }
+    (!ever_committed(&tree.path, &tree.branch)).then_some("nothing committed yet")
+}
+
+/// A fresh branch looks "merged" (its tip is in the base); its reflog tells it never had a
+/// commit of its own. Syncs and rebases do not count.
+fn ever_committed(path: &Path, branch: &str) -> bool {
+    let log = git(
+        &[
+            "reflog",
+            "show",
+            "--format=%gs",
+            &format!("refs/heads/{branch}"),
+        ],
+        path,
+    );
+    log.lines()
+        .any(|l| l.starts_with("commit") || l.starts_with("cherry-pick"))
 }
 
 /// Why a worktree must stay, or None when its work is safe in the base.

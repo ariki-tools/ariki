@@ -51,9 +51,9 @@ fn ariki_toml(root: &Path) -> io::Result<Option<String>> {
         return Ok(Some("kept your .ariki.toml".into()));
     }
     let (test, lint) = (detect_test_command(root), project::lint_command(root));
-    let text = include_str!("../../templates/ariki.toml")
-        .replace("test = \"\"", &format!("test = \"{test}\""))
-        .replace("lint = \"\"", &format!("lint = \"{lint}\""));
+    let text =
+        super::template::set_value(include_str!("../../templates/ariki.toml"), "test", &test);
+    let text = super::template::set_value(&text, "lint", &lint);
     std::fs::write(&target, text)?;
     let shown = |c: &str| {
         if c.is_empty() {

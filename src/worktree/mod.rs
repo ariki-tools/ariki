@@ -107,7 +107,23 @@ pub fn path_for(root: &Path, cfg: &Config, name: &str) -> PathBuf {
         .file_name()
         .map_or("repo".into(), |n| n.to_string_lossy());
     let dir = cfg.worktree.dir.replace("{repo}", &repo);
-    main.join(dir).join(name.replace('/', "-"))
+    tidy(&main.join(dir)).join(name.replace('/', "-"))
+}
+
+/// `a/b/../c` → `a/c`, without touching the filesystem (the folder may not exist yet).
+fn tidy(path: &Path) -> PathBuf {
+    use std::path::Component;
+    let mut out = PathBuf::new();
+    for part in path.components() {
+        match part {
+            Component::ParentDir => {
+                out.pop();
+            }
+            Component::CurDir => {}
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// A new branch in a new worktree, from the freshest base.
