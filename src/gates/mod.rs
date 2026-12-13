@@ -1,6 +1,7 @@
 //! The gates: what must hold before an agent stops, before a commit, before a push.
 
 mod commit;
+mod files;
 mod push;
 
 pub use commit::commit_msg;
@@ -8,10 +9,8 @@ pub use push::{health, pre_push, push_base};
 
 use crate::checks::{self, Findings, Source};
 use crate::config::Config;
-use crate::project;
 use crate::util::{changed_files, git, now, read_json, staged_files, state_dir};
 use serde_json::json;
-use std::collections::BTreeSet;
 use std::path::Path;
 
 /// Remember the last result of each gate; the status line reads it.
@@ -24,39 +23,8 @@ pub(crate) fn save_status(root: &Path, name: &str, res: &Findings, started: f64)
     let _ = std::fs::write(path, data.to_string());
 }
 
-fn secrets(root: &Path, files: &[String], source: Source) -> Findings {
-    match source {
-        Source::Index => checks::secrets_staged(root),
-        _ => checks::secrets_files(root, files),
-    }
-}
-
-/// At commit, the tools another hook manager already runs (they would run twice).
-fn duplicates(root: &Path, source: Source, cfg: &Config) -> BTreeSet<&'static str> {
-    let at_commit = matches!(source, Source::Index) && cfg.checks.skip_duplicates;
-    if at_commit {
-        project::run_at_commit(root)
-    } else {
-        BTreeSet::new()
-    }
-}
-
 fn change_checks(root: &Path, files: &[String], source: Source, cfg: &Config) -> Findings {
-    let mut res = Findings::default();
-    let skip = duplicates(root, source, cfg);
-    if cfg.checks.secrets && !skip.contains("gitleaks") {
-        res.extend(secrets(root, files, source));
-    }
-    if cfg.checks.linters {
-        res.extend(checks::lint(root, files, &skip));
-    }
-    if !skip.is_empty() {
-        let names: Vec<&str> = skip.into_iter().collect();
-        res.note(format!(
-            "already run by your other commit hooks, skipped here: {}",
-            names.join(", ")
-        ));
-    }
+    let mut res = files::file_checks(root, files, source, cfg);
     res.extend(checks::snapshot_gate(root, files, source, cfg));
     res
 }

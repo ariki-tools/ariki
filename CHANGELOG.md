@@ -3,6 +3,19 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+### Gates
+- Rules for the mistakes coding agents make and linters miss, run with ast-grep at edit, change
+  and stage: focused tests (`.only`), skipped tests, empty catches and `except: pass`, `_ = err`,
+  debugger calls (`debugger`, `dbg!`, `breakpoint()`, `binding.pry`), and `todo!()` or
+  "not implemented" stubs, in TypeScript, JavaScript, Rust, Python, Go and Ruby. Only what lands
+  on the lines a change adds counts; errors block, skipped tests are reported. A project's own
+  `sgconfig.yml` rules run too. `checks.agent_rules` turns it off.
+
+### Fixes
+- `ariki wt sync` no longer refuses to fast-forward because of an untracked file.
+
 ## 0.3.0 · first public release
 
 ### Gates

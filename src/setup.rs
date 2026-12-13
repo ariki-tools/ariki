@@ -45,6 +45,12 @@ const JUST: Tool = tool(
     "just",
     "just",
 );
+const AST_GREP: Tool = tool(
+    "ast-grep",
+    "rules for agent mistakes",
+    "ast-grep",
+    "ast-grep",
+);
 
 /// The linter ariki runs for a language `km loc` reports.
 fn linter_for(language: &str) -> Option<Tool> {
@@ -80,7 +86,7 @@ fn replaced(tool: &Tool, style: &Style) -> bool {
 
 /// Everything ariki can use here, required first.
 pub fn wanted(root: Option<&Path>) -> Vec<Tool> {
-    let mut tools = vec![GIT, KIMUN, GITLEAKS, JUST];
+    let mut tools = vec![GIT, KIMUN, GITLEAKS, JUST, AST_GREP];
     let style = root.map(Style::detect).unwrap_or_default();
     if style.black_not_ruff() {
         tools.push(tool("black", "your Python formatter", "black", ""));

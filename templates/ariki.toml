@@ -33,6 +33,8 @@ types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "c
 
 [checks]
 linters = true              # ruff, biome, shellcheck, gofmt, rustfmt, rubocop, dart, actionlint, hadolint
+agent_rules = true          # ast-grep rules for agent mistakes (focused/skipped tests, swallowed errors,
+                            # debugger calls, stubs), on the lines a change adds; plus your sgconfig.yml
 skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run
 secrets = true              # gitleaks on the stage and on agent changes
 lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"

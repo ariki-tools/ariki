@@ -110,6 +110,9 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
     if cfg.checks.linters {
         res.extend(checks::lint(root, &files, &Default::default()));
     }
+    if cfg.checks.agent_rules {
+        res.extend(checks::agent_rules(root, &files, checks::Source::Worktree));
+    }
     for f in &files {
         res.extend(checks::km_functions(root, f, cfg));
     }
