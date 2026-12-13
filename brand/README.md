@@ -1,6 +1,7 @@
 # ariki brand kit
 
-The mark is a moai with its red *pukao*: *ariki* is Rapa Nui for chief. Use the files here, so
+The mark is a moai with its red *pukao*: *ariki* is Rapa Nui for chief (the full story is in the
+README, [The name](../README.md#the-name), and on [ariki.tools](https://ariki.tools/#name)). Use the files here, so
 every place ariki appears looks the same. Rebuild them all with `just brand` after changing
 `logo.svg`, `avatar.svg` or `social-preview.html`.
 

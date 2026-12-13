@@ -11,7 +11,7 @@ ariki no agrega otro analizador más. Es el director: usa herramientas probadas,
 de secretos, un puntaje de salud del código, tus propios tests y otros modelos como revisores,
 cada una en el momento en que es más barata y más útil, y le dice al agente qué corregir. Lee la
 configuración que tu repositorio ya tiene y trabaja con ella. *Ariki* significa *jefe* en rapa
-nui: el que mantiene a todo el equipo trabajando bien.
+nui: el que mantiene a todo el equipo trabajando bien ([el nombre](#el-nombre)).
 Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 
 ## Feedback escalonado: primero lo más acotado y rápido
@@ -63,6 +63,21 @@ Cada proyecto define qué significan sus tareas en un `justfile`: `just test` es
 en Rails, `cargo test` en Rust, `npm run test` en Node. `ariki init` escribe uno según el ecosistema
 (si ya existe, solo lo lee), los checks de ariki llaman a `just lint` y `just test`, y el resumen de
 inicio de sesión lista las recetas para que los agentes las usen en vez de adivinar.
+
+## El nombre
+
+*Ariki* es la palabra rapa nui para **jefe**: los líderes hereditarios de Rapa Nui (Isla de
+Pascua), cuyo primer *ariki mau*, jefe supremo, fue Hotu Matu'a según la tradición de la isla. La
+palabra se comparte en toda la Polinesia: *ariki* en maorí, *aliʻi* en hawaiano, *ariʻi* en
+tahitiano. Un jefe no hace cada tarea; mantiene a todo el equipo trabajando bien. Ese es el trabajo
+de ariki con los agentes: no escribe el código ni reemplaza tus herramientas, hace que cada agente y
+cada herramienta cumplan el mismo estándar.
+
+El logo es un **moai**, el rostro de piedra de un ancestro que vela por su comunidad, de pie sobre
+un **ahu**, la plataforma de piedra, y con un **pukao** rojo, el tocado de los jefes, tallado en la
+escoria roja de Puna Pau. En el sitio, las piedras del ahu son los niveles de feedback de ariki:
+edición, stage, push, revisión, CI. Son patrimonio del pueblo rapa nui; los usamos con respeto (ver
+[brand/README.md](brand/README.md)).
 
 ## Barandas
 

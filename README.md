@@ -10,7 +10,7 @@ ariki does not add one more analyzer. It is the conductor: it runs proven tools,
 scanning, a code-health score, your own tests and other models as reviewers, each at the moment
 it is cheapest and most useful, and tells the agent what to fix. It reads the setup your
 repository already has and works with it. *Ariki* is Rapa Nui for *chief*: the one who keeps the
-whole crew working well.
+whole crew working well ([the name](#the-name)).
 Website: [ariki.tools](https://ariki.tools) · [Leer en español](LEEME.md).
 
 ```
@@ -68,6 +68,21 @@ Each project says what its tasks mean in a `justfile`: `just test` is `bin/rails
 `cargo test` in Rust, `npm run test` in Node. `ariki init` writes one for the ecosystem it finds
 (an existing one is only read), ariki's checks call `just lint` and `just test`, and the session
 briefing lists the recipes so agents use them instead of guessing.
+
+## The name
+
+*Ariki* is the Rapa Nui word for **chief**: the hereditary leaders of Rapa Nui (Easter Island),
+whose first *ariki mau*, supreme chief, was Hotu Matu'a in the island's tradition. The word is
+shared across Polynesia: *ariki* in Māori, *aliʻi* in Hawaiian, *ariʻi* in Tahitian. A chief does
+not do every task; it keeps the whole crew working well. That is ariki's job with coding agents:
+it does not write the code or replace your tools, it makes every agent and every tool meet the
+same bar.
+
+The mark is a **moai**, the stone face of an ancestor who watches over the community, standing on
+an **ahu**, the stone platform, and wearing a red **pukao**, the topknot of chiefs, carved from the
+red scoria of Puna Pau. On the website the stones of the ahu are ariki's tiers of feedback: edit,
+stage, push, review, CI. These are the heritage of the Rapa Nui people; we use them with respect
+(see [brand/README.md](brand/README.md)).
 
 ## Guardrails
 

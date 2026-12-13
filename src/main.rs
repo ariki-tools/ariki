@@ -13,7 +13,12 @@ use std::process::ExitCode;
 
 /// Keep code quality at its best while agents write it: tiered gates, guardrails, observability.
 #[derive(Parser)]
-#[command(name = "ariki", version, about)]
+#[command(
+    name = "ariki",
+    version,
+    about,
+    after_help = "ariki is Rapa Nui for \"chief\": the one who keeps the whole crew working well. https://ariki.tools/#name"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
