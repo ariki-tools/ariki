@@ -4,7 +4,7 @@
 ariki keeps code quality at its best while agents write it: tiered quality gates, guardrails
 and observability for coding agents (Claude Code, Codex, Antigravity, Cursor) and git. It
 orchestrates existing tools (kimün for code health, linters, gitleaks, the project's tests) and
-respects each repository's own setup (`src/project.rs`). Rust, one binary.
+respects each repository's own setup (`src/project/`). Rust, one binary.
 
 ## Commands
 - Build and install: `cargo install --path .`
