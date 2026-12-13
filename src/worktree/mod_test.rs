@@ -1,0 +1,117 @@
+use super::*;
+use std::process::Command;
+
+fn sh(dir: &Path, args: &[&str]) {
+    let ok = Command::new("git")
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_AUTHOR_NAME", "t")
+        .env("GIT_AUTHOR_EMAIL", "t@t")
+        .env("GIT_COMMITTER_NAME", "t")
+        .env("GIT_COMMITTER_EMAIL", "t@t")
+        .output()
+        .unwrap()
+        .status
+        .success();
+    assert!(ok, "git {args:?}");
+}
+
+/// A bare "origin" and a clone with one commit on main.
+fn repo() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let origin = dir.path().join("origin.git");
+    let clone = dir.path().join("app");
+    sh(
+        dir.path(),
+        &["init", "-q", "--bare", "-b", "main", "origin.git"],
+    );
+    sh(
+        dir.path(),
+        &["clone", "-q", &origin.to_string_lossy(), "app"],
+    );
+    sh(
+        &clone,
+        &["commit", "-q", "--allow-empty", "-m", "chore: init"],
+    );
+    sh(&clone, &["push", "-q", "origin", "main"]);
+    sh(&clone, &["remote", "set-head", "origin", "main"]);
+    (dir, clone)
+}
+
+#[test]
+fn parses_porcelain() {
+    let text = "worktree /a\nHEAD 111\nbranch refs/heads/main\n\nworktree /b\nHEAD 222\ndetached\n";
+    let trees = parse_list(text);
+    assert_eq!(trees[0].branch, "main");
+    assert_eq!(trees[1].branch, "");
+    assert_eq!(trees[1].head, "222");
+}
+
+#[test]
+fn new_sync_and_clean() {
+    let (_dir, app) = repo();
+    let cfg = Config::default();
+    assert_eq!(base_branch(&app, &cfg), "main");
+    let wt = create(&app, &cfg, "feat/x").unwrap();
+    assert!(wt.ends_with("app.worktrees/feat-x"));
+    // main moves on origin: the branch falls behind, sync rebases it (never pushed)
+    sh(
+        &app,
+        &["commit", "-q", "--allow-empty", "-m", "feat: upstream"],
+    );
+    sh(&app, &["push", "-q", "origin", "main"]);
+    assert_eq!(behind(&wt, "origin/main"), 1);
+    let report = sync(&wt, &cfg, false).join("\n");
+    assert!(report.contains("rebased onto origin/main"), "{report}");
+    assert_eq!(behind(&wt, "origin/main"), 0);
+    // uncommitted work is never removed
+    std::fs::write(wt.join("wip.txt"), "x").unwrap();
+    assert!(
+        clean(&app, &cfg, true)
+            .join("\n")
+            .contains("kept feat/x: uncommitted changes")
+    );
+    // once its commits are in main, it goes
+    std::fs::remove_file(wt.join("wip.txt")).unwrap();
+    assert!(
+        clean(&app, &cfg, true)
+            .join("\n")
+            .contains("removed feat/x")
+    );
+    assert!(!wt.exists());
+}
+
+#[test]
+fn unmerged_work_stays() {
+    let (_dir, app) = repo();
+    let cfg = Config::default();
+    let wt = create(&app, &cfg, "feat/y").unwrap();
+    sh(&wt, &["commit", "-q", "--allow-empty", "-m", "feat: y"]);
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(report.contains("kept feat/y: not merged"), "{report}");
+    assert!(wt.exists());
+}
+
+#[test]
+fn squash_merged_work_goes_extra_work_stays() {
+    let (_dir, app) = repo();
+    let cfg = Config::default();
+    let wt = create(&app, &cfg, "feat/z").unwrap();
+    std::fs::write(wt.join("z.txt"), "z").unwrap();
+    sh(&wt, &["add", "z.txt"]);
+    sh(&wt, &["commit", "-q", "-m", "feat: z1"]);
+    std::fs::write(wt.join("z.txt"), "zz").unwrap();
+    sh(&wt, &["commit", "-q", "-am", "feat: z2"]);
+    // main gets the same change as one squashed commit
+    sh(&app, &["merge", "-q", "--squash", "feat/z"]);
+    sh(&app, &["commit", "-q", "-m", "feat: z (#1)"]);
+    sh(&app, &["push", "-q", "origin", "main"]);
+    sh(&app, &["fetch", "-q"]);
+    assert!(
+        clean(&app, &cfg, true)
+            .join("\n")
+            .contains("removed feat/z")
+    );
+    assert!(!wt.exists());
+}

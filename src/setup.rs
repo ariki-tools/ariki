@@ -39,6 +39,12 @@ pub const KIMUN: Tool = tool(
     "kimun",
 );
 const GITLEAKS: Tool = tool("gitleaks", "secrets in the stage", "gitleaks", "");
+const JUST: Tool = tool(
+    "just",
+    "project tasks: just test, just lint",
+    "just",
+    "just",
+);
 
 /// The linter ariki runs for a language `km loc` reports.
 fn linter_for(language: &str) -> Option<Tool> {
@@ -74,7 +80,7 @@ fn replaced(tool: &Tool, style: &Style) -> bool {
 
 /// Everything ariki can use here, required first.
 pub fn wanted(root: Option<&Path>) -> Vec<Tool> {
-    let mut tools = vec![GIT, KIMUN, GITLEAKS];
+    let mut tools = vec![GIT, KIMUN, GITLEAKS, JUST];
     let style = root.map(Style::detect).unwrap_or_default();
     if style.black_not_ruff() {
         tools.push(tool("black", "your Python formatter", "black", ""));

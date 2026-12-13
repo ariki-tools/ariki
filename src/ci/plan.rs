@@ -1,0 +1,25 @@
+//! What the local CI runs: the health gates, the secrets of the shipped commits, the
+//! project's lint and tests, and the extra steps of `[ci] steps`.
+
+use crate::config::Config;
+use crate::util::which;
+
+pub(super) enum Check {
+    Health(String),
+    Secrets(String),
+    Command(String),
+}
+
+pub(super) fn plan(cfg: &Config, base: &str) -> Vec<(String, Check)> {
+    let mut steps = vec![("health".to_string(), Check::Health(base.into()))];
+    if cfg.checks.secrets && which("gitleaks") {
+        steps.push(("secrets".into(), Check::Secrets(base.into())));
+    }
+    let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
+    for (name, cmd) in commands.into_iter().filter(|(_, c)| !c.is_empty()) {
+        steps.push((name.into(), Check::Command(cmd.clone())));
+    }
+    let extra = cfg.ci.steps.iter();
+    steps.extend(extra.map(|cmd| (cmd.clone(), Check::Command(cmd.clone()))));
+    steps
+}

@@ -147,6 +147,12 @@ pub fn staged_files(root: &Path) -> Vec<String> {
     ))
 }
 
+/// The last `n` lines of a command's output: where errors usually are.
+pub fn tail(text: &str, n: usize) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    lines[lines.len().saturating_sub(n)..].join("\n")
+}
+
 /// Trim what goes back to a model: every token costs the user money.
 pub fn cap(text: &str, max_lines: usize) -> String {
     let all: Vec<&str> = text.trim().lines().collect();
@@ -176,6 +182,22 @@ pub fn state_dir(root: &Path) -> PathBuf {
     };
     let _ = std::fs::create_dir_all(&dir);
     dir
+}
+
+/// Start `ariki <args>` detached in `cwd`, so a hook or the status line never waits on it.
+pub fn spawn_background(args: &[&str], cwd: &Path) {
+    use std::os::unix::process::CommandExt;
+    let Ok(exe) = std::env::current_exe() else {
+        return;
+    };
+    let _ = Command::new(exe)
+        .args(args)
+        .current_dir(cwd)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .process_group(0)
+        .spawn();
 }
 
 pub fn data_dir() -> PathBuf {

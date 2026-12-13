@@ -7,5 +7,5 @@ fail_below = "A++"          # this project holds itself to the top grade
 signoff = true              # Developer Certificate of Origin: commit with `git commit -s`
 
 [checks]
-lint = "cargo clippy --all-targets --quiet -- -D warnings"
-test = "cargo test --quiet"
+lint = "just lint"          # the project's tasks live in the justfile
+test = "just test"

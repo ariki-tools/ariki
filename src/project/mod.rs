@@ -3,6 +3,7 @@
 //! ariki works with them, not over them: the project's eslint beats ariki's biome, its
 //! `npm run lint` beats a guessed one, and its husky or pre-commit hooks keep running.
 
+pub mod just;
 mod others;
 
 pub use others::run_at_commit;
@@ -149,12 +150,9 @@ fn node_lint(root: &Path) -> Option<String> {
 
 /// The project's own lint command, if it has one; otherwise its ecosystem's usual one.
 pub fn lint_command(root: &Path) -> String {
-    let own = node_lint(root)
-        .or_else(|| has_target(&read(root, "Makefile"), "lint").then(|| "make lint".into()))
-        .or_else(|| {
-            let just = read(root, "justfile") + &read(root, "Justfile");
-            has_target(&just, "lint").then(|| "just lint".into())
-        });
+    let own = just::recipe_command(root, "lint")
+        .or_else(|| node_lint(root))
+        .or_else(|| has_target(&read(root, "Makefile"), "lint").then(|| "make lint".into()));
     let usual = || {
         if root.join("Cargo.toml").is_file() {
             Some("cargo clippy --all-targets -- -D warnings".to_string())

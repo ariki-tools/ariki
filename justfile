@@ -1,0 +1,39 @@
+# ariki's own tasks: `just <task>`. ariki calls `just lint` and `just test` before a push;
+# `just ci` is the whole CI, run locally.
+
+default:
+    @just --list
+
+# build the binary
+build:
+    cargo build --release
+
+# install this checkout as `ariki`
+install:
+    cargo install --quiet --path .
+
+test:
+    cargo test --quiet
+
+lint:
+    cargo fmt --check
+    cargo clippy --all-targets --quiet -- -D warnings
+
+fmt:
+    cargo fmt
+
+# code health, as the push gate sees it
+health:
+    km score --format short
+
+# the local CI: health gates, secrets, lint and tests in parallel, on HEAD
+ci *args:
+    ariki ci {{args}}
+
+# worktrees: `just wt new feat/x`, `just wt sync`, `just wt clean`
+wt *args:
+    ariki wt {{args}}
+
+# publish the site (needs `wrangler login`)
+site:
+    sh site/deploy.sh

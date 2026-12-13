@@ -5,7 +5,7 @@ mod commands;
 use ariki::adapters::{Agent, Kind};
 use ariki::review::Tier;
 use ariki::util::{home, repo_root};
-use ariki::{hooks, install, statusline};
+use ariki::{hooks, install, statusline, worktree};
 use clap::{Parser, Subcommand};
 use commands::*;
 use std::path::PathBuf;
@@ -45,6 +45,23 @@ enum Cmd {
         /// Git ref to compare against (default: the upstream merge base)
         #[arg(long)]
         base: Option<String>,
+    },
+    /// The local CI: push gates, secrets, lint, tests and extra steps in parallel, on HEAD
+    Ci {
+        /// Git ref to compare against (default: the base branch)
+        #[arg(long)]
+        base: Option<String>,
+        /// When it passes, set the `ariki/ci` commit status on GitHub (needs gh, a pushed HEAD)
+        #[arg(long)]
+        signoff: bool,
+        /// Run even if this tree already passed
+        #[arg(long)]
+        fresh: bool,
+    },
+    /// Worktrees: every change in its own branch and folder, never on the base branch
+    Wt {
+        #[command(subcommand)]
+        action: WtAction,
     },
     /// Agentic review of the branch, routed by risk
     Review {
@@ -94,6 +111,28 @@ enum Cmd {
     Refresh { path: Option<PathBuf> },
 }
 
+#[derive(Subcommand)]
+enum WtAction {
+    /// A new branch and worktree from the freshest base
+    New { name: String },
+    /// The worktrees, their branch and how far behind the base they are
+    List,
+    /// Fetch, fast-forward the base, bring this branch up to date (or every clean one)
+    Sync {
+        #[arg(long)]
+        all: bool,
+    },
+    /// Fetch and fast-forward the base only (what session start runs in the background)
+    #[command(hide = true)]
+    SyncBase,
+    /// Remove worktrees whose work has landed; never one with work found nowhere else
+    Clean {
+        /// Only say what would be removed
+        #[arg(long)]
+        dry_run: bool,
+    },
+}
+
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
         Cmd::Init { agents, ci } => cmd_init(agents, ci),
@@ -102,6 +141,22 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
         Cmd::Check { stage } => cmd_check(stage),
         Cmd::PushCheck { base } => cmd_push_check(base),
         Cmd::Review { base, tier, agents } => cmd_review(base, tier, agents),
+        Cmd::Ci {
+            base,
+            signoff,
+            fresh,
+        } => cmd_ci(base, signoff, fresh),
+        Cmd::Wt { action } => match action {
+            WtAction::New { name } => cmd_wt_new(&name),
+            WtAction::List => cmd_wt_list(),
+            WtAction::SyncBase => cmd_wt_lines(|root, cfg| {
+                vec![worktree::sync_base(root, &worktree::base_branch(root, cfg))]
+            }),
+            WtAction::Sync { all } => cmd_wt_lines(|root, cfg| worktree::sync(root, cfg, all)),
+            WtAction::Clean { dry_run } => {
+                cmd_wt_lines(|root, cfg| worktree::clean(root, cfg, !dry_run))
+            }
+        },
         Cmd::Guard { command } => cmd_guard(&command),
         Cmd::Statusline {
             install: true,

@@ -6,7 +6,7 @@ use crate::util::{git, run, which};
 use crate::wiring;
 use std::path::Path;
 
-const TOOLS: [(&str, &str, &str); 16] = [
+const TOOLS: [(&str, &str, &str); 18] = [
     (
         "km",
         "--version",
@@ -27,6 +27,8 @@ const TOOLS: [(&str, &str, &str); 16] = [
         "watch Claude Code sessions · github.com/lnds/lonko",
     ),
     ("gitleaks", "version", "secrets in the stage"),
+    ("just", "--version", "project tasks: just test, just lint"),
+    ("gh", "--version", "ariki ci --signoff"),
     ("shellcheck", "--version", "shell"),
     ("ruff", "--version", "python"),
     (

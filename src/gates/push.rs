@@ -3,7 +3,7 @@
 use super::save_status;
 use crate::checks::Findings;
 use crate::config::{Config, Gate};
-use crate::util::{git, has_head, now, run, which};
+use crate::util::{git, has_head, now, run, tail, which};
 use std::path::Path;
 
 const ZERO: &str = "0000000000000000000000000000000000000000";
@@ -138,11 +138,6 @@ fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
     }
 }
 
-fn tail(text: &str, n: usize) -> String {
-    let lines: Vec<&str> = text.lines().collect();
-    lines[lines.len().saturating_sub(n)..].join("\n")
-}
-
 fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
     for (key, cmd) in commands.into_iter().filter(|(_, cmd)| !cmd.is_empty()) {
@@ -153,6 +148,17 @@ fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
     }
 }
 
+/// The code-health gates (kimün) against `base`: score, duplication, infra, docs, impact.
+pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
+    let mut res = Findings::default();
+    if !which("km") {
+        res.note("km not installed: health gate skipped".into());
+    } else if has_head(root) {
+        kimun_full(&mut res, root, base, &cfg.gate);
+    }
+    res
+}
+
 /// Full kimün against the base of the push, plus the project's own lint and tests.
 pub fn pre_push(root: &Path, cfg: &Config, base: &str) -> Findings {
     let started = now();
@@ -160,11 +166,7 @@ pub fn pre_push(root: &Path, cfg: &Config, base: &str) -> Findings {
     if !git(&["status", "--porcelain", "--untracked-files=no"], root).is_empty() {
         res.note("working tree has uncommitted changes: km measures the working tree".into());
     }
-    if !which("km") {
-        res.note("km not installed: kimün gate skipped".into());
-    } else if has_head(root) {
-        kimun_full(&mut res, root, base, &cfg.gate);
-    }
+    res.extend(health(root, cfg, base));
     project_commands(&mut res, root, cfg);
     save_status(root, "push", &res, started);
     res

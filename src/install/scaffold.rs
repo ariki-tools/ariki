@@ -7,16 +7,15 @@ use crate::wiring::load_json;
 use std::io;
 use std::path::Path;
 
-const TEST_COMMANDS: [(&str, &str); 9] = [
+const TEST_COMMANDS: [(&str, &str); 8] = [
     ("Cargo.toml", "cargo test --quiet"),
     ("go.mod", "go test ./..."),
     ("pyproject.toml", "python3 -m pytest -q"),
     ("pytest.ini", "python3 -m pytest -q"),
     ("mix.exs", "mix test"),
     ("pubspec.yaml", "dart test"),
+    ("bin/rails", "bin/rails test"),
     ("Gemfile", "bundle exec rake test"),
-    ("justfile", "just test"),
-    ("Justfile", "just test"),
 ];
 
 fn node_test(root: &Path) -> Option<String> {
@@ -40,7 +39,10 @@ pub fn detect_test_command(root: &Path) -> String {
             .find(|(m, _)| root.join(m).is_file())
             .map(|(_, c)| c.to_string())
     };
-    node_test(root).or_else(by_marker).unwrap_or_default()
+    project::just::recipe_command(root, "test")
+        .or_else(|| node_test(root))
+        .or_else(by_marker)
+        .unwrap_or_default()
 }
 
 fn ariki_toml(root: &Path) -> io::Result<Option<String>> {
@@ -108,6 +110,7 @@ fn kimun_toml(root: &Path) -> Option<&'static str> {
 
 pub(super) fn config(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     log.extend(existing(root));
+    log.push(super::tasks::justfile(root)?);
     log.extend(ariki_toml(root)?);
     log.extend(kimun_toml(root).map(String::from));
     Ok(())

@@ -54,6 +54,7 @@ impl Repo {
         repo.write("app.py", SIMPLE);
         repo.git(&["add", "."]);
         repo.git(&["commit", "-qm", "feat: start"]);
+        repo.git(&["checkout", "-q", "-b", "work"]);
         let init = repo.run(
             &["ariki", "init", "--agents", "claude,codex,agy,cursor"],
             None,
@@ -268,11 +269,25 @@ fn statusline_and_stats() {
     let out = repo.run(&["ariki", "statusline"], Some(&payload.to_string()));
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(
-        text.contains("ctx 42%") && text.contains("⎇ main"),
+        text.contains("ctx 42%") && text.contains("⎇ work"),
         "{text}"
     );
     let stats = repo.run(&["ariki", "stats", "--json"], None);
     let stats: Value = serde_json::from_slice(&stats.stdout).unwrap();
     assert!(stats["events"]["git:pre-commit"]["count"].as_u64() >= Some(1));
     assert_eq!(stats["sessions"][0]["cost_usd"], 1.5);
+}
+
+#[test]
+fn main_is_never_committed_to() {
+    let repo = Repo::new();
+    repo.git(&["checkout", "-q", "main"]);
+    repo.git(&["merge", "-q", "--ff-only", "work"]);
+    repo.write("b.py", "x = 1\n");
+    repo.git(&["add", "b.py"]);
+    let out = repo.git(&["commit", "-qm", "feat: b"]);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("ariki wt new"));
+    repo.git(&["checkout", "-q", "-b", "feat/b"]);
+    assert!(repo.git(&["commit", "-qm", "feat: b"]).status.success());
 }

@@ -2,7 +2,9 @@
 //! guardrails and observability for coding agents and git, built from existing tools.
 
 pub mod adapters;
+pub mod briefing;
 pub mod checks;
+pub mod ci;
 pub mod config;
 pub mod gates;
 pub mod guard;
@@ -15,3 +17,4 @@ pub mod statusline;
 pub mod telemetry;
 pub mod util;
 pub mod wiring;
+pub mod worktree;

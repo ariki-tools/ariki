@@ -18,6 +18,8 @@ pub struct Config {
     pub commit: Commit,
     pub checks: Checks,
     pub review: Review,
+    pub worktree: Worktree,
+    pub ci: Ci,
     pub telemetry: Telemetry,
 }
 
@@ -100,6 +102,22 @@ impl Review {
         let models = self.models.get(agent).cloned().unwrap_or_default();
         if deep { models.deep } else { models.fast }
     }
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Worktree {
+    pub dir: String,
+    pub base: String,
+    pub sync_on_start: bool,
+    pub protect_base: bool,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Ci {
+    pub steps: Vec<String>,
+    pub status_context: String,
 }
 
 #[derive(Deserialize, Clone)]

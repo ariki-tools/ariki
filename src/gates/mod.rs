@@ -4,7 +4,7 @@ mod commit;
 mod push;
 
 pub use commit::commit_msg;
-pub use push::{pre_push, push_base};
+pub use push::{health, pre_push, push_base};
 
 use crate::checks::{self, Findings, Source};
 use crate::config::Config;
@@ -73,14 +73,32 @@ pub fn working_changes(root: &Path, cfg: &Config) -> Findings {
     res
 }
 
+/// A commit straight onto a protected branch, when the project works in worktrees.
+pub fn on_protected_branch(root: &Path, cfg: &Config) -> Option<String> {
+    let branch = git(&["symbolic-ref", "--short", "-q", "HEAD"], root);
+    let protected = cfg.guard.protected_branches.contains(&branch);
+    let first_commit = !crate::util::has_head(root);
+    (cfg.worktree.protect_base && protected && !first_commit).then(|| {
+        format!(
+            "commits to {branch} are not allowed: start a worktree with `ariki wt new <name>` and commit there"
+        )
+    })
+}
+
 /// Only the stage: exactly what this commit will contain.
 pub fn pre_commit(root: &Path, cfg: &Config) -> Findings {
     let started = now();
+    let mut res = Findings::default();
+    if let Some(problem) = on_protected_branch(root, cfg) {
+        res.fail(problem);
+        save_status(root, "stage", &res, started);
+        return res;
+    }
     let files = staged_files(root);
     if files.is_empty() {
-        return Findings::default();
+        return res;
     }
-    let mut res = change_checks(root, &files, Source::Index, cfg);
+    res.extend(change_checks(root, &files, Source::Index, cfg));
     let unstaged = git(&["diff", "--name-only"], root);
     let partial: Vec<&str> = unstaged
         .lines()

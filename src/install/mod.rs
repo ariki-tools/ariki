@@ -4,6 +4,7 @@
 mod doctor;
 mod githooks;
 mod scaffold;
+mod tasks;
 
 pub use doctor::doctor;
 pub use scaffold::detect_test_command;

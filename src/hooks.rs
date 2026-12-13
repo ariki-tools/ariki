@@ -4,12 +4,13 @@
 //! adapter writes the answer that CLI understands. Policy lives here, dialects do not.
 
 use crate::adapters::{self, Agent, Event, Kind};
+use crate::briefing;
 use crate::checks::{self, Findings};
 use crate::config::{self, Config};
 use crate::gates;
 use crate::guard::{self, Verdict};
 use crate::telemetry::{self, Record};
-use crate::util::{cap, now, read_json, repo_root, state_dir};
+use crate::util::{cap, now, read_json, repo_root, spawn_background, state_dir};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -35,22 +36,6 @@ impl Outcome {
 }
 
 const STOP_BUDGET: u64 = 3;
-
-fn session_context(root: &Path, cfg: &Config) -> String {
-    let cached = read_json(&state_dir(root).join("project-score.json"));
-    let grade = cached["score"].as_f64().map_or(String::new(), |s| {
-        format!(
-            " Project health (kimün) at HEAD: {} ({s:.1}).",
-            cached["grade"].as_str().unwrap_or("")
-        )
-    });
-    format!(
-        "ariki quality gates are on.{grade} Each edit is checked (linters, cognitive complexity ≤ {}); \
-         when you finish, your changes are gated against HEAD; commits gate only the stage; pushes run \
-         the full analysis and tests. Never bypass hooks (--no-verify). Prefer `km <cmd> --format short`.",
-        cfg.gate.cognitive_max
-    )
-}
 
 /// Count blocked stops in a row per session; past the budget the agent is let go.
 fn within_stop_budget(root: &Path, session: &str) -> bool {
@@ -97,11 +82,18 @@ fn on_pre_tool(agent: Agent, ev: &Event, cfg: &Config) -> Outcome {
 }
 
 fn on_session_start(agent: Agent, root: &Path, cfg: &Config) -> Outcome {
+    if cfg.worktree.sync_on_start {
+        spawn_background(&["wt", "sync-base"], root);
+    }
     if !cfg.hooks.session_context {
         return Outcome::skip("");
     }
     Outcome::new(
-        adapters::answer_feedback(agent, Kind::SessionStart, &session_context(root, cfg)),
+        adapters::answer_feedback(
+            agent,
+            Kind::SessionStart,
+            &briefing::session_context(root, cfg),
+        ),
         "context",
         "",
     )

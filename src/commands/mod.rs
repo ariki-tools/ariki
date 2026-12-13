@@ -1,12 +1,19 @@
 //! What each subcommand does; main.rs only parses the command line.
 
+mod gate_cmds;
+mod git_cmd;
+mod work;
+
+pub(crate) use gate_cmds::*;
+pub(crate) use git_cmd::*;
+pub(crate) use work::*;
+
 use ariki::adapters::Agent;
-use ariki::checks::{Findings, project_score};
+use ariki::checks::project_score;
 use ariki::config::{self, Config};
-use ariki::review::{self, Tier};
-use ariki::telemetry::{self, Record};
+use ariki::telemetry;
 use ariki::util::{repo_root, state_dir, which};
-use ariki::{gates, guard, install};
+use ariki::{guard, install};
 use std::io::{IsTerminal, Read};
 use std::path::{Path, PathBuf};
 
@@ -64,105 +71,6 @@ pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool) -> Result<u8, String> {
     }
     println!("\nnext: ariki doctor · commit .ariki/, .ariki.toml and the agent hook files");
     Ok(0)
-}
-
-pub(crate) fn git_pre_push(root: &Path, cfg: &Config) -> (Findings, String) {
-    let lines: Vec<String> = stdin_text().lines().map(String::from).collect();
-    let base = gates::push_base(root, &lines);
-    let mut res = gates::pre_push(root, cfg, &base);
-    if res.ok() && cfg.review.mode != "never" {
-        let tier = (cfg.review.mode == "always").then_some(Tier::Fast);
-        let (ok, report) = review::run_review(root, &base, cfg, tier, None);
-        eprintln!("{report}");
-        if !ok {
-            res.fail(format!(
-                "agentic review found {} issues (see above)",
-                cfg.review.block_on
-            ));
-        }
-    }
-    (res, format!("push (base {})", &base[..base.len().min(10)]))
-}
-
-pub(crate) fn cmd_git(event: &str, rest: &[String]) -> Result<u8, String> {
-    let root = root()?;
-    let cfg = load(&root)?;
-    let (res, name) = match event {
-        "pre-commit" => (gates::pre_commit(&root, &cfg), "stage".to_string()),
-        "commit-msg" => {
-            let file = rest
-                .first()
-                .map_or_else(|| root.join(".git/COMMIT_EDITMSG"), PathBuf::from);
-            let message = std::fs::read_to_string(file).unwrap_or_default();
-            (gates::commit_msg(&message, &cfg), "commit-msg".to_string())
-        }
-        "pre-push" => git_pre_push(&root, &cfg),
-        _ => return Ok(0),
-    };
-    if !res.problems.is_empty() || !res.notes.is_empty() {
-        eprintln!("{}", gates::render(&name, &res, 40));
-    }
-    let (repo, rule, detail) = (
-        root.to_string_lossy(),
-        format!("git.{event}"),
-        res.problems.join("\n"),
-    );
-    let record = Record {
-        agent: "git",
-        event,
-        repo: &repo,
-        decision: if res.ok() { "ok" } else { "fail" },
-        rule: &rule,
-        detail: &detail,
-        ..Record::default()
-    };
-    telemetry::record(&record, cfg.telemetry.enabled);
-    Ok(code(res.ok()))
-}
-
-pub(crate) fn cmd_check(stage: bool) -> Result<u8, String> {
-    let root = root()?;
-    let cfg = load(&root)?;
-    let res = if stage {
-        gates::pre_commit(&root, &cfg)
-    } else {
-        gates::working_changes(&root, &cfg)
-    };
-    println!(
-        "{}",
-        gates::render(if stage { "stage" } else { "change" }, &res, 200)
-    );
-    Ok(code(res.ok()))
-}
-
-pub(crate) fn cmd_push_check(base: Option<String>) -> Result<u8, String> {
-    let root = root()?;
-    let base = base.unwrap_or_else(|| gates::push_base(&root, &[]));
-    let res = gates::pre_push(&root, &load(&root)?, &base);
-    println!(
-        "{}",
-        gates::render(&format!("push (base {base})"), &res, 200)
-    );
-    Ok(code(res.ok()))
-}
-
-pub(crate) fn cmd_review(
-    base: Option<String>,
-    tier: Option<Tier>,
-    agents: Vec<Agent>,
-) -> Result<u8, String> {
-    let root = root()?;
-    let cfg = load(&root)?;
-    let base = base.unwrap_or_else(|| gates::push_base(&root, &[]));
-    let (ok, report) = review::run_review(
-        &root,
-        &base,
-        &cfg,
-        tier,
-        (!agents.is_empty()).then_some(agents),
-    );
-    println!("{report}");
-    Ok(code(ok))
 }
 
 pub(crate) fn cmd_guard(command: &str) -> Result<u8, String> {

@@ -7,10 +7,12 @@ orchestrates existing tools (kimün for code health, linters, gitleaks, the proj
 respects each repository's own setup (`src/project/`). Rust, one binary.
 
 ## Commands
-- Build and install: `cargo install --path .`
-- Test (all / one): `cargo test` / `cargo test guard`
-- Lint and format: `cargo clippy --all-targets -- -D warnings` · `cargo fmt`
-- Health: `km score --format short` (the project holds A++; the push gate enforces it)
+Tasks live in the justfile (`just --list`).
+- Test (all / one): `just test` / `cargo test guard`
+- Lint and format: `just lint` · `just fmt`
+- Install this checkout: `just install`
+- Health: `just health` (the project holds A++; the push gate enforces it)
+- The whole CI, locally: `just ci`
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
@@ -26,6 +28,7 @@ respects each repository's own setup (`src/project/`). Rust, one binary.
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 
 ## Quality gates (ariki + kimün)
+- Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is checked: linters, and functions above cognitive complexity 15 are flagged.
 - When you finish, your uncommitted changes are gated against HEAD; a commit gates only
   the stage; a push runs full kimün (score, duplication, infra, docs) and the tests.

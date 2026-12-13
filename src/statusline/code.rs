@@ -1,7 +1,7 @@
 //! Line 2: whether the code is ready to ship.
 
 use super::{DIM, GREEN, RED, RESET, YELLOW, join, paint};
-use crate::util::{git, read_json, state_dir};
+use crate::util::{git, read_json, spawn_background, state_dir};
 use serde_json::Value;
 use std::path::Path;
 
@@ -21,17 +21,7 @@ fn refresh_in_background(root: &Path) {
     if fresh || std::fs::write(&lock, "").is_err() {
         return;
     }
-    let Ok(exe) = std::env::current_exe() else {
-        return;
-    };
-    use std::os::unix::process::CommandExt;
-    let _ = std::process::Command::new(exe)
-        .args(["refresh", &root.to_string_lossy()])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .process_group(0)
-        .spawn();
+    spawn_background(&["refresh", &root.to_string_lossy()], root);
 }
 
 fn kimun_badge(root: &Path, head: &str) -> String {
@@ -61,11 +51,15 @@ pub(super) fn line(root: &Path) -> String {
     if dirty > 0 {
         first.push_str(&format!(" {YELLOW}±{dirty}{RESET}"));
     }
+    let behind = git(&["rev-list", "--count", "HEAD..origin/HEAD"], root);
+    if !matches!(behind.as_str(), "" | "0") {
+        first.push_str(&format!(" {YELLOW}↓{behind}{RESET}"));
+    }
     let head = git(&["rev-parse", "HEAD"], root);
     let status = read_json(&state_dir(root).join("status.json"));
     let mut parts = vec![first, kimun_badge(root, &head)];
     parts.extend(
-        ["change", "stage", "push"]
+        ["change", "stage", "push", "ci"]
             .iter()
             .map(|n| gate_badge(n, &status[n])),
     );
