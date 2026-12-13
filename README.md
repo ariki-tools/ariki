@@ -89,16 +89,19 @@ prints the settings to send Claude Code's and Codex's own OpenTelemetry to any O
 
 ## Install
 
-Requirements: git (2.54+ for named hooks) and kimün. ariki is a single binary.
+Requirements: git (2.54+ for named hooks) and kimün (0.53+). ariki is a single binary.
 
 ```bash
-brew install lnds/kimun/kimun                         # or: cargo install kimun
-cargo install --git https://github.com/ariki-tools/ariki   # Homebrew tap and release binaries: soon
-cd your-repo
-ariki init                             # wires git and every agent CLI it finds
+brew install ariki-tools/tap/ariki     # also installs kimün
+ariki setup --yes                      # git, kimün, gitleaks and your languages' linters (Homebrew or cargo, never sudo)
+cd your-repo && ariki init             # wires git and every agent CLI it finds
 ariki doctor                           # what is installed, what is wired
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ```
+
+Without Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh` downloads the
+binary for your machine and refuses it if its checksum does not match. From source:
+`cargo install --git https://github.com/ariki-tools/ariki`.
 
 `ariki init` is idempotent and never clobbers: it only replaces entries that already call
 `ariki hook`. It writes:
@@ -165,10 +168,10 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.2, early. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
+Version 0.2, early; the first public release is 0.3. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
 Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
 use. ariki holds itself to its own gates: kimün grade **A++** (97.3), 47 tests, clippy with
-warnings as errors. See [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
+warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
 behind each decision and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
 Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·

@@ -62,11 +62,11 @@ Claude Code y Codex a cualquier backend OTLP.
 
 ## Instalación
 
-Requisitos: git (2.54+ para hooks con nombre) y kimün. ariki es un solo binario.
+Requisitos: git (2.54+ para hooks con nombre) y kimün (0.53+). ariki es un solo binario. Sin Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh`, que verifica el checksum del binario.
 
 ```bash
-brew install lnds/kimun/kimun          # o: cargo install kimun
-cargo install --git https://github.com/ariki-tools/ariki   # tap de Homebrew y binarios: pronto
+brew install ariki-tools/tap/ariki     # también instala kimün
+ariki setup --yes                      # git, kimün, gitleaks y los linters de tus lenguajes
 cd tu-repo
 ariki init                             # configura git y cada CLI de agente que encuentre
 ariki doctor                           # qué está instalado y qué está configurado
@@ -87,5 +87,5 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 ariki se exige a sí mismo sus gates: nota **A++** en kimün (97,3), 47 tests y clippy sin
 advertencias.
 
-Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). La
+Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La
 investigación detrás de cada decisión: [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md).
