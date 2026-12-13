@@ -1,9 +1,11 @@
 //! `ariki setup`: what this machine needs for the repository at hand, and how to get it.
 //!
-//! Required: git ≥ 2.54 and kimün ≥ 0.53. Recommended: gitleaks, and the linter of each
-//! language the repository uses (read from `km loc`). It installs with Homebrew or cargo,
-//! never with sudo; for other package managers it prints the commands to run.
+//! Required: git ≥ 2.54 and kimün ≥ 0.53 (the code-health score). Recommended: gitleaks, and
+//! the linter of each language the repository uses (read from `km loc`), unless the project
+//! already chose its own (eslint, prettier, black: those come from the project). It installs
+//! with Homebrew or cargo, never with sudo; for other package managers it prints the commands.
 
+use crate::project::Style;
 use crate::util::{run, which};
 use std::path::Path;
 
@@ -32,7 +34,7 @@ const fn tool(
 pub const GIT: Tool = tool("git", "required: named hooks need 2.54+", "git", "");
 pub const KIMUN: Tool = tool(
     "km",
-    "required: the static analysis",
+    "required: code-health score",
     "lnds/kimun/kimun",
     "kimun",
 );
@@ -65,14 +67,24 @@ fn languages(root: &Path) -> Vec<String> {
         .collect()
 }
 
+/// Linters the project's own style config replaces.
+fn replaced(tool: &Tool, style: &Style) -> bool {
+    tool.bin == "biome" && style.own_js()
+}
+
 /// Everything ariki can use here, required first.
 pub fn wanted(root: Option<&Path>) -> Vec<Tool> {
     let mut tools = vec![GIT, KIMUN, GITLEAKS];
+    let style = root.map(Style::detect).unwrap_or_default();
+    if style.black_not_ruff() {
+        tools.push(tool("black", "your Python formatter", "black", ""));
+    }
     let langs = root
         .filter(|_| which("km"))
         .map(languages)
         .unwrap_or_default();
-    for tool in langs.iter().filter_map(|l| linter_for(l)) {
+    let linters = langs.iter().filter_map(|l| linter_for(l));
+    for tool in linters.filter(|t| !replaced(t, &style)) {
         if !tools.iter().any(|t| t.bin == tool.bin) {
             tools.push(tool);
         }

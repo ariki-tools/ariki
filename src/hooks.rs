@@ -47,7 +47,7 @@ fn session_context(root: &Path, cfg: &Config) -> String {
     format!(
         "ariki quality gates are on.{grade} Each edit is checked (linters, cognitive complexity ≤ {}); \
          when you finish, your changes are gated against HEAD; commits gate only the stage; pushes run \
-         full kimün. Never bypass hooks (--no-verify). Prefer `km <cmd> --format short`.",
+         the full analysis and tests. Never bypass hooks (--no-verify). Prefer `km <cmd> --format short`.",
         cfg.gate.cognitive_max
     )
 }

@@ -11,7 +11,7 @@ use commands::*;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// Quality gates, guardrails and observability for coding agents, on top of kimün.
+/// Keep code quality at its best while agents write it: tiered gates, guardrails, observability.
 #[derive(Parser)]
 #[command(name = "ariki", version, about)]
 struct Cli {
@@ -60,11 +60,17 @@ enum Cmd {
     Guard { command: String },
     /// Claude Code status line (reads JSON on stdin)
     Statusline {
-        /// Set it in your Claude Code settings
+        /// Set it in your Claude Code settings (a status line you already have stays on top)
         #[arg(long)]
         install: bool,
+        /// With --install: drop the status line you had instead of keeping it
+        #[arg(long)]
+        replace: bool,
         #[arg(long)]
         settings: Option<PathBuf>,
+        /// Your own status line command, run first with the same input
+        #[arg(long)]
+        with: Option<String>,
     },
     /// What the hooks and gates did, and what sessions cost
     Stats {
@@ -75,7 +81,7 @@ enum Cmd {
     },
     /// Which tools are installed and what this repository has wired
     Doctor,
-    /// Install what ariki needs here: git, kimün, gitleaks and your languages' linters
+    /// Install the tools ariki uses here (git, kimün, gitleaks, your languages' linters)
     Setup {
         /// Run the installs (Homebrew or cargo; never sudo). Without it, only show the plan
         #[arg(long, short)]
@@ -99,16 +105,18 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
         Cmd::Guard { command } => cmd_guard(&command),
         Cmd::Statusline {
             install: true,
+            replace,
             settings,
+            ..
         } => {
             let path = settings.unwrap_or_else(|| home().join(".claude/settings.json"));
             println!(
                 "{}",
-                install::install_statusline(&path).map_err(|e| e.to_string())?
+                install::install_statusline(&path, replace).map_err(|e| e.to_string())?
             );
             Ok(0)
         }
-        Cmd::Statusline { .. } => Ok(statusline::main(&stdin_text()) as u8),
+        Cmd::Statusline { with, .. } => Ok(statusline::main(&stdin_text(), with.as_deref()) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
         Cmd::Doctor => {
             println!("{}", install::doctor(repo_root(&cwd()).as_deref()));

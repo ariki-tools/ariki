@@ -1,6 +1,8 @@
-//! Linters by language and secret scanning: only the tools that are installed run.
+//! Linters by language and secret scanning: only the tools that are installed run, and
+//! the project's own choices win (its eslint over biome, its black over `ruff format`).
 
 use super::Findings;
+use crate::project::Style;
 use crate::util::{run, which};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -14,7 +16,26 @@ const RUFF: &[Linter] = &[
     ),
     ("ruff", &["ruff", "format", "--check", "--quiet"]),
 ];
+const RUFF_BLACK: &[Linter] = &[
+    (
+        "ruff",
+        &["ruff", "check", "--quiet", "--output-format", "concise"],
+    ),
+    ("black", &["black", "--check", "--quiet"]),
+];
 const BIOME: &[Linter] = &[("biome", &["biome", "lint", "--max-diagnostics=20"])];
+const OWN_JS: &[Linter] = &[
+    ("eslint", &["node_modules/.bin/eslint", "--no-warn-ignored"]),
+    (
+        "prettier",
+        &[
+            "node_modules/.bin/prettier",
+            "--check",
+            "--log-level",
+            "warn",
+        ],
+    ),
+];
 const SHELLCHECK: &[Linter] = &[("shellcheck", &["shellcheck", "-f", "gcc"])];
 const GOFMT: &[Linter] = &[("gofmt", &["gofmt", "-l"])];
 const RUSTFMT: &[Linter] = &[("rustfmt", &["rustfmt", "--check", "--edition", "2024"])];
@@ -29,11 +50,22 @@ const DART: &[Linter] = &[(
 const ACTIONLINT: &[Linter] = &[("actionlint", &["actionlint", "-oneline"])];
 const HADOLINT: &[Linter] = &[("hadolint", &["hadolint"])];
 
-/// The linters for a kind of file; their file arguments are appended.
-fn linters(kind: &str) -> &'static [Linter] {
+const JS_KINDS: [&str; 9] = [
+    "js", "ts", "tsx", "jsx", "mjs", "cjs", "json", "jsonc", "css",
+];
+
+/// Where the project's own config picks a different tool than ariki's default.
+fn styled(kind: &str, style: &Style) -> Option<&'static [Linter]> {
+    if kind == "py" && style.black_not_ruff() {
+        return Some(RUFF_BLACK);
+    }
+    (JS_KINDS.contains(&kind) && style.own_js()).then_some(OWN_JS)
+}
+
+/// The default linters for a kind of file; file arguments are appended.
+fn defaults(kind: &str) -> &'static [Linter] {
     match kind {
         "py" => RUFF,
-        "js" | "ts" | "tsx" | "jsx" | "mjs" | "cjs" | "json" | "jsonc" | "css" => BIOME,
         "sh" | "bash" => SHELLCHECK,
         "go" => GOFMT,
         "rs" => RUSTFMT,
@@ -41,8 +73,14 @@ fn linters(kind: &str) -> &'static [Linter] {
         "dart" => DART,
         "workflow" => ACTIONLINT,
         "Dockerfile" => HADOLINT,
+        k if JS_KINDS.contains(&k) => BIOME,
         _ => &[],
     }
+}
+
+/// The linters for a kind of file, as the project styles it.
+fn linters(kind: &str, style: &Style) -> &'static [Linter] {
+    styled(kind, style).unwrap_or_else(|| defaults(kind))
 }
 
 pub(super) fn file_kind(path: &str) -> &str {
@@ -58,14 +96,24 @@ pub(super) fn file_kind(path: &str) -> &str {
     }
 }
 
+/// On the PATH, or the project's own copy (`node_modules/.bin/eslint`).
+fn available(root: &Path, program: &str) -> bool {
+    if program.contains('/') {
+        root.join(program).is_file()
+    } else {
+        which(program)
+    }
+}
+
 /// Files grouped by the installed linter that reads them, so each tool runs once.
 fn by_linter<'a>(root: &Path, files: &'a [String]) -> BTreeMap<Linter, Vec<&'a str>> {
+    let style = Style::detect(root);
     let mut groups: BTreeMap<Linter, Vec<&str>> = BTreeMap::new();
     let existing = files.iter().filter(|f| root.join(f).is_file());
     for file in existing {
-        let installed = linters(file_kind(file))
+        let installed = linters(file_kind(file), &style)
             .iter()
-            .filter(|(tool, _)| which(tool));
+            .filter(|(_, argv)| available(root, argv[0]));
         for linter in installed {
             groups.entry(*linter).or_default().push(file);
         }

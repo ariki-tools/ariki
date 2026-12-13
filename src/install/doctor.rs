@@ -6,11 +6,11 @@ use crate::util::{git, run, which};
 use crate::wiring;
 use std::path::Path;
 
-const TOOLS: [(&str, &str, &str); 15] = [
+const TOOLS: [(&str, &str, &str); 16] = [
     (
         "km",
         "--version",
-        "required · brew install lnds/kimun/kimun | cargo install kimun",
+        "required · code-health score · brew install lnds/kimun/kimun",
     ),
     ("git", "--version", "required · named hooks need 2.54+"),
     ("claude", "--version", "agent"),
@@ -29,7 +29,16 @@ const TOOLS: [(&str, &str, &str); 15] = [
     ("gitleaks", "version", "secrets in the stage"),
     ("shellcheck", "--version", "shell"),
     ("ruff", "--version", "python"),
-    ("biome", "--version", "js/ts/json/css"),
+    (
+        "black",
+        "--version",
+        "python, when the project formats with it",
+    ),
+    (
+        "biome",
+        "--version",
+        "js/ts/json/css, unless the project uses eslint/prettier",
+    ),
     ("rubocop", "--version", "ruby"),
     ("actionlint", "-version", "github workflows"),
     ("hadolint", "--version", "dockerfiles"),

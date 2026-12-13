@@ -1,0 +1,166 @@
+//! What a repository already has: hook managers, style tools and its own commands.
+//!
+//! ariki works with them, not over them: the project's eslint beats ariki's biome, its
+//! `npm run lint` beats a guessed one, and its husky or pre-commit hooks keep running.
+
+use crate::util::git;
+use crate::wiring::load_json;
+use std::path::Path;
+
+/// Style and lint tools the project has configured itself.
+#[derive(Default, Debug, PartialEq)]
+pub struct Style {
+    pub biome: bool,
+    pub eslint: bool,
+    pub prettier: bool,
+    pub ruff: bool,
+    pub black: bool,
+}
+
+const BIOME: &[&str] = &["biome.json", "biome.jsonc"];
+const ESLINT: &[&str] = &[
+    "eslint.config.js",
+    "eslint.config.mjs",
+    "eslint.config.cjs",
+    "eslint.config.ts",
+    ".eslintrc",
+    ".eslintrc.js",
+    ".eslintrc.cjs",
+    ".eslintrc.json",
+    ".eslintrc.yml",
+    ".eslintrc.yaml",
+];
+const PRETTIER: &[&str] = &[
+    ".prettierrc",
+    ".prettierrc.json",
+    ".prettierrc.yml",
+    ".prettierrc.yaml",
+    ".prettierrc.js",
+    ".prettierrc.cjs",
+    ".prettierrc.mjs",
+    "prettier.config.js",
+    "prettier.config.cjs",
+    "prettier.config.mjs",
+];
+const RUFF: &[&str] = &["ruff.toml", ".ruff.toml"];
+
+fn any_file(root: &Path, names: &[&str]) -> bool {
+    names.iter().any(|n| root.join(n).is_file())
+}
+
+fn read(root: &Path, name: &str) -> String {
+    std::fs::read_to_string(root.join(name)).unwrap_or_default()
+}
+
+impl Style {
+    pub fn detect(root: &Path) -> Self {
+        let package = load_json(&root.join("package.json"));
+        let pyproject = read(root, "pyproject.toml");
+        Style {
+            biome: any_file(root, BIOME),
+            eslint: any_file(root, ESLINT) || !package["eslintConfig"].is_null(),
+            prettier: any_file(root, PRETTIER) || !package["prettier"].is_null(),
+            ruff: any_file(root, RUFF) || pyproject.contains("[tool.ruff"),
+            black: pyproject.contains("[tool.black"),
+        }
+    }
+
+    /// The project chose eslint or prettier and not biome: ariki uses theirs.
+    pub fn own_js(&self) -> bool {
+        (self.eslint || self.prettier) && !self.biome
+    }
+
+    /// The project formats Python with black, not ruff.
+    pub fn black_not_ruff(&self) -> bool {
+        self.black && !self.ruff
+    }
+
+    /// What ariki found and will use, for `ariki init`.
+    pub fn report(&self) -> Option<String> {
+        let names = [
+            ("biome", self.biome),
+            ("eslint", self.eslint),
+            ("prettier", self.prettier),
+            ("ruff", self.ruff),
+            ("black", self.black),
+        ];
+        let found: Vec<&str> = names
+            .iter()
+            .filter(|(_, on)| *on)
+            .map(|(n, _)| *n)
+            .collect();
+        (!found.is_empty()).then(|| {
+            format!(
+                "style: your {} config is kept; ariki runs those tools with it",
+                found.join(", ")
+            )
+        })
+    }
+}
+
+/// Hook managers that already run on this repository's git hooks.
+pub fn hook_managers(root: &Path) -> Vec<String> {
+    let package = load_json(&root.join("package.json"));
+    let checks = [
+        ("husky", root.join(".husky").is_dir()),
+        (
+            "lefthook",
+            any_file(root, &["lefthook.yml", ".lefthook.yml", "lefthook.yaml"]),
+        ),
+        ("pre-commit", root.join(".pre-commit-config.yaml").is_file()),
+        ("simple-git-hooks", !package["simple-git-hooks"].is_null()),
+        ("lint-staged", !package["lint-staged"].is_null()),
+    ];
+    let mut found: Vec<String> = checks
+        .iter()
+        .filter(|(_, on)| *on)
+        .map(|(n, _)| n.to_string())
+        .collect();
+    let hooks_path = git(&["config", "core.hooksPath"], root);
+    if !hooks_path.is_empty() && !hooks_path.contains(".husky") {
+        found.push(format!("core.hooksPath={hooks_path}"));
+    }
+    found
+}
+
+fn has_target(text: &str, target: &str) -> bool {
+    text.lines().any(|l| {
+        l.strip_prefix(target)
+            .is_some_and(|rest| rest.starts_with(':') || rest.starts_with(' '))
+    })
+}
+
+fn node_lint(root: &Path) -> Option<String> {
+    load_json(&root.join("package.json"))["scripts"]["lint"].as_str()?;
+    let bun = root.join("bun.lock").exists() || root.join("bun.lockb").exists();
+    Some(
+        if bun {
+            "bun run lint"
+        } else {
+            "npm run lint --silent"
+        }
+        .into(),
+    )
+}
+
+/// The project's own lint command, if it has one; otherwise its ecosystem's usual one.
+pub fn lint_command(root: &Path) -> String {
+    let own = node_lint(root)
+        .or_else(|| has_target(&read(root, "Makefile"), "lint").then(|| "make lint".into()))
+        .or_else(|| {
+            let just = read(root, "justfile") + &read(root, "Justfile");
+            has_target(&just, "lint").then(|| "just lint".into())
+        });
+    let usual = || {
+        if root.join("Cargo.toml").is_file() {
+            Some("cargo clippy --all-targets -- -D warnings".to_string())
+        } else {
+            root.join("go.mod").is_file().then(|| "go vet ./...".into())
+        }
+    };
+    own.or_else(usual).unwrap_or_default()
+}
+
+#[cfg(test)]
+#[path = "project_test.rs"]
+mod tests;

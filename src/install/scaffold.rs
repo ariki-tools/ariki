@@ -1,5 +1,7 @@
 //! The files a repository starts with: `.ariki.toml`, `.kimun.toml`, AGENTS.md, CI.
+//! Each one is written only when missing; what the project already has is reported and kept.
 
+use crate::project::{self, Style};
 use crate::util::{run, which};
 use crate::wiring::load_json;
 use std::io;
@@ -44,22 +46,47 @@ pub fn detect_test_command(root: &Path) -> String {
 fn ariki_toml(root: &Path) -> io::Result<Option<String>> {
     let target = root.join(".ariki.toml");
     if target.exists() {
-        return Ok(None);
+        return Ok(Some("kept your .ariki.toml".into()));
     }
-    let test = detect_test_command(root);
+    let (test, lint) = (detect_test_command(root), project::lint_command(root));
     let text = include_str!("../../templates/ariki.toml")
-        .replace("test = \"\"", &format!("test = \"{test}\""));
+        .replace("test = \"\"", &format!("test = \"{test}\""))
+        .replace("lint = \"\"", &format!("lint = \"{lint}\""));
     std::fs::write(&target, text)?;
-    let shown = if test.is_empty() {
-        "none detected"
-    } else {
-        &test
+    let shown = |c: &str| {
+        if c.is_empty() {
+            "none detected".to_string()
+        } else {
+            c.to_string()
+        }
     };
-    Ok(Some(format!("wrote .ariki.toml (test command: {shown})")))
+    Ok(Some(format!(
+        "wrote .ariki.toml (lint: {}; test: {})",
+        shown(&lint),
+        shown(&test)
+    )))
+}
+
+/// Hook managers and style tools the project already uses: kept, and said so.
+fn existing(root: &Path) -> Vec<String> {
+    let managers = project::hook_managers(root);
+    let hooks = (!managers.is_empty()).then(|| {
+        format!(
+            "git: {} kept; ariki's named hooks run next to it (set checks.linters = false if it already lints)",
+            managers.join(", ")
+        )
+    });
+    hooks
+        .into_iter()
+        .chain(Style::detect(root).report())
+        .collect()
 }
 
 fn kimun_toml(root: &Path) -> Option<&'static str> {
-    if !which("km") || root.join(".kimun.toml").exists() {
+    if root.join(".kimun.toml").exists() {
+        return Some("kept your .kimun.toml");
+    }
+    if !which("km") {
         return None;
     }
     let ok = run(&["km", "init", "--yes"], root, 120).ok();
@@ -71,6 +98,7 @@ fn kimun_toml(root: &Path) -> Option<&'static str> {
 }
 
 pub(super) fn config(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
+    log.extend(existing(root));
     log.extend(ariki_toml(root)?);
     log.extend(kimun_toml(root).map(String::from));
     Ok(())
@@ -108,7 +136,7 @@ pub(super) fn ci(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     }
     std::fs::create_dir_all(root.join(".github/workflows"))?;
     std::fs::write(&target, include_str!("../../templates/ci.yml"))?;
-    log.push("ci: wrote .github/workflows/ariki.yml (full kimün on every pull request)".into());
+    log.push("ci: wrote .github/workflows/ariki.yml (the push tier on every pull request)".into());
     Ok(())
 }
 

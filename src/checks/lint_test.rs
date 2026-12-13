@@ -17,7 +17,30 @@ fn every_kind_has_its_linter() {
         ("rb", "rubocop"),
         ("workflow", "actionlint"),
     ] {
-        assert_eq!(linters(kind)[0].0, tool);
+        assert_eq!(linters(kind, &Style::default())[0].0, tool);
     }
-    assert!(linters("md").is_empty());
+    assert!(linters("md", &Style::default()).is_empty());
+}
+
+#[test]
+fn the_projects_style_wins() {
+    let eslint = Style {
+        eslint: true,
+        ..Style::default()
+    };
+    assert_eq!(linters("ts", &eslint)[0].0, "eslint");
+    let black = Style {
+        black: true,
+        ..Style::default()
+    };
+    assert_eq!(linters("py", &black)[1].0, "black");
+}
+
+#[test]
+fn local_binaries_count() {
+    let dir = tempfile::tempdir().unwrap();
+    assert!(!available(dir.path(), "node_modules/.bin/eslint"));
+    std::fs::create_dir_all(dir.path().join("node_modules/.bin")).unwrap();
+    std::fs::write(dir.path().join("node_modules/.bin/eslint"), "").unwrap();
+    assert!(available(dir.path(), "node_modules/.bin/eslint"));
 }

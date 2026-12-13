@@ -1,14 +1,15 @@
 //! Claude Code status line: what the session costs, and whether the code is ready to ship.
 //!
 //! Line 1, the session: model · context used · cost · prompt cache hits · rate limits.
-//! Line 2, the code: branch and changes · kimün grade · last result of each gate.
-//! It only reads caches; a stale kimün score is refreshed in the background.
+//! Line 2, the code: branch and changes · health grade (kimün) · last result of each gate.
+//! It only reads caches; a stale score is refreshed in the background. With `--with`, the
+//! user's own status line is shown first.
 
 mod code;
 mod session;
 
 use crate::telemetry;
-use crate::util::{data_dir, repo_root};
+use crate::util::{data_dir, repo_root, run_with};
 use serde_json::Value;
 use std::path::Path;
 
@@ -50,7 +51,13 @@ fn throttled_snapshot(d: &Value, root: Option<&Path>) {
     telemetry::snapshot_session(d, "claude", &repo);
 }
 
-pub fn main(input: &str) -> i32 {
+/// The user's own status line, given the same input; nothing if it fails or is slow.
+fn theirs(command: &str, input: &str) -> Option<String> {
+    let out = run_with(&["sh", "-c", command], None, Some(input), 2);
+    (out.ok() && !out.text.is_empty()).then_some(out.text)
+}
+
+pub fn main(input: &str, with: Option<&str>) -> i32 {
     let d: Value = serde_json::from_str(input).unwrap_or(Value::Null);
     let cwd = d["workspace"]["current_dir"]
         .as_str()
@@ -59,7 +66,8 @@ pub fn main(input: &str) -> i32 {
         .map(Path::to_path_buf);
     let cwd = cwd.unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
     let root = repo_root(&cwd);
-    let mut lines = vec![session::line(&d)];
+    let mut lines: Vec<String> = with.and_then(|c| theirs(c, input)).into_iter().collect();
+    lines.push(session::line(&d));
     if let Some(root) = &root {
         lines.push(code::line(root));
     }

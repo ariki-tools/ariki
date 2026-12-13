@@ -29,8 +29,28 @@ pub fn init(root: &Path, agents: &[Agent], ci: bool) -> io::Result<Vec<String>> 
     Ok(log)
 }
 
+fn shell_quote(text: &str) -> String {
+    format!("'{}'", text.replace('\'', r"'\''"))
+}
+
+/// The status line command to set, given the one already there: the user's own keeps
+/// showing (`--with`), also across reinstalls, unless `replace`.
+pub(crate) fn statusline_command(exe: &str, previous: Option<&str>, replace: bool) -> String {
+    let ours = format!("{exe} statusline");
+    let previous = previous
+        .map(str::trim)
+        .filter(|p| !p.is_empty() && !replace);
+    let Some(previous) = previous else {
+        return ours;
+    };
+    match previous.split_once("ariki statusline") {
+        Some((_, rest)) => format!("{ours}{rest}"),
+        None => format!("{ours} --with {}", shell_quote(previous)),
+    }
+}
+
 /// Point Claude Code's status line at ariki, keeping a backup of the settings.
-pub fn install_statusline(settings: &Path) -> io::Result<String> {
+pub fn install_statusline(settings: &Path, replace: bool) -> io::Result<String> {
     let mut data = load_json(settings);
     if settings.exists() {
         std::fs::copy(
@@ -38,16 +58,19 @@ pub fn install_statusline(settings: &Path) -> io::Result<String> {
             settings.with_extension(format!("json.bak-{}", now() as u64)),
         )?;
     }
-    let previous = data["statusLine"]["command"]
-        .as_str()
-        .map(|p| format!(" (was: {p})"));
+    let previous = data["statusLine"]["command"].as_str().map(String::from);
     let exe = std::env::current_exe().map_or("ariki".into(), |p| p.display().to_string());
-    data["statusLine"] =
-        json!({"type": "command", "command": format!("{exe} statusline"), "padding": 0});
+    let command = statusline_command(&exe, previous.as_deref(), replace);
+    let note = if command.contains(" --with ") {
+        " (your own status line stays on top; --replace drops it)"
+    } else {
+        ""
+    };
+    data["statusLine"] = json!({"type": "command", "command": command, "padding": 0});
     write_json(settings, &data)?;
-    Ok(format!(
-        "status line set in {}{}",
-        settings.display(),
-        previous.unwrap_or_default()
-    ))
+    Ok(format!("status line set in {}{note}", settings.display()))
 }
+
+#[cfg(test)]
+#[path = "mod_test.rs"]
+mod tests;

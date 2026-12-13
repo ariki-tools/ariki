@@ -40,14 +40,14 @@ fn kimun_badge(root: &Path, head: &str) -> String {
         if !head.is_empty() {
             refresh_in_background(root);
         }
-        return format!("{DIM}km …{RESET}");
+        return format!("{DIM}health …{RESET}");
     };
     let stale = cached["head"].as_str() != Some(head);
     if stale {
         refresh_in_background(root);
     }
     let text = format!(
-        "km {} {score:.1}{}",
+        "health {} {score:.1}{}",
         cached["grade"].as_str().unwrap_or(""),
         if stale { "…" } else { "" }
     );

@@ -3,13 +3,13 @@ name = "ariki"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.91"
-description = "Quality gates, guardrails and observability for coding agents (Claude Code, Codex, Antigravity, Cursor) on top of kimün"
+description = "Keep code quality at its best while AI agents write it: tiered quality gates, guardrails and observability for Claude Code, Codex, Antigravity, Cursor and git"
 license = "MIT"
 repository = "https://github.com/ariki-tools/ariki"
 homepage = "https://ariki.tools"
 readme = "README.md"
 exclude = ["site/", "packaging/", ".github/", ".claude/", ".codex/", ".agents/", ".cursor/"]
-keywords = ["ai-agents", "claude-code", "git-hooks", "code-quality", "kimun"]
+keywords = ["ai-agents", "claude-code", "git-hooks", "code-quality", "quality-gates"]
 categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
