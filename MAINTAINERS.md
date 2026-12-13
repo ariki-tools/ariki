@@ -2,6 +2,6 @@
 
 | Name | GitHub | Focus |
 |---|---|---|
-| _to be filled when the organization is created_ | | lead maintainer |
+| Andrés Peñailillo | [@apenailillo](https://github.com/apenailillo) | lead maintainer |
 
 Emeritus: none yet.
