@@ -27,9 +27,10 @@ pub(super) fn justfile(root: &Path) -> io::Result<String> {
         return Ok(format!("kept your justfile ({}){hint}", names.join(", ")));
     }
     std::fs::write(root.join("justfile"), just::generate(root))?;
-    let tasks: Vec<&str> = just::detect(root).iter().map(|(r, _)| *r).collect();
+    let mut tasks: Vec<&str> = just::detect(root).iter().map(|(r, _)| *r).collect();
+    tasks.push("ci");
     Ok(format!(
-        "wrote justfile (tasks: {}, ci); ariki calls `just test` and `just lint`",
+        "wrote justfile (tasks: {}); ariki calls `just test` and `just lint`",
         tasks.join(", ")
     ))
 }
