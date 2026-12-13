@@ -30,6 +30,8 @@ jobs:
           esac
           gh release download --repo lnds/kimun --pattern "$asset" -O km.tgz
           tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
+      - name: Install ast-grep (the agent-rule tests run it)
+        run: npm install --global @ast-grep/cli@0.51.3 && ast-grep --version
       - name: Format
         run: cargo fmt --check
       - name: Lint

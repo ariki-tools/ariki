@@ -126,18 +126,40 @@ fn by_linter<'a>(
     groups
 }
 
-fn run_linter(root: &Path, (tool, argv): Linter, files: &[&str]) -> Option<String> {
+/// What a linter run said: nothing, a problem in the code, or that the tool could not start.
+pub(super) enum Outcome {
+    Clean,
+    Problem(String),
+    Unavailable(String),
+}
+
+/// A tool that cannot start is not a finding: a missing program, or a version manager's shim
+/// with no version for this directory (mise, asdf).
+pub(super) fn unavailable(code: i32, text: &str) -> bool {
+    const SIGNS: [&str; 3] = [
+        "No version is set for shim",
+        "No version is set for command",
+        "is not installed",
+    ];
+    code == 127 || SIGNS.iter().any(|s| text.contains(s))
+}
+
+fn run_linter(root: &Path, (tool, argv): Linter, files: &[&str]) -> Outcome {
     let cmd: Vec<&str> = argv.iter().chain(files).copied().collect();
     let out = run(&cmd, root, 60);
     if out.ok() {
-        return None;
+        return Outcome::Clean;
+    }
+    if unavailable(out.code, &out.text) {
+        let first = out.text.lines().next().unwrap_or("").to_string();
+        return Outcome::Unavailable(format!("{tool} could not start, skipped: {first}"));
     }
     let detail = if out.text.is_empty() {
         format!("failed on: {}", files.join(" "))
     } else {
         out.text
     };
-    Some(format!(
+    Outcome::Problem(format!(
         "[{tool}] {}",
         detail.replace('\n', &format!("\n[{tool}] "))
     ))
@@ -147,8 +169,10 @@ fn run_linter(root: &Path, (tool, argv): Linter, files: &[&str]) -> Option<Strin
 pub fn lint(root: &Path, files: &[String], skip: &BTreeSet<&str>) -> Findings {
     let mut res = Findings::default();
     for (linter, group) in by_linter(root, files, skip) {
-        if let Some(problem) = run_linter(root, linter, &group) {
-            res.fail(problem);
+        match run_linter(root, linter, &group) {
+            Outcome::Clean => {}
+            Outcome::Problem(problem) => res.fail(problem),
+            Outcome::Unavailable(why) => res.note(why),
         }
     }
     res
