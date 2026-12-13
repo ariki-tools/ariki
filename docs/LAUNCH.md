@@ -36,6 +36,9 @@ to check it worked.
      `ssh-keygen -t ed25519 -N "" -C "ariki release" -f tap_key`, then
      `gh repo deploy-key add tap_key.pub --repo ariki-tools/homebrew-tap --allow-write --title "ariki release"`,
      `gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo ariki-tools/ariki < tap_key`, and delete both files.
+     Deploy keys must be allowed in the organization (Settings → Deploy keys). The release job
+     forces post-quantum key exchange; GitHub does not take post-quantum (ML-DSA) keys yet, so
+     the key is Ed25519 until it does.
    - `CARGO_REGISTRY_TOKEN`: crates.io → Account Settings → API Tokens, scopes publish-new and
      publish-update (log in to crates.io with GitHub first).
 5. **Site.** `npx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on

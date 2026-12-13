@@ -69,6 +69,9 @@ jobs:
       - name: Push the formula to ariki-tools/homebrew-tap
         # A deploy key with write access to the tap only (secret HOMEBREW_TAP_DEPLOY_KEY), and
         # GitHub's published host key pinned: no personal token, no trust on first use.
+        # Key exchange is post-quantum (sntrup761 + X25519), or the push fails: what travels
+        # cannot be recorded now and decrypted later. GitHub does not accept post-quantum
+        # authentication keys yet (ML-DSA); the Ed25519 key only has to resist forgery today.
         env:
           DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
           TAG: ${{ github.ref_name }}
@@ -77,7 +80,7 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tap && chmod 600 ~/.ssh/tap
           echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o KexAlgorithms=sntrup761x25519-sha512@openssh.com"
           git clone --depth 1 git@github.com:ariki-tools/homebrew-tap.git tap
           mkdir -p tap/Formula && cp ariki.rb tap/Formula/ariki.rb
           cd tap
