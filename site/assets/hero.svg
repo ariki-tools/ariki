@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="t">
+  <title id="t">Five moai on an ahu. Each stone of the platform is a tier of ariki: edit, stage, push, review, CI.</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d5878"/><stop offset=".62" stop-color="#e9a15e"/><stop offset="1" stop-color="#f6cf8f"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d5a7e"/><stop offset="1" stop-color="#0b3a5b"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c8f3e"/><stop offset="1" stop-color="#4f6428"/>
+    </linearGradient>
+    <g id="moai">
+      <rect x="-30" y="-262" width="60" height="26" rx="11" fill="#c8452c"/>
+      <rect x="-24" y="-258" width="40" height="6" rx="3" fill="#e0704f"/>
+      <rect x="-50" y="-196" width="11" height="58" rx="5" fill="#6d5c4f"/>
+      <rect x="39" y="-196" width="11" height="58" rx="5" fill="#4e4138"/>
+      <path d="M-40-236h80l5 100c0 30-20 46-45 46s-45-16-45-46z" fill="#8a7867"/>
+      <path d="M0-236h40l5 100c0 30-20 46-45 46z" fill="#6c5c50"/>
+      <rect x="-40" y="-220" width="80" height="13" rx="4" fill="#4a3d34"/>
+      <rect x="-34" y="-207" width="25" height="12" rx="4" fill="#2f2621"/>
+      <rect x="9" y="-207" width="25" height="12" rx="4" fill="#2f2621"/>
+      <path d="M0-204l-13 52c7 6 19 6 26 0z" fill="#5c4d42"/>
+      <path d="M0-204l-13 52c4 3 8 4.5 13 4.5z" fill="#a08c79"/>
+      <rect x="-19" y="-128" width="38" height="7" rx="3.5" fill="#2f2621"/>
+      <path d="M-45-90h90l6 90h-102z" fill="#7a695b"/>
+      <path d="M0-90h45l6 90h-51z" fill="#5f5045"/>
+      <path d="M-30-62c10 8 50 8 60 0" stroke="#4a3d34" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1200" height="640" fill="url(#sky)"/>
+  <circle cx="300" cy="352" r="64" fill="#fbe3b0"/>
+  <rect y="360" width="1200" height="130" fill="url(#sea)"/>
+  <path d="M0 392h1200M80 418h420M640 412h380M200 448h560" stroke="#5f93b2" stroke-width="3" opacity=".45"/>
+  <path d="M0 470c180-40 420-56 640-46s420 18 560 8v208H0z" fill="url(#grass)"/>
+  <ellipse cx="610" cy="586" rx="560" ry="22" fill="#3c4c1f" opacity=".55"/>
+  <g font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700" font-size="21" text-anchor="middle" fill="#fbf4e6">
+    <path d="M90 500h1040l-24 82H114z" fill="#6b5a4c"/>
+    <path d="M90 500h1040v14H90z" fill="#8f7c6b"/>
+    <g stroke="#4c3f36" stroke-width="3">
+      <path d="M298 500l-6 82M506 500l-3 82M714 500l3 82M922 500l6 82"/>
+    </g>
+    <text x="196" y="550">edit · ms</text>
+    <text x="400" y="550">stage · &lt;1 s</text>
+    <text x="610" y="550">push · full km</text>
+    <text x="818" y="550">review · by risk</text>
+    <text x="1024" y="550">CI · truth</text>
+  </g>
+  <use href="#moai" x="196" y="500"/>
+  <use href="#moai" x="400" y="500"/>
+  <use href="#moai" x="610" y="500"/>
+  <use href="#moai" x="818" y="500"/>
+  <use href="#moai" x="1024" y="500"/>
+</svg>

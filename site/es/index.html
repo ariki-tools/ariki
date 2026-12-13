@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ariki gates de calidad</title>
+<meta name="claude:search" content="Página de inicio en español de ariki, una herramienta open source que pone gates de calidad, barandas y observabilidad local alrededor de agentes de programación como Claude Code, Codex, Antigravity y Cursor, sobre el analizador kimün. Muestra cinco moai sobre un ahu cuyos bloques son los niveles de feedback, comandos de instalación, una terminal de comandos bloqueados, cifras clave y una tabla comparativa.">
+<meta name="description" content="Gates de calidad, barandas y observabilidad para agentes de programación: Claude Code, Codex, Antigravity, Cursor y git, sobre kimün.">
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">ariki</a>
+  <a href="docs/index.html">Documentación</a>
+  <a href="https://github.com/ariki-tools/ariki">GitHub</a>
+  <a href="../index.html" lang="en" hreflang="en">English</a>
+</nav>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Gates de calidad para agentes de programación</h1>
+      <p>ariki conecta Claude Code, Codex, Antigravity y Cursor, y al propio git, con el análisis estático de <a href="https://kimun.tools">kimün</a>. El agente recibe feedback en milisegundos, cada commit se mide sobre lo que tiene en stage y nada bajo tu estándar llega a un push.</p>
+      <div class="install">
+        <pre id="cmd">brew install ariki-tools/tap/ariki
+ariki setup --yes      # git, kimün, gitleaks, tus linters
+cd tu-repo &amp;&amp; ariki init</pre>
+        <button type="button" data-copy="cmd" data-done="Copiado" data-fail="Selecciona y copia">Copiar</button>
+      </div>
+      <p class="small">Un solo binario para macOS y Linux · MIT · nada sale de tu máquina. Sin Homebrew: <a href="docs/index.html#instalar">otras formas de instalar</a>.</p>
+    </div>
+    <img src="../assets/hero.svg" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de ariki: edición, stage, push, revisión, CI.">
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Feedback escalonado: primero lo más acotado y rápido</h2>
+    <p>Un agente itera en segundos; un gate que tarda un minuto termina saltándose. ariki revisa lo más pequeño que puede estar mal, apenas puede estarlo, y deja el análisis del proyecto completo para el push.</p>
+    <div class="steps">
+      <div><b>~25 ms</b><h3>Edición</h3>El archivo que el agente acaba de escribir: linters y cualquier función sobre complejidad cognitiva 15.</div>
+      <div><b>&lt; 1 s</b><h3>Stage</h3>Solo lo que lleva el commit, archivo por archivo y función por función contra HEAD. El código no tocado no puede hacerlo fallar.</div>
+      <div><b>segundos</b><h3>Push</h3>kimün completo contra la base del push: tendencia y piso del puntaje, duplicación, seguridad de infraestructura, enlaces muertos, presupuesto de contexto de agentes y tus tests.</div>
+      <div><b>0 – minutos</b><h3>Revisión</h3>Revisión agéntica solo cuando el diff es riesgoso: un modelo rápido o un panel de proveedores en paralelo.</div>
+      <div><b>CI</b><h3>Verdad</h3>El nivel de push otra vez en cada pull request, para quien contribuye sin ariki.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>El agente se entera, y lo corrige</h2>
+      <p>Cuando un gate falla dentro de una sesión, los hallazgos vuelven al modelo, recortados para ahorrar tokens, y sigue trabajando hasta corregirlos. Nunca queda atrapado: tras tres paradas bloqueadas se le deja terminar.</p>
+      <p>Antes de cada comando de shell, unos 15 ms deciden si puede correr. Saltarse hooks, reescribir historia compartida y pasar descargas directo a una shell se niegan; descartar trabajo, sudo y leer credenciales requieren a una persona.</p>
+      <p class="small">ariki cuida el proceso de calidad. Para sandbox y amenazas de tipo malware, combínalo con una capa de seguridad como Sage.</p>
+    </div>
+    <pre class="term"><span class="m">$ ariki guard "git commit --no-verify -m wip"</span>
+<span class="d">deny</span>  [guard.no-verify] Quality gates are mandatory.
+<span class="m">$ ariki guard "git push --force origin main"</span>
+<span class="d">deny</span>  [guard.force-push] Use --force-with-lease on your own branch.
+<span class="m">$ ariki guard "cat .env"</span>
+<span class="a">ask</span>   [guard.secret-read] Its contents would enter the model context.
+<span class="m">$ git commit -m "feat: parser"</span>
+ariki stage: FAILED
+  ✗ src/parse.rs parse_args: cognitive complexity 22 &gt; 15
+    (new function). Extract helpers or flatten the nesting.
+<span class="m">$ git commit -m "feat: parser"</span>
+<span class="o">ariki stage: ok</span></pre>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Medido, no prometido</h2>
+    <div class="figs">
+      <div><b>15 ms</b>revisión del guard antes de cada comando del agente</div>
+      <div><b>&lt; 1 s</b>gate del stage en un commit típico</div>
+      <div><b>97,3</b>puntaje de kimün del propio ariki (A++), sostenido por su propio gate de push</div>
+      <div><b>4</b>CLIs de agentes con una sola política: Claude Code, Codex, Antigravity, Cursor</div>
+      <div><b>0</b>bytes enviados a ninguna parte: la telemetría es un archivo SQLite local</div>
+    </div>
+    <p class="small">Tiempos en un Mac con Apple Silicon, ariki 0.2 y kimün 0.53, diciembre de 2026. En sus primeros días, un gate sobre los archivos cambiados frenó tres veces código enredado en un proyecto.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Tu statusline te dice si puedes publicar</h2>
+      <p>Cuánto cuesta la sesión, cuánto contexto queda, qué tan caliente está la caché del prompt, y la nota del proyecto con el último resultado de cada gate. Solo lee cachés, así que responde en unos 60 ms.</p>
+      <p><code>ariki stats</code> convierte cada hook, gate y revisión en datos: qué reglas se disparan, cuánto tarda cada gate, cuánto cuesta cada modelo por cien líneas. Así mejoran los valores por defecto.</p>
+    </div>
+    <pre class="term">Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41%
+⎇ feat/billing ±4 · km A 91.7 · change <span class="d">✗2</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Dónde encaja</h2>
+    <p>ariki no reemplaza tu gestor de hooks, tu capa de seguridad ni tu gestor de sesiones. Hace que cada sesión, en cualquiera de ellos, pase por los mismos gates.</p>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th></th><th>ariki</th><th>Gestores de hooks</th><th>Capas de seguridad para agentes</th><th>Orquestadores de sesiones</th></tr></thead>
+      <tbody>
+        <tr><td>Ejemplos</td><td>este</td><td>pre-commit, lefthook, husky</td><td>Sage, guardrails de Snyk</td><td>Conductor, Claude Squad, lonko</td></tr>
+        <tr><td>Habla con el agente mientras trabaja</td><td class="y">sí</td><td>no</td><td>sí</td><td>lo muestra</td></tr>
+        <tr><td>Mide solo el stage</td><td class="y">sí</td><td>por lista de archivos</td><td>no</td><td>no</td></tr>
+        <tr><td>Gate de salud del código (kimün)</td><td class="y">sí</td><td>si lo agregas</td><td>no</td><td>no</td></tr>
+        <tr><td>Revisión según el riesgo</td><td class="y">sí</td><td>no</td><td>no</td><td>no</td></tr>
+        <tr><td>Convive con los demás</td><td class="y">hooks de git con nombre</td><td>—</td><td>sí</td><td>sí</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Según nuestra lectura de la documentación de cada proyecto, diciembre de 2026. Las correcciones son bienvenidas.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Ariki significa jefe en rapa nui. Licencia MIT · aportes firmados (DCO) · construido sobre <a href="https://kimun.tools">kimün</a>.</span>
+    <span><a href="docs/index.html">Documentación</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Investigación</a> · <a href="../index.html">English</a></span>
+  </div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

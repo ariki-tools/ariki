@@ -1,0 +1,78 @@
+# Why ariki
+
+The case in five claims, each with the evidence we have today and what would prove it wrong.
+Numbers are measured on an Apple Silicon Mac with ariki 0.2 and kimün 0.53 (December 2026)
+unless a source is given. Help us replace the small samples with field data: see
+CONTRIBUTING.md.
+
+## 1. Agents need feedback inside the loop, not after it
+
+A git hook speaks to whoever runs `git commit`. When an agent writes the code, that is too late
+and too far: the agent has already moved on, and the cheapest fix is the one it makes while the
+file is still in its context. Every major agent CLI now exposes lifecycle hooks (Claude Code,
+Codex, Antigravity, Cursor), so the gate can talk to the agent directly.
+
+- ariki answers each CLI in its own dialect; findings go back to the model, capped at 20 lines.
+- In a live Claude Code session, a `git commit --no-verify` was refused in 13 ms and the agent
+  committed again through the gates. In another, the 60-token session briefing alone was enough
+  for the agent not to try.
+
+*Would prove it wrong:* agents that already keep code within the thresholds without the hooks
+(`ariki stats` would show no blocks over weeks of use).
+
+## 2. Feedback must be tiered, or it gets skipped
+
+A pre-commit hook that builds the project takes 20–30 s (one of the early adopters measured it)
+and gets resented or bypassed. ariki measures the smallest thing that can be wrong:
+
+| Tier | Scope | Measured |
+|---|---|---|
+| edit | one file | `km cogcom` 25 ms, plus the linter |
+| guard | one shell command | 15 ms median |
+| stage | the staged files vs HEAD | under 1 s on a typical commit |
+| push | the whole project vs the push base | seconds |
+
+The stage gate measures exactly what the commit will hold: untouched code, deletions and
+unstaged work cannot fail it, so nobody pays for someone else's debt on every commit.
+
+## 3. One metric everybody can read beats ten nobody reads
+
+kimün grades code health from A++ to F-- with the files and functions that need attention,
+fast enough for every tier (it measures its own 19k lines in about 0.1 s). A grade gives a team a
+bar to hold and a trend to watch, and the per-function cognitive complexity tells the agent
+exactly what to fix.
+
+- ariki itself went from B- (77.3) to A++ (97.3) under its own gates: first refactoring the
+  Python prototype, then rewriting it in Rust with the same tests as the specification. The push
+  gate now fails any change that lowers the score.
+- On one early project, a gate on changed files stopped tangled code three times in its first
+  days.
+
+## 4. Spend tokens where static analysis is blind
+
+Agentic review finds what metrics cannot (authorization logic, races, misuse of an API), but on
+every push it is slow, expensive and noisy. ariki scores each diff's risk from its size, spread,
+sensitive paths, callers left without tests (`km impact`) and the drop in score, and only then
+decides: no review, one fast model, or a panel of vendors in parallel. Only findings at the
+`block_on` severity block.
+
+*Would prove it wrong:* panels that find nothing the static gates missed. `ariki stats` records
+each review's verdict so this can be checked.
+
+## 5. Improve the defaults with data, without giving the data away
+
+Every hook, gate and review is a row in a local SQLite file: decision, rule, latency; the status
+line adds each session's cost. `ariki stats` answers which rules fire, how slow the gates are and
+what each model costs per hundred lines. Nothing leaves the machine. Shared field reports, by
+choice, are how the defaults should change, through an RFC.
+
+## What ariki is not
+
+- Not a sandbox or a malware filter: pair it with the CLI's sandbox and a security layer such as
+  Sage.
+- Not a hook manager: it registers named git hooks and runs next to lefthook, husky, just or
+  pre-commit.
+- Not a session manager: it makes the sessions in Conductor, Claude Squad or lonko pass the same
+  gates.
+
+The research behind each choice, with sources: [STATE_OF_THE_ART.md](STATE_OF_THE_ART.md).

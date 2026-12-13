@@ -1,0 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap");
+:root{color-scheme:light dark;--bg:light-dark(#f6efe2,#0b1a24);--ink:light-dark(#1d1713,#f3ead8);--soft:light-dark(#5d5148,#b9ad9d);--sea:#0b3a5b;--stone:light-dark(#e6dccb,#14283a);--line:light-dark(#d8ccb7,#23394c);--red:#c8452c;--code:light-dark(#efe5d3,#0f2231)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-weight:800;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(36px,5.4vw,58px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px;line-height:1.25}
+p{max-width:68ch}
+code,pre{font:14px/1.55 "JetBrains Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+nav .brand{display:flex;gap:10px;align-items:center;font:800 22px Archivo,sans-serif;text-decoration:none;margin-right:auto}
+nav .brand img{width:34px;height:34px}
+nav a{text-decoration:none;font-weight:600}
+.hero{background:var(--sea);color:#f3ead8;padding-bottom:0}
+.hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.hero p{font-size:18px;color:#d7e3ea}
+.hero img{width:100%;border-radius:14px 14px 0 0}
+.install{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:22px 0 8px}
+.install pre{margin:0;flex:1 1 320px;background:#062538;color:#f3ead8;padding:14px 16px;border-radius:10px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #f6cf8f;outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}
+.hero .small{color:#a9c2d2}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;margin-top:20px;background:var(--line)}
+.steps div{background:var(--stone);padding:18px}
+.steps b{display:block;font:800 30px Archivo,sans-serif;color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px;margin-top:20px}
+.figs b{display:block;font:800 clamp(36px,5vw,54px)/1 Archivo,sans-serif}
+.term{background:#071c2b;color:#e9e1d2;border-radius:12px;padding:18px;margin:0}
+.term .d{color:#ff8a70}.term .a{color:#f6cf8f}.term .o{color:#8fd19e}.term .m{color:#7d93a3}
+.two{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif}
+td.y{color:var(--red);font-weight:700}
+.alt{background:var(--stone)}
+.toc{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-weight:600}
+.toc a{flex:none;text-decoration:none}
+.doc h2{margin-top:56px}.doc pre{background:var(--code);padding:14px 16px;border-radius:10px}
+footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--soft)}
+footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+@media(min-width:900px){.hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:end}.hero img{border-radius:14px 14px 0 0}.toc{position:sticky;top:0;background:var(--bg)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

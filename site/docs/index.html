@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ariki documentation</title>
+<meta name="claude:search" content="Documentation for ariki, quality gates for coding agents: installing it, wiring a repository, the feedback tiers, setting up Claude Code, Codex, Antigravity and Cursor, guard rules, configuration, risk-routed review, the status line, local observability, commands and troubleshooting. A long reference page with a row of section links.">
+<link rel="icon" href="../assets/logo.svg">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="../index.html"><img src="../assets/logo.svg" alt="">ariki</a>
+  <a href="index.html">Docs</a>
+  <a href="https://github.com/ariki-tools/ariki">GitHub</a>
+  <a href="../es/docs/index.html" lang="es" hreflang="es">Español</a>
+</nav>
+<div class="toc scroll">
+  <a href="#install">Install</a><a href="#start">Quick start</a><a href="#tiers">Tiers</a><a href="#agents">Agents</a><a href="#guard">Guard</a><a href="#config">Configuration</a><a href="#review">Review</a><a href="#statusline">Status line</a><a href="#data">Observability</a><a href="#commands">Commands</a><a href="#faq">Troubleshooting</a>
+</div>
+
+<main class="band doc">
+<div class="wrap">
+<h1>ariki documentation</h1>
+<p>ariki puts the same quality gates around every coding agent and around git. Install it once per machine, run <code>ariki init</code> once per repository, and commit what it writes so the whole team shares the gates.</p>
+
+<h2 id="install">Install</h2>
+<p>ariki is one binary. It needs git 2.54 or newer (for named hooks) and <a href="https://kimun.tools">kimün</a> 0.53 or newer.</p>
+<pre>brew install ariki-tools/tap/ariki     # macOS and Linux; also installs kimün</pre>
+<p>Without Homebrew, download the installer, read it, run it. It picks the binary for your machine, refuses it if its checksum does not match, and installs it in <code>~/.local/bin</code>:</p>
+<pre>curl -fsSLO https://ariki.tools/install.sh
+less install.sh
+sh install.sh</pre>
+<p>From source: <code>cargo install --git https://github.com/ariki-tools/ariki</code>.</p>
+<p>Then let ariki install what it can use for the repository you are in: git, kimün, gitleaks, and the linter of each language it finds (ruff, biome, shellcheck, rubocop, hadolint, actionlint). It uses Homebrew or cargo and never sudo; without <code>--yes</code> it only shows the plan.</p>
+<pre>ariki setup          # the plan
+ariki setup --yes    # do it
+ariki doctor         # what is installed, what this repository has wired</pre>
+
+<h2 id="start">Quick start</h2>
+<pre>cd your-repo
+ariki init                 # wires git and every agent CLI it finds
+git add .ariki .ariki.toml .kimun.toml .claude .codex .agents .cursor AGENTS.md CLAUDE.md
+git commit -s -m "chore: wire ariki"</pre>
+<p><code>ariki init</code> is idempotent and never overwrites what is not its own. It writes:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>File</th><th>What</th></tr></thead>
+<tbody>
+<tr><td><code>.ariki.toml</code></td><td>Your thresholds and switches. Only what you change; the rest are the defaults.</td></tr>
+<tr><td><code>.ariki/hooks.gitconfig</code>, <code>.ariki/git-hook</code></td><td>Named git hooks <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, included from <code>.git/config</code>. They run next to lefthook, husky, just or pre-commit.</td></tr>
+<tr><td><code>.kimun.toml</code></td><td>kimün calibrated to your code (<code>km init</code>).</td></tr>
+<tr><td><code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.agents/hooks.json</code>, <code>.cursor/hooks.json</code></td><td>The agent hooks, merged with what is there.</td></tr>
+<tr><td><code>AGENTS.md</code>, <code>CLAUDE.md</code></td><td>Only if missing: one source of truth that every agent reads; <code>CLAUDE.md</code> imports it.</td></tr>
+<tr><td><code>.github/workflows/ariki.yml</code></td><td>With <code>--ci</code>: the push tier on every pull request.</td></tr>
+</tbody></table></div>
+<p>Each teammate runs <code>ariki init</code> once after cloning, which adds the include to their own <code>.git/config</code>. Someone without ariki sees a note and commits normally; CI still checks.</p>
+
+<h2 id="tiers">The tiers</h2>
+<h3>Edit, about 25 ms</h3>
+<p>Right after the agent writes a file: the installed linters for its language, and <code>km cogcom</code> on that file. A function above <code>cognitive_max</code> (15) goes back to the agent at once.</p>
+<h3>Change and stage, under a second</h3>
+<p>When the agent says it is done (the Stop hook), ariki gates its uncommitted changes. At <code>git commit</code> it gates <strong>only the stage</strong>. Each touched file is written, as the commit will hold it, into a temporary directory next to its HEAD version, and kimün measures both:</p>
+<ul>
+<li>a file fails when it gets worse by more than <code>commit_tolerance</code> and ends below the project's score;</li>
+<li>a new file fails when it starts below the project's score;</li>
+<li>a function fails when it crosses <code>cognitive_max</code>, or grows while above it.</li>
+</ul>
+<p>Untouched code, deletions and unstaged work can never fail it. Secrets in the stage are caught by gitleaks; commit messages must follow Conventional Commits, and carry a DCO sign-off if you enable <code>commit.signoff</code>.</p>
+<h3>Push, seconds</h3>
+<p>Full kimün against where the pushed commits start: the score may not drop (<code>push_tolerance</code>) nor fall below <code>fail_below</code>; duplication under <code>max_dup_ratio</code>; no infrastructure smells from <code>infra_fail_on</code>; no dead links in the docs the push touches; the context agents load stays under <code>context_max_tokens</code>. Then your <code>checks.lint</code> and <code>checks.test</code> commands.</p>
+<h3>Review, by risk</h3>
+<p>See <a href="#review">Review</a>.</p>
+
+<h2 id="agents">Agents</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>CLI</th><th>Hook file</th><th>Events</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>.claude/settings.json</code></td><td>SessionStart, PreToolUse(Bash), PostToolUse(Edit, Write), Stop</td><td>Tested end to end. The session start adds about 60 tokens of briefing.</td></tr>
+<tr><td>Codex</td><td><code>.codex/hooks.json</code></td><td>same</td><td>Codex runs project hooks only after you trust them: <code>/hooks</code> in Codex. It cannot ask, so "ask" rules deny and say why.</td></tr>
+<tr><td>Antigravity (<code>agy</code>)</td><td><code>.agents/hooks.json</code></td><td>PreToolUse(run_command), PostToolUse(edits), Stop</td><td>Check they loaded with <code>/hooks</code>. agy cannot answer an edit; the stop gate repeats those findings.</td></tr>
+<tr><td>Cursor CLI</td><td><code>.cursor/hooks.json</code></td><td>beforeShellExecution, afterFileEdit, stop</td><td>Use a 2026 build. User-level hooks have been reported not to load in the CLI; ariki writes project-level ones.</td></tr>
+</tbody></table></div>
+<p>Every adapter fails open on ariki's own errors and never keeps an agent from stopping more than three times in a row.</p>
+
+<h2 id="guard">Guard rules</h2>
+<p>Checked before each shell command an agent runs. Test any command with <code>ariki guard "…"</code>.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Rule</th><th>Decision</th><th>Catches</th></tr></thead>
+<tbody>
+<tr><td>guard.no-verify</td><td>deny</td><td><code>--no-verify</code>, <code>git commit -n</code></td></tr>
+<tr><td>guard.hooks-tamper</td><td>deny</td><td><code>core.hooksPath</code>, <code>HUSKY=0</code>, <code>LEFTHOOK=0</code>, <code>SKIP_HOOKS</code></td></tr>
+<tr><td>guard.force-push</td><td>deny</td><td><code>push --force</code>, <code>-f</code>, <code>+branch</code> without lease</td></tr>
+<tr><td>guard.force-push-protected</td><td>deny</td><td>any force push to <code>protected_branches</code></td></tr>
+<tr><td>guard.pipe-to-shell</td><td>deny</td><td><code>curl … | sh</code> and the like</td></tr>
+<tr><td>guard.rm-root</td><td>deny</td><td>recursive <code>rm</code> of <code>/</code>, <code>~</code>, <code>.</code>, <code>..</code>, <code>.git</code>, <code>*</code></td></tr>
+<tr><td>guard.system</td><td>deny</td><td><code>chmod 777</code>, <code>mkfs</code>, <code>dd of=/dev/…</code></td></tr>
+<tr><td>guard.discard-work</td><td>ask</td><td><code>reset --hard</code>, <code>clean -f</code>, <code>checkout -- .</code>, <code>stash drop</code></td></tr>
+<tr><td>guard.sudo</td><td>ask</td><td><code>sudo</code>, <code>doas</code></td></tr>
+<tr><td>guard.secret-read</td><td>ask</td><td>reading <code>.env</code> (not <code>.env.example</code>), private keys, cloud and registry credentials</td></tr>
+<tr><td>guard.push-protected</td><td>ask</td><td>pushing straight to <code>main</code>, with <code>block_push_to_protected</code></td></tr>
+<tr><td>guard.extra-deny</td><td>deny</td><td>your regexes in <code>extra_deny</code></td></tr>
+</tbody></table></div>
+
+<h2 id="config">Configuration</h2>
+<p><code>.ariki.toml</code> holds only what you change; every key and its default is in the <a href="https://github.com/ariki-tools/ariki/blob/main/templates/ariki.toml">commented defaults</a>. Unknown keys are errors, so a typo never switches a gate off.</p>
+<pre>[gate]
+fail_below = "A-"            # minimum project grade on push
+cognitive_max = 12           # stricter than the default 15
+
+[commit]
+signoff = true               # Developer Certificate of Origin
+
+[checks]
+lint = "cargo clippy --all-targets -- -D warnings"
+test = "cargo test --quiet"
+
+[guard]
+extra_deny = ["terraform\\s+destroy", "kubectl\\s+delete\\s+ns"]
+
+[review]
+agents = ["claude", "codex"]
+models.codex = { deep = "gpt-6" }</pre>
+
+<h2 id="review">Review</h2>
+<p><code>ariki review</code>, and the pre-push hook while <code>review.mode = "auto"</code>, scores the diff from 0 to 100:</p>
+<ul>
+<li>size: one point per 20 changed lines, up to 30; spread: 1.5 per file, up to 15;</li>
+<li>25 when a path is sensitive (auth, crypto, secrets, migrations, infra, CI, payments…);</li>
+<li>3 per caller left without tests (<code>km impact</code>), up to 15; 5 per point of kimün score lost, up to 15.</li>
+</ul>
+<p>Under <code>risk_fast</code> (25) no tokens are spent. Under <code>risk_deep</code> (60) one agent reviews with its fast model. From there every configured agent reviews with its deep model, in parallel, read-only. A finding at <code>block_on</code> (critical) blocks the push; answers stay in <code>.git/ariki/reviews/</code>.</p>
+<pre>ariki review --base origin/main
+ariki review --tier panel --agents claude,codex</pre>
+
+<h2 id="statusline">Status line</h2>
+<pre>ariki statusline --install    # writes the statusLine of ~/.claude/settings.json, with a backup</pre>
+<p>Line one: model and effort, context used, session cost, prompt cache hits, five-hour and seven-day limits. Line two: branch and pending changes, the kimün grade at HEAD (refreshed in the background), and the last result of the change, stage and push gates.</p>
+
+<h2 id="data">Observability</h2>
+<p>Every hook, gate and review is a row in <code>~/.local/share/ariki/ariki.db</code> (SQLite), with its decision, rule and latency; the status line adds what each session costs. Nothing is sent anywhere.</p>
+<pre>ariki stats --days 30
+ariki stats --json | jq '.rules'
+sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group by rule"</pre>
+<p>To send the agents' own telemetry to an OpenTelemetry backend (Langfuse, Grafana, Honeycomb…), <code>ariki otel</code> prints the settings for Claude Code and Codex.</p>
+
+<h2 id="commands">Commands</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Command</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><code>ariki setup [--yes]</code></td><td>Install what ariki needs here</td></tr>
+<tr><td><code>ariki init [--agents …] [--ci]</code></td><td>Wire the repository</td></tr>
+<tr><td><code>ariki doctor</code></td><td>Tools and wiring</td></tr>
+<tr><td><code>ariki check [--stage]</code></td><td>Run the change or stage gate now</td></tr>
+<tr><td><code>ariki push-check [--base REF]</code></td><td>Run the push gate now</td></tr>
+<tr><td><code>ariki review [--base] [--tier] [--agents]</code></td><td>Agentic review by risk</td></tr>
+<tr><td><code>ariki guard "CMD"</code></td><td>Test a command against the rules</td></tr>
+<tr><td><code>ariki statusline [--install]</code></td><td>The Claude Code status line</td></tr>
+<tr><td><code>ariki stats [--days N] [--json]</code></td><td>What hooks and gates did</td></tr>
+<tr><td><code>ariki otel</code></td><td>OpenTelemetry settings for the agents</td></tr>
+<tr><td><code>ariki hook AGENT EVENT</code>, <code>ariki git EVENT</code></td><td>Entry points the hooks call</td></tr>
+</tbody></table></div>
+
+<h2 id="faq">Troubleshooting</h2>
+<h3>The hooks do not run</h3>
+<p><code>ariki doctor</code> shows what is wired and <code>git hook list pre-commit</code> what git will run. Named hooks need git 2.54; on older git ariki writes classic hook files and never overwrites someone else's. In Codex, trust the hooks with <code>/hooks</code>.</p>
+<h3>I really need to commit something that fails</h3>
+<p>You, not the agent, can run <code>git commit --no-verify</code>; agents are refused it on purpose. Better: raise the threshold in <code>.ariki.toml</code> in its own commit, so the decision is visible.</p>
+<h3>Only part of a file is staged</h3>
+<p>kimün measures exactly the staged content; linters read the working copy, and ariki says so.</p>
+<h3>A monorepo with many languages</h3>
+<p>Every tier only reads what the change touches. <code>km impact --since-ref origin/main --affected</code> lists the projects a diff reaches, to filter your own test commands.</p>
+<h3>kimün does not analyze one of my languages</h3>
+<p><code>km loc</code> shows what it reads. Files it does not read cannot fail its gates; the linters for them still run.</p>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>MIT · <a href="https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md">Contributing</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/GOVERNANCE.md">Governance</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/SECURITY.md">Security</a></span>
+    <span><a href="../index.html">ariki.tools</a> · <a href="../es/docs/index.html">Español</a></span>
+  </div>
+</footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>
