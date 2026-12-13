@@ -21,7 +21,7 @@ jobs:
           gh release download --repo lnds/kimun --pattern 'km-x86_64-unknown-linux-gnu.tar.gz' -O km.tgz
           tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
       - name: Score must not drop, nor fall below the floor
-        run: km score --trend "origin/${{ github.base_ref }}" --fail-if-worse --fail-below A- --format github
+        run: km score --trend "origin/${{ github.base_ref }}" --fail-if-worse --fail-below A++ --format github
       - name: Duplication
         run: km dups --max-dup-ratio 5.0 --format short
       - name: Infrastructure security smells

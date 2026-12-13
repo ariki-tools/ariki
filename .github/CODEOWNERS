@@ -1,0 +1,5 @@
+# Every change is reviewed by a maintainer.
+*                 @ariki-tools/maintainers
+# Rules every user depends on get a second look.
+/src/guard/       @ariki-tools/maintainers
+/templates/       @ariki-tools/maintainers

@@ -1,38 +1,38 @@
 {
-  "ariki-guard": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "ariki hook agy pre-tool",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
   "ariki-edit": {
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file|write_to_file|replace_file_content",
         "hooks": [
           {
-            "type": "command",
             "command": "ariki hook agy post-edit",
-            "timeout": 60
+            "timeout": 60,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content"
+      }
+    ]
+  },
+  "ariki-guard": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "ariki hook agy pre-tool",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "run_command"
       }
     ]
   },
   "ariki-stop": {
     "Stop": [
       {
-        "type": "command",
         "command": "ariki hook agy stop",
-        "timeout": 180
+        "timeout": 180,
+        "type": "command"
       }
     ]
   }

@@ -7,7 +7,7 @@ checked as early and as cheaply as possible, and nothing below your bar gets pus
 *Ariki* is Rapa Nui for *chief*: the one who keeps the whole crew working well. It is built on
 [kimün](https://kimun.tools) (`km`), the fast code-health analyzer, and fits next to
 [lonko](https://github.com/lnds/lonko), the TUI that watches Claude Code sessions.
-[Leer en español](LEEME.md).
+Website: [ariki.tools](https://ariki.tools) · [Leer en español](LEEME.md).
 
 ```
 Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
@@ -21,7 +21,7 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 | 0 · edit | the agent writes a file | linters for that file · functions above cognitive complexity 15 (`km cogcom`) | ~25 ms + linter |
 | 1 · change | the agent says it is done (Stop hook) | the uncommitted changes vs HEAD: linters, secrets, kimün per file and per function | < 1 s |
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
-| 2 · push | `git push` | full kimün vs the base of the push: score trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your tests | seconds |
+| 2 · push | `git push` | full kimün vs the base of the push: score trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
 | 4 · CI | pull request | tier 2 again, as the source of truth | — |
 
@@ -32,11 +32,11 @@ grows while above it. Untouched code, deletions and unstaged work can never fail
 
 When a gate fails inside an agent, the findings go back to the model (capped, to save tokens) and
 it keeps working until they are fixed. It is never trapped: after three blocked stops in a row it is
-let go.
+let go. A hook that fails for ariki's own reasons lets the agent through and says so.
 
 ## Guardrails
 
-Before any shell command the agent runs, ariki checks it:
+Before any shell command the agent runs (about 15 ms), ariki checks it:
 
 - **denied**: `--no-verify`, `git commit -n`, redirecting or disabling hooks (`core.hooksPath`,
   `HUSKY=0`), force push without lease, rewriting `main`, `curl … | sh`, `rm -rf` of `/`, `~`, `.`,
@@ -73,7 +73,7 @@ Example output (illustrative numbers):
 $ ariki stats --days 7
 Hooks and gates
   agent:event                        runs  blocked  p50 ms  p95 ms
-  claude:pre-tool                     812       14      12      19
+  claude:pre-tool                     812       14      15      22
   claude:stop                          96       21     240    1900
   git:pre-commit                       64        5     310     890
 What fired most (rule → times)
@@ -89,11 +89,11 @@ prints the settings to send Claude Code's and Codex's own OpenTelemetry to any O
 
 ## Install
 
-Requirements: Python 3.11+ (standard library only), git (2.54+ for named hooks), and kimün.
+Requirements: git (2.54+ for named hooks) and kimün. ariki is a single binary.
 
 ```bash
-brew install lnds/kimun/kimun          # or: cargo install kimun
-git clone <this repository> && ./ariki/install.sh   # PyPI package: soon
+brew install lnds/kimun/kimun                         # or: cargo install kimun
+cargo install --git https://github.com/ariki-tools/ariki   # Homebrew tap and release binaries: soon
 cd your-repo
 ariki init                             # wires git and every agent CLI it finds
 ariki doctor                           # what is installed, what is wired
@@ -105,7 +105,7 @@ ariki statusline --install             # optional: the status line in ~/.claude/
 
 | File | Commit it? | What |
 |---|---|---|
-| `.ariki.toml` | yes | thresholds and switches, all optional ([template](ariki/templates/ariki.toml)) |
+| `.ariki.toml` | yes | thresholds and switches, all optional ([defaults](templates/ariki.toml)) |
 | `.ariki/hooks.gitconfig`, `.ariki/git-hook` | yes | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push` |
 | `.kimun.toml` | yes | kimün calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
@@ -120,52 +120,56 @@ Without ariki installed, the hooks print a note and let the commit through; CI s
 
 ## Configuration
 
-Everything has a default; see the commented [template](ariki/templates/ariki.toml). The ones you
-will touch first:
+`.ariki.toml` holds only what you change; everything else comes from the commented
+[defaults](templates/ariki.toml). Unknown keys are errors, so a typo never turns a gate off.
 
 ```toml
 [gate]
 fail_below = "B"        # minimum project grade on push
 cognitive_max = 15      # per function, on every edit and in the stage
 
+[commit]
+signoff = true          # require the Developer Certificate of Origin
+
 [checks]
 test = "cargo test --quiet"   # detected by `ariki init`; runs before push
 
 [review]
-mode = "auto"
 agents = ["claude", "codex"]
-models.claude = { fast = "haiku", deep = "opus" }
+models.codex = { deep = "gpt-6" }
 ```
 
 ## How it works
 
 ```
-agent CLI ──stdin JSON──▶ ariki hook <agent> <event> ──▶ adapter → Event
-                                                        policy (guard · checks · gates)
-                         ◀──the CLI's own answer JSON── adapter ← decision
+agent CLI ──stdin JSON──▶ ariki hook <agent> <event> ──▶ adapters: Event
+                                                        policy: guard · checks · gates
+                         ◀──the CLI's own answer JSON── adapters: answer
                                                         └─▶ SQLite (decision, rule, latency)
 git ──named hook──▶ .ariki/git-hook ──▶ ariki git <event> ──▶ gates ──▶ review (by risk)
 ```
 
 | Module | Role |
 |---|---|
-| `hooks.py` | adapters for Claude Code, Codex, agy and Cursor; the policy per event |
-| `guard.py` | rules for shell commands |
-| `checks.py` | linters by language; kimün per file and on snapshots (stage, working tree) |
-| `gates.py` | tiers 1 and 2; Conventional Commits |
-| `review.py` | risk score, routing, headless multi-agent review |
-| `statusline.py` | Claude Code status line from cached data |
-| `telemetry.py` | local SQLite events and `ariki stats` |
-| `install.py` | `init`, `doctor`, status line |
+| `adapters` | what each CLI sends and expects (Claude Code, Codex, agy, Cursor) |
+| `hooks` | the policy per event; never knows a CLI's dialect |
+| `guard/` | rules for shell commands: `git` (hooks, history) and `shell` (catastrophes, secrets) |
+| `checks/` | `lint` by language, `kimun` facts, `snapshot` gate on the stage or working tree |
+| `gates/` | tier 1 (change, stage), `commit` messages, `push` (tier 2) |
+| `review/` | `risk` score and routing, the `panel` of headless agents |
+| `statusline/`, `telemetry/` | the status line; local SQLite events and `ariki stats` |
+| `install/`, `wiring` | `init`, named git hooks, scaffolding, `doctor`; agent hook files |
 
-Adding a CLI means one parser and one answer function in `hooks.py` plus an installer in
-`install.py`. Adding a language means one line in `checks.LINTERS`.
+Adding a CLI means a parser and its answers in `adapters.rs` plus an installer in `wiring.rs`.
+Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.1, early. Tested end to end with Claude Code 2.1, git 2.56 and kimün
-0.53; the Codex, Antigravity and Cursor adapters follow their published hook schemas and need
-reports from daily use: see [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
+Version 0.2, early. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
+Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
+use. ariki holds itself to its own gates: kimün grade **A++** (97.3), 47 tests, clippy with
+warnings as errors. See [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
 behind each decision and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
-Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md). License: MIT.
+Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). License: MIT.

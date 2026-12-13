@@ -1,0 +1,151 @@
+//! Configuration. The defaults are the template `templates/ariki.toml` itself; a
+//! repository's `.ariki.toml` is merged over them, key by key. Unknown keys are errors,
+//! so a typo never silently turns a gate off.
+
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::path::Path;
+use toml::Table;
+
+const DEFAULTS: &str = include_str!("../templates/ariki.toml");
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Config {
+    pub gate: Gate,
+    pub hooks: Hooks,
+    pub guard: Guard,
+    pub commit: Commit,
+    pub checks: Checks,
+    pub review: Review,
+    pub telemetry: Telemetry,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Gate {
+    pub commit_tolerance: f64,
+    pub push_tolerance: f64,
+    pub fail_below: String,
+    pub max_dup_ratio: f64,
+    pub infra_fail_on: Vec<String>,
+    pub context_max_tokens: u32,
+    pub cognitive_max: u32,
+    pub dead_doc_refs: bool,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Hooks {
+    pub post_edit: bool,
+    pub stop_gate: bool,
+    pub session_context: bool,
+    pub max_feedback_lines: usize,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Guard {
+    pub block_no_verify: bool,
+    pub block_force_push: bool,
+    pub protected_branches: Vec<String>,
+    pub block_push_to_protected: bool,
+    pub ask_destructive: bool,
+    pub ask_secrets: bool,
+    pub extra_deny: Vec<String>,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Commit {
+    pub conventional: bool,
+    pub signoff: bool,
+    pub types: Vec<String>,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Checks {
+    pub linters: bool,
+    pub secrets: bool,
+    pub lint: String,
+    pub test: String,
+}
+
+#[derive(Deserialize, Clone, Default)]
+#[serde(deny_unknown_fields, default)]
+pub struct Models {
+    pub fast: String,
+    pub deep: String,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Review {
+    pub mode: String,
+    pub agents: Vec<String>,
+    pub risk_fast: u32,
+    pub risk_deep: u32,
+    pub block_on: String,
+    pub timeout: u64,
+    pub max_diff_chars: usize,
+    pub sensitive_paths: Vec<String>,
+    pub models: HashMap<String, Models>,
+}
+
+impl Review {
+    /// The model an agent uses for a fast or a deep review ("" lets the CLI choose).
+    pub fn model(&self, agent: &str, deep: bool) -> String {
+        let models = self.models.get(agent).cloned().unwrap_or_default();
+        if deep { models.deep } else { models.fast }
+    }
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Telemetry {
+    pub enabled: bool,
+}
+
+/// Merge `over` into `base`, descending into tables so partial sections keep the rest.
+fn merge(base: &mut Table, over: Table) {
+    for (key, value) in over {
+        match (base.get_mut(&key), value) {
+            (Some(toml::Value::Table(inner)), toml::Value::Table(value)) => merge(inner, value),
+            (_, value) => {
+                base.insert(key, value);
+            }
+        }
+    }
+}
+
+fn parse(user: &str) -> Result<Config, String> {
+    let mut table: Table = DEFAULTS
+        .parse()
+        .map_err(|e| format!("built-in defaults: {e}"))?;
+    merge(
+        &mut table,
+        user.parse().map_err(|e| format!(".ariki.toml: {e}"))?,
+    );
+    Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        parse("").expect("the built-in template is a valid configuration")
+    }
+}
+
+/// Defaults, overridden by `<root>/.ariki.toml` when present.
+pub fn load(root: Option<&Path>) -> Result<Config, String> {
+    let file = root.map(|r| r.join(".ariki.toml")).filter(|p| p.is_file());
+    let user = file
+        .map(std::fs::read_to_string)
+        .transpose()
+        .map_err(|e| format!(".ariki.toml: {e}"))?;
+    parse(&user.unwrap_or_default())
+}
+
+#[cfg(test)]
+#[path = "config_test.rs"]
+mod tests;

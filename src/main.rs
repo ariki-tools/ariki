@@ -1,0 +1,127 @@
+//! The `ariki` command line.
+
+mod commands;
+
+use ariki::adapters::{Agent, Kind};
+use ariki::review::Tier;
+use ariki::util::{home, repo_root};
+use ariki::{hooks, install, statusline};
+use clap::{Parser, Subcommand};
+use commands::*;
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+/// Quality gates, guardrails and observability for coding agents, on top of kimün.
+#[derive(Parser)]
+#[command(name = "ariki", version, about)]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum Cmd {
+    /// Wire this repository: git hooks, agent hooks, AGENTS.md, config
+    Init {
+        /// Comma-separated agents (default: the installed ones)
+        #[arg(long, value_delimiter = ',')]
+        agents: Vec<Agent>,
+        /// Also write .github/workflows/ariki.yml
+        #[arg(long)]
+        ci: bool,
+    },
+    /// Entry point for agent CLI hooks (reads the CLI's JSON on stdin)
+    Hook { agent: Agent, event: Kind },
+    /// Entry point for git hooks
+    Git { event: String, rest: Vec<String> },
+    /// Gate the uncommitted changes now (what the agent stop hook runs)
+    Check {
+        /// Only the stage, as pre-commit does
+        #[arg(long)]
+        stage: bool,
+    },
+    /// Run the full pre-push gate now
+    PushCheck {
+        /// Git ref to compare against (default: the upstream merge base)
+        #[arg(long)]
+        base: Option<String>,
+    },
+    /// Agentic review of the branch, routed by risk
+    Review {
+        #[arg(long)]
+        base: Option<String>,
+        /// Override the risk routing
+        #[arg(long)]
+        tier: Option<Tier>,
+        #[arg(long, value_delimiter = ',')]
+        agents: Vec<Agent>,
+    },
+    /// Test a shell command against the guard rules
+    Guard { command: String },
+    /// Claude Code status line (reads JSON on stdin)
+    Statusline {
+        /// Set it in your Claude Code settings
+        #[arg(long)]
+        install: bool,
+        #[arg(long)]
+        settings: Option<PathBuf>,
+    },
+    /// What the hooks and gates did, and what sessions cost
+    Stats {
+        #[arg(long, default_value_t = 7)]
+        days: u32,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Which tools are installed and what this repository has wired
+    Doctor,
+    /// Print OpenTelemetry settings for Claude Code and Codex
+    Otel,
+    /// Recompute the cached kimün score (used by the status line)
+    #[command(hide = true)]
+    Refresh { path: Option<PathBuf> },
+}
+
+fn dispatch(cmd: Cmd) -> Result<u8, String> {
+    match cmd {
+        Cmd::Init { agents, ci } => cmd_init(agents, ci),
+        Cmd::Hook { agent, event } => Ok(hooks::main(agent, event, &stdin_text()) as u8),
+        Cmd::Git { event, rest } => cmd_git(&event, &rest),
+        Cmd::Check { stage } => cmd_check(stage),
+        Cmd::PushCheck { base } => cmd_push_check(base),
+        Cmd::Review { base, tier, agents } => cmd_review(base, tier, agents),
+        Cmd::Guard { command } => cmd_guard(&command),
+        Cmd::Statusline {
+            install: true,
+            settings,
+        } => {
+            let path = settings.unwrap_or_else(|| home().join(".claude/settings.json"));
+            println!(
+                "{}",
+                install::install_statusline(&path).map_err(|e| e.to_string())?
+            );
+            Ok(0)
+        }
+        Cmd::Statusline { .. } => Ok(statusline::main(&stdin_text()) as u8),
+        Cmd::Stats { days, json } => cmd_stats(days, json),
+        Cmd::Doctor => {
+            println!("{}", install::doctor(repo_root(&cwd()).as_deref()));
+            Ok(0)
+        }
+        Cmd::Otel => {
+            print!("{OTEL}");
+            Ok(0)
+        }
+        Cmd::Refresh { path } => cmd_refresh(path),
+    }
+}
+
+fn main() -> ExitCode {
+    match dispatch(Cli::parse().cmd) {
+        Ok(code) => ExitCode::from(code),
+        Err(err) => {
+            eprintln!("ariki: {err}");
+            ExitCode::from(1)
+        }
+    }
+}

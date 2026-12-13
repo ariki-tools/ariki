@@ -1,0 +1,41 @@
+# Governance
+
+ariki is a community project. This document says who decides what, and how to become one
+of them. It is short on purpose, and it changes through the same process it describes.
+
+## Roles
+
+- **Contributors**: anyone who opens an issue, a pull request, a review or a field report.
+- **Maintainers** (`@ariki-tools/maintainers`, listed in [MAINTAINERS.md](MAINTAINERS.md)):
+  review and merge pull requests, cut releases, triage issues and keep the gates green.
+- **Lead maintainer**: breaks ties while the project has fewer than three maintainers.
+
+A contributor becomes a maintainer after sustained, quality contributions (as a guide: ten
+merged pull requests or equivalent reviews over at least three months), nominated by a
+maintainer and accepted without objection by the others within a week. Maintainers who are
+inactive for six months move to emeritus and can return by asking.
+
+## Decisions
+
+- **Lazy consensus.** Most changes are decided in the pull request: a maintainer's approval and
+  no unresolved objection for 48 hours (72 for anything that changes a default gate or a rule).
+- **RFCs for what affects every user**: a new default gate or guard rule, a change to the hook
+  protocol, the configuration format or the data ariki records. Open a pull request adding
+  `docs/rfcs/NNNN-title.md` (motivation, design, alternatives, how we will measure it). It is
+  accepted by lazy consensus of the maintainers after at least seven days of discussion.
+- **Evidence over opinion.** Proposals to change thresholds or rules should bring data:
+  `ariki stats --json` from real use, before and after.
+- **Voting** only when consensus fails: simple majority of maintainers; the lead maintainer
+  breaks ties.
+
+## Growing up
+
+When there are at least three active maintainers from at least two organizations, they form a
+steering group that replaces the lead maintainer's tie-break. If the project grows beyond what
+volunteers can steward, the maintainers may propose moving it to a neutral foundation by RFC.
+
+## Contributions and licensing
+
+Code is MIT-licensed. There is no CLA: every commit carries a `Signed-off-by:` line under the
+[Developer Certificate of Origin](https://developercertificate.org/) (`git commit -s`), checked in
+CI. Copyright stays with each contributor.

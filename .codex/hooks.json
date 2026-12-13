@@ -1,49 +1,49 @@
 {
   "hooks": {
-    "SessionStart": [
+    "PostToolUse": [
       {
-        "matcher": "startup|resume",
         "hooks": [
           {
-            "type": "command",
-            "command": "ariki hook codex session-start",
-            "timeout": 10
+            "command": "ariki hook codex post-edit",
+            "timeout": 60,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^(apply_patch|Edit|Write)$"
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "^(Bash|exec_command|shell)$",
         "hooks": [
           {
-            "type": "command",
             "command": "ariki hook codex pre-tool",
-            "timeout": 10
+            "timeout": 10,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^(Bash|exec_command|shell)$"
       }
     ],
-    "PostToolUse": [
+    "SessionStart": [
       {
-        "matcher": "^(apply_patch|Edit|Write)$",
         "hooks": [
           {
-            "type": "command",
-            "command": "ariki hook codex post-edit",
-            "timeout": 60
+            "command": "ariki hook codex session-start",
+            "timeout": 10,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "startup|resume"
       }
     ],
     "Stop": [
       {
         "hooks": [
           {
-            "type": "command",
             "command": "ariki hook codex stop",
+            "statusMessage": "ariki: gating your changes",
             "timeout": 180,
-            "statusMessage": "ariki: gating your changes"
+            "type": "command"
           }
         ]
       }

@@ -1,0 +1,278 @@
+//! End to end, in a throwaway repository: init, named git hooks, the stage gate, agent hooks.
+
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+const SIMPLE: &str = "def total(items):\n    return sum(item.price for item in items)\n";
+
+/// Deep nesting: cognitive complexity far above 15.
+const TANGLED: &str = r#"def total(items, mode, flag, other):
+    result = 0
+    for item in items:
+        if item.price > 0:
+            if mode == "a":
+                for sub in item.parts:
+                    if sub and flag:
+                        while sub.next:
+                            if other or sub.x:
+                                if sub.y and not sub.z:
+                                    result += 1
+                                elif sub.w:
+                                    result -= 1
+                                else:
+                                    result *= 2
+                            sub = sub.next
+            elif mode == "b" and flag or other:
+                try:
+                    result += item.price
+                except ValueError:
+                    if flag:
+                        result = 0
+    return result
+"#;
+
+struct Repo {
+    dir: tempfile::TempDir,
+    data: tempfile::TempDir,
+}
+
+fn has_km() -> bool {
+    Command::new("km")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
+impl Repo {
+    fn new() -> Repo {
+        let repo = Repo {
+            dir: tempfile::tempdir().unwrap(),
+            data: tempfile::tempdir().unwrap(),
+        };
+        repo.git(&["init", "-q", "-b", "main"]);
+        repo.write("app.py", SIMPLE);
+        repo.git(&["add", "."]);
+        repo.git(&["commit", "-qm", "feat: start"]);
+        let init = repo.run(
+            &["ariki", "init", "--agents", "claude,codex,agy,cursor"],
+            None,
+        );
+        assert!(
+            init.status.success(),
+            "{}",
+            String::from_utf8_lossy(&init.stderr)
+        );
+        repo.git(&["add", "."]);
+        assert!(
+            repo.git(&["commit", "-qm", "chore: wire ariki"])
+                .status
+                .success()
+        );
+        repo
+    }
+
+    fn path(&self, rel: &str) -> PathBuf {
+        self.dir.path().join(rel)
+    }
+
+    fn write(&self, rel: &str, text: &str) {
+        std::fs::write(self.path(rel), text).unwrap();
+    }
+
+    fn run(&self, cmd: &[&str], stdin: Option<&str>) -> Output {
+        let bin_dir = Path::new(env!("CARGO_BIN_EXE_ariki"))
+            .parent()
+            .unwrap()
+            .to_path_buf();
+        let path = format!(
+            "{}:{}",
+            bin_dir.display(),
+            std::env::var("PATH").unwrap_or_default()
+        );
+        let mut child = Command::new(cmd[0])
+            .args(&cmd[1..])
+            .current_dir(self.dir.path())
+            .env("PATH", path)
+            .env("ARIKI_DATA_DIR", self.data.path())
+            .envs([
+                ("GIT_AUTHOR_NAME", "t"),
+                ("GIT_AUTHOR_EMAIL", "t@example.com"),
+            ])
+            .envs([
+                ("GIT_COMMITTER_NAME", "t"),
+                ("GIT_COMMITTER_EMAIL", "t@example.com"),
+            ])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let input = stdin.unwrap_or("").to_string();
+        let mut pipe = child.stdin.take().unwrap();
+        std::thread::spawn(move || std::io::Write::write_all(&mut pipe, input.as_bytes()));
+        child.wait_with_output().unwrap()
+    }
+
+    fn git(&self, args: &[&str]) -> Output {
+        let mut cmd = vec!["git"];
+        cmd.extend_from_slice(args);
+        self.run(&cmd, None)
+    }
+
+    fn hook(&self, agent: &str, event: &str, payload: Value) -> String {
+        let out = self.run(&["ariki", "hook", agent, event], Some(&payload.to_string()));
+        String::from_utf8_lossy(&out.stdout).trim().to_string()
+    }
+
+    fn json(&self, rel: &str) -> Value {
+        serde_json::from_str(&std::fs::read_to_string(self.path(rel)).unwrap()).unwrap()
+    }
+}
+
+fn stderr(out: &Output) -> String {
+    String::from_utf8_lossy(&out.stderr).into_owned()
+}
+
+#[test]
+fn init_wires_every_agent_and_is_idempotent() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    assert!(repo.json(".claude/settings.json")["hooks"]["Stop"].is_array());
+    assert!(repo.path(".codex/hooks.json").is_file());
+    assert!(repo.json(".agents/hooks.json")["ariki-stop"].is_object());
+    assert_eq!(repo.json(".cursor/hooks.json")["version"], 1);
+    assert_eq!(
+        std::fs::read_to_string(repo.path("CLAUDE.md"))
+            .unwrap()
+            .trim(),
+        "@AGENTS.md"
+    );
+    assert!(
+        repo.run(&["ariki", "init", "--agents", "claude"], None)
+            .status
+            .success()
+    );
+    assert_eq!(
+        repo.json(".claude/settings.json")["hooks"]["Stop"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let listed = repo.git(&["hook", "list", "pre-commit"]);
+    assert!(String::from_utf8_lossy(&listed.stdout).contains("ariki-stage"));
+}
+
+#[test]
+fn commit_message_gate() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write("notes.md", "# notes\n");
+    repo.git(&["add", "notes.md"]);
+    let bad = repo.git(&["commit", "-qm", "changed stuff"]);
+    assert!(!bad.status.success());
+    assert!(stderr(&bad).contains("Conventional Commits"));
+    assert!(
+        repo.git(&["commit", "-qm", "docs: add notes"])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn stage_gate_only_sees_the_stage() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write("app.py", TANGLED);
+    repo.write("README.md", "# app\n");
+    repo.git(&["add", "README.md"]);
+    let unrelated = repo.git(&["commit", "-qm", "docs: readme"]);
+    assert!(
+        unrelated.status.success(),
+        "unstaged tangled code must not fail: {}",
+        stderr(&unrelated)
+    );
+    repo.git(&["add", "app.py"]);
+    let res = repo.git(&["commit", "-qm", "feat: tangled"]);
+    assert!(!res.status.success());
+    assert!(stderr(&res).contains("cognitive complexity"));
+    assert!(stderr(&res).contains("total"));
+}
+
+#[test]
+fn stop_hook_hands_problems_back_until_fixed() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    let payload = json!({"session_id": "s1", "cwd": repo.dir.path(), "stop_hook_active": false});
+    repo.write("app.py", TANGLED);
+    let out: Value = serde_json::from_str(&repo.hook("claude", "stop", payload.clone())).unwrap();
+    assert_eq!(out["decision"], "block");
+    assert!(
+        out["reason"]
+            .as_str()
+            .unwrap()
+            .contains("cognitive complexity")
+    );
+    repo.write("app.py", SIMPLE);
+    assert_eq!(repo.hook("claude", "stop", payload), "");
+}
+
+#[test]
+fn stop_hook_never_traps_the_agent() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write("app.py", TANGLED);
+    let payload = json!({"session_id": "s2", "cwd": repo.dir.path(), "stop_hook_active": true});
+    let answers: Vec<String> = (0..4)
+        .map(|_| repo.hook("claude", "stop", payload.clone()))
+        .collect();
+    assert!(answers[..3].iter().all(|a| a.contains("block")));
+    assert_eq!(answers[3], "", "after the budget the agent is let go");
+}
+
+#[test]
+fn post_edit_and_pre_tool() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write("app.py", TANGLED);
+    let edit = json!({"cwd": repo.dir.path(), "tool_name": "Write", "tool_input": {"file_path": repo.path("app.py")}});
+    let out: Value = serde_json::from_str(&repo.hook("claude", "post-edit", edit)).unwrap();
+    assert_eq!(out["decision"], "block");
+    let bash = json!({"cwd": repo.dir.path(), "tool_name": "Bash", "tool_input": {"command": "git commit --no-verify -m x"}});
+    let out: Value = serde_json::from_str(&repo.hook("claude", "pre-tool", bash)).unwrap();
+    assert_eq!(out["hookSpecificOutput"]["permissionDecision"], "deny");
+}
+
+#[test]
+fn statusline_and_stats() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    let payload = json!({"session_id": "s", "model": {"display_name": "Opus"},
+        "workspace": {"current_dir": repo.dir.path()}, "context_window": {"used_percentage": 42},
+        "cost": {"total_cost_usd": 1.5, "total_lines_added": 30}});
+    let out = repo.run(&["ariki", "statusline"], Some(&payload.to_string()));
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("ctx 42%") && text.contains("⎇ main"),
+        "{text}"
+    );
+    let stats = repo.run(&["ariki", "stats", "--json"], None);
+    let stats: Value = serde_json::from_slice(&stats.stdout).unwrap();
+    assert!(stats["events"]["git:pre-commit"]["count"].as_u64() >= Some(1));
+    assert_eq!(stats["sessions"][0]["cost_usd"], 1.5);
+}

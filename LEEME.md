@@ -8,7 +8,7 @@ estándar llegue a un push.
 *Ariki* significa *jefe* en rapa nui: el que mantiene a todo el equipo trabajando bien. Está
 construido sobre [kimün](https://kimun.tools) (`km`) y se complementa con
 [lonko](https://github.com/lnds/lonko), la TUI para vigilar sesiones de Claude Code.
-[English](README.md).
+Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 
 ## Feedback escalonado: primero lo más acotado y rápido
 
@@ -32,7 +32,7 @@ seguidas, se le deja terminar.
 
 ## Barandas
 
-Antes de cada comando de shell del agente:
+Antes de cada comando de shell del agente (unos 15 ms):
 
 - **se niega**: `--no-verify`, `git commit -n`, desactivar o redirigir hooks, force push sin lease,
   reescribir `main`, `curl … | sh`, `rm -rf` de `/`, `~`, `.`, `.git`, `*`;
@@ -62,11 +62,11 @@ Claude Code y Codex a cualquier backend OTLP.
 
 ## Instalación
 
-Requisitos: Python 3.11+ (solo biblioteca estándar), git (2.54+ para hooks con nombre) y kimün.
+Requisitos: git (2.54+ para hooks con nombre) y kimün. ariki es un solo binario.
 
 ```bash
 brew install lnds/kimun/kimun          # o: cargo install kimun
-git clone <este repositorio> && ./ariki/install.sh
+cargo install --git https://github.com/ariki-tools/ariki   # tap de Homebrew y binarios: pronto
 cd tu-repo
 ariki init                             # configura git y cada CLI de agente que encuentre
 ariki doctor                           # qué está instalado y qué está configurado
@@ -76,6 +76,16 @@ ariki statusline --install             # opcional: la statusline en ~/.claude/se
 `ariki init` es idempotente y no pisa nada: solo reemplaza entradas que ya llaman a `ariki hook`.
 Los hooks de git son hooks con nombre (`ariki-stage`, `ariki-commit-msg`, `ariki-push`) en
 `.ariki/hooks.gitconfig`, así que conviven con lefthook, husky, just o lo que uses.
+
+## Comunidad
+
+Licencia MIT. Los aportes se firman con DCO (`git commit -s`), sin CLA; las decisiones se
+toman por consenso perezoso entre mantenedores y los cambios grandes pasan por un RFC:
+[GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
+
+ariki se exige a sí mismo sus gates: nota **A++** en kimün (97,3), 47 tests y clippy sin
+advertencias.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). La
 investigación detrás de cada decisión: [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md).
