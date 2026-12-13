@@ -1,3 +1,5 @@
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="logo de ariki: un moai con su pukao rojo"></p>
+
 # ariki
 
 **Mantén la calidad del código en su mejor nivel mientras la escriben agentes.** Una sola
