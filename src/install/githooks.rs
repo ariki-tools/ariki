@@ -1,7 +1,12 @@
-//! Named git hooks (git ≥ 2.54) in a versioned `.ariki/hooks.gitconfig`, included from
-//! `.git/config`, so they run next to lefthook, husky, just or anything else.
+//! Named git hooks (git ≥ 2.54) written straight into the repository's own `.git/config`.
+//!
+//! Never through a versioned file: a config `include.path` applies whatever the file says,
+//! so any branch could set `core.fsmonitor`, `core.sshCommand` or a new hook and run code on
+//! the next `git status`. The hook command is an inline one-liner for the same reason: no
+//! script from the working tree runs. Earlier installs (`.ariki/hooks.gitconfig` and its
+//! include) are migrated away.
 
-use crate::util::git;
+use crate::util::{git, run};
 use std::io;
 use std::path::Path;
 
@@ -10,17 +15,19 @@ pub(super) const HOOKS: [(&str, &str); 3] = [
     ("commit-msg", "ariki-commit-msg"),
     ("pre-push", "ariki-push"),
 ];
-pub(super) const INCLUDE: &str = "../.ariki/hooks.gitconfig";
 
-const GIT_HOOK_SCRIPT: &str = r#"#!/bin/sh
-# Managed by `ariki init`. Called by the named git hooks in .ariki/hooks.gitconfig.
-event="$1"; shift
-if ! command -v ariki >/dev/null 2>&1; then
-  echo "ariki not installed: skipping $event (CI still checks). https://ariki.tools" >&2
-  exit 0
-fi
-exec ariki git "$event" "$@"
-"#;
+/// What versions before 0.3 installed: a versioned config, included from `.git/config`.
+const LEGACY_INCLUDE: &str = "../.ariki/hooks.gitconfig";
+const LEGACY_FILES: [&str; 2] = [".ariki/hooks.gitconfig", ".ariki/git-hook"];
+const LEGACY_MARK: &str = "Managed by `ariki init`";
+
+/// The hook: ariki when installed, a note otherwise (CI still checks). Git appends the hook's
+/// arguments, which the function passes on.
+pub(super) fn command(event: &str) -> String {
+    format!(
+        "ariki_hook() {{ command -v ariki >/dev/null 2>&1 || {{ echo 'ariki not installed: {event} skipped (CI still checks). https://ariki.tools' >&2; exit 0; }}; exec ariki git {event} \"$@\"; }}; ariki_hook"
+    )
+}
 
 fn git_version() -> (u32, u32) {
     let out = git(&["--version"], Path::new("."));
@@ -30,25 +37,42 @@ fn git_version() -> (u32, u32) {
     (nums.next().unwrap_or(0), nums.next().unwrap_or(0))
 }
 
-fn write_exec(path: &Path, text: &str) -> io::Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::write(path, text)?;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
+fn set_local(root: &Path, key: &str, value: &str) {
+    git(&["config", "--local", "--replace-all", key, value], root);
 }
 
-pub(super) fn gitconfig() -> String {
-    let header = "# Managed by `ariki init`. Named git hooks (git >= 2.54): they run alongside any\n\
-                  # other hook manager. Enable with: git config include.path ../.ariki/hooks.gitconfig\n";
-    let hooks = HOOKS.iter().map(|(event, name)| {
-        format!("[hook \"{name}\"]\n\tevent = {event}\n\tcommand = sh .ariki/git-hook {event}\n")
-    });
-    std::iter::once(header.to_string()).chain(hooks).collect()
+fn write_hooks(root: &Path) {
+    for (event, name) in HOOKS {
+        set_local(root, &format!("hook.{name}.event"), event);
+        set_local(root, &format!("hook.{name}.command"), &command(event));
+    }
 }
 
-fn legacy_script(event: &str) -> String {
-    format!(
-        "#!/bin/sh\n# managed by ariki\ncommand -v ariki >/dev/null 2>&1 || exit 0\nexec ariki git {event} \"$@\"\n"
-    )
+/// Drop the include of the versioned config and the files ariki itself wrote there.
+fn migrate(root: &Path, log: &mut Vec<String>) {
+    let included = git(&["config", "--local", "--get-all", "include.path"], root);
+    if included.lines().any(|l| l == LEGACY_INCLUDE) {
+        let argv = [
+            "config",
+            "--local",
+            "--fixed-value",
+            "--unset-all",
+            "include.path",
+            LEGACY_INCLUDE,
+        ];
+        git(&argv, root);
+        log.push("git: removed the include of .ariki/hooks.gitconfig (a versioned config can run code on checkout)".into());
+    }
+    let ours =
+        |f: &str| std::fs::read_to_string(root.join(f)).is_ok_and(|t| t.contains(LEGACY_MARK));
+    let stale: Vec<&str> = LEGACY_FILES.into_iter().filter(|f| ours(f)).collect();
+    for file in &stale {
+        let _ = std::fs::remove_file(root.join(file));
+    }
+    let _ = std::fs::remove_dir(root.join(".ariki"));
+    if !stale.is_empty() {
+        log.push(format!("removed {}: commit the deletion", stale.join(", ")));
+    }
 }
 
 fn hooks_dir(root: &Path) -> std::path::PathBuf {
@@ -61,8 +85,20 @@ fn hooks_dir(root: &Path) -> std::path::PathBuf {
     root.join(rel)
 }
 
+fn write_exec(path: &Path, text: &str) -> io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::write(path, text)?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
+}
+
+fn legacy_script(event: &str) -> String {
+    format!(
+        "#!/bin/sh\n# managed by ariki\ncommand -v ariki >/dev/null 2>&1 || exit 0\nexec ariki git {event} \"$@\"\n"
+    )
+}
+
 /// Older git: classic hook files, only where no other tool lives.
-fn legacy(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
+fn classic(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     let dir = hooks_dir(root);
     std::fs::create_dir_all(&dir)?;
     for (event, _) in HOOKS {
@@ -80,29 +116,30 @@ fn legacy(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     Ok(())
 }
 
-fn include(root: &Path) -> &'static str {
-    let included = git(&["config", "--local", "--get-all", "include.path"], root);
-    if included.lines().any(|l| l == INCLUDE) {
-        return "git: named hooks already included";
+pub(super) fn install(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
+    migrate(root, log);
+    if git_version() < (2, 54) {
+        return classic(root, log);
     }
-    git(
-        &["config", "--local", "--add", "include.path", INCLUDE],
-        root,
-    );
-    "git: included .ariki/hooks.gitconfig (named hooks)"
+    write_hooks(root);
+    log.push("git: named hooks ariki-stage, ariki-commit-msg, ariki-push in .git/config".into());
+    Ok(())
 }
 
-pub(super) fn install(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
-    let dir = root.join(".ariki");
-    std::fs::create_dir_all(&dir)?;
-    std::fs::write(dir.join("hooks.gitconfig"), gitconfig())?;
-    write_exec(&dir.join("git-hook"), GIT_HOOK_SCRIPT)?;
-    log.push("wrote .ariki/hooks.gitconfig and .ariki/git-hook".into());
-    if git_version() < (2, 54) {
-        return legacy(root, log);
-    }
-    log.push(include(root).into());
-    Ok(())
+/// Whether this repository's own config has ariki's hooks.
+pub(super) fn installed(root: &Path) -> bool {
+    run(
+        &[
+            "git",
+            "config",
+            "--local",
+            "--get",
+            "hook.ariki-stage.command",
+        ],
+        root,
+        10,
+    )
+    .ok()
 }
 
 #[cfg(test)]

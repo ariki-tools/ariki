@@ -76,14 +76,14 @@ ariki doctor         # qué está instalado y qué está configurado en este rep
 <pre>cd tu-repo
 ariki init                 # configura git y cada CLI de agente que encuentre
 git switch -c chore/ariki  # nunca en main: los archivos te acompañan
-git add .ariki .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
+git add .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
 git commit -s -m "chore: wire ariki"</pre>
 <p><code>ariki init</code> es idempotente y nunca sobrescribe lo que no es suyo (ver <a href="#existente">Tu configuración existente</a>). Escribe, si no existen:</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Archivo</th><th>Qué es</th></tr></thead>
 <tbody>
 <tr><td><code>.ariki.toml</code></td><td>Tus umbrales e interruptores. Solo lo que cambias; el resto son los valores por defecto.</td></tr>
-<tr><td><code>.ariki/hooks.gitconfig</code>, <code>.ariki/git-hook</code></td><td>Hooks de git con nombre: <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, incluidos desde <code>.git/config</code>. Conviven con lefthook, husky, just o pre-commit.</td></tr>
+<tr><td><code>.git/config</code> (tuyo, no se commitea)</td><td>Hooks de git con nombre: <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, escritos ahí directamente. Conviven con lefthook, husky, just o pre-commit. Nunca a través de un archivo versionado: un <code>include.path</code> hacia un archivo del repositorio permitiría que cualquier rama defina <code>core.fsmonitor</code> o un hook y ejecute código al hacer checkout. <code>ariki doctor</code> avisa de esos includes; <code>ariki init</code> elimina el que usaban las versiones anteriores a 0.3.</td></tr>
 <tr><td><code>justfile</code></td><td>Las tareas del proyecto (<code>just test</code>, <code>just lint</code>, <code>just fmt</code>, <code>just ci</code>…) según su ecosistema. Si ya existe, solo se lee.</td></tr>
 <tr><td><code>.kimun.toml</code></td><td>El analizador de salud del código calibrado para tu código (<code>km init</code>).</td></tr>
 <tr><td><code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.agents/hooks.json</code>, <code>.cursor/hooks.json</code></td><td>Los hooks de los agentes, fusionados con lo que ya había.</td></tr>

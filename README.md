@@ -139,7 +139,7 @@ It writes, when missing:
 | File | Commit it? | What |
 |---|---|---|
 | `.ariki.toml` | yes | thresholds and switches, all optional ([defaults](templates/ariki.toml)) |
-| `.ariki/hooks.gitconfig`, `.ariki/git-hook` | yes | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push` |
+| `.git/config` (local) | no | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push`, written there directly |
 | `justfile` | yes | the project's tasks for its ecosystem (an existing one is only read) |
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
@@ -149,7 +149,10 @@ It writes, when missing:
 | `AGENTS.md`, `CLAUDE.md` | yes | only if missing: one source of truth, `CLAUDE.md` imports it |
 | `.github/workflows/ariki.yml` | yes | with `--ci`: tier 2 on every pull request |
 
-Each contributor runs `ariki init` once (it adds the `include.path` to their local `.git/config`).
+Each contributor runs `ariki init` once: the git hooks live in their own `.git/config`, never in
+a versioned file. A versioned config pulled in with `include.path` would let any branch set
+`core.fsmonitor` or a new hook and run code on the next `git status`; `ariki doctor` warns about
+any such include, and `ariki init` removes the one versions before 0.3 used.
 Without ariki installed, the hooks print a note and let the commit through; CI still checks.
 
 ## Tools
@@ -218,7 +221,7 @@ agent CLI ──stdin JSON──▶ ariki hook <agent> <event> ──▶ adapter
                                                         policy: guard · checks · gates
                          ◀──the CLI's own answer JSON── adapters: answer
                                                         └─▶ SQLite (decision, rule, latency)
-git ──named hook──▶ .ariki/git-hook ──▶ ariki git <event> ──▶ gates ──▶ review (by risk)
+git ──named hook (.git/config)──▶ ariki git <event> ──▶ gates ──▶ review (by risk)
 ```
 
 | Module | Role |

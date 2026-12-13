@@ -84,6 +84,6 @@ pub(crate) fn how_to_commit(root: &Path, cfg: &Config) -> String {
             "you are on {branch}, where commits fail: `git switch -c chore/ariki` (the files come along), then commit"
         )
     } else {
-        "commit .ariki/, .ariki.toml, justfile and the agent hook files".into()
+        "commit .ariki.toml, justfile and the agent hook files".into()
     }
 }

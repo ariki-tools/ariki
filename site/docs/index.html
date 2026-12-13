@@ -76,14 +76,14 @@ ariki doctor         # what is installed, what this repository has wired</pre>
 <pre>cd your-repo
 ariki init                 # wires git and every agent CLI it finds
 git switch -c chore/ariki  # never on main: the files come along
-git add .ariki .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
+git add .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
 git commit -s -m "chore: wire ariki"</pre>
 <p><code>ariki init</code> is idempotent and never overwrites what is not its own (see <a href="#existing">Your existing setup</a>). It writes, when missing:</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>File</th><th>What</th></tr></thead>
 <tbody>
 <tr><td><code>.ariki.toml</code></td><td>Your thresholds and switches. Only what you change; the rest are the defaults.</td></tr>
-<tr><td><code>.ariki/hooks.gitconfig</code>, <code>.ariki/git-hook</code></td><td>Named git hooks <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, included from <code>.git/config</code>. They run next to lefthook, husky, just or pre-commit.</td></tr>
+<tr><td><code>.git/config</code> (yours, not committed)</td><td>Named git hooks <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, written there directly. They run next to lefthook, husky, just or pre-commit. Never through a versioned file: an <code>include.path</code> to a file in the repository would let any branch set <code>core.fsmonitor</code> or a hook and run code on checkout. <code>ariki doctor</code> warns about such includes; <code>ariki init</code> removes the one versions before 0.3 used.</td></tr>
 <tr><td><code>justfile</code></td><td>The project's tasks (<code>just test</code>, <code>just lint</code>, <code>just fmt</code>, <code>just ci</code>…) for its ecosystem. An existing one is only read.</td></tr>
 <tr><td><code>.kimun.toml</code></td><td>The code-health analyzer calibrated to your code (<code>km init</code>).</td></tr>
 <tr><td><code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.agents/hooks.json</code>, <code>.cursor/hooks.json</code></td><td>The agent hooks, merged with what is there.</td></tr>

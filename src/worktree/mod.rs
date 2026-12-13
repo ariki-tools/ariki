@@ -111,7 +111,7 @@ pub fn path_for(root: &Path, cfg: &Config, name: &str) -> PathBuf {
 }
 
 /// `a/b/../c` → `a/c`, without touching the filesystem (the folder may not exist yet).
-fn tidy(path: &Path) -> PathBuf {
+pub(crate) fn tidy(path: &Path) -> PathBuf {
     use std::path::Component;
     let mut out = PathBuf::new();
     for part in path.components() {

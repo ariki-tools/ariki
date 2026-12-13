@@ -2,6 +2,7 @@
 //! only entries that already belong to ariki are replaced.
 
 mod doctor;
+mod exposure;
 mod githooks;
 mod scaffold;
 mod tasks;
