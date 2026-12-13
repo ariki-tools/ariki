@@ -37,12 +37,14 @@ unstaged work cannot fail it, so nobody pays for someone else's debt on every co
 
 ## 3. One metric everybody can read beats ten nobody reads
 
-kimün grades code health from A++ to F-- with the files and functions that need attention,
-fast enough for every tier (it measures its own 19k lines in about 0.1 s). A grade gives a team a
+ariki gates on a code-health grade, A++ to F--, with the files and functions that need
+attention. Today the grade comes from [kimün](https://kimun.tools), chosen because it is fast
+enough for every tier (it measures its own 19k lines in about 0.1 s) and covers complexity,
+duplication, infrastructure and docs in one tool; ariki uses it as one tool among several. A grade gives a team a
 bar to hold and a trend to watch, and the per-function cognitive complexity tells the agent
 exactly what to fix.
 
-- ariki itself went from B- (77.3) to A++ (97.3) under its own gates: first refactoring the
+- ariki itself went from B- (77.3) to A++ (97.4) under its own gates: first refactoring the
   Python prototype, then rewriting it in Rust with the same tests as the specification. The push
   gate now fails any change that lowers the score.
 - On one early project, a gate on changed files stopped tangled code three times in its first

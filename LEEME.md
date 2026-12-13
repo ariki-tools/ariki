@@ -1,13 +1,15 @@
 # ariki
 
-**Gates de calidad, barandas y observabilidad para agentes de programación.** Una sola
+**Mantén la calidad del código en su mejor nivel mientras la escriben agentes.** Una sola
 instalación configura Claude Code, Codex, Antigravity (`agy`) y Cursor, además del propio git, para
 que todo lo que escribe un agente se revise lo antes y lo más barato posible, y nada bajo tu
 estándar llegue a un push.
 
-*Ariki* significa *jefe* en rapa nui: el que mantiene a todo el equipo trabajando bien. Está
-construido sobre [kimün](https://kimun.tools) (`km`) y se complementa con
-[lonko](https://github.com/lnds/lonko), la TUI para vigilar sesiones de Claude Code.
+ariki no agrega otro analizador más. Es el director: usa herramientas probadas, linters, detección
+de secretos, un puntaje de salud del código, tus propios tests y otros modelos como revisores,
+cada una en el momento en que es más barata y más útil, y le dice al agente qué corregir. Lee la
+configuración que tu repositorio ya tiene y trabaja con ella. *Ariki* significa *jefe* en rapa
+nui: el que mantiene a todo el equipo trabajando bien.
 Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 
 ## Feedback escalonado: primero lo más acotado y rápido
@@ -15,9 +17,9 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 | Nivel | Cuándo | Qué corre | Tiempo típico |
 |---|---|---|---|
 | 0 · edición | el agente escribe un archivo | linters de ese archivo · funciones con complejidad cognitiva sobre 15 | ~25 ms + linter |
-| 1 · cambio | el agente dice que terminó (hook Stop) | los cambios sin commit contra HEAD: linters, secretos, kimün por archivo y por función | < 1 s |
+| 1 · cambio | el agente dice que terminó (hook Stop) | los cambios sin commit contra HEAD: linters, secretos, salud del código por archivo y por función | < 1 s |
 | 1 · stage | `git commit` | **solo el stage**, exactamente lo que va a contener el commit, contra HEAD | < 1 s |
-| 2 · push | `git push` | kimün completo contra la base del push: tendencia y piso del puntaje, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tus tests | segundos |
+| 2 · push | `git push` | el proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tu lint y tus tests | segundos |
 | 3 · revisión | push, cuando el riesgo lo amerita | revisión agéntica: nada, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |
 | 4 · CI | pull request | el nivel 2 otra vez, como fuente de verdad | — |
 
@@ -48,7 +50,7 @@ sandbox.
 
 `ariki review` (y el pre-push, con `review.mode = "auto"`) calcula el riesgo del diff: tamaño,
 dispersión, rutas sensibles (auth, cripto, migraciones, CI, infra, pagos), llamadores sin tests
-(`km impact`) y la caída del puntaje de kimün. Bajo 25 no gasta tokens; bajo 60 usa un agente con
+(`km impact`) y la caída de la salud del código. Bajo 25 no gasta tokens; bajo 60 usa un agente con
 modelo rápido; desde 60, todos los agentes configurados con modelo profundo, en paralelo. Un
 hallazgo de severidad `block_on` (por defecto `critical`) bloquea el push.
 
@@ -62,20 +64,54 @@ Claude Code y Codex a cualquier backend OTLP.
 
 ## Instalación
 
-Requisitos: git (2.54+ para hooks con nombre) y kimün (0.53+). ariki es un solo binario. Sin Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh`, que verifica el checksum del binario.
+ariki es un solo binario. Necesita git 2.54+ y kimün 0.53+; lo demás es opcional (ver
+[Herramientas](#herramientas)). Sin Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh`,
+que verifica el checksum del binario.
 
 ```bash
-brew install ariki-tools/tap/ariki     # también instala kimün
-ariki setup --yes                      # git, kimün, gitleaks y los linters de tus lenguajes
+brew install ariki-tools/tap/ariki     # trae también git y kimün
+ariki setup --yes                      # las herramientas que tu repositorio puede usar (Homebrew o cargo, nunca sudo)
 cd tu-repo
 ariki init                             # configura git y cada CLI de agente que encuentre
 ariki doctor                           # qué está instalado y qué está configurado
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
 ```
 
-`ariki init` es idempotente y no pisa nada: solo reemplaza entradas que ya llaman a `ariki hook`.
-Los hooks de git son hooks con nombre (`ariki-stage`, `ariki-commit-msg`, `ariki-push`) en
-`.ariki/hooks.gitconfig`, así que conviven con lefthook, husky, just o lo que uses.
+## Herramientas
+
+ariki decide cuándo corre cada herramienta, sobre qué, y qué le llega de vuelta al agente. Solo
+corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doctor` muestra lo que tienes.
+
+| Herramienta | Para qué | Niveles | `ariki setup` |
+|---|---|---|---|
+| [git](https://git-scm.com) 2.54+ | hooks con nombre, junto a cualquier otro gestor de hooks (git antiguo: hooks clásicos) | stage, push | requerido |
+| [kimün](https://kimun.tools) 0.53+ | salud del código por archivo y proyecto, complejidad cognitiva, duplicación, problemas de infra, enlaces muertos, presupuesto de contexto, impacto; los lenguajes del repo | edición, stage, push, revisión | requerido |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | secretos en el stage y en los cambios del agente | cambio, stage | recomendado |
+| [ruff](https://docs.astral.sh/ruff/) | lint y formato de Python | edición, stage | si hay Python |
+| [biome](https://biomejs.dev) | JS, TS, JSON, CSS, salvo que el proyecto use eslint o prettier | edición, stage | si hay JS/TS |
+| [shellcheck](https://www.shellcheck.net) · [rubocop](https://rubocop.org) · [hadolint](https://github.com/hadolint/hadolint) · [actionlint](https://github.com/rhysd/actionlint) | shell · Ruby · Dockerfiles · workflows de GitHub | edición, stage | si están presentes |
+| rustfmt · gofmt · dart format | formato de Rust, Go, Dart | edición, stage | vienen con el toolchain |
+| eslint · prettier · black | tu propio estilo, cuando el proyecto lo configura | edición, stage | de tu proyecto |
+| tus comandos de lint y tests | `checks.lint`, `checks.test`, detectados por `ariki init` | push | tuyos |
+| claude · codex · agy · cursor-agent | los agentes que ariki conecta, y revisores de diffs riesgosos | todos, revisión | tuyos |
+
+## Tu configuración existente
+
+`ariki init` es idempotente: lee lo que el repositorio ya tiene, escribe solo lo que falta y te dice qué respetó.
+
+- **Gestores de hooks** (husky, lefthook, pre-commit, simple-git-hooks, lint-staged) siguen
+  corriendo; los de ariki son hooks con nombre a su lado. Si el tuyo ya hace lint, pon
+  `checks.linters = false`.
+- **Estilo**: con eslint o prettier configurados, ariki los corre desde `node_modules/.bin` en vez
+  de biome; con `[tool.black]` sin configuración de ruff, black en vez de `ruff format`. Cada
+  linter lee la configuración del propio proyecto.
+- **Comandos**: `checks.lint` pasa a ser tu `npm run lint`, `make lint` o `just lint`; si no hay,
+  el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
+- **Configuración de los agentes**: se combina; tus hooks, modelo y permisos se quedan, solo se
+  reemplazan las entradas que llaman a `ariki hook`. Un archivo ilegible se respalda antes.
+- **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
+- **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki
+  debajo; `--replace` deja solo las de ariki.
 
 ## Comunidad
 
@@ -84,7 +120,7 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
 
-ariki se exige a sí mismo sus gates: nota **A++** en kimün (97,3), 47 tests y clippy sin
+ariki se exige a sí mismo sus gates: salud del código **A++** (97,4), 57 tests y clippy sin
 advertencias.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La

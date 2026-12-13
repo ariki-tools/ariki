@@ -15,6 +15,8 @@ Ordered by value for the effort. Each item names how we will know it works: arik
 - `ariki init --global`: user-level hooks for every repository (Claude `~/.claude/settings.json`,
   Codex `~/.codex/hooks.json`, agy `~/.gemini/config/hooks.json`).
 - Partly staged files: lint the staged content, not the working copy.
+- More of the project's own setup: read the linters a pre-commit or lefthook config already runs
+  and skip them in ariki automatically, instead of asking for `checks.linters = false`.
 
 ## 0.5 · orchestration
 - `ariki run "<task>" --agents claude,codex`: one task, N agents, one git worktree each, the same
@@ -34,6 +36,9 @@ Ordered by value for the effort. Each item names how we will know it works: arik
 - Opt-in, anonymous sharing of aggregate numbers, so the defaults improve for everyone.
 
 ## Later
+- Pluggable health engines: the score behind the stage and push gates comes from kimün today;
+  define the small interface ariki needs (file score, function complexity, project score) so other
+  analyzers can provide it.
 - Ask kimün to publish its analyzers as a library crate, so the stage gate can measure in memory
   instead of through temporary directories and processes.
 - Fewer `git` processes per status-line render (today ~60 ms, most of it in git).

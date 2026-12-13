@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ariki quality gates</title>
-<meta name="claude:search" content="Landing page for ariki, an open-source tool that puts quality gates, guardrails and local observability around coding agents such as Claude Code, Codex, Antigravity and Cursor, on top of the kimün code analyzer. It shows five moai standing on a stone platform whose blocks are the feedback tiers, install commands, a terminal of blocked commands, key figures and a comparison table.">
-<meta name="description" content="Quality gates, guardrails and observability for coding agents: Claude Code, Codex, Antigravity, Cursor and git, on top of kimün.">
+<title>ariki: code quality at its best, with agents</title>
+<meta name="claude:search" content="Landing page for ariki, an open-source tool whose goal is to keep code quality at its best while coding agents such as Claude Code, Codex, Antigravity and Cursor write it. It orchestrates existing tools (linters, secret scanning, a code-health analyzer, the project&#39;s tests, other models as reviewers) in fast tiers, keeps the project&#39;s own configuration, and logs everything locally. It shows five moai on a stone platform whose blocks are the tiers, install commands, the list of tools, figures and a comparison table.">
+<meta name="description" content="Keep code quality at its best while AI agents write it: tiered quality gates, guardrails and observability for Claude Code, Codex, Antigravity, Cursor and git.">
 <link rel="icon" href="assets/logo.svg">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -20,11 +20,11 @@
 <header class="band hero">
   <div class="wrap">
     <div>
-      <h1>Quality gates for coding agents</h1>
-      <p>ariki wires Claude Code, Codex, Antigravity and Cursor, and git itself, to <a href="https://kimun.tools">kimün</a>'s static analysis. Feedback reaches the agent in milliseconds, each commit is measured on what it stages, and nothing below your bar is pushed.</p>
+      <h1>Keep code quality at its best while agents write it</h1>
+      <p>ariki puts tiered quality gates around Claude Code, Codex, Antigravity, Cursor and git. It does not add one more analyzer: it runs tools you can trust, linters, secret scanning, a code-health score, your own tests and other models as reviewers, each at the moment it is cheapest and most useful. Feedback reaches the agent in milliseconds, and nothing below your bar is pushed.</p>
       <div class="install">
         <pre id="cmd">brew install ariki-tools/tap/ariki
-ariki setup --yes      # git, kimün, gitleaks, your linters
+ariki setup --yes      # the tools below, for your languages
 cd your-repo &amp;&amp; ariki init</pre>
         <button type="button" data-copy="cmd">Copy</button>
       </div>
@@ -41,7 +41,7 @@ cd your-repo &amp;&amp; ariki init</pre>
     <div class="steps">
       <div><b>~25 ms</b><h3>Edit</h3>The file the agent just wrote: linters, and any function above cognitive complexity 15.</div>
       <div><b>&lt; 1 s</b><h3>Stage</h3>Only what the commit holds, file by file and function by function against HEAD. Untouched code cannot fail it.</div>
-      <div><b>seconds</b><h3>Push</h3>Full kimün against the push base: score trend and floor, duplication, infra security, dead doc links, agent context budget, your tests.</div>
+      <div><b>seconds</b><h3>Push</h3>The whole project against the push base: health trend and floor, duplication, infra security, dead doc links, agent context budget, your lint and tests.</div>
       <div><b>0 – minutes</b><h3>Review</h3>Agentic review only when the diff is risky: one fast model, or a panel of vendors in parallel.</div>
       <div><b>CI</b><h3>Truth</h3>The push tier again on every pull request, for contributors without ariki.</div>
     </div>
@@ -77,11 +77,50 @@ ariki stage: FAILED
     <div class="figs">
       <div><b>15 ms</b>guard check before each agent command</div>
       <div><b>&lt; 1 s</b>stage gate on a typical commit</div>
-      <div><b>97.3</b>ariki's own kimün score (A++), held by its own push gate</div>
+      <div><b>97.4</b>ariki's own code-health score (A++), held by its own push gate</div>
       <div><b>4</b>agent CLIs from one policy: Claude Code, Codex, Antigravity, Cursor</div>
       <div><b>0</b>bytes sent anywhere: telemetry is a local SQLite file</div>
     </div>
     <p class="small">Timings on an Apple Silicon Mac with ariki 0.2 and kimün 0.53, December 2026. In early use, a gate on changed files stopped tangled code three times in its first days on one project.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="tools">Built from tools you can trust</h2>
+    <p>ariki is the conductor, not the orchestra. Each check is done by a proven open-source tool; ariki decides when it runs, on what, and what the agent hears back. <code>ariki setup</code> installs only what your repository needs, with Homebrew or cargo, never with sudo.</p>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Tool</th><th>What it checks</th><th>Tiers</th><th>ariki setup</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://git-scm.com">git</a> 2.54+</td><td>named hooks, so ariki runs next to any other hook manager</td><td>stage · push</td><td class="y">required</td></tr>
+        <tr><td><a href="https://kimun.tools">kimün</a> 0.53+</td><td>code-health score per file and function, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact</td><td>edit · stage · push · review</td><td class="y">required</td></tr>
+        <tr><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a></td><td>secrets in the stage and in agent changes</td><td>stage · change</td><td>recommended</td></tr>
+        <tr><td>ruff · biome · shellcheck · rubocop · hadolint · actionlint</td><td>lint for Python, JS/TS/JSON/CSS, shell, Ruby, Dockerfiles, GitHub workflows</td><td>edit · stage</td><td>if the language is there</td></tr>
+        <tr><td>rustfmt · gofmt · dart format</td><td>format of Rust, Go, Dart</td><td>edit · stage</td><td>come with the toolchain</td></tr>
+        <tr><td>eslint · prettier · black</td><td>your own style, when the project configures it</td><td>edit · stage</td><td>from your project</td></tr>
+        <tr><td>your lint and test commands</td><td>detected by <code>ariki init</code>: <code>npm run lint</code>, <code>make lint</code>, <code>cargo test</code>…</td><td>push</td><td>yours</td></tr>
+        <tr><td>claude · codex · agy · cursor-agent</td><td>the agents ariki wires, and the reviewers of risky diffs</td><td>all · review</td><td>yours</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Your setup stays yours</h2>
+      <p>Most repositories already have opinions. <code>ariki init</code> reads them first and writes only what is missing; running it again changes nothing.</p>
+    </div>
+    <ul class="checks">
+      <li><b>Hook managers keep running.</b> husky, lefthook, pre-commit: ariki adds named git hooks beside them, never in their place.</li>
+      <li><b>Your style wins.</b> With eslint or prettier configured, ariki runs them from your <code>node_modules</code> instead of biome; with black, black.</li>
+      <li><b>Your commands run.</b> <code>npm run lint</code>, <code>make lint</code>, <code>just lint</code> and your test script become the push checks.</li>
+      <li><b>Agent settings are merged.</b> Your own hooks, models and permissions in <code>.claude/settings.json</code> and the rest stay; only entries that call ariki are replaced.</li>
+      <li><b>Files you have are kept.</b> AGENTS.md, CLAUDE.md, .kimun.toml, .ariki.toml, CI workflows.</li>
+      <li><b>Your status line stays on top.</b> ariki's lines go under it; <code>--replace</code> if you want only ariki's.</li>
+    </ul>
   </div>
 </section>
 
@@ -93,7 +132,7 @@ ariki stage: FAILED
       <p><code>ariki stats</code> turns every hook, gate and review into data: which rules fire, how slow each gate is, what each model costs per hundred lines. That is how the defaults get better.</p>
     </div>
     <pre class="term">Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41%
-⎇ feat/billing ±4 · km A 91.7 · change <span class="d">✗2</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
+⎇ feat/billing ±4 · health A 91.7 · change <span class="d">✗2</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
   </div>
 </section>
 
@@ -108,7 +147,7 @@ ariki stage: FAILED
         <tr><td>Examples</td><td>this</td><td>pre-commit, lefthook, husky</td><td>Sage, Snyk guardrails</td><td>Conductor, Claude Squad, lonko</td></tr>
         <tr><td>Talks to the agent while it works</td><td class="y">yes</td><td>no</td><td>yes</td><td>shows it</td></tr>
         <tr><td>Measures only the stage</td><td class="y">yes</td><td>by file list</td><td>no</td><td>no</td></tr>
-        <tr><td>Code health gate (kimün)</td><td class="y">yes</td><td>if you add it</td><td>no</td><td>no</td></tr>
+        <tr><td>Code health gate</td><td class="y">yes</td><td>if you add it</td><td>no</td><td>no</td></tr>
         <tr><td>Review routed by risk</td><td class="y">yes</td><td>no</td><td>no</td><td>no</td></tr>
         <tr><td>Runs alongside the others</td><td class="y">named git hooks</td><td>—</td><td>yes</td><td>yes</td></tr>
       </tbody>
@@ -120,7 +159,7 @@ ariki stage: FAILED
 
 <footer>
   <div class="wrap">
-    <span>ariki is Rapa Nui for chief. MIT licensed · contributions signed off (DCO) · built on <a href="https://kimun.tools">kimün</a>.</span>
+    <span>ariki is Rapa Nui for chief. MIT licensed · contributions signed off (DCO) · built on open-source tools, <a href="docs/index.html#tools">listed here</a>.</span>
     <span><a href="docs/index.html">Docs</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Research</a> · <a href="es/index.html">Español</a></span>
   </div>
 </footer>

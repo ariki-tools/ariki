@@ -1,27 +1,29 @@
 # ariki
 
-**Quality gates, guardrails and observability for coding agents.** One install wires Claude Code,
-Codex, Antigravity (`agy`) and Cursor, plus git itself, so that everything an agent writes is
-checked as early and as cheaply as possible, and nothing below your bar gets pushed.
+**Keep code quality at its best while agents write it.** One install wires Claude Code, Codex,
+Antigravity (`agy`) and Cursor, plus git itself, so that everything an agent writes is checked as
+early and as cheaply as possible, and nothing below your bar gets pushed.
 
-*Ariki* is Rapa Nui for *chief*: the one who keeps the whole crew working well. It is built on
-[kimün](https://kimun.tools) (`km`), the fast code-health analyzer, and fits next to
-[lonko](https://github.com/lnds/lonko), the TUI that watches Claude Code sessions.
+ariki does not add one more analyzer. It is the conductor: it runs proven tools, linters, secret
+scanning, a code-health score, your own tests and other models as reviewers, each at the moment
+it is cheapest and most useful, and tells the agent what to fix. It reads the setup your
+repository already has and works with it. *Ariki* is Rapa Nui for *chief*: the one who keeps the
+whole crew working well.
 Website: [ariki.tools](https://ariki.tools) · [Leer en español](LEEME.md).
 
 ```
 Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
-⎇ feat/billing ±4 · km A 91.7 · change ✗2 · stage ✓ · push ✓
+⎇ feat/billing ±4 · health A 91.7 · change ✗2 · stage ✓ · push ✓
 ```
 
 ## Feedback in tiers: narrowest and fastest first
 
 | Tier | When | What runs | Typical time |
 |---|---|---|---|
-| 0 · edit | the agent writes a file | linters for that file · functions above cognitive complexity 15 (`km cogcom`) | ~25 ms + linter |
-| 1 · change | the agent says it is done (Stop hook) | the uncommitted changes vs HEAD: linters, secrets, kimün per file and per function | < 1 s |
+| 0 · edit | the agent writes a file | linters for that file · functions above cognitive complexity 15 | ~25 ms + linter |
+| 1 · change | the agent says it is done (Stop hook) | the uncommitted changes vs HEAD: linters, secrets, code health per file and per function | < 1 s |
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
-| 2 · push | `git push` | full kimün vs the base of the push: score trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
+| 2 · push | `git push` | the whole project vs the base of the push: health trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
 | 4 · CI | pull request | tier 2 again, as the source of truth | — |
 
@@ -53,7 +55,7 @@ ariki guards the quality process; it does not replace a sandbox.
 
 `ariki review` (and the pre-push hook, with `review.mode = "auto"`) scores the diff: size, spread,
 sensitive paths (auth, crypto, migrations, CI, infra, payments), callers without tests
-(`km impact`), and the drop in kimün score. Then:
+(`km impact`), and the drop in code-health score. Then:
 
 - risk < 25: static gates only, no tokens spent;
 - risk < 60: one agent, fast model (`claude` with `haiku` by default);
@@ -89,11 +91,11 @@ prints the settings to send Claude Code's and Codex's own OpenTelemetry to any O
 
 ## Install
 
-Requirements: git (2.54+ for named hooks) and kimün (0.53+). ariki is a single binary.
+ariki is a single binary. It needs git 2.54+ and kimün 0.53+; the rest is optional (see [Tools](#tools)).
 
 ```bash
-brew install ariki-tools/tap/ariki     # also installs kimün
-ariki setup --yes                      # git, kimün, gitleaks and your languages' linters (Homebrew or cargo, never sudo)
+brew install ariki-tools/tap/ariki     # brings git and kimün too
+ariki setup --yes                      # the tools your repository can use (Homebrew or cargo, never sudo)
 cd your-repo && ariki init             # wires git and every agent CLI it finds
 ariki doctor                           # what is installed, what is wired
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
@@ -103,14 +105,14 @@ Without Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh` 
 binary for your machine and refuses it if its checksum does not match. From source:
 `cargo install --git https://github.com/ariki-tools/ariki`.
 
-`ariki init` is idempotent and never clobbers: it only replaces entries that already call
-`ariki hook`. It writes:
+`ariki init` is idempotent and never clobbers (see [Your existing setup](#your-existing-setup)).
+It writes, when missing:
 
 | File | Commit it? | What |
 |---|---|---|
 | `.ariki.toml` | yes | thresholds and switches, all optional ([defaults](templates/ariki.toml)) |
 | `.ariki/hooks.gitconfig`, `.ariki/git-hook` | yes | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push` |
-| `.kimun.toml` | yes | kimün calibrated to your code (`km init`) |
+| `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
 | `.codex/hooks.json` | yes | same events; trust them once with `/hooks` in Codex |
 | `.agents/hooks.json` | yes | Antigravity CLI |
@@ -120,6 +122,41 @@ binary for your machine and refuses it if its checksum does not match. From sour
 
 Each contributor runs `ariki init` once (it adds the `include.path` to their local `.git/config`).
 Without ariki installed, the hooks print a note and let the commit through; CI still checks.
+
+## Tools
+
+ariki decides when each tool runs, on what, and what the agent hears back. Only installed tools
+run; a missing optional one is skipped with a note. `ariki doctor` shows what you have.
+
+| Tool | Used for | Tiers | `ariki setup` |
+|---|---|---|---|
+| [git](https://git-scm.com) 2.54+ | named hooks, next to any other hook manager (older git: classic hook files) | stage, push | required |
+| [kimün](https://kimun.tools) 0.53+ | code-health score per file and project, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact; the languages of the repo | edit, stage, push, review | required |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | secrets in the stage and in agent changes | change, stage | recommended |
+| [ruff](https://docs.astral.sh/ruff/) | Python lint and format | edit, stage | if Python |
+| [biome](https://biomejs.dev) | JS, TS, JSON, CSS, unless the project uses eslint or prettier | edit, stage | if JS/TS |
+| [shellcheck](https://www.shellcheck.net) · [rubocop](https://rubocop.org) · [hadolint](https://github.com/hadolint/hadolint) · [actionlint](https://github.com/rhysd/actionlint) | shell · Ruby · Dockerfiles · GitHub workflows | edit, stage | if present |
+| rustfmt · gofmt · dart format | Rust, Go, Dart format | edit, stage | come with the toolchain |
+| eslint · prettier · black | your own style, when the project configures it | edit, stage | from your project |
+| your lint and test commands | `checks.lint`, `checks.test`, detected by `ariki init` | push | yours |
+| claude · codex · agy · cursor-agent | the agents ariki wires, and reviewers of risky diffs | all, review | yours |
+
+## Your existing setup
+
+`ariki init` reads what the repository already has, writes only what is missing, and says what it kept.
+
+- **Hook managers** (husky, lefthook, pre-commit, simple-git-hooks, lint-staged) keep running; ariki's
+  are named hooks beside them. If yours already lints, set `checks.linters = false`.
+- **Style**: an eslint or prettier config makes ariki run them from `node_modules/.bin` instead of
+  biome; `[tool.black]` without ruff config means black instead of `ruff format`. Every linter
+  reads the project's own config.
+- **Commands**: `checks.lint` becomes your `npm run lint`, `make lint` or `just lint`, else the
+  ecosystem's usual (`cargo clippy`, `go vet`); `checks.test` is your test script.
+- **Agent settings** are merged: your hooks, model and permissions stay; only entries calling
+  `ariki hook` are replaced. A file that does not parse is backed up first.
+- **Files** you have (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) are kept.
+- **Status line**: `ariki statusline --install` keeps yours on top and adds ariki's lines below;
+  `--replace` keeps only ariki's.
 
 ## Configuration
 
@@ -157,11 +194,12 @@ git ──named hook──▶ .ariki/git-hook ──▶ ariki git <event> ──
 | `adapters` | what each CLI sends and expects (Claude Code, Codex, agy, Cursor) |
 | `hooks` | the policy per event; never knows a CLI's dialect |
 | `guard/` | rules for shell commands: `git` (hooks, history) and `shell` (catastrophes, secrets) |
-| `checks/` | `lint` by language, `kimun` facts, `snapshot` gate on the stage or working tree |
+| `checks/` | `lint` by language, `kimun` facts (code health), `snapshot` gate on the stage or working tree |
 | `gates/` | tier 1 (change, stage), `commit` messages, `push` (tier 2) |
 | `review/` | `risk` score and routing, the `panel` of headless agents |
 | `statusline/`, `telemetry/` | the status line; local SQLite events and `ariki stats` |
 | `install/`, `wiring` | `init`, named git hooks, scaffolding, `doctor`; agent hook files |
+| `project`, `setup` | what the repository already has; the tools this machine needs |
 
 Adding a CLI means a parser and its answers in `adapters.rs` plus an installer in `wiring.rs`.
 Adding a language means one entry in `checks/lint.rs`.
@@ -170,7 +208,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 Version 0.2, early; the first public release is 0.3. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
 Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
-use. ariki holds itself to its own gates: kimün grade **A++** (97.3), 47 tests, clippy with
+use. ariki holds itself to its own gates: code-health grade **A++** (97.4), 57 tests, clippy with
 warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
 behind each decision and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 

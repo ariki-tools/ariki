@@ -34,6 +34,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #f6cf8f;outline-offset:2p
 .figs b{display:block;font:800 clamp(36px,5vw,54px)/1 Archivo,sans-serif}
 .term{background:#071c2b;color:#e9e1d2;border-radius:12px;padding:18px;margin:0}
 .term .d{color:#ff8a70}.term .a{color:#f6cf8f}.term .o{color:#8fd19e}.term .m{color:#7d93a3}
+.checks{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.checks li{padding-left:28px;position:relative}
+.checks li::before{content:"✓";position:absolute;left:0;color:var(--red);font-weight:800}
 .two{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
