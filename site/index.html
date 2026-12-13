@@ -37,13 +37,13 @@ cd your-repo &amp;&amp; ariki init</pre>
 <section class="band">
   <div class="wrap">
     <h2>Feedback in tiers, narrowest and fastest first</h2>
-    <p>An agent iterates in seconds; a gate that takes a minute gets skipped. ariki checks the smallest thing that can be wrong, as soon as it can be wrong, and keeps the whole-project analysis for the push.</p>
+    <p>An agent iterates in seconds; a gate that takes a minute gets skipped. ariki checks the smallest thing that can be wrong, as soon as it can be wrong, and keeps the whole-project analysis for the push. Every change lives in its own worktree, always synced with main, and main is never committed to.</p>
     <div class="steps">
       <div><b>~25 ms</b><h3>Edit</h3>The file the agent just wrote: linters, and any function above cognitive complexity 15.</div>
       <div><b>&lt; 1 s</b><h3>Stage</h3>Only what the commit holds, file by file and function by function against HEAD. Untouched code cannot fail it.</div>
       <div><b>seconds</b><h3>Push</h3>The whole project against the push base: health trend and floor, duplication, infra security, dead doc links, agent context budget, your lint and tests.</div>
       <div><b>0 – minutes</b><h3>Review</h3>Agentic review only when the diff is risky: one fast model, or a panel of vendors in parallel.</div>
-      <div><b>CI</b><h3>Truth</h3>The push tier again on every pull request, for contributors without ariki.</div>
+      <div><b>local</b><h3>CI</h3><code>ariki ci</code>: everything above, in parallel, on HEAD, cached by tree, on your machine. <code>--signoff</code> marks the commit on GitHub.</div>
     </div>
   </div>
 </section>
@@ -99,7 +99,7 @@ ariki stage: FAILED
         <tr><td>ruff · biome · shellcheck · rubocop · hadolint · actionlint</td><td>lint for Python, JS/TS/JSON/CSS, shell, Ruby, Dockerfiles, GitHub workflows</td><td>edit · stage</td><td>if the language is there</td></tr>
         <tr><td>rustfmt · gofmt · dart format</td><td>format of Rust, Go, Dart</td><td>edit · stage</td><td>come with the toolchain</td></tr>
         <tr><td>eslint · prettier · black</td><td>your own style, when the project configures it</td><td>edit · stage</td><td>from your project</td></tr>
-        <tr><td>your lint and test commands</td><td>detected by <code>ariki init</code>: <code>npm run lint</code>, <code>make lint</code>, <code>cargo test</code>…</td><td>push</td><td>yours</td></tr>
+        <tr><td><a href="https://just.systems">just</a> and your justfile</td><td>the project's tasks: <code>just test</code> is <code>bin/rails test</code>, <code>cargo test</code> or <code>npm test</code>, as your project says</td><td>push · ci</td><td>recommended</td></tr>
         <tr><td>claude · codex · agy · cursor-agent</td><td>the agents ariki wires, and the reviewers of risky diffs</td><td>all · review</td><td>yours</td></tr>
       </tbody>
     </table>

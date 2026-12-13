@@ -37,13 +37,13 @@ cd tu-repo &amp;&amp; ariki init</pre>
 <section class="band">
   <div class="wrap">
     <h2>Feedback escalonado: primero lo más acotado y rápido</h2>
-    <p>Un agente itera en segundos; un gate que tarda un minuto termina saltándose. ariki revisa lo más pequeño que puede estar mal, apenas puede estarlo, y deja el análisis del proyecto completo para el push.</p>
+    <p>Un agente itera en segundos; un gate que tarda un minuto termina saltándose. ariki revisa lo más pequeño que puede estar mal, apenas puede estarlo, y deja el análisis del proyecto completo para el push. Cada cambio vive en su propio worktree, siempre al día con main, y en main nunca se hace commit.</p>
     <div class="steps">
       <div><b>~25 ms</b><h3>Edición</h3>El archivo que el agente acaba de escribir: linters y cualquier función sobre complejidad cognitiva 15.</div>
       <div><b>&lt; 1 s</b><h3>Stage</h3>Solo lo que lleva el commit, archivo por archivo y función por función contra HEAD. El código no tocado no puede hacerlo fallar.</div>
       <div><b>segundos</b><h3>Push</h3>El proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infraestructura, enlaces muertos, presupuesto de contexto de agentes, tu lint y tus tests.</div>
       <div><b>0 – minutos</b><h3>Revisión</h3>Revisión agéntica solo cuando el diff es riesgoso: un modelo rápido o un panel de proveedores en paralelo.</div>
-      <div><b>CI</b><h3>Verdad</h3>El nivel de push otra vez en cada pull request, para quien contribuye sin ariki.</div>
+      <div><b>local</b><h3>CI</h3><code>ariki ci</code>: todo lo anterior, en paralelo, sobre HEAD, con caché por árbol, en tu máquina. <code>--signoff</code> marca el commit en GitHub.</div>
     </div>
   </div>
 </section>
@@ -99,7 +99,7 @@ ariki stage: FAILED
         <tr><td>ruff · biome · shellcheck · rubocop · hadolint · actionlint</td><td>lint de Python, JS/TS/JSON/CSS, shell, Ruby, Dockerfiles, workflows de GitHub</td><td>edición · stage</td><td>si el lenguaje está</td></tr>
         <tr><td>rustfmt · gofmt · dart format</td><td>formato de Rust, Go, Dart</td><td>edición · stage</td><td>vienen con el toolchain</td></tr>
         <tr><td>eslint · prettier · black</td><td>tu propio estilo, cuando el proyecto lo configura</td><td>edición · stage</td><td>de tu proyecto</td></tr>
-        <tr><td>tus comandos de lint y tests</td><td>los detecta <code>ariki init</code>: <code>npm run lint</code>, <code>make lint</code>, <code>cargo test</code>…</td><td>push</td><td>tuyos</td></tr>
+        <tr><td><a href="https://just.systems">just</a> y tu justfile</td><td>las tareas del proyecto: <code>just test</code> es <code>bin/rails test</code>, <code>cargo test</code> o <code>npm test</code>, según diga tu proyecto</td><td>push · ci</td><td>recomendado</td></tr>
         <tr><td>claude · codex · agy · cursor-agent</td><td>los agentes que ariki conecta, y los revisores de diffs riesgosos</td><td>todos · revisión</td><td>tuyos</td></tr>
       </tbody>
     </table>

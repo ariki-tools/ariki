@@ -21,7 +21,7 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 | 1 · stage | `git commit` | **solo el stage**, exactamente lo que va a contener el commit, contra HEAD | < 1 s |
 | 2 · push | `git push` | el proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tu lint y tus tests | segundos |
 | 3 · revisión | push, cuando el riesgo lo amerita | revisión agéntica: nada, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |
-| 4 · CI | pull request | el nivel 2 otra vez, como fuente de verdad | — |
+| 4 · CI | `ariki ci`, en tu máquina | el nivel 2 y los tests en paralelo sobre HEAD, con caché por árbol; `--signoff` marca el commit en GitHub | segundos |
 
 El gate del stage extrae cada archivo en stage desde el índice y desde HEAD a directorios
 temporales y los compara archivo por archivo y función por función. Un archivo falla si empeora y
@@ -31,6 +31,34 @@ estando sobre él. El código no tocado, lo borrado y lo que no está en stage n
 Cuando un gate falla dentro de un agente, los hallazgos vuelven al modelo (recortados, para ahorrar
 tokens) y sigue trabajando hasta corregirlos. Nunca queda atrapado: tras tres paradas bloqueadas
 seguidas, se le deja terminar.
+
+## Worktrees, nunca main
+
+Cada cambio vive en su propia rama y worktree, a partir de la base más reciente; `main` solo se
+mueve cuando se integra trabajo, y un commit en una rama protegida falla.
+
+```bash
+ariki wt new feat/carro   # fetch, avanza main, rama nueva en ../repo.worktrees/feat-carro
+ariki wt sync             # fetch, avanza main, rebase (sin subir) o merge (ya subida) de esta rama
+ariki wt clean            # borra los worktrees cuyo trabajo ya está en main: merge, rebase o squash
+```
+
+Al iniciar la sesión, ariki avanza la base en segundo plano y le avisa al agente cuando su rama va
+atrasada; la statusline muestra `↓N`. `clean` nunca borra un worktree con cambios sin commit, con
+un commit que la base no tiene, o todavía sin commits.
+
+## CI local y tareas con just
+
+`ariki ci` (o `just ci`) es la CI en tu máquina: los gates de salud contra la base, los secretos de
+los commits que se suben, `just lint`, `just test` y cualquier `[ci] steps`, en paralelo, sobre
+HEAD. Un árbol que pasó no vuelve a correr. `ariki ci --signoff` marca el estado `ariki/ci` del
+commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
+con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
+
+Cada proyecto define qué significan sus tareas en un `justfile`: `just test` es `bin/rails test`
+en Rails, `cargo test` en Rust, `npm run test` en Node. `ariki init` escribe uno según el ecosistema
+(si ya existe, solo lo lee), los checks de ariki llaman a `just lint` y `just test`, y el resumen de
+inicio de sesión lista las recetas para que los agentes las usen en vez de adivinar.
 
 ## Barandas
 
@@ -93,6 +121,8 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | rustfmt · gofmt · dart format | formato de Rust, Go, Dart | edición, stage | vienen con el toolchain |
 | eslint · prettier · black | tu propio estilo, cuando el proyecto lo configura | edición, stage | de tu proyecto |
 | tus comandos de lint y tests | `checks.lint`, `checks.test`, detectados por `ariki init` | push | tuyos |
+| [just](https://just.systems) | las tareas del proyecto: ariki llama a `just lint`, `just test` | push, ci | recomendado |
+| [gh](https://cli.github.com) | solo `ariki ci --signoff` | ci | tuyo |
 | claude · codex · agy · cursor-agent | los agentes que ariki conecta, y revisores de diffs riesgosos | todos, revisión | tuyos |
 
 ## Tu configuración existente
@@ -121,7 +151,7 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
 
-ariki se exige a sí mismo sus gates: salud del código **A++** (97,4), 57 tests y clippy sin
+ariki se exige a sí mismo sus gates: salud del código **A++** (97,9), 73 tests y clippy sin
 advertencias.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La

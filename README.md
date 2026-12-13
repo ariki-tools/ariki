@@ -25,7 +25,7 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
 | 2 · push | `git push` | the whole project vs the base of the push: health trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
-| 4 · CI | pull request | tier 2 again, as the source of truth | — |
+| 4 · CI | `ariki ci`, on your machine | tiers 2 and tests in parallel on HEAD, cached by tree; `--signoff` marks the commit on GitHub | seconds |
 
 The stage gate materializes each staged file from the index and from HEAD into temporary
 directories and compares them file by file and function by function. A file fails when it gets
@@ -35,6 +35,34 @@ grows while above it. Untouched code, deletions and unstaged work can never fail
 When a gate fails inside an agent, the findings go back to the model (capped, to save tokens) and
 it keeps working until they are fixed. It is never trapped: after three blocked stops in a row it is
 let go. A hook that fails for ariki's own reasons lets the agent through and says so.
+
+## Worktrees, never main
+
+Every change happens in its own branch and worktree, from the freshest base; `main` moves only
+when work is merged, and a commit on a protected branch fails.
+
+```bash
+ariki wt new feat/cart    # fetch, fast-forward main, new branch in ../repo.worktrees/feat-cart
+ariki wt sync             # fetch, fast-forward main, rebase (unpushed) or merge (pushed) this branch
+ariki wt clean            # remove worktrees whose work is in main: merged, rebased or squashed
+```
+
+At session start ariki fast-forwards the base in the background and tells the agent when its
+branch is behind; the status line shows `↓N`. `clean` never removes a worktree with uncommitted
+changes, a commit the base lacks, or no commit yet.
+
+## Local CI and tasks with just
+
+`ariki ci` (or `just ci`) is the CI on your machine: the health gates against the base, the
+secrets of the commits being shipped, `just lint`, `just test` and any `[ci] steps`, in parallel,
+on HEAD. A tree that passed is never run again. `ariki ci --signoff` sets the `ariki/ci` commit
+status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
+must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
+
+Each project says what its tasks mean in a `justfile`: `just test` is `bin/rails test` in Rails,
+`cargo test` in Rust, `npm run test` in Node. `ariki init` writes one for the ecosystem it finds
+(an existing one is only read), ariki's checks call `just lint` and `just test`, and the session
+briefing lists the recipes so agents use them instead of guessing.
 
 ## Guardrails
 
@@ -96,7 +124,7 @@ ariki is a single binary. It needs git 2.54+ and kimün 0.53+; the rest is optio
 ```bash
 brew install ariki-tools/tap/ariki     # brings git and kimün too
 ariki setup --yes                      # the tools your repository can use (Homebrew or cargo, never sudo)
-cd your-repo && ariki init             # wires git and every agent CLI it finds
+cd your-repo && ariki init             # wires git and every agent CLI it finds, writes a justfile
 ariki doctor                           # what is installed, what is wired
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ```
@@ -112,6 +140,7 @@ It writes, when missing:
 |---|---|---|
 | `.ariki.toml` | yes | thresholds and switches, all optional ([defaults](templates/ariki.toml)) |
 | `.ariki/hooks.gitconfig`, `.ariki/git-hook` | yes | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push` |
+| `justfile` | yes | the project's tasks for its ecosystem (an existing one is only read) |
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
 | `.codex/hooks.json` | yes | same events; trust them once with `/hooks` in Codex |
@@ -139,6 +168,8 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 | rustfmt · gofmt · dart format | Rust, Go, Dart format | edit, stage | come with the toolchain |
 | eslint · prettier · black | your own style, when the project configures it | edit, stage | from your project |
 | your lint and test commands | `checks.lint`, `checks.test`, detected by `ariki init` | push | yours |
+| [just](https://just.systems) | the project's tasks: ariki calls `just lint`, `just test` | push, ci | recommended |
+| [gh](https://cli.github.com) | `ariki ci --signoff` only | ci | yours |
 | claude · codex · agy · cursor-agent | the agents ariki wires, and reviewers of risky diffs | all, review | yours |
 
 ## Your existing setup
@@ -209,7 +240,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 Version 0.2, early; the first public release is 0.3. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
 Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
-use. ariki holds itself to its own gates: code-health grade **A++** (97.4), 57 tests, clippy with
+use. ariki holds itself to its own gates: code-health grade **A++** (97.9), 73 tests, clippy with
 warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
 behind each decision and the tools ariki could add next and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 

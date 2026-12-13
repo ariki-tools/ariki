@@ -10,10 +10,9 @@ Ordered by value for the effort. Each item names how we will know it works: arik
 
 ## 0.4 · local CI and agent-specific checks
 The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
-- `ariki ci`: the push tier, the full tests and slower checks in parallel, on a clean worktree
-  of HEAD, cached by tree hash. `--signoff` posts an `ariki/ci` commit status with `gh`, so
-  branch protection can require it and GitHub Actions keeps only what must run there.
-  *Done when:* ariki's own pull requests merge on `ariki/ci` plus DCO.
+- ~~`ariki ci` with `--signoff`, worktrees (`ariki wt`), main protected, just as the task
+  runner~~ (done). *Next:* ariki's own pull requests merge on `ariki/ci` plus DCO once the repo
+  is public; `ariki wt land` for repositories without a remote.
 - ast-grep rules for agent mistakes (swallowed errors, stubs, skipped tests, debug leftovers),
   typos, zizmor for workflows; osv-scanner and cargo-deny when a lockfile changes, and lockfile
   changes as a review-risk factor.

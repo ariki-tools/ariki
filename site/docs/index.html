@@ -16,7 +16,7 @@
   <a href="../es/docs/index.html" lang="es" hreflang="es">Español</a>
 </nav>
 <div class="toc scroll">
-  <a href="#install">Install</a><a href="#tools">Tools</a><a href="#existing">Your setup</a><a href="#start">Quick start</a><a href="#tiers">Tiers</a><a href="#agents">Agents</a><a href="#guard">Guard</a><a href="#config">Configuration</a><a href="#review">Review</a><a href="#statusline">Status line</a><a href="#data">Observability</a><a href="#commands">Commands</a><a href="#faq">Troubleshooting</a>
+  <a href="#install">Install</a><a href="#tools">Tools</a><a href="#existing">Your setup</a><a href="#start">Quick start</a><a href="#worktrees">Worktrees</a><a href="#ci">Local CI</a><a href="#tasks">Tasks</a><a href="#tiers">Tiers</a><a href="#agents">Agents</a><a href="#guard">Guard</a><a href="#config">Configuration</a><a href="#review">Review</a><a href="#statusline">Status line</a><a href="#data">Observability</a><a href="#commands">Commands</a><a href="#faq">Troubleshooting</a>
 </div>
 
 <main class="band doc">
@@ -55,6 +55,8 @@ ariki doctor         # what is installed, what this repository has wired</pre>
 <tr><td>eslint, prettier</td><td>Your JS/TS style, from <code>node_modules/.bin</code>, when the project configures them.</td><td>edit, stage</td><td>from your project</td></tr>
 <tr><td>black</td><td>Your Python format, when <code>pyproject.toml</code> configures it and not ruff.</td><td>edit, stage</td><td>if configured</td></tr>
 <tr><td>Your lint and test commands</td><td><code>checks.lint</code> and <code>checks.test</code>, detected by <code>init</code>.</td><td>push</td><td>yours</td></tr>
+<tr><td><a href="https://just.systems">just</a></td><td>The project's tasks: ariki calls <code>just lint</code> and <code>just test</code>, agents call any recipe.</td><td>push, ci</td><td>recommended</td></tr>
+<tr><td><a href="https://cli.github.com">gh</a></td><td>Only for <code>ariki ci --signoff</code>: the commit status on GitHub.</td><td>ci</td><td>yours</td></tr>
 <tr><td>claude, codex, agy, cursor-agent</td><td>The agents ariki wires, and the reviewers of risky diffs.</td><td>all, review</td><td>yours</td></tr>
 </tbody></table></div>
 <p>Homebrew's formula depends on git and kimün, so <code>brew install</code> brings the required tools. <code>ariki doctor</code> shows the version of each one on your machine.</p>
@@ -73,7 +75,8 @@ ariki doctor         # what is installed, what this repository has wired</pre>
 <h2 id="start">Quick start</h2>
 <pre>cd your-repo
 ariki init                 # wires git and every agent CLI it finds
-git add .ariki .ariki.toml .kimun.toml .claude .codex .agents .cursor AGENTS.md CLAUDE.md
+git switch -c chore/ariki  # never on main: the files come along
+git add .ariki .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
 git commit -s -m "chore: wire ariki"</pre>
 <p><code>ariki init</code> is idempotent and never overwrites what is not its own (see <a href="#existing">Your existing setup</a>). It writes, when missing:</p>
 <div class="scroll"><table class="stack">
@@ -81,12 +84,48 @@ git commit -s -m "chore: wire ariki"</pre>
 <tbody>
 <tr><td><code>.ariki.toml</code></td><td>Your thresholds and switches. Only what you change; the rest are the defaults.</td></tr>
 <tr><td><code>.ariki/hooks.gitconfig</code>, <code>.ariki/git-hook</code></td><td>Named git hooks <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, included from <code>.git/config</code>. They run next to lefthook, husky, just or pre-commit.</td></tr>
+<tr><td><code>justfile</code></td><td>The project's tasks (<code>just test</code>, <code>just lint</code>, <code>just fmt</code>, <code>just ci</code>…) for its ecosystem. An existing one is only read.</td></tr>
 <tr><td><code>.kimun.toml</code></td><td>The code-health analyzer calibrated to your code (<code>km init</code>).</td></tr>
 <tr><td><code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.agents/hooks.json</code>, <code>.cursor/hooks.json</code></td><td>The agent hooks, merged with what is there.</td></tr>
 <tr><td><code>AGENTS.md</code>, <code>CLAUDE.md</code></td><td>Only if missing: one source of truth that every agent reads; <code>CLAUDE.md</code> imports it.</td></tr>
 <tr><td><code>.github/workflows/ariki.yml</code></td><td>With <code>--ci</code>: the push tier on every pull request.</td></tr>
 </tbody></table></div>
 <p>Each teammate runs <code>ariki init</code> once after cloning, which adds the include to their own <code>.git/config</code>. Someone without ariki sees a note and commits normally; CI still checks.</p>
+
+<h2 id="worktrees">Worktrees: never on main</h2>
+<p>Every change happens in its own branch and folder, from the freshest base. Agents can work in parallel without stepping on each other, and <code>main</code> only moves when work is merged.</p>
+<pre>ariki wt new feat/cart     # fetch, fast-forward main, new branch in ../your-repo.worktrees/feat-cart
+ariki wt list              # every worktree, and how far behind main (↓N)
+ariki wt sync              # fetch, fast-forward main, bring this branch up to date
+ariki wt sync --all        # …every clean worktree
+ariki wt clean             # remove the worktrees whose work is in main (--dry-run to see)</pre>
+<ul>
+<li><strong>main is protected.</strong> A commit on a protected branch (<code>guard.protected_branches</code>) fails and says to start a worktree. The first commit of a new repository is allowed. Turn it off with <code>worktree.protect_base = false</code>.</li>
+<li><strong>Always current.</strong> At session start ariki fetches and fast-forwards the base in the background; the agent is told when its branch is behind and to run <code>ariki wt sync</code>; the status line shows <code>↓N</code>.</li>
+<li><strong>Sync never rewrites shared history.</strong> A branch that was never pushed is rebased; a pushed one gets a signed-off merge. A conflict is aborted and reported, never left half-done. A branch with uncommitted changes is not touched.</li>
+<li><strong>Clean never loses work.</strong> A worktree goes only when its commits are in the base: merged, rebased or squashed (a squash is recognized by comparing the branch's whole change). It stays when it has uncommitted changes, any commit the base lacks, or no commit yet.</li>
+<li>Without a remote, land a branch from the main checkout with <code>git merge --ff-only feat/cart</code>.</li>
+</ul>
+
+<h2 id="ci">Local CI</h2>
+<p>The CI runs on your machine, where the caches are warm and nothing waits for a runner: the health gates against the base, the secrets of the commits being shipped, <code>just lint</code>, <code>just test</code> and any <code>[ci] steps</code>, all in parallel, on HEAD.</p>
+<pre>ariki ci                   # or: just ci
+ariki ci --signoff         # when it passes, set the ariki/ci status of HEAD on GitHub
+ariki ci --fresh           # run even if this tree already passed</pre>
+<ul>
+<li><strong>HEAD only.</strong> Uncommitted changes are refused: what passes, and what gets signed off, is exactly the commit.</li>
+<li><strong>Cached by tree.</strong> A tree that passed once never runs again, in any worktree.</li>
+<li><strong>Signoff</strong> uses <code>gh</code> to set a commit status, like basecamp's gh-signoff; HEAD must be pushed. Require <code>ariki/ci</code> in your branch protection, and keep in hosted CI only what must run there: the DCO check, release builds, platforms you do not have.</li>
+<li>A local signoff is as honest as whoever runs it. For outside contributors, the hosted CI stays the source of truth.</li>
+</ul>
+
+<h2 id="tasks">Tasks with just</h2>
+<p>Each project says what its tasks mean in a <code>justfile</code>; ariki and the agents only ever call <code>just test</code>, <code>just lint</code>, <code>just fmt</code>. In a Rails app <code>just test</code> is <code>bin/rails test</code>, in Rust <code>cargo test</code>, in Node your <code>npm run test</code>.</p>
+<ul>
+<li><code>ariki init</code> writes a justfile for the ecosystem it finds (Rails, Rust, Node, Python with uv, Go, Elixir), always with <code>ci</code>. An existing justfile is only read, and init names the recipes it lacks.</li>
+<li><code>checks.lint</code> and <code>checks.test</code> become <code>just lint</code> and <code>just test</code> when those recipes exist.</li>
+<li>The session briefing lists the project's recipes, so the agent runs them instead of guessing commands.</li>
+</ul>
 
 <h2 id="tiers">The tiers</h2>
 <h3>Edit, about 25 ms</h3>
@@ -182,6 +221,8 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
 <tr><td><code>ariki setup [--yes]</code></td><td>Install what ariki needs here</td></tr>
+<tr><td><code>ariki wt new|list|sync|clean</code></td><td>Worktrees: start, see, update, remove what landed</td></tr>
+<tr><td><code>ariki ci [--signoff] [--fresh]</code></td><td>The local CI on HEAD; sign it off on GitHub</td></tr>
 <tr><td><code>ariki init [--agents …] [--ci]</code></td><td>Wire the repository</td></tr>
 <tr><td><code>ariki doctor</code></td><td>Tools and wiring</td></tr>
 <tr><td><code>ariki check [--stage]</code></td><td>Run the change or stage gate now</td></tr>
