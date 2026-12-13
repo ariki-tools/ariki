@@ -195,3 +195,20 @@ pub(crate) fn cmd_refresh(path: Option<PathBuf>) -> Result<u8, String> {
     }
     Ok(0)
 }
+
+pub(crate) fn cmd_setup(apply: bool) -> Result<u8, String> {
+    let root = repo_root(&cwd());
+    println!(
+        "ariki setup{}",
+        if apply {
+            ""
+        } else {
+            " (plan; run with --yes to install)"
+        }
+    );
+    let ok = ariki::setup::setup(root.as_deref(), apply);
+    if !ok {
+        println!("\nsomething required is missing: see above");
+    }
+    Ok(code(ok))
+}

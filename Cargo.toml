@@ -8,6 +8,7 @@ license = "MIT"
 repository = "https://github.com/ariki-tools/ariki"
 homepage = "https://ariki.tools"
 readme = "README.md"
+exclude = ["site/", "packaging/", ".github/", ".claude/", ".codex/", ".agents/", ".cursor/"]
 keywords = ["ai-agents", "claude-code", "git-hooks", "code-quality", "kimun"]
 categories = ["command-line-utilities", "development-tools"]
 

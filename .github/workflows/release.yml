@@ -1,0 +1,92 @@
+# On a version tag: binaries for macOS and Linux, checksums, a GitHub release, the
+# Homebrew formula in ariki-tools/homebrew-tap, and the crate on crates.io.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET" && rustup default stable
+          cargo build --release --locked --target "$TARGET"
+          tar -czf "ariki-$TARGET.tar.gz" -C "target/$TARGET/release" ariki
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ariki-${{ matrix.target }}
+          path: ariki-${{ matrix.target }}.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum ariki-*.tar.gz > checksums-sha256.txt
+          gh release create "$TAG" ariki-*.tar.gz checksums-sha256.txt install.sh --generate-notes --verify-tag
+      - name: Formula for the tap
+        env:
+          TAG: ${{ github.ref_name }}
+        run: sh packaging/homebrew/formula.sh "$TAG" checksums-sha256.txt > ariki.rb
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: formula
+          path: ariki.rb
+
+  homebrew:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: formula
+      - name: Push the formula to ariki-tools/homebrew-tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::warning::HOMEBREW_TAP_TOKEN not set; formula not published"; exit 0; }
+          gh repo clone ariki-tools/homebrew-tap tap -- --depth 1
+          mkdir -p tap/Formula && cp ariki.rb tap/Formula/ariki.rb
+          cd tap
+          git config user.name "ariki release" && git config user.email "hola@ariki.tools"
+          git add Formula/ariki.rb && git commit -s -m "ariki $TAG"
+          git push
+
+  crates:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          [ -n "$CARGO_REGISTRY_TOKEN" ] || { echo "::warning::CARGO_REGISTRY_TOKEN not set; crate not published"; exit 0; }
+          cargo publish --locked

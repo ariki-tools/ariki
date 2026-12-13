@@ -8,6 +8,7 @@ pub mod guard;
 pub mod hooks;
 pub mod install;
 pub mod review;
+pub mod setup;
 pub mod statusline;
 pub mod telemetry;
 pub mod util;

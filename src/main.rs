@@ -75,6 +75,12 @@ enum Cmd {
     },
     /// Which tools are installed and what this repository has wired
     Doctor,
+    /// Install what ariki needs here: git, kimün, gitleaks and your languages' linters
+    Setup {
+        /// Run the installs (Homebrew or cargo; never sudo). Without it, only show the plan
+        #[arg(long, short)]
+        yes: bool,
+    },
     /// Print OpenTelemetry settings for Claude Code and Codex
     Otel,
     /// Recompute the cached kimün score (used by the status line)
@@ -108,6 +114,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             println!("{}", install::doctor(repo_root(&cwd()).as_deref()));
             Ok(0)
         }
+        Cmd::Setup { yes } => cmd_setup(yes),
         Cmd::Otel => {
             print!("{OTEL}");
             Ok(0)
