@@ -23,3 +23,16 @@ fn parses_short_format() {
 fn missing_program_is_127() {
     assert_eq!(run(&["no-such-program-ariki"], Path::new("."), 5).code, 127);
 }
+
+#[test]
+fn project_commands_leave_gits_hook_environment_behind() {
+    let command = project_command("just test", Path::new("."));
+    let removed: Vec<_> = command
+        .get_envs()
+        .filter(|(_, value)| value.is_none())
+        .map(|(key, _)| key.to_string_lossy().into_owned())
+        .collect();
+    for var in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {
+        assert!(removed.iter().any(|r| r == var), "{var} must be removed");
+    }
+}
