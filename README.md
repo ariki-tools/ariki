@@ -210,8 +210,8 @@ Adding a language means one entry in `checks/lint.rs`.
 Version 0.2, early; the first public release is 0.3. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
 Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
 use. ariki holds itself to its own gates: code-health grade **A++** (97.4), 57 tests, clippy with
-warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) for the research
-behind each decision and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
+behind each decision and the tools ariki could add next and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
 Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). License: MIT.

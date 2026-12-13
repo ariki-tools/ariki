@@ -8,7 +8,20 @@ Ordered by value for the effort. Each item names how we will know it works: arik
   `cargo install ariki` from crates.io.
 - The ariki.tools site: what it is, install, the tiers, the research.
 
-## 0.4 · confirm the adapters in daily use
+## 0.4 · local CI and agent-specific checks
+The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
+- `ariki ci`: the push tier, the full tests and slower checks in parallel, on a clean worktree
+  of HEAD, cached by tree hash. `--signoff` posts an `ariki/ci` commit status with `gh`, so
+  branch protection can require it and GitHub Actions keeps only what must run there.
+  *Done when:* ariki's own pull requests merge on `ariki/ci` plus DCO.
+- ast-grep rules for agent mistakes (swallowed errors, stubs, skipped tests, debug leftovers),
+  typos, zizmor for workflows; osv-scanner and cargo-deny when a lockfile changes, and lockfile
+  changes as a review-risk factor.
+- `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
+  injected at session start.
+- `ariki stats --by model`, and an rtk on/off comparison of cost per session.
+
+## 0.5 · confirm the adapters in daily use
 - Run Codex, Antigravity and Cursor sessions under ariki and fix what their real payloads show
   (tool names for edits in agy, `afterFileEdit` in the Cursor CLI, Codex trust flow).
   *Done when:* each adapter has a recorded payload fixture in the test suite.
@@ -16,18 +29,22 @@ Ordered by value for the effort. Each item names how we will know it works: arik
   Codex `~/.codex/hooks.json`, agy `~/.gemini/config/hooks.json`).
 - Partly staged files: lint the staged content, not the working copy.
 
-## 0.5 · orchestration
+## 0.6 · orchestration
 - `ariki run "<task>" --agents claude,codex`: one task, N agents, one git worktree each, the same
   gates; ariki compares the results (kimün score, tests, diff size, cost) and proposes the best.
 - Integration with lonko: show ariki's gate status and session cost next to each Claude Code
   session it watches.
 - Review panel synthesis: a cheap model merges the panel's findings and removes duplicates.
 
-## 0.6 · a menu-bar app (macOS)
+## 0.7 · a menu-bar app (macOS)
 - Per repository: grade, last result of each gate, sessions running and today's spend, from the
   same SQLite database. Notifications when a gate blocks an agent.
 
-## 0.7 · learning from the data
+## 0.8 · learning from the data
+- `ariki eval`: fixture tasks that tempt each gate, run headless per agent and model, to validate
+  the harness when a model or AGENTS.md changes.
+- Affected-tests selection (testmon, vitest, nextest) and diff-scoped mutation testing in the
+  review tier; opt-in performance budgets with hyperfine.
 - Weekly report: which rules fire and which get overridden, which agent and model produce code
   that passes the gates first time, cost per 100 lines that survive review.
 - Calibrate `cognitive_max`, `risk_fast` and `risk_deep` per repository from that history.
