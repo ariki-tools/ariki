@@ -31,8 +31,11 @@ to check it worked.
    rule for `main`: require a pull request, require the checks `test (ubuntu-latest)`,
    `test (macos-latest)`, `dco` and `kimun`, no force pushes, no deletions.
 4. **Secrets** (ariki → Settings → Secrets and variables → Actions):
-   - `HOMEBREW_TAP_TOKEN`: fine-grained token, repository `ariki-tools/homebrew-tap`,
-     permission Contents: read and write.
+   - `HOMEBREW_TAP_DEPLOY_KEY`: the private half of an SSH deploy key whose public half is a
+     deploy key with write access on `ariki-tools/homebrew-tap` (no personal token):
+     `ssh-keygen -t ed25519 -N "" -C "ariki release" -f tap_key`, then
+     `gh repo deploy-key add tap_key.pub --repo ariki-tools/homebrew-tap --allow-write --title "ariki release"`,
+     `gh secret set HOMEBREW_TAP_DEPLOY_KEY --repo ariki-tools/ariki < tap_key`, and delete both files.
    - `CARGO_REGISTRY_TOKEN`: crates.io → Account Settings → API Tokens, scopes publish-new and
      publish-update (log in to crates.io with GitHub first).
 5. **Site.** `npx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on

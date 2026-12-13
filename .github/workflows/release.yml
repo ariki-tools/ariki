@@ -67,17 +67,25 @@ jobs:
         with:
           name: formula
       - name: Push the formula to ariki-tools/homebrew-tap
+        # A deploy key with write access to the tap only (secret HOMEBREW_TAP_DEPLOY_KEY), and
+        # GitHub's published host key pinned: no personal token, no trust on first use.
         env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
           TAG: ${{ github.ref_name }}
         run: |
-          [ -n "$GH_TOKEN" ] || { echo "::warning::HOMEBREW_TAP_TOKEN not set; formula not published"; exit 0; }
-          gh repo clone ariki-tools/homebrew-tap tap -- --depth 1
+          [ -n "$DEPLOY_KEY" ] || { echo "::warning::HOMEBREW_TAP_DEPLOY_KEY not set; formula not published"; exit 0; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/tap && chmod 600 ~/.ssh/tap
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          git clone --depth 1 git@github.com:ariki-tools/homebrew-tap.git tap
           mkdir -p tap/Formula && cp ariki.rb tap/Formula/ariki.rb
           cd tap
           git config user.name "ariki release" && git config user.email "hola@ariki.tools"
-          git add Formula/ariki.rb && git commit -s -m "ariki $TAG"
-          git push
+          git add Formula/ariki.rb
+          git diff --cached --quiet && { echo "formula unchanged"; exit 0; }
+          git commit -s -m "ariki $TAG"
+          git push origin HEAD
 
   crates:
     needs: release
