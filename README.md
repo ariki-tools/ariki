@@ -1,3 +1,5 @@
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="ariki logo: a moai with a red pukao"></p>
+
 # ariki
 
 **Keep code quality at its best while agents write it.** One install wires Claude Code, Codex,

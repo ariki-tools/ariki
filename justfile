@@ -34,6 +34,10 @@ ci *args:
 wt *args:
     ariki wt {{args}}
 
+# rebuild the logo in every size (brand/) and the site's copies
+brand:
+    sh brand/build.sh
+
 # publish the site (needs `wrangler login`)
 site:
     sh site/deploy.sh
