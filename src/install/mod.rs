@@ -41,7 +41,9 @@ pub fn install_statusline(settings: &Path) -> io::Result<String> {
     let previous = data["statusLine"]["command"]
         .as_str()
         .map(|p| format!(" (was: {p})"));
-    data["statusLine"] = json!({"type": "command", "command": "ariki statusline", "padding": 0});
+    let exe = std::env::current_exe().map_or("ariki".into(), |p| p.display().to_string());
+    data["statusLine"] =
+        json!({"type": "command", "command": format!("{exe} statusline"), "padding": 0});
     write_json(settings, &data)?;
     Ok(format!(
         "status line set in {}{}",
