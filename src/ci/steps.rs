@@ -4,7 +4,7 @@ use super::Step;
 use super::plan::{Check, plan};
 use crate::config::Config;
 use crate::gates;
-use crate::util::{now, run, tail};
+use crate::util::{now, run, run_project, tail};
 use std::path::Path;
 
 fn health(root: &Path, cfg: &Config, base: &str) -> (bool, String) {
@@ -21,7 +21,7 @@ fn secrets(root: &Path, base: &str) -> (bool, String) {
 }
 
 fn command(root: &Path, cmd: &str) -> (bool, String) {
-    let out = run(&["sh", "-c", cmd], root, 3600);
+    let out = run_project(cmd, root, 3600);
     (out.ok(), tail(&out.text, 25))
 }
 

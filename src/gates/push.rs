@@ -3,7 +3,7 @@
 use super::save_status;
 use crate::checks::Findings;
 use crate::config::{Config, Gate};
-use crate::util::{git, has_head, now, run, tail, which};
+use crate::util::{git, has_head, now, run, run_project, tail, which};
 use std::path::Path;
 
 const ZERO: &str = "0000000000000000000000000000000000000000";
@@ -141,7 +141,7 @@ fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
 fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
     for (key, cmd) in commands.into_iter().filter(|(_, cmd)| !cmd.is_empty()) {
-        let out = run(&["sh", "-c", cmd], root, 1800);
+        let out = run_project(cmd, root, 1800);
         if !out.ok() {
             res.fail(format!("[{key}] `{cmd}` failed:\n{}", tail(&out.text, 25)));
         }
