@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
+versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
+
+## 0.3.0 · first public release
+
+### Gates
+- Tiered feedback for coding agents and git: edit (linters, cognitive complexity), change (what
+  the session changed), stage (only what the commit holds), push (code health, duplication,
+  infra smells, dead doc links, agent context budget, lint, tests), risk-routed agentic review.
+- The stop gate judges only what the session changed (a baseline is taken at session start) and
+  never blocks a session in plan mode.
+- At commit, linters another hook manager already runs (pre-commit, lefthook, husky,
+  lint-staged, simple-git-hooks) are skipped; `checks.skip_duplicates` turns it off.
+
+### Way of working
+- `ariki wt new|list|sync|clean`: every change in its own worktree; main is protected
+  (`worktree.protect_base`); sync keeps the base and branches current; clean removes only what
+  landed (merged, rebased or squashed).
+- Stacked branches follow their parent (`--from`, the upstream, or the pull request's base);
+  `worktree.update = auto|merge|rebase`.
+- `ariki ci`: the push tier, secrets, lint and tests in parallel on HEAD, cached by tree;
+  `--signoff` sets the `ariki/ci` commit status on GitHub.
+- just as the task runner: `ariki init` writes a justfile per ecosystem (Rails, Rust, Node,
+  Python, Go, Elixir) or reads the existing one; checks call `just lint` and `just test`.
+
+### Respecting the project
+- `ariki init` keeps hook managers, style configs (eslint, prettier, black), lint and test
+  commands, agent settings, existing files and the user's status line.
+- `ariki setup` installs only what the repository needs, with Homebrew or cargo, never sudo.
+
+### Security
+- Git hooks are written into each clone's `.git/config` with an inline command. Versions 0.1–0.2
+  (never published) kept them in a versioned file included with `include.path`, which would let
+  any branch set `core.fsmonitor` and run code on checkout; `ariki init` migrates it away and
+  `ariki doctor` warns about any include of a file in the working tree.
+
+### Agents
+- Claude Code (verified end to end), Codex, Antigravity and Cursor adapters; guard rules before
+  every shell command; a session briefing; the status line; local telemetry and `ariki stats`.

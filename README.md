@@ -244,7 +244,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.2, early; the first public release is 0.3. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
+Version 0.3, the first public release: early, and in daily use on a few projects. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
 Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
 use. ariki holds itself to its own gates: code-health grade **A++** (97.9), 73 tests, clippy with
 warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
