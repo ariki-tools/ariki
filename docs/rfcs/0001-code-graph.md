@@ -121,7 +121,40 @@ What git and the graph already know, computed in SQL or in a few lines of Rust:
 - **Tests that cover a function**: test files whose calls reach it (from the graph) or that
   change with it (co-change); the basis for affected-test selection later in the roadmap.
 
-### Layer 4: embeddings (opt-in, never required)
+### Layer 4: what ran (observed, from the project's own runs)
+
+Static resolution says what a call can reach; a run says what it did. ariki does not
+instrument code: it reads the coverage the project's tests already produce, in the formats
+every ecosystem writes (LCOV, Cobertura XML, coverage.py's SQLite data, llvm-cov JSON, Go's
+cover profiles), and attaches it to the graph:
+
+```sql
+coverage(file, line, hits, test)  -- test is NULL for a whole-suite run
+runs(id, tree, tool, at)          -- which tree and command produced it
+```
+
+- **Heat per function**: lines hit, by function, so the graph knows which code the tests reach
+  and which they never touch. A heat map is `km map` coloured by coverage: kimün maps
+  files by score, hotspots, churn, age, knowledge and cycles today but reads no coverage, so
+  the RFC proposes `--color-by coverage` upstream rather than a second renderer in ariki.
+- **Which tests run which code**: where the runner records it per test (coverage.py dynamic
+  contexts, `pytest --cov-context=test`, the data pytest-testmon keeps), edges from tests to
+  functions with confidence `observed`. That is the precise base for running only the tests a
+  change reaches, the way pytest-testmon and Datadog's Test Impact Analysis do; elsewhere the
+  static graph and co-change stand in, with a lower confidence.
+- **Lines a change adds that no test runs** (diff coverage, as diff-cover reports it): the
+  strongest test signal a push gate can give an agent, because it names the exact lines.
+- **What runs in production** (later, opt-in): sampled traces or profiles the project already
+  exports (OpenTelemetry, pprof) mark the functions users hit, so a change to them raises the
+  review's risk. Codecov's Impact Analysis did this as a hosted service and is being sunset;
+  here it would read local files and send nothing.
+
+A run is expensive (tests with instrumentation take what they take), so coverage is never
+collected inside edit, stop or commit. It comes from `ariki ci`, from the push gate's own test
+run, or from the project's CI artifacts, keyed by the tree it measured; gates use it only for
+that tree or note that it is older.
+
+### Layer 5: embeddings (opt-in, never required)
 
 For "find code like this" across names that share nothing, a small local embedding model over
 function bodies, stored in SQLite (sqlite-vec, or SQLite's own vec1 once released; a
@@ -142,6 +175,12 @@ symbol's doc comment and each file's header (in `symbols.doc` and `symbols_fts`)
   parameters (doc drift), alongside its callers.
 - `km docs stale` already finds documents behind the code; at push, ariki can name the
   documents the push leaves behind (the push gate checks dead links today).
+- Documents name code: a symbol in backticks (`` `parse` ``, `` `checks::lint` ``) resolves
+  through the graph like a call. A re-signed or removed function then names the documents
+  that mention it, the same way it names its callers. Swimm sells this coupling as a hosted
+  product; here it falls out of the graph.
+- Examples that run are documentation that cannot drift: Rust doctests and Python doctests are
+  tests, and their coverage counts like any other.
 
 ### Where each piece runs
 
@@ -154,8 +193,8 @@ where it is worth the wait, and heavy work done ahead of time so no gate pays fo
 | edit | ~25 ms | refresh the edited file's rows (blob changed); nothing else |
 | stop | < 1 s | callers left behind at `resolved` and up, with doc drift |
 | commit | < 1 s | in Python, Ruby and JS, a removed or re-signed function with `resolved` callers left fails |
-| background (after a commit, at session start) | minutes, never waited on by edit, stop or commit | SCIP indexing, `km tc` refresh, embeddings if enabled; results keyed by commit |
-| push | seconds to minutes: worth it | the tests the change reaches (graph and co-change), not only the whole suite; `exact` callers when the SCIP run for HEAD is ready, waiting for it up to a budget |
+| background (after a commit, at session start) | minutes, never waited on by edit, stop or commit | SCIP indexing, `km tc` refresh, coverage from `ariki ci` or CI artifacts, embeddings if enabled; results keyed by commit or tree |
+| push | seconds to minutes: worth it | the tests the change reaches (per-test coverage, else graph and co-change), then the lines the change adds that no test ran; `exact` callers when the SCIP run for HEAD is ready, waiting for it up to a budget |
 | CI | whatever it takes | the full index and suite, from scratch |
 
 Background work follows one rule: it writes results keyed by the commit or tree it describes,
@@ -186,8 +225,12 @@ waiting a bounded time for a precise answer is worth it.
    the review context uses them; affected tests at push.
 3. `ariki mcp`.
 4. SCIP ingestion for the languages with a stable indexer.
-5. Commit check for dynamic languages, once phase 1's precision is measured.
-6. Embeddings, if phases 2 and 3 leave questions they cannot answer.
+5. Coverage: ingest LCOV, Cobertura, coverage.py and llvm-cov data; heat per function; diff
+   coverage at push; per-test edges where the runner records them; `--color-by coverage`
+   proposed to kimün.
+6. Commit check for dynamic languages, once phase 1's precision is measured.
+7. Production heat from exported traces or profiles, and embeddings, if the earlier phases
+   leave questions they cannot answer.
 
 ## Alternatives
 
@@ -210,6 +253,11 @@ waiting a bounded time for a precise answer is worth it.
   Node runtime and usage telemetry.
 - **SCIP only**: exact, but minutes on a large project, one indexer per language, and nothing
   for a language without one. It is layer 2 here, not the foundation.
+- **Instrument the code ourselves** (a tracer per language for runtime call graphs): exact for
+  one run, but a tracer per runtime, real overhead, and a maintenance burden ariki does not
+  need while every ecosystem already writes coverage files.
+- **A hosted test-impact or runtime service** (Datadog Test Impact Analysis, Codecov's Impact
+  Analysis): the same ideas, but the data leaves the machine.
 - **Embeddings first**: good at "similar", poor at "who calls this exactly", and a model
   download for every user. Layer 4, opt-in.
 
@@ -222,6 +270,9 @@ waiting a bounded time for a precise answer is worth it.
   skips today.
 - **Planted changes**: a corpus of removed and re-signed functions in each language; the stop
   notice must name every caller left behind at `resolved` and up, and no false one.
+- **Tests selected**: on ariki and one Python project, the tests chosen from per-test coverage
+  and from the static graph against the full suite: how often the selection misses a failing
+  test (it must not), and how much time it saves.
 - **Latency**: incremental update under 50 ms for one changed file and under 1 s for a full
   build on a 100k-line repository; queries under 20 ms. Measured on every release.
 - **In use**: from `ariki stats`, how often agents act on a graph notice (the next edit touches
