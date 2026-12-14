@@ -20,9 +20,9 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
   pinned, and `doctor` listing them with their pinned versions~~ (done). *Next:* `buf breaking`
   against the base at push, svelte-check and flutter analyze.
 - ~~The code graph: calls a change left behind, at stop and in review; `ariki graph callers`
-  and `impact`~~ (done). *Next:* [RFC 0001](rfcs/0001-code-graph.md), a local graph in SQLite
-  that resolves each call with a stated confidence (imports and scopes, SCIP when an indexer is
-  there, co-change and ranking from git), the base of `ariki graph --json` and `ariki mcp`.
+  and `impact`~~ (done). *Next:* [RFC 0001](rfcs/0001-code-graph.md): kimün resolves which function
+  a call reaches (Go and Dart first, then Rust and TypeScript) and reads coverage; ariki gates
+  on it at stop, commit and push, and serves it through `ariki mcp`.
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.
