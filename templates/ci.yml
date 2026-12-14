@@ -1,8 +1,7 @@
-# Written by `ariki init --ci`. The same full kimün gate as `git push`, as the source of truth.
+# Written by `ariki init --ci`: the full kimün gate of `git push`, as the source of truth.
 name: ariki
 
-on:
-  pull_request:
+on: pull_request
 
 permissions:
   contents: read
@@ -10,25 +9,17 @@ permissions:
 jobs:
   kimun:
     runs-on: ubuntu-latest
+    env:
+      BASE: origin/${{ github.base_ref }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Install kimün
+      - run: gh release download -R lnds/kimun -p km-x86_64-unknown-linux-gnu.tar.gz -O - | tar xz km && sudo install km /usr/local/bin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download --repo lnds/kimun --pattern 'km-x86_64-unknown-linux-gnu.tar.gz' -O km.tgz
-          tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
-      - name: Score must not drop, nor fall below the floor
-        run: km score --trend "origin/${{ github.base_ref }}" --fail-if-worse --fail-below B --format short
-      - name: Duplication
-        run: km dups --max-dup-ratio 5.0 --format short
-      - name: Infrastructure security smells
-        run: km infra smells --since-ref "origin/${{ github.base_ref }}" --fail-on hard-coded-secret,empty-password,ci-permissions --format github
-      - name: Dead references in docs
-        run: km docs refs --since-ref "origin/${{ github.base_ref }}" --fail-on-dead --format github
-      - name: Agent context budget
-        run: km docs context --max-tokens 12000 --format short
-      - name: Impact (informative)
-        run: km impact --since-ref "origin/${{ github.base_ref }}" --format github || true
+      - run: km score --trend "$BASE" --fail-if-worse --fail-below B --format short
+      - run: km dups --max-dup-ratio 5.0 --format short
+      - run: km infra smells --since-ref "$BASE" --fail-on hard-coded-secret,empty-password,ci-permissions --format github
+      - run: km docs refs --since-ref "$BASE" --fail-on-dead --format github
+      - run: km docs context --max-tokens 12000 --format short

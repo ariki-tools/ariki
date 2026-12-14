@@ -34,6 +34,7 @@ fn lint_command_prefers_the_projects_own() {
     write(root, "Makefile", "lint: deps\n\tgolangci-lint run\n");
     assert_eq!(lint_command(root), "make lint");
     write(root, "package.json", r#"{"scripts":{"lint":"eslint ."}}"#);
+    write(root, "package-lock.json", "{}");
     assert_eq!(lint_command(root), "npm run lint --silent");
     write(root, "justfile", "lint:\n  cargo clippy\n");
     assert_eq!(lint_command(root), "just lint");

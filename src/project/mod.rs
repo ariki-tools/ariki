@@ -1,8 +1,9 @@
 //! What a repository already has: hook managers, style tools and its own commands.
 //!
 //! ariki works with them, not over them: the project's eslint beats ariki's biome, its
-//! `npm run lint` beats a guessed one, and its husky or pre-commit hooks keep running.
+//! `bun run lint` beats a guessed one, and its husky or pre-commit hooks keep running.
 
+pub mod js;
 pub mod just;
 mod others;
 
@@ -137,15 +138,7 @@ fn has_target(text: &str, target: &str) -> bool {
 
 fn node_lint(root: &Path) -> Option<String> {
     load_json(&root.join("package.json"))["scripts"]["lint"].as_str()?;
-    let bun = root.join("bun.lock").exists() || root.join("bun.lockb").exists();
-    Some(
-        if bun {
-            "bun run lint"
-        } else {
-            "npm run lint --silent"
-        }
-        .into(),
-    )
+    Some(js::script(root, "lint"))
 }
 
 /// The project's own lint command, if it has one; otherwise its ecosystem's usual one.
