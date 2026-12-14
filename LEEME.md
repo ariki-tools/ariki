@@ -18,7 +18,7 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 
 | Nivel | Cuándo | Qué corre | Tiempo típico |
 |---|---|---|---|
-| 0 · edición | el agente escribe un archivo | linters de ese archivo · funciones con complejidad cognitiva sobre 15 | ~25 ms + linter |
+| 0 · edición | el agente escribe un archivo | linters de ese archivo · funciones con complejidad cognitiva sobre 15 · reglas para errores de agentes en las líneas que agregó | ~25 ms + linter |
 | 1 · cambio | el agente dice que terminó (hook Stop) | lo que cambió esta sesión, contra HEAD (nunca el trabajo de otra; en plan mode solo avisa): linters, secretos, salud del código por archivo y por función | < 1 s |
 | 1 · stage | `git commit` | **solo el stage**, exactamente lo que va a contener el commit, contra HEAD | < 1 s |
 | 2 · push | `git push` | el proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tu lint y tus tests | segundos |
@@ -134,6 +134,7 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | [git](https://git-scm.com) 2.54+ | hooks con nombre, junto a cualquier otro gestor de hooks (git antiguo: hooks clásicos) | stage, push | requerido |
 | [kimün](https://kimun.tools) 0.53+ | salud del código por archivo y proyecto, complejidad cognitiva, duplicación, problemas de infra, enlaces muertos, presupuesto de contexto, impacto; los lenguajes del repo | edición, stage, push, revisión | requerido |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | secretos en el stage y en los cambios del agente | cambio, stage | recomendado |
+| [ast-grep](https://ast-grep.github.io) | errores típicos de agentes que los linters no ven: tests enfocados u omitidos, errores tragados, llamadas al debugger, stubs olvidados; solo en líneas agregadas; más tu `sgconfig.yml` | edición, cambio, stage | recomendado |
 | [ruff](https://docs.astral.sh/ruff/) | lint y formato de Python | edición, stage | si hay Python |
 | [biome](https://biomejs.dev) | JS, TS, JSON, CSS, salvo que el proyecto use eslint o prettier | edición, stage | si hay JS/TS |
 | [shellcheck](https://www.shellcheck.net) · [rubocop](https://rubocop.org) · [hadolint](https://github.com/hadolint/hadolint) · [actionlint](https://github.com/rhysd/actionlint) | shell · Ruby · Dockerfiles · workflows de GitHub | edición, stage | si están presentes |

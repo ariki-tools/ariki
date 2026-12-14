@@ -1,0 +1,242 @@
+# Mistakes coding agents make and linters miss. ariki runs these with ast-grep on the lines a
+# change adds; a project's own sgconfig.yml rules run as well. error blocks, warning is reported.
+id: focused-test
+language: typescript
+severity: error
+message: "a focused test (.only) silently skips every other test"
+rule:
+  pattern: $F.only($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+---
+id: skipped-test
+language: typescript
+severity: warning
+message: "a skipped test: fix it or delete it, do not hide it"
+rule:
+  any:
+    - pattern: $F.skip($$$)
+    - pattern: $X($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+  X:
+    regex: ^(xit|xdescribe|xtest)$
+---
+id: debugger-left
+language: typescript
+severity: error
+message: "a debugger statement left in the code"
+rule:
+  kind: debugger_statement
+---
+id: swallowed-error
+language: typescript
+severity: error
+message: "an empty catch swallows the error: handle it, rethrow it, or say why in a comment"
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    regex: ^\{\s*\}$
+---
+id: stub-left
+language: typescript
+severity: error
+message: "a \"not implemented\" stub left behind"
+rule:
+  pattern: throw new Error($MSG)
+constraints:
+  MSG:
+    regex: (?i)not implemented|unimplemented|todo
+---
+id: focused-test
+language: tsx
+severity: error
+message: "a focused test (.only) silently skips every other test"
+rule:
+  pattern: $F.only($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+---
+id: skipped-test
+language: tsx
+severity: warning
+message: "a skipped test: fix it or delete it, do not hide it"
+rule:
+  any:
+    - pattern: $F.skip($$$)
+    - pattern: $X($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+  X:
+    regex: ^(xit|xdescribe|xtest)$
+---
+id: debugger-left
+language: tsx
+severity: error
+message: "a debugger statement left in the code"
+rule:
+  kind: debugger_statement
+---
+id: swallowed-error
+language: tsx
+severity: error
+message: "an empty catch swallows the error: handle it, rethrow it, or say why in a comment"
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    regex: ^\{\s*\}$
+---
+id: stub-left
+language: tsx
+severity: error
+message: "a \"not implemented\" stub left behind"
+rule:
+  pattern: throw new Error($MSG)
+constraints:
+  MSG:
+    regex: (?i)not implemented|unimplemented|todo
+---
+id: focused-test
+language: javascript
+severity: error
+message: "a focused test (.only) silently skips every other test"
+rule:
+  pattern: $F.only($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+---
+id: skipped-test
+language: javascript
+severity: warning
+message: "a skipped test: fix it or delete it, do not hide it"
+rule:
+  any:
+    - pattern: $F.skip($$$)
+    - pattern: $X($$$)
+constraints:
+  F:
+    regex: ^(it|test|describe|context|suite)$
+  X:
+    regex: ^(xit|xdescribe|xtest)$
+---
+id: debugger-left
+language: javascript
+severity: error
+message: "a debugger statement left in the code"
+rule:
+  kind: debugger_statement
+---
+id: swallowed-error
+language: javascript
+severity: error
+message: "an empty catch swallows the error: handle it, rethrow it, or say why in a comment"
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    regex: ^\{\s*\}$
+---
+id: stub-left
+language: javascript
+severity: error
+message: "a \"not implemented\" stub left behind"
+rule:
+  pattern: throw new Error($MSG)
+constraints:
+  MSG:
+    regex: (?i)not implemented|unimplemented|todo
+---
+id: debug-macro
+language: rust
+severity: error
+message: "dbg! left in the code"
+rule:
+  pattern: dbg!($$$)
+---
+id: stub-left
+language: rust
+severity: error
+message: "a todo!() or unimplemented!() placeholder left behind"
+rule:
+  any:
+    - pattern: todo!($$$)
+    - pattern: unimplemented!($$$)
+---
+id: skipped-test
+language: rust
+severity: warning
+message: "an ignored test: fix it or delete it, do not hide it"
+rule:
+  kind: attribute_item
+  regex: ^#\[ignore
+---
+id: debugger-left
+language: python
+severity: error
+message: "a debugger call left in the code"
+rule:
+  any:
+    - pattern: breakpoint()
+    - pattern: pdb.set_trace()
+    - pattern: ipdb.set_trace()
+---
+id: swallowed-error
+language: python
+severity: error
+message: "an except that only passes swallows the error: handle it, re-raise it, or say why"
+rule:
+  kind: except_clause
+  has:
+    kind: block
+    regex: ^pass$
+---
+id: skipped-test
+language: python
+severity: warning
+message: "a skipped test: fix it or delete it, do not hide it"
+rule:
+  kind: decorator
+  regex: pytest\.mark\.skip
+---
+id: swallowed-error
+language: go
+severity: error
+message: "an error discarded with _ =: handle it or return it"
+rule:
+  pattern: _ = err
+---
+id: stub-left
+language: go
+severity: error
+message: "a panic placeholder left behind"
+rule:
+  pattern: panic($MSG)
+constraints:
+  MSG:
+    regex: (?i)not implemented|unimplemented|todo
+---
+id: skipped-test
+language: go
+severity: warning
+message: "a skipped test: fix it or delete it, do not hide it"
+rule:
+  kind: call_expression
+  regex: ^\w+\.Skip(f|Now)?\(
+---
+id: debugger-left
+language: ruby
+severity: error
+message: "a debugger call left in the code"
+rule:
+  any:
+    - pattern: binding.pry
+    - pattern: binding.irb
+    - pattern: byebug
+    - pattern: debugger

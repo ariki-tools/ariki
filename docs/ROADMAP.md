@@ -13,9 +13,10 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
 - ~~`ariki ci` with `--signoff`, worktrees (`ariki wt`), main protected, just as the task
   runner~~ (done). *Next:* ariki's own pull requests merge on `ariki/ci` plus DCO once the repo
   is public; `ariki wt land` for repositories without a remote.
-- ast-grep rules for agent mistakes (swallowed errors, stubs, skipped tests, debug leftovers),
-  typos, zizmor for workflows; osv-scanner and cargo-deny when a lockfile changes, and lockfile
-  changes as a review-risk factor.
+- ~~ast-grep rules for agent mistakes~~ (done). Next: typos, zizmor for workflows; osv-scanner
+  and cargo-deny when a lockfile changes, and lockfile changes as a review-risk factor.
+- Quality profiles per stack (go, proto, svelte, flutter, sql, iac, actions, shell), run through
+  `mise x` when the repository pins its tools, with `doctor` checking the pinned versions.
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.
