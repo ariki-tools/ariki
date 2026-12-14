@@ -30,9 +30,23 @@ fn head(hit: &Value) -> &str {
     before.unwrap_or_else(|| whole.lines().next().unwrap_or_default())
 }
 
-/// The head with its spaces collapsed, so layout alone never changes a signature.
+/// Without `pub`, `pub(…)` or `export`: visibility never changes how a call is written.
+fn plain(head: &str) -> &str {
+    let head = head.trim_start();
+    let rest = ["export default ", "export ", "pub "]
+        .iter()
+        .find_map(|p| head.strip_prefix(p));
+    let scoped = head
+        .strip_prefix("pub(")
+        .and_then(|r| Some(&r[r.find(')')? + 1..]));
+    rest.or(scoped).map_or(head, plain)
+}
+
+/// The head without visibility and with its spaces collapsed: layout alone never changes a
+/// signature.
 pub fn signature(hit: &Value) -> String {
-    head(hit).split_whitespace().collect::<Vec<_>>().join(" ")
+    let words = plain(head(hit)).split_whitespace();
+    words.collect::<Vec<_>>().join(" ")
 }
 
 fn def(hit: &Value, name: String, file: String) -> Def {

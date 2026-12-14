@@ -8,9 +8,24 @@ fn the_signature_is_the_text_before_the_body() {
         "range": {"byteOffset": {"start": 100}},
         "metaVariables": {"single": {"B": {"range": {"byteOffset": {"start": 137}}}}}
     });
-    assert_eq!(signature(&hit), "pub fn run( &self, y: i32, )");
+    assert_eq!(signature(&hit), "fn run( &self, y: i32, )");
     let bodiless = json!({"text": "def run(y)\n  go\nend"});
     assert_eq!(signature(&bodiless), "def run(y)");
+}
+
+#[test]
+fn visibility_is_not_part_of_the_signature() {
+    let head = |text: &str| signature(&json!({ "text": text }));
+    assert_eq!(head("pub(crate) fn run(x: u8) {"), "fn run(x: u8) {");
+    assert_eq!(
+        head("pub(in crate::a) async fn run() {"),
+        "async fn run() {"
+    );
+    assert_eq!(
+        head("export default function run(a) {"),
+        "function run(a) {"
+    );
+    assert_eq!(head("def publish(x):"), "def publish(x):");
 }
 
 #[test]
