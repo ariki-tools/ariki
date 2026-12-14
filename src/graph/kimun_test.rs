@@ -1,7 +1,13 @@
 use super::*;
 use crate::graph::fixture;
 
-const REPORT: &str = r#"{"structural": {"removed": [
+const REPORT: &str = r#"{"structural": {
+"narrowing": [
+  {"file": "shop/prices.py", "functions": ["tax"], "reason": null},
+  {"file": "shop/x.rs", "functions": null, "reason": "its language does not tell functions"},
+  {"file": "shop/y.py", "functions": null, "reason": "line 3 is outside every function"}
+],
+"removed": [
   {"file": "shop/prices.py", "function": "tax",
    "callers": [{"file": "shop/cart.py", "calls": ["prices.tax"], "protection": "none"}]},
   {"file": "shop/old.py", "function": null,
@@ -11,7 +17,7 @@ const REPORT: &str = r#"{"structural": {"removed": [
 
 #[test]
 fn removed_functions_still_called_are_read_from_kimuns_report() {
-    let found = parse(&format!("warning: shallow clone\n{REPORT}\n"));
+    let found = parse(&format!("warn: {{odd}} shallow clone\n{REPORT}\n")).effects;
     assert_eq!(
         found.len(),
         1,
@@ -23,7 +29,7 @@ fn removed_functions_still_called_are_read_from_kimuns_report() {
     );
     let line = crate::graph::caller_line(&found[0].callers[0]);
     assert_eq!(line, "shop/cart.py (prices.tax)");
-    assert!(parse("km: no repository").is_empty());
+    assert!(parse("km: no repository").effects.is_empty());
 }
 
 const PRICES: &str = "def tax(x):\n    return x\n\ndef total(x):\n    return x\n";
@@ -66,4 +72,9 @@ fn kimun_knows_a_python_function_moved_to_another_module_still_breaks_its_import
         .find(|e| e.name == "helper")
         .expect("tool.py breaks");
     assert_eq!(helper.callers[0].file, "tool.py");
+}
+
+#[test]
+fn kimuns_answer_stands_for_the_files_whose_language_it_tells() {
+    assert_eq!(parse(REPORT).covered, ["shop/prices.py", "shop/y.py"]);
 }

@@ -9,6 +9,7 @@ pub const MANY: usize = 25;
 
 pub fn caller_line(c: &Caller) -> String {
     match (&c.within, c.line) {
+        (_, 0) if c.calls.is_empty() => c.file.clone(),
         (_, 0) => format!("{} ({})", c.file, c.calls.join(", ")),
         (Some(f), line) => format!("{}:{line} in {f}", c.file),
         (None, line) => format!("{}:{line}", c.file),
