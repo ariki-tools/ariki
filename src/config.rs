@@ -40,6 +40,7 @@ pub struct Gate {
 #[serde(deny_unknown_fields)]
 pub struct Hooks {
     pub post_edit: bool,
+    pub format: bool,
     pub stop_gate: bool,
     pub session_context: bool,
     pub max_feedback_lines: usize,

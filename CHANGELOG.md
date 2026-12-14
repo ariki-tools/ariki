@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+### Gates
+- Right after an agent edits a file, ariki formats it with the project's formatter (ruff or
+  black, rustfmt, gofmt, and prettier or biome when the project uses them): no tokens spent on
+  layout, and format checks no longer reach the agent. A file that was not formatted before
+  the edit is left alone. `hooks.format` turns it off; the commit still checks formatting.
+
 ## 0.4.1 · lean CI, JS runner from the lockfile
 
 ### Fixes

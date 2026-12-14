@@ -54,7 +54,7 @@ cd tu-repo &amp;&amp; ariki init</pre>
     <h2>Feedback escalonado: primero lo más acotado y rápido</h2>
     <p>Un agente itera en segundos; un gate que tarda un minuto termina saltándose. ariki revisa lo más pequeño que puede estar mal, apenas puede estarlo, y deja el análisis del proyecto completo para el push. Cada cambio vive en su propio worktree, siempre al día con main, y en main nunca se hace commit.</p>
     <div class="steps">
-      <div><b>~25 ms</b><h3>Edición</h3>El archivo que el agente acaba de escribir: linters y cualquier función sobre complejidad cognitiva 15.</div>
+      <div><b>~25 ms</b><h3>Edición</h3>El archivo que el agente acaba de escribir: formateado con el formateador del proyecto, sin gastar tokens; luego linters y cualquier función sobre complejidad cognitiva 15.</div>
       <div><b>&lt; 1 s</b><h3>Stage</h3>Solo lo que lleva el commit, archivo por archivo y función por función contra HEAD. El código no tocado no puede hacerlo fallar.</div>
       <div><b>segundos</b><h3>Push</h3>El proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infraestructura, enlaces muertos, presupuesto de contexto de agentes, tu lint y tus tests.</div>
       <div><b>0 – minutos</b><h3>Revisión</h3>Revisión agéntica solo cuando el diff es riesgoso: un modelo rápido o un panel de proveedores en paralelo.</div>

@@ -5,7 +5,6 @@
 
 use crate::adapters::{self, Agent, Event, Kind};
 use crate::briefing;
-use crate::checks::{self, Findings};
 use crate::config::{self, Config};
 use crate::gates;
 use crate::guard::{self, Verdict};
@@ -106,16 +105,7 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
         return Outcome::skip("");
     }
     let files: Vec<String> = ev.files.iter().filter_map(|f| relative(root, f)).collect();
-    let mut res = Findings::default();
-    if cfg.checks.linters {
-        res.extend(checks::lint(root, &files, &Default::default()));
-    }
-    if cfg.checks.agent_rules {
-        res.extend(checks::agent_rules(root, &files, checks::Source::Worktree));
-    }
-    for f in &files {
-        res.extend(checks::km_functions(root, f, cfg));
-    }
+    let res = gates::edit_checks(root, &files, cfg);
     if res.ok() {
         return Outcome::new(None, "ok", &files.join(","));
     }

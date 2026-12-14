@@ -1,10 +1,12 @@
 //! The gates: what must hold before an agent stops, before a commit, before a push.
 
 mod commit;
+mod edit;
 mod files;
 mod push;
 
 pub use commit::commit_msg;
+pub use edit::edit_checks;
 pub use push::{health, pre_push, push_base};
 
 use crate::checks::{self, Findings, Source};

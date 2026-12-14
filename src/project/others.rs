@@ -8,8 +8,9 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 /// ariki's tool names, and how other configs spell them.
-const KNOWN: [(&str, &[&str]); 13] = [
+const KNOWN: [(&str, &[&str]); 14] = [
     ("ruff", &["ruff"]),
+    ("ruff format", &["ruff"]),
     ("black", &["black"]),
     ("biome", &["biome"]),
     ("eslint", &["eslint"]),

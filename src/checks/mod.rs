@@ -6,11 +6,14 @@
 
 mod added;
 mod agent_rules;
+mod format;
+mod formatters;
 mod kimun;
 mod lint;
 mod snapshot;
 
 pub use agent_rules::agent_rules;
+pub use format::format;
 pub use kimun::{km_functions, project_score};
 pub use lint::{lint, secrets_files, secrets_staged};
 pub use snapshot::{Source, snapshot_gate};

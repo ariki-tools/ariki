@@ -1,0 +1,22 @@
+//! The edit tier, right after an agent writes files: they are formatted first (no agent
+//! involved), then checked for what layout cannot fix.
+
+use crate::checks::{self, Findings, Source};
+use crate::config::Config;
+use std::path::Path;
+
+/// Format, then lint what layout cannot fix, the agent-mistake rules and function complexity.
+pub fn edit_checks(root: &Path, files: &[String], cfg: &Config) -> Findings {
+    let mut res = Findings::default();
+    let formatted = checks::format(root, files, cfg.hooks.format);
+    if cfg.checks.linters {
+        res.extend(checks::lint(root, files, &formatted));
+    }
+    if cfg.checks.agent_rules {
+        res.extend(checks::agent_rules(root, files, Source::Worktree));
+    }
+    for f in files {
+        res.extend(checks::km_functions(root, f, cfg));
+    }
+    res
+}

@@ -29,7 +29,8 @@ Tasks live in the justfile (`just --list`).
 
 ## Quality gates (ariki + kimün)
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
-- Every edit is checked: linters, and functions above cognitive complexity 15 are flagged.
+- Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
+  functions above cognitive complexity 15 are flagged.
 - When you finish, the changes of your session are gated against HEAD; a commit gates only
   the stage; a push runs full kimün (score, duplication, infra, docs) and the tests.
 - Never bypass hooks (`--no-verify`, `core.hooksPath`, `HUSKY=0`). Fix what they report.
