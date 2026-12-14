@@ -38,19 +38,27 @@ pub(crate) fn mentioning(root: &Path, names: &[&str]) -> Vec<String> {
 }
 
 /// What the changes to `files` since `base` leave for callers to absorb: kimün's removed
-/// functions where it tells them (its answer stands for the files it covers), name matching
+/// functions where it tells them (its answer stands for the files it read), name matching
 /// for the rest.
 pub fn impact(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
-    let kimun = kimun::removed(root, base, files);
+    merge(
+        impact::by_name(root, base, files),
+        kimun::removed(root, base, files),
+    )
+}
+
+/// Name matching's effects, less the removals kimün answers for: the same function in the
+/// same file, or any in a file it read.
+fn merge(mut by_name: Vec<Effect>, kimun: kimun::Told) -> Vec<Effect> {
     let file_of = |e: &Effect| e.at.split(':').next().unwrap_or_default().to_string();
     let told = |e: &Effect| {
-        let named = kimun.effects.iter().any(|k| k.name == e.name);
+        let same = |k: &Effect| k.name == e.name && k.at == file_of(e);
+        let named = kimun.effects.iter().any(same);
         e.kind == Kind::Removed && (named || kimun.covered.contains(&file_of(e)))
     };
-    let mut effects = impact::by_name(root, base, files);
-    effects.retain(|e| !told(e));
-    effects.extend(kimun.effects);
-    effects
+    by_name.retain(|e| !told(e));
+    by_name.extend(kimun.effects);
+    by_name
 }
 
 /// Every call of `name` in the repository.

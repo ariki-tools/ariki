@@ -5,7 +5,9 @@ const REPORT: &str = r#"{"structural": {
 "narrowing": [
   {"file": "shop/prices.py", "functions": ["tax"], "reason": null},
   {"file": "shop/x.rs", "functions": null, "reason": "its language does not tell functions"},
-  {"file": "shop/y.py", "functions": null, "reason": "line 3 is outside every function"}
+  {"file": "shop/y.py", "functions": null, "reason": "line 3 is outside every function"},
+  {"file": "shop/new.py", "functions": null, "reason": "new file"},
+  {"file": "shop/old.py", "functions": null, "reason": "deleted"}
 ],
 "removed": [
   {"file": "shop/prices.py", "function": "tax",
@@ -20,8 +22,8 @@ fn removed_functions_still_called_are_read_from_kimuns_report() {
     let found = parse(&format!("warn: {{odd}} shallow clone\n{REPORT}\n")).effects;
     assert_eq!(
         found.len(),
-        1,
-        "deleted files and uncalled functions are not notices"
+        2,
+        "uncalled functions are not notices; a deleted file still imported is"
     );
     assert_eq!(
         (found[0].name.as_str(), found[0].at.as_str()),
@@ -76,5 +78,20 @@ fn kimun_knows_a_python_function_moved_to_another_module_still_breaks_its_import
 
 #[test]
 fn kimuns_answer_stands_for_the_files_whose_language_it_tells() {
-    assert_eq!(parse(REPORT).covered, ["shop/prices.py", "shop/y.py"]);
+    assert_eq!(
+        parse(REPORT).covered,
+        ["shop/prices.py", "shop/y.py", "shop/old.py"],
+        "kimün's answer stands where it read the functions, not for a new file"
+    );
+}
+
+#[test]
+fn a_deleted_file_still_imported_is_a_notice_named_by_its_path() {
+    let deleted = parse(REPORT)
+        .effects
+        .into_iter()
+        .find(|e| e.at == "shop/old.py")
+        .unwrap();
+    assert_eq!(deleted.name, "shop/old.py");
+    assert_eq!(deleted.callers[0].file, "shop/x.py");
 }
