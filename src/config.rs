@@ -28,6 +28,7 @@ pub struct Config {
 pub struct Gate {
     pub commit_tolerance: f64,
     pub push_tolerance: f64,
+    pub push_scope: String,
     pub fail_below: String,
     pub max_dup_ratio: f64,
     pub infra_fail_on: Vec<String>,

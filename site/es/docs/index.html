@@ -159,7 +159,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 </ul>
 <p>El código no tocado, lo borrado y lo que no está en stage nunca lo hacen fallar. gitleaks detecta secretos en el stage; los mensajes de commit deben seguir Conventional Commits y llevar firma DCO si activas <code>commit.signoff</code>.</p>
 <h3>Push, segundos</h3>
-<p>El proyecto completo contra donde empiezan los commits que se suben: la salud del código no puede bajar (<code>push_tolerance</code>) ni quedar bajo <code>fail_below</code>; la duplicación bajo <code>max_dup_ratio</code>; sin problemas de infraestructura de <code>infra_fail_on</code>; sin enlaces muertos en los documentos que toca el push; y el contexto que cargan los agentes bajo <code>context_max_tokens</code>. Después, tus comandos <code>checks.lint</code> y <code>checks.test</code>.</p>
+<p>El proyecto completo contra donde empiezan los commits que se suben: ningún archivo que el push agregue o modifique puede quedar bajo el puntaje del proyecto (<code>push_scope = "changed"</code>, por defecto: borrar código bueno nunca hace fallar un push; <code>"project"</code> juzga el puntaje del proyecto, dentro de <code>push_tolerance</code>), y el proyecto no puede quedar bajo <code>fail_below</code>; la duplicación bajo <code>max_dup_ratio</code>; sin problemas de infraestructura de <code>infra_fail_on</code>; sin enlaces muertos en los documentos que toca el push; y el contexto que cargan los agentes bajo <code>context_max_tokens</code>. Después, tus comandos <code>checks.lint</code> y <code>checks.test</code>.</p>
 <h3>Revisión, según el riesgo</h3>
 <p>Ver <a href="#revision">Revisión</a>.</p>
 

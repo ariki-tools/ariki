@@ -3,7 +3,11 @@
 
 [gate]
 commit_tolerance = 0.5      # score points a touched file may lose before the stage gate fails
-push_tolerance = 0.01       # project score points a push may lose
+push_scope = "changed"      # changed: a push fails when a file it adds or modifies ends below the
+                            # project score by more than commit_tolerance (deleting good code
+                            # never fails it); project: when the project score drops by more
+                            # than push_tolerance
+push_tolerance = 0.01       # project score points a push may lose (push_scope = "project")
 fail_below = "B"            # minimum project grade on push (A++ … F--)
 max_dup_ratio = 5.0         # % of duplicated lines allowed on push
 infra_fail_on = ["hard-coded-secret", "empty-password", "ci-permissions"]
