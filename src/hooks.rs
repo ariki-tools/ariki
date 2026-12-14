@@ -139,6 +139,16 @@ fn stop_scope(ev: &Event, root: &Path) -> Result<Vec<String>, &'static str> {
     }
 }
 
+/// Hand `text` back to the agent so it keeps working before it finishes.
+fn block_stop(agent: Agent, cfg: &Config, text: &str, rule: &str) -> Outcome {
+    let text = cap(text, cfg.hooks.max_feedback_lines);
+    Outcome::new(
+        adapters::answer_feedback(agent, Kind::Stop, &text),
+        "block",
+        rule,
+    )
+}
+
 /// The gates passed: name once the calls the change left behind, then let the agent finish.
 fn graph_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config, files: &[String]) -> Outcome {
     let notice = gates::graph_notice(root, cfg, &ev.session, files);
@@ -146,17 +156,10 @@ fn graph_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config, files: &[Stri
         reset_stop_budget(root, &ev.session);
         return Outcome::new(None, "ok", "");
     };
-    let text = cap(
-        &format!(
-            "ariki graph: your change reaches code it did not touch. Check that these calls still fit (fix them if not), then finish:\n{notice}"
-        ),
-        cfg.hooks.max_feedback_lines,
+    let text = format!(
+        "ariki graph: your change reaches code it did not touch. Check that these calls still fit (fix them if not), then finish:\n{notice}"
     );
-    Outcome::new(
-        adapters::answer_feedback(agent, Kind::Stop, &text),
-        "block",
-        "stop.graph",
-    )
+    block_stop(agent, cfg, &text, "stop.graph")
 }
 
 fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
@@ -174,18 +177,11 @@ fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
     if !within_stop_budget(root, &ev.session) {
         return Outcome::new(None, "gave-up", "stop.budget");
     }
-    let text = cap(
-        &format!(
-            "ariki gate: your changes are not ready to commit. Fix these, then finish:\n{}",
-            res.problems.join("\n")
-        ),
-        cfg.hooks.max_feedback_lines,
+    let text = format!(
+        "ariki gate: your changes are not ready to commit. Fix these, then finish:\n{}",
+        res.problems.join("\n")
     );
-    Outcome::new(
-        adapters::answer_feedback(agent, Kind::Stop, &text),
-        "block",
-        "stop.gate",
-    )
+    block_stop(agent, cfg, &text, "stop.gate")
 }
 
 pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &Config) -> Outcome {
