@@ -57,11 +57,11 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts -o StrictHostKeyChecking=yes -o KexAlgorithms=sntrup761x25519-sha512@openssh.com"
           git clone --depth 1 git@github.com:ariki-tools/homebrew-tap.git tap
           mkdir -p tap/Formula && sh packaging/homebrew/formula.sh "$TAG" checksums-sha256.txt > tap/Formula/ariki.rb
-          git -C tap -c user.name="ariki release" -c user.email=hola@ariki.tools commit -qsam "ariki $TAG"
+          git -C tap add Formula && git -C tap -c user.name="ariki release" -c user.email=hola@ariki.tools commit -qsm "ariki $TAG"
           git -C tap push origin HEAD
 
   crates:
-    needs: release
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
