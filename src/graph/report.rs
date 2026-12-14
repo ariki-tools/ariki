@@ -1,7 +1,7 @@
 //! The graph's answers as lines for a person or an agent.
 
 use super::altered::Kind;
-use super::impact::Effect;
+use super::impact::{COMMON, Effect};
 use super::scan::Caller;
 
 /// More callers than this, and the list is a command to list them.
@@ -23,16 +23,20 @@ fn calls(n: usize) -> String {
 
 fn headline(e: &Effect) -> String {
     let (name, at, n) = (&e.name, &e.at, calls(e.callers.len()));
-    match e.kind {
-        Kind::Removed => format!("`{name}` was removed ({at}), yet {n} remain:"),
-        Kind::Signature => {
-            format!("`{name}` changed its signature ({at}); {n} the change did not touch:")
-        }
-    }
+    let what = match e.kind {
+        Kind::Removed => format!("`{name}` was removed ({at})"),
+        Kind::Signature => format!("`{name}` changed its signature ({at})"),
+    };
+    let tail = match (e.common, e.kind) {
+        (true, _) => format!("; more than {COMMON} files name it, too many to follow:"),
+        (_, Kind::Removed) => format!(", yet {n} remain:"),
+        _ => format!("; {n} the change did not touch:"),
+    };
+    what + &tail
 }
 
 fn sites(e: &Effect, max: usize) -> Vec<String> {
-    if e.callers.len() > MANY {
+    if e.common || e.callers.len() > MANY {
         return vec![format!("  list them with `ariki graph callers {}`", e.name)];
     }
     let shown = e.callers.iter().take(max);

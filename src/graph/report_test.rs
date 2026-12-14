@@ -14,6 +14,7 @@ fn effect(kind: Kind, calls: usize) -> Effect {
         kind,
         at: "a.py:3".into(),
         callers: (1..=calls).map(caller).collect(),
+        common: false,
     }
 }
 
@@ -42,4 +43,16 @@ fn a_common_name_points_to_the_full_list() {
     let lines = describe(&[effect(Kind::Removed, MANY + 1)], 5);
     assert_eq!(lines[1], "  list them with `ariki graph callers parse`");
     assert_eq!(lines.len(), 2);
+}
+
+#[test]
+fn a_name_too_common_to_follow_says_so() {
+    let mut e = effect(Kind::Signature, 0);
+    e.common = true;
+    let lines = describe(&[e], 5);
+    assert_eq!(
+        lines[0],
+        "`parse` changed its signature (a.py:3); more than 200 files name it, too many to follow:"
+    );
+    assert_eq!(lines[1], "  list them with `ariki graph callers parse`");
 }

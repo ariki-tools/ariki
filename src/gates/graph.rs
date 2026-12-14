@@ -5,7 +5,7 @@
 use crate::config::Config;
 use crate::graph::{self, Effect};
 use crate::util::{git, read_json, state_dir};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::path::Path;
 
 /// Call sites listed per function.
@@ -30,13 +30,25 @@ fn identity(effects: &[Effect]) -> String {
     calls.join("\n")
 }
 
+/// Sessions remembered before the record starts over: an old session at worst sees its
+/// notice again.
+const SESSIONS: usize = 20;
+
+/// The record as an object of sessions, whatever the file held.
+fn kept(seen: Value) -> Value {
+    match seen {
+        Value::Object(map) if map.len() < SESSIONS => Value::Object(map),
+        _ => json!({}),
+    }
+}
+
 /// The notice for `session`'s changes to `files`, unless it already saw these calls.
 pub fn graph_notice(root: &Path, cfg: &Config, session: &str, files: &[String]) -> Option<String> {
     if !cfg.checks.graph {
         return None;
     }
     let path = state_dir(root).join("graph-notices.json");
-    let mut seen = read_json(&path);
+    let mut seen = kept(read_json(&path));
     let print = fingerprint(root, files);
     if seen[session]["files"] == print.as_str() {
         return None;

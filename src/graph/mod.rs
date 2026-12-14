@@ -44,6 +44,9 @@ pub fn callers(root: &Path, name: &str) -> Vec<Caller> {
 /// Files changed since `base`, committed or not, untracked included; a renamed file under both
 /// names, so what it lost is still compared.
 pub fn changed_since(root: &Path, base: &str) -> Vec<String> {
+    if base.starts_with('-') {
+        return vec![];
+    }
     let mut files = lines(&git(&["diff", "--name-only", "--no-renames", base], root));
     files.extend(changed_files(root));
     files.sort();

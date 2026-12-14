@@ -8,13 +8,15 @@ use super::scan::{Caller, Scan, scan};
 use super::{available, mentioning};
 use std::path::Path;
 
-/// A function the change altered, where it was, and the calls the change left as they were.
+/// A function the change altered, where it was, and the calls the change left as they were;
+/// for a name too common to follow, no calls and `common`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Effect {
     pub name: String,
     pub kind: Kind,
     pub at: String,
     pub callers: Vec<Caller>,
+    pub common: bool,
 }
 
 fn changed_defs(root: &Path, base: &str, files: &[String]) -> Vec<Altered> {
@@ -41,17 +43,23 @@ fn effect(a: Altered, wide: &Scan, fresh: &mut Fresh) -> Option<Effect> {
     }
     let mut callers = wide.callers(&a.name);
     callers.retain(|c| !fresh.touched(c));
+    (!callers.is_empty()).then(|| told(a, callers))
+}
+
+fn told(a: Altered, callers: Vec<Caller>) -> Effect {
     let Altered { name, kind, at } = a;
-    (!callers.is_empty()).then_some(Effect {
+    let common = callers.is_empty();
+    Effect {
         name,
         kind,
         at,
         callers,
-    })
+        common,
+    }
 }
 
 /// Files mentioning a name past which it is too common to follow by name.
-const COMMON: usize = 200;
+pub const COMMON: usize = 200;
 
 fn rare(root: &Path, a: &Altered) -> bool {
     mentioning(root, &[&a.name]).len() <= COMMON
@@ -59,17 +67,25 @@ fn rare(root: &Path, a: &Altered) -> bool {
 
 /// What the changes to `files` since `base` leave for callers to absorb.
 pub fn impact(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
-    let files: Vec<String> = files.iter().filter(|f| supported(f)).cloned().collect();
-    let mut changed = changed_defs(root, base, &files);
-    changed.retain(|a| rare(root, a));
-    let names: Vec<&str> = changed.iter().map(|c| c.name.as_str()).collect();
-    if names.is_empty() {
+    if base.starts_with('-') {
         return vec![];
     }
-    let wide = scan(root, &mentioning(root, &names));
+    let files: Vec<String> = files.iter().filter(|f| supported(f)).cloned().collect();
+    let (changed, common): (Vec<_>, Vec<_>) = changed_defs(root, base, &files)
+        .into_iter()
+        .partition(|a| rare(root, a));
+    let names: Vec<&str> = changed.iter().map(|c| c.name.as_str()).collect();
+    let wide = match names.is_empty() {
+        true => Scan::default(),
+        false => scan(root, &mentioning(root, &names)),
+    };
     let mut fresh = Fresh::new(root, base, &files);
-    let found = changed.into_iter();
-    found.filter_map(|a| effect(a, &wide, &mut fresh)).collect()
+    let found = changed
+        .into_iter()
+        .filter_map(|a| effect(a, &wide, &mut fresh));
+    found
+        .chain(common.into_iter().map(|a| told(a, vec![])))
+        .collect()
 }
 
 #[cfg(test)]

@@ -30,8 +30,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   call adds 2 to the risk (up to 15). `ariki graph callers NAME` and `ariki graph impact
   [--base REF]` answer on demand. No index and no daemon: ast-grep reads the files git says
   name the function (Rust, Python, Go, TypeScript, JavaScript, Ruby), in under a second.
-  Names are matched as names; a name defined more than once is not followed. `checks.graph`
-  turns it off.
+  Names are matched as names; a name defined more than once is not followed, and one that
+  more than 200 files name is reported without its calls. `checks.graph` turns it off.
 
 ### Fixes
 - The push gate judges the files a push adds or modifies (`gate.push_scope = "changed"`, the

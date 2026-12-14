@@ -34,3 +34,13 @@ fn moving_the_same_calls_is_not_a_new_notice() {
     std::fs::write(root.join("app.py"), format!("# moved down\n{APP}")).unwrap();
     assert_eq!(graph_notice(root, &cfg, "s1", &files), None);
 }
+
+#[test]
+fn the_record_starts_over_when_full_or_bad() {
+    assert_eq!(kept(json!(["not", "an", "object"])), json!({}));
+    assert_eq!(kept(json!({"s1": {}})), json!({"s1": {}}));
+    let full: serde_json::Map<String, Value> = (0..SESSIONS)
+        .map(|i| (format!("s{i}"), json!({})))
+        .collect();
+    assert_eq!(kept(Value::Object(full)), json!({}));
+}
