@@ -15,6 +15,8 @@ pub struct Profile {
     pub argv: &'static [&'static str],
     /// Takes package directories (`./internal/x`) instead of files.
     pub by_package: bool,
+    /// Has no "new issues only" mode: its report is kept to the lines the change adds.
+    pub added_only: bool,
 }
 
 const GOLANGCI: [&str; 4] = [
@@ -35,17 +37,20 @@ pub const PROFILES: [Profile; 4] = [
             "golangci-lint",
             "run",
             "--show-stats=false",
+            "--new-from-rev=HEAD",
             "--output.text.print-issued-lines=false",
         ],
         by_package: true,
+        added_only: false,
     },
     Profile {
         tool: "squawk",
         config: &[".squawk.toml"],
         anchor: &[".squawk.toml"],
-        applies: |f| f.ends_with(".sql") && f.contains("migration"),
+        applies: |f| f.ends_with(".sql") && f.split('/').any(|d| d.starts_with("migration")),
         argv: &["squawk", "--reporter", "gcc"],
         by_package: false,
+        added_only: false,
     },
     Profile {
         tool: "zizmor",
@@ -62,6 +67,7 @@ pub const PROFILES: [Profile; 4] = [
             "github",
         ],
         by_package: false,
+        added_only: false,
     },
     Profile {
         tool: "typos",
@@ -70,6 +76,7 @@ pub const PROFILES: [Profile; 4] = [
         applies: |_| true,
         argv: &["typos", "--force-exclude", "--format", "brief"],
         by_package: false,
+        added_only: true,
     },
 ];
 

@@ -12,10 +12,13 @@ pub(super) type Linter = (&'static str, &'static [&'static str]);
 /// A tool that cannot start is not a finding: a missing program, or a version manager's shim
 /// with no version for this directory (mise, asdf).
 pub(super) fn unavailable(code: i32, text: &str) -> bool {
-    const SIGNS: [&str; 3] = [
+    const SIGNS: [&str; 6] = [
         "No version is set for shim",
         "No version is set for command",
         "is not installed",
+        "are not trusted",
+        "unknown flag",
+        "failed to install",
     ];
     code == 127 || SIGNS.iter().any(|s| text.contains(s))
 }

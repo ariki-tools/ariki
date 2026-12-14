@@ -59,8 +59,10 @@ pub fn command(root: &Path, tool: &str, argv: &[&str]) -> Vec<String> {
     let Some(key) = key(root, tool) else {
         return direct.collect();
     };
-    let prefix = ["mise".into(), "x".into(), key, "--".into()];
-    prefix.into_iter().chain(direct).collect()
+    // Never install from a hook: a missing pinned tool is reported, not downloaded.
+    let prefix = ["env", "MISE_EXEC_AUTO_INSTALL=0", "mise", "x"].map(String::from);
+    let prefix = prefix.into_iter().chain([key, "--".into()]);
+    prefix.chain(direct).collect()
 }
 
 #[cfg(test)]

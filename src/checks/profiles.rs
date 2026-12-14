@@ -5,6 +5,7 @@
 //! that anchors it (the Go module, the squawk config), so the project's settings apply.
 
 use super::Findings;
+use super::report::on_added;
 use super::stacks::{PROFILES, Profile};
 use super::tool::run_tool;
 use std::collections::{BTreeMap, BTreeSet};
@@ -42,6 +43,15 @@ fn groups(
     groups
 }
 
+/// The findings that land on lines the change adds; notes stay.
+fn new_only(root: &Path, cwd: &Path, found: Findings) -> Findings {
+    let problems = found.problems.iter().filter_map(|p| on_added(root, cwd, p));
+    Findings {
+        problems: problems.collect(),
+        notes: found.notes,
+    }
+}
+
 /// Run the profiles the project chose over the touched files. Tools in `skip` already run
 /// elsewhere.
 pub fn profiles(root: &Path, files: &[String], skip: &BTreeSet<&str>) -> Findings {
@@ -49,7 +59,12 @@ pub fn profiles(root: &Path, files: &[String], skip: &BTreeSet<&str>) -> Finding
     for ((i, cwd), args) in groups(root, files, skip) {
         let p = &PROFILES[i];
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
-        res.extend(run_tool(root, &cwd, (p.tool, p.argv), &args));
+        let found = run_tool(root, &cwd, (p.tool, p.argv), &args);
+        res.extend(if p.added_only {
+            new_only(root, &cwd, found)
+        } else {
+            found
+        });
     }
     res
 }

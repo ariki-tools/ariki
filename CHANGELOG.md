@@ -13,7 +13,9 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 - Stack profiles: golangci-lint (Go packages), squawk (Postgres migrations), zizmor (workflow
   security) and typos (spelling) run on the touched files at edit and at commit, when the
   project chose them: their config file is there, or mise pins them. Each runs from the
-  nearest directory with its config, in its compact format. `checks.profiles` turns it off.
+  nearest directory with its config, in its compact format, and reports only what the change
+  adds (golangci-lint with `--new-from-rev=HEAD`, typos filtered to added lines). A hook never
+  installs a missing pinned tool. `checks.profiles` turns it off.
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
 

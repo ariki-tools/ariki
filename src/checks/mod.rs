@@ -11,6 +11,7 @@ mod formatters;
 mod kimun;
 mod lint;
 mod profiles;
+mod report;
 mod snapshot;
 mod stacks;
 mod tool;
