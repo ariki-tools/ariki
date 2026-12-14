@@ -181,3 +181,16 @@ fn stacked_branches_follow_their_parent_by_merge() {
         "origin/main"
     );
 }
+
+#[test]
+fn untracked_files_do_not_stop_a_sync() {
+    let (_dir, app) = repo();
+    let cfg = Config::default();
+    std::fs::write(app.join(".DS_Store"), "finder").unwrap();
+    let wt = create(&app, &cfg, "feat/w", None).unwrap();
+    sh(&wt, &["commit", "-q", "--allow-empty", "-m", "feat: w"]);
+    sh(&wt, &["push", "-q", "origin", "feat/w:main"]);
+    let report = sync_base(&app, "main");
+    assert!(report.contains("up to date"), "{report}");
+    assert_eq!(behind(&app, "origin/main"), 0);
+}
