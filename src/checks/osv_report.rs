@@ -1,6 +1,7 @@
 //! osv-scanner's JSON report, read as one advisory per group of aliases on a package.
 
 use serde_json::Value;
+use std::path::Path;
 
 /// One advisory on one package of one lockfile.
 #[derive(Debug, PartialEq)]
@@ -69,8 +70,9 @@ fn on_package(file: &str, p: &Value) -> Vec<Advisory> {
 pub fn advisories(report: &Value, files: &[&str]) -> Vec<Advisory> {
     let mut out = vec![];
     for r in items(&report["results"]) {
-        let path = r["source"]["path"].as_str().unwrap_or_default();
-        if let Some(file) = files.iter().find(|f| path.ends_with(*f)) {
+        let path = Path::new(r["source"]["path"].as_str().unwrap_or_default());
+        let named = files.iter().filter(|f| path.ends_with(f));
+        if let Some(file) = named.max_by_key(|f| f.len()) {
             out.extend(items(&r["packages"]).flat_map(|p| on_package(file, p)));
         }
     }

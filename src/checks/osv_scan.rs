@@ -6,30 +6,36 @@ use crate::project::mise;
 use crate::util::{run, state_dir};
 use std::path::Path;
 
-/// The advisories in `files` (relative to `dir`); Err with the reason it could not scan.
-/// No files, no scan: without a lockfile osv-scanner would walk the whole directory.
-pub(super) fn scan(root: &Path, dir: &Path, files: &[String]) -> Result<Vec<Advisory>, String> {
-    if files.is_empty() {
-        return Ok(vec![]);
-    }
-    let names: Vec<&str> = files.iter().map(String::as_str).collect();
-    let mut argv = vec!["osv-scanner", "scan", "--format", "json"];
-    names.iter().for_each(|f| argv.extend(["--lockfile", f]));
+/// The advisories of one lockfile (relative to `dir`); Err with the reason it could not
+/// scan. One file per run, so a format osv-scanner cannot read never hides the others.
+pub(super) fn scan(root: &Path, dir: &Path, lock: &str) -> Result<Vec<Advisory>, String> {
+    let argv = [
+        "osv-scanner",
+        "scan",
+        "--format",
+        "json",
+        "--lockfile",
+        lock,
+    ];
     let cmd = mise::command(root, "osv-scanner", &argv);
     let cmd: Vec<&str> = cmd.iter().map(String::as_str).collect();
     let out = run(&cmd, dir, 300);
     match out.code {
-        0 | 1 => Ok(advisories(&report(&out.text), &names)),
+        0 | 1 => Ok(advisories(&report(&out.text), &[lock])),
         _ => Err(out.text.lines().next().unwrap_or_default().to_string()),
     }
 }
 
-/// The advisories the lockfiles had at `base`, scanned from a scratch copy.
-pub(super) fn at_base(root: &Path, base: &str, locks: &[String]) -> Vec<Advisory> {
+/// The advisories the lockfile had at `base`, from a fresh scratch copy; none when the base
+/// did not have it, Err when it could not be scanned.
+pub(super) fn at_base(root: &Path, base: &str, lock: &str) -> Result<Vec<Advisory>, String> {
     let dir = state_dir(root).join(format!("osv-{}", std::process::id()));
-    write_files(root, locks, Source::Rev(base), &dir);
-    let present = locks.iter().filter(|f| dir.join(f).is_file());
-    let found = scan(root, &dir, &present.cloned().collect::<Vec<_>>());
     let _ = std::fs::remove_dir_all(&dir);
-    found.unwrap_or_default()
+    write_files(root, &[lock.to_string()], Source::Rev(base), &dir);
+    let found = match dir.join(lock).is_file() {
+        true => scan(root, &dir, lock),
+        false => Ok(vec![]),
+    };
+    let _ = std::fs::remove_dir_all(&dir);
+    found
 }

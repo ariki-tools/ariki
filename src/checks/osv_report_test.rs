@@ -24,6 +24,12 @@ fn aliases_of_one_advisory_are_one_finding() {
         "[osv-scanner] api/Cargo.lock: smallvec 1.6.0 RUSTSEC-2021-0003 Buffer overflow in SmallVec::insert_many"
     );
     assert!(advisories(&sample(), &["web/package-lock.json"]).is_empty());
+    let nested = advisories(&sample(), &["Cargo.lock", "api/Cargo.lock"]);
+    assert_eq!(
+        nested[0].file, "api/Cargo.lock",
+        "the whole path, not a suffix"
+    );
+    assert!(advisories(&sample(), &["i/Cargo.lock"]).is_empty());
 }
 
 #[test]

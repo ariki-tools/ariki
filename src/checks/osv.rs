@@ -28,14 +28,20 @@ fn added(now: &[Advisory], was: &[Advisory]) -> Vec<String> {
 pub fn osv(root: &Path, base: &str, files: &[String]) -> Findings {
     let mut res = Findings::default();
     let locks = files.iter().filter(|f| is_lockfile(f) && chosen(root, f));
-    let locks: Vec<String> = locks.cloned().collect();
-    match scan(root, root, &locks) {
-        Ok(now) => added(&now, &at_base(root, base, &locks))
-            .into_iter()
-            .for_each(|l| res.fail(l)),
-        Err(why) => res.note(format!("osv-scanner could not scan, skipped: {why}")),
+    for lock in locks {
+        match new_in(root, base, lock) {
+            Ok(lines) => lines.into_iter().for_each(|l| res.fail(l)),
+            Err(why) => res.note(format!("osv-scanner could not scan {lock}, skipped: {why}")),
+        }
     }
     res
+}
+
+/// What one lockfile adds since `base`; a scan that fails, now or at the base, is an Err,
+/// never a comparison against nothing.
+fn new_in(root: &Path, base: &str, lock: &str) -> Result<Vec<String>, String> {
+    let now = scan(root, root, lock)?;
+    Ok(added(&now, &at_base(root, base, lock)?))
 }
 
 #[cfg(test)]

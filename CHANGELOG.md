@@ -38,7 +38,10 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   osv-scanner (`osv-scanner.toml` or a mise pin) reports the known vulnerabilities the push
   adds, judged against the base lockfile, and cargo-deny (`deny.toml`) checks the project's
   advisories, bans, licenses and sources when `Cargo.lock`, a `Cargo.toml` or `deny.toml`
-  changes. A lockfile change adds 10 to the review's risk. Part of `checks.security`.
+  changes, once per workspace the push touches (the whole workspace: a new advisory on an
+  untouched crate fails too). Each lockfile is scanned on its own; a scan that fails, now or
+  at the base, is a note, never a comparison against nothing. A lockfile change adds 10 to
+  the review's risk. Part of `checks.security`.
 - `ariki doctor` lists the stack tools the repository chose (the stack profiles, shfmt,
   opengrep, trivy): the file or mise pin that chose each, its pinned version, and whether it
   is installed. A mise shim with no version here shows as such, not as installed.
