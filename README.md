@@ -266,10 +266,34 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.3, the first public release: early, and in daily use on a few projects. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the Codex,
-Antigravity and Cursor adapters follow their published hook schemas and need reports from daily
-use. ariki holds itself to its own gates: code-health grade **A++** (97.9), 73 tests, clippy with
-warnings as errors. See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
+Version 0.4: early, and in daily use on a few projects. Auto-format, stack profiles, security
+at push and the code graph are merged for the next release (see the
+[CHANGELOG](CHANGELOG.md)). Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
+Codex, Antigravity and Cursor adapters follow their published hook schemas and need reports
+from daily use.
+
+### ariki on ariki
+
+ariki has been built under its own gates since its first Rust commit, and holds itself to them:
+code-health grade **A++** (98.3), 125 unit and 10 end-to-end tests, clippy with warnings as
+errors. The prototype before it, written without gates, scored 89.2 (A-). Since then the code
+doubled and its health went up:
+
+| Point in history | Lines of code | Files | Code health |
+|---|---|---|---|
+| Prototype in Python, no gates | 1,822 | 18 | 89.2 (A-) |
+| Rust rewrite, first commit under its own gates | 3,235 | 31 | 97.3 (A++) |
+| 0.3.0, first release | 5,140 | 58 | 97.9 (A++) |
+| 0.4.1 | 5,372 | 64 | 97.9 (A++) |
+| Today: auto-format, stack profiles, security at push, code graph | 6,631 | 92 | 98.3 (A++) |
+
+The stage gate refuses a new file that starts below the project's score, so features arrive as
+small modules (the code graph is eight files of 24 to 78 lines); the push gate stops any file it
+touches from losing ground; and the review, routed by risk, caught real bugs before merge, such
+as a guard against compromised Trivy releases that ran the very binary it was meant to vet.
+Measured with kimün 0.53 and today's `.kimun.toml` on every commit of main, December 2026.
+
+ See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
 behind each decision and the tools ariki could add next and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
 Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·

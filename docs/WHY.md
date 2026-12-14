@@ -1,7 +1,7 @@
 # Why ariki
 
 The case in five claims, each with the evidence we have today and what would prove it wrong.
-Numbers are measured on an Apple Silicon Mac with ariki 0.2 and kimün 0.53 (December 2026)
+Numbers are measured on an Apple Silicon Mac with ariki 0.2 to 0.4 and kimün 0.53 (December 2026)
 unless a source is given. Help us replace the small samples with field data: see
 CONTRIBUTING.md.
 
@@ -44,9 +44,11 @@ duplication, infrastructure and docs in one tool; ariki uses it as one tool amon
 bar to hold and a trend to watch, and the per-function cognitive complexity tells the agent
 exactly what to fix.
 
-- ariki itself went from B- (77.3) to A++ (97.4) under its own gates: first refactoring the
-  Python prototype, then rewriting it in Rust with the same tests as the specification. The push
-  gate now fails any change that lowers the score.
+- ariki itself went from B- (77.3) to A++ (98.3) under its own gates: first refactoring the
+  Python prototype (89.2 at its first commit), then rewriting it in Rust with the same tests as
+  the specification (97.3). Since then the code doubled to 6,631 lines and the score kept
+  rising; the history is in the README, "ariki on ariki". The push gate fails any change that
+  lowers the score of what it touches.
 - On one early project, a gate on changed files stopped tangled code three times in its first
   days.
 

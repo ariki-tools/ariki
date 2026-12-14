@@ -1,5 +1,6 @@
 /target/
 .ariki-state/
+.DS_Store
 
 # Cloudflare wrangler state (site deploys)
 .wrangler/
