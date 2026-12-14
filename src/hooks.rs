@@ -139,6 +139,26 @@ fn stop_scope(ev: &Event, root: &Path) -> Result<Vec<String>, &'static str> {
     }
 }
 
+/// The gates passed: name once the calls the change left behind, then let the agent finish.
+fn graph_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config, files: &[String]) -> Outcome {
+    let notice = gates::graph_notice(root, cfg, &ev.session, files);
+    let Some(notice) = notice.filter(|_| within_stop_budget(root, &ev.session)) else {
+        reset_stop_budget(root, &ev.session);
+        return Outcome::new(None, "ok", "");
+    };
+    let text = cap(
+        &format!(
+            "ariki graph: your change reaches code it did not touch. Check that these calls still fit (fix them if not), then finish:\n{notice}"
+        ),
+        cfg.hooks.max_feedback_lines,
+    );
+    Outcome::new(
+        adapters::answer_feedback(agent, Kind::Stop, &text),
+        "block",
+        "stop.graph",
+    )
+}
+
 fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
     if !cfg.hooks.stop_gate {
         return Outcome::skip("");
@@ -149,8 +169,7 @@ fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
     };
     let res = gates::session_changes(root, cfg, &files);
     if res.ok() {
-        reset_stop_budget(root, &ev.session);
-        return Outcome::new(None, "ok", "");
+        return graph_stop(agent, ev, root, cfg, &files);
     }
     if !within_stop_budget(root, &ev.session) {
         return Outcome::new(None, "gave-up", "stop.budget");

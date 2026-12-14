@@ -1,0 +1,107 @@
+# How `ariki graph` finds functions and calls: ast-grep rules, one pair per language.
+# A rule whose id starts with "def" captures the name ($N) and the body ($B); the text before
+# the body is the signature. A rule whose id starts with "call" captures the name called ($N).
+# The typescript pair also serves tsx and javascript.
+id: def
+language: rust
+rule:
+  kind: function_item
+  all:
+    - has: { field: name, pattern: $N }
+    - has: { field: body, pattern: $B }
+---
+id: call
+language: rust
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - { kind: identifier, pattern: $N }
+      - { kind: scoped_identifier, has: { field: name, pattern: $N } }
+      - { kind: field_expression, has: { field: field, pattern: $N } }
+      - kind: generic_function
+        has:
+          field: function
+          any:
+            - { kind: identifier, pattern: $N }
+            - { kind: scoped_identifier, has: { field: name, pattern: $N } }
+            - { kind: field_expression, has: { field: field, pattern: $N } }
+---
+id: def
+language: python
+rule:
+  kind: function_definition
+  all:
+    - has: { field: name, pattern: $N }
+    - has: { field: body, pattern: $B }
+---
+id: call
+language: python
+rule:
+  kind: call
+  has:
+    field: function
+    any:
+      - { kind: identifier, pattern: $N }
+      - { kind: attribute, has: { field: attribute, pattern: $N } }
+---
+id: def
+language: go
+rule:
+  any: [{ kind: function_declaration }, { kind: method_declaration }]
+  all:
+    - has: { field: name, pattern: $N }
+    - has: { field: body, pattern: $B }
+---
+id: call
+language: go
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - { kind: identifier, pattern: $N }
+      - { kind: selector_expression, has: { field: field, pattern: $N } }
+---
+id: def
+language: typescript
+rule:
+  any:
+    - kind: function_declaration
+      all:
+        - has: { field: name, pattern: $N }
+        - has: { field: body, pattern: $B }
+    - kind: method_definition
+      all:
+        - has: { field: name, pattern: $N }
+        - has: { field: body, pattern: $B }
+    - kind: variable_declarator
+      all:
+        - has: { field: name, pattern: $N }
+        - has:
+            field: value
+            any: [{ kind: arrow_function }, { kind: function_expression }]
+            has: { field: body, pattern: $B }
+---
+id: call
+language: typescript
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - { kind: identifier, pattern: $N }
+      - { kind: member_expression, has: { field: property, pattern: $N } }
+---
+id: def
+language: ruby
+rule:
+  any: [{ kind: method }, { kind: singleton_method }]
+  has: { field: name, pattern: $N }
+---
+id: call
+language: ruby
+rule:
+  kind: call
+  has: { field: method, pattern: $N }

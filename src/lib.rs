@@ -18,6 +18,7 @@ pub mod checks;
 pub mod ci;
 pub mod config;
 pub mod gates;
+pub mod graph;
 pub mod guard;
 pub mod hooks;
 pub mod install;

@@ -17,7 +17,7 @@ pub(super) fn hunk(line: &str) -> Option<(usize, usize)> {
     (count > 0).then(|| (start, start + count - 1))
 }
 
-pub(super) fn parse(diff: &str) -> Vec<(usize, usize)> {
+pub(crate) fn parse(diff: &str) -> Vec<(usize, usize)> {
     diff.lines()
         .filter(|l| l.starts_with("@@"))
         .filter_map(hunk)

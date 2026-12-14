@@ -1,0 +1,59 @@
+//! The code graph, without an index: ast-grep reads functions and calls from the files git
+//! says name them, in milliseconds, so the answer is never stale. Names are matched as
+//! names: a name defined more than once is not followed.
+
+mod altered;
+mod base;
+mod hit;
+mod impact;
+mod report;
+mod rules;
+mod scan;
+
+pub use altered::Kind;
+pub use impact::{Effect, impact};
+pub use report::{caller_line, describe};
+pub use scan::{Caller, Scan, scan};
+
+use crate::util::{changed_files, git, which};
+use std::path::Path;
+
+pub fn available() -> bool {
+    which("ast-grep")
+}
+
+fn lines(text: &str) -> Vec<String> {
+    text.lines().map(str::to_string).collect()
+}
+
+/// Readable files that mention any of `names` as a word, tracked or not.
+pub(crate) fn mentioning(root: &Path, names: &[&str]) -> Vec<String> {
+    let mut args = vec!["grep", "-l", "-w", "-F", "--untracked"];
+    names.iter().for_each(|n| args.extend(["-e", n]));
+    let globs = rules::EXTS.map(|e| format!("*.{e}"));
+    args.push("--");
+    args.extend(globs.iter().map(String::as_str));
+    lines(&git(&args, root))
+}
+
+/// Every call of `name` in the repository.
+pub fn callers(root: &Path, name: &str) -> Vec<Caller> {
+    scan(root, &mentioning(root, &[name])).callers(name)
+}
+
+/// Files changed since `base`, committed or not, untracked included.
+pub fn changed_since(root: &Path, base: &str) -> Vec<String> {
+    let mut files = lines(&git(&["diff", "--name-only", base], root));
+    files.extend(changed_files(root));
+    files.sort();
+    files.dedup();
+    files
+}
+
+#[cfg(test)]
+#[path = "fixture_test.rs"]
+pub(crate) mod fixture;
+
+#[cfg(test)]
+#[path = "mod_test.rs"]
+mod tests;

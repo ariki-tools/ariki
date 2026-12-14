@@ -1,10 +1,12 @@
 //! Agentic review, routed by risk: spend model tokens only where static analysis is blind.
 //!
 //! risk < risk_fast: static gates only · risk < risk_deep: one agent, fast model ·
-//! otherwise a panel: every configured agent, deep model, in parallel. Answers are kept
+//! otherwise a panel: every configured agent, deep model, in parallel. The calls a change left
+//! behind (`reach`) add to the risk and reach the reviewers. Answers are kept
 //! under .git/ariki/reviews/<timestamp>/.
 
 mod panel;
+mod reach;
 mod risk;
 
 pub use panel::{command, severities};

@@ -1,4 +1,5 @@
-//! How risky a change is: size, spread, sensitive paths, and what kimün sees.
+//! How risky a change is: size, spread, sensitive paths, what kimün sees, and the calls the
+//! change left behind.
 
 use super::Tier;
 use crate::config::Review;
@@ -120,6 +121,10 @@ pub fn assess(root: &Path, base: &str, cfg: &Review) -> (Risk, String, String) {
     let mut context = vec![];
     let mut factors = shape_factors(root, base, &cfg.sensitive_paths);
     factors.extend(kimun_factors(root, base, &mut context));
+    if let Some((points, why, calls)) = super::reach::left_behind(root, base) {
+        factors.push((points, why));
+        context.push(calls);
+    }
     let score = factors.iter().map(|f| f.0).sum::<u32>().min(100);
     let reasons = factors
         .iter()

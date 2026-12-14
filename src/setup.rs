@@ -47,7 +47,7 @@ const JUST: Tool = tool(
 );
 const AST_GREP: Tool = tool(
     "ast-grep",
-    "rules for agent mistakes",
+    "agent-mistake rules, code graph",
     "ast-grep",
     "ast-grep",
 );

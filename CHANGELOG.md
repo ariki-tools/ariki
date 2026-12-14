@@ -24,8 +24,14 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   pin trivy with mise so the version is always known. `checks.security` turns it off.
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
-
-## Unreleased
+- The code graph: when an agent finishes, ariki names once the calls its change left behind,
+  of functions it removed or whose signature it changed, with the function each call sits in;
+  a second stop with the same calls passes. The review prompt gets the same list, and each
+  call adds 2 to the risk (up to 15). `ariki graph callers NAME` and `ariki graph impact
+  [--base REF]` answer on demand. No index and no daemon: ast-grep reads the files git says
+  name the function (Rust, Python, Go, TypeScript, JavaScript, Ruby), in under a second.
+  Names are matched as names; a name defined more than once is not followed. `checks.graph`
+  turns it off.
 
 ### Fixes
 - The push gate judges the files a push adds or modifies (`gate.push_scope = "changed"`, the

@@ -18,6 +18,9 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
 - ~~Quality profiles per stack: Go (golangci-lint), SQL migrations (squawk), workflows
   (zizmor), spelling (typos), through `mise x` when pinned~~ (done). *Next:* proto (buf),
   shell format (shfmt), `doctor` listing the profiles and their pinned versions.
+- ~~The code graph: calls a change left behind, at stop and in review; `ariki graph callers`
+  and `impact`~~ (done). *Next:* imports to tell same-named functions apart; the same check
+  at commit for dynamic languages; Elixir and PHP rules.
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.

@@ -23,7 +23,7 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 | Tier | When | What runs | Typical time |
 |---|---|---|---|
 | 0 · edit | the agent writes a file | formats it with the project's formatter (no tokens) · linters for that file · functions above cognitive complexity 15 · rules for agent mistakes on the lines it added | ~25 ms + linter |
-| 1 · change | the agent says it is done (Stop hook) | what this session changed, vs HEAD (never another session's work; plan mode only reports): linters, secrets, code health per file and per function | < 1 s |
+| 1 · change | the agent says it is done (Stop hook) | what this session changed, vs HEAD (never another session's work; plan mode only reports): linters, secrets, code health per file and per function · once, the calls it left behind (code graph) | < 1 s |
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
 | 2 · push | `git push` | the whole project vs the base of the push: health trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
@@ -103,7 +103,8 @@ ariki guards the quality process; it does not replace a sandbox.
 
 `ariki review` (and the pre-push hook, with `review.mode = "auto"`) scores the diff: size, spread,
 sensitive paths (auth, crypto, migrations, CI, infra, payments), callers without tests
-(`km impact`), and the drop in code-health score. Then:
+(`km impact`), calls the change left behind (`ariki graph impact`), and the drop in code-health
+score. Then:
 
 - risk < 25: static gates only, no tokens spent;
 - risk < 60: one agent, fast model (`claude` with `haiku` by default);
@@ -185,7 +186,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 | [git](https://git-scm.com) 2.54+ | named hooks, next to any other hook manager (older git: classic hook files) | stage, push | required |
 | [kimün](https://kimun.tools) 0.53+ | code-health score per file and project, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact; the languages of the repo | edit, stage, push, review | required |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | secrets in the stage and in agent changes | change, stage | recommended |
-| [ast-grep](https://ast-grep.github.io) | mistakes agents make and linters miss: focused or skipped tests, swallowed errors, debugger calls, stubs left behind; only on added lines; plus your `sgconfig.yml` | edit, change, stage | recommended |
+| [ast-grep](https://ast-grep.github.io) | mistakes agents make and linters miss: focused or skipped tests, swallowed errors, debugger calls, stubs left behind; only on added lines; plus your `sgconfig.yml` · the code graph: callers of what a change removes or re-signs | edit, change, stage, review | recommended |
 | [ruff](https://docs.astral.sh/ruff/) | Python lint and format | edit, stage | if Python |
 | [biome](https://biomejs.dev) | JS, TS, JSON, CSS, unless the project uses eslint or prettier | edit, stage | if JS/TS |
 | [shellcheck](https://www.shellcheck.net) · [rubocop](https://rubocop.org) · [hadolint](https://github.com/hadolint/hadolint) · [actionlint](https://github.com/rhysd/actionlint) | shell · Ruby · Dockerfiles · GitHub workflows | edit, stage | if present |

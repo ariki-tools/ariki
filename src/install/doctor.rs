@@ -29,7 +29,7 @@ const TOOLS: [(&str, &str, &str); 19] = [
     ),
     ("gitleaks", "version", "secrets in the stage"),
     ("just", "--version", "project tasks: just test, just lint"),
-    ("ast-grep", "--version", "rules for agent mistakes"),
+    ("ast-grep", "--version", "agent-mistake rules, code graph"),
     ("gh", "--version", "ariki ci --signoff"),
     ("shellcheck", "--version", "shell"),
     ("ruff", "--version", "python"),

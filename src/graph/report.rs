@@ -1,0 +1,55 @@
+//! The graph's answers as lines for a person or an agent.
+
+use super::altered::Kind;
+use super::impact::Effect;
+use super::scan::Caller;
+
+/// More callers than this, and the list is a command to list them.
+pub const MANY: usize = 25;
+
+pub fn caller_line(c: &Caller) -> String {
+    match &c.within {
+        Some(f) => format!("{}:{} in {f}", c.file, c.line),
+        None => format!("{}:{}", c.file, c.line),
+    }
+}
+
+fn calls(n: usize) -> String {
+    match n {
+        1 => "1 call".to_string(),
+        n => format!("{n} calls"),
+    }
+}
+
+fn headline(e: &Effect) -> String {
+    let (name, at, n) = (&e.name, &e.at, calls(e.callers.len()));
+    match e.kind {
+        Kind::Removed => format!("`{name}` was removed ({at}), yet {n} remain:"),
+        Kind::Signature => {
+            format!("`{name}` changed its signature ({at}); {n} the change did not touch:")
+        }
+    }
+}
+
+fn sites(e: &Effect, max: usize) -> Vec<String> {
+    if e.callers.len() > MANY {
+        return vec![format!("  list them with `ariki graph callers {}`", e.name)];
+    }
+    let shown = e.callers.iter().take(max);
+    let mut out: Vec<String> = shown.map(|c| format!("  {}", caller_line(c))).collect();
+    if e.callers.len() > max {
+        out.push(format!("  … {} more", e.callers.len() - max));
+    }
+    out
+}
+
+/// One headline per effect, then up to `max` call sites each.
+pub fn describe(effects: &[Effect], max: usize) -> Vec<String> {
+    let each = effects.iter().map(|e| (headline(e), sites(e, max)));
+    each.flat_map(|(h, s)| std::iter::once(h).chain(s))
+        .collect()
+}
+
+#[cfg(test)]
+#[path = "report_test.rs"]
+mod tests;

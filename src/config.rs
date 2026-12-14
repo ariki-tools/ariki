@@ -74,6 +74,7 @@ pub struct Checks {
     pub agent_rules: bool,
     pub profiles: bool,
     pub security: bool,
+    pub graph: bool,
     pub skip_duplicates: bool,
     pub secrets: bool,
     pub lint: String,
