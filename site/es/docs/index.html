@@ -103,7 +103,7 @@ git commit -s -m "chore: wire ariki"</pre>
 <thead><tr><th>Archivo</th><th>Qué es</th></tr></thead>
 <tbody>
 <tr><td><code>.ariki.toml</code></td><td>Tus umbrales e interruptores. Solo lo que cambias; el resto son los valores por defecto.</td></tr>
-<tr><td><code>.git/config</code> (tuyo, no se commitea)</td><td>Hooks de git con nombre: <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code>, escritos ahí directamente. Conviven con lefthook, husky, just o pre-commit. Nunca a través de un archivo versionado: un <code>include.path</code> hacia un archivo del repositorio permitiría que cualquier rama defina <code>core.fsmonitor</code> o un hook y ejecute código al hacer checkout. <code>ariki doctor</code> avisa de esos includes; <code>ariki init</code> elimina el que usaban las versiones anteriores a 0.3.</td></tr>
+<tr><td><code>.git/config</code> (tuyo, no se commitea)</td><td>Hooks de git con nombre: <code>ariki-stage</code>, <code>ariki-commit-msg</code>, <code>ariki-push</code> y <code>ariki-index</code> (después de un commit, los índices precisos en segundo plano), escritos ahí directamente. Conviven con lefthook, husky, just o pre-commit. Nunca a través de un archivo versionado: un <code>include.path</code> hacia un archivo del repositorio permitiría que cualquier rama defina <code>core.fsmonitor</code> o un hook y ejecute código al hacer checkout. <code>ariki doctor</code> avisa de esos includes; <code>ariki init</code> elimina el que usaban las versiones anteriores a 0.3.</td></tr>
 <tr><td><code>justfile</code></td><td>Las tareas del proyecto (<code>just test</code>, <code>just lint</code>, <code>just fmt</code>, <code>just ci</code>…) según su ecosistema. Si ya existe, solo se lee.</td></tr>
 <tr><td><code>.kimun.toml</code></td><td>El analizador de salud del código calibrado para tu código (<code>km init</code>).</td></tr>
 <tr><td><code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.agents/hooks.json</code>, <code>.cursor/hooks.json</code></td><td>Los hooks de los agentes, fusionados con lo que ya había.</td></tr>
@@ -252,6 +252,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <tr><td><code>ariki push-check [--base REF]</code></td><td>Ejecuta ahora el gate de push</td></tr>
 <tr><td><code>ariki review [--base] [--tier] [--agents]</code></td><td>Revisión agéntica según el riesgo</td></tr>
 <tr><td><code>ariki graph callers NOMBRE</code></td><td>Cada llamada a una función, y la función donde está</td></tr>
+<tr><td><code>ariki index [--background] [--status]</code></td><td>Construye los índices precisos que eligió el proyecto (scip-go, scip-dart, scip-typescript, scip-python, rust-analyzer), guardados según el estado del código que leyeron; un commit y el inicio de una sesión lo ejecutan en segundo plano</td></tr>
 <tr><td><code>ariki graph impact [--base REF]</code></td><td>Llamadas a lo que el cambio quitó o cambió de firma y que dejó como estaban</td></tr>
 <tr><td><code>ariki guard "CMD"</code></td><td>Prueba un comando contra las reglas</td></tr>
 <tr><td><code>ariki statusline [--install [--replace]]</code></td><td>La statusline de Claude Code</td></tr>

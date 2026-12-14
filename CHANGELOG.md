@@ -39,6 +39,17 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   resolves them through imports (Python and Elixir). A Python function moved to
   another module is reported, since its importers break; name matching alone took it for a
   move. ast-grep's name matching covers the rest.
+- Precise indexes, built ahead of time: `ariki index` runs the SCIP indexers the project chose
+  (pinned in mise, or listed in `[index] tools`: scip-go, scip-dart, scip-typescript,
+  scip-python, rust-analyzer) in each project root they apply to, and keeps each index by the
+  state of the code it read (the tree of the working directory, untracked files included,
+  taken without touching the stage). A commit (the new named hook `ariki-index`) and a session
+  start run it in the background, never inside a gate, and only in a clone where you ran
+  `ariki index` once by hand: a repository cannot start its own toolchain alone. An index is
+  written to a temporary file and kept only when the run succeeds; one run at a time, the
+  newest three states kept. `--status` shows the last run. They are what
+  kimün will read to tell methods and interfaces apart, which syntax cannot. On a Go service of
+  about 40 packages, scip-go takes a third of a second.
 - Dependencies at push, when the push changes a lockfile and the project chose the tool:
   osv-scanner (`osv-scanner.toml` or a mise pin) reports the known vulnerabilities the push
   adds, judged against the base lockfile, and cargo-deny (`deny.toml`) checks the project's

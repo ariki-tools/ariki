@@ -116,6 +116,18 @@ enum Cmd {
     },
     /// Print OpenTelemetry settings for Claude Code and Codex
     Otel,
+    /// Build the precise indexes the project chose (scip-go, scip-dart, ...), kept by state
+    Index {
+        /// Start it detached and return at once
+        #[arg(long)]
+        background: bool,
+        /// Show how the last run went
+        #[arg(long)]
+        status: bool,
+        /// An automatic run (a commit, a session start): only in a clone trusted by a run by hand
+        #[arg(long, hide = true)]
+        auto: bool,
+    },
     /// Recompute the cached kimün score (used by the status line)
     #[command(hide = true)]
     Refresh { path: Option<PathBuf> },
@@ -198,6 +210,11 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             print!("{OTEL}");
             Ok(0)
         }
+        Cmd::Index {
+            background,
+            status,
+            auto,
+        } => cmd_index(background, status, auto),
         Cmd::Refresh { path } => cmd_refresh(path),
     }
 }

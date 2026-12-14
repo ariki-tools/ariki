@@ -10,10 +10,11 @@ use crate::util::{git, run};
 use std::io;
 use std::path::Path;
 
-pub(super) const HOOKS: [(&str, &str); 3] = [
+pub(super) const HOOKS: [(&str, &str); 4] = [
     ("pre-commit", "ariki-stage"),
     ("commit-msg", "ariki-commit-msg"),
     ("pre-push", "ariki-push"),
+    ("post-commit", "ariki-index"),
 ];
 
 /// What versions before 0.3 installed: a versioned config, included from `.git/config`.
@@ -122,7 +123,10 @@ pub(super) fn install(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
         return classic(root, log);
     }
     write_hooks(root);
-    log.push("git: named hooks ariki-stage, ariki-commit-msg, ariki-push in .git/config".into());
+    log.push(
+        "git: named hooks ariki-stage, ariki-commit-msg, ariki-push, ariki-index in .git/config"
+            .into(),
+    );
     Ok(())
 }
 

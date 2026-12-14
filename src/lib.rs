@@ -21,6 +21,7 @@ pub mod gates;
 pub mod graph;
 pub mod guard;
 pub mod hooks;
+pub mod index;
 pub mod install;
 pub mod project;
 pub mod review;

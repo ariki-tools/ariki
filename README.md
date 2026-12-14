@@ -160,7 +160,7 @@ It writes, when missing:
 | File | Commit it? | What |
 |---|---|---|
 | `.ariki.toml` | yes | thresholds and switches, all optional ([defaults](templates/ariki.toml)) |
-| `.git/config` (local) | no | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push`, written there directly |
+| `.git/config` (local) | no | named git hooks `ariki-stage`, `ariki-commit-msg`, `ariki-push`, and `ariki-index` (after a commit, the precise indexes in the background), written there directly |
 | `justfile` | yes | the project's tasks for its ecosystem (an existing one is only read) |
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |

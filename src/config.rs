@@ -20,6 +20,7 @@ pub struct Config {
     pub review: Review,
     pub worktree: Worktree,
     pub ci: Ci,
+    pub index: Index,
     pub telemetry: Telemetry,
 }
 
@@ -125,6 +126,12 @@ pub struct Worktree {
 pub struct Ci {
     pub steps: Vec<String>,
     pub status_context: String,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Index {
+    pub tools: Vec<String>,
 }
 
 #[derive(Deserialize, Clone)]
