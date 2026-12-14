@@ -3,14 +3,12 @@
 //! and known vulnerabilities, high and critical, in the files the push changes.
 
 use super::Findings;
-use super::tool::{Linter, run_tool};
+use super::trivy_guard::compromised;
 use crate::project::mise;
 use crate::util::run;
 use std::path::Path;
 
 const CONFIG: [&str; 3] = ["trivy.yaml", ".trivyignore", ".trivyignore.yaml"];
-/// Releases published by the March 2026 compromise (GHSA-69fq-xp46-6x23).
-const COMPROMISED: [&str; 3] = ["0.69.4", "0.69.5", "0.69.6"];
 const LOCKS: [&str; 12] = [
     "Cargo.lock",
     "go.mod",
@@ -25,25 +23,22 @@ const LOCKS: [&str; 12] = [
     "pubspec.lock",
     "requirements.txt",
 ];
-const TRIVY: Linter = (
+const TRIVY: &[&str] = &[
     "trivy",
-    &[
-        "trivy",
-        "fs",
-        "--quiet",
-        "--scanners",
-        "vuln,misconfig",
-        "--severity",
-        "HIGH,CRITICAL",
-        "--exit-code",
-        "1",
-        "--format",
-        "template",
-        "--template",
-        "{{range .}}{{$t := .Target}}{{range .Misconfigurations}}{{$t}}:{{.CauseMetadata.StartLine}}: {{.Severity}} {{.ID}} {{.Title}}\n{{end}}{{range .Vulnerabilities}}{{$t}}: {{.Severity}} {{.VulnerabilityID}} {{.PkgName}} {{.InstalledVersion}} -> {{.FixedVersion}}\n{{end}}{{end}}",
-        ".",
-    ],
-);
+    "fs",
+    "--quiet",
+    "--scanners",
+    "vuln,misconfig",
+    "--severity",
+    "HIGH,CRITICAL",
+    "--exit-code",
+    "3",
+    "--format",
+    "template",
+    "--template",
+    "{{range .}}{{$t := .Target}}{{range .Misconfigurations}}{{$t}}:{{.CauseMetadata.StartLine}}: {{.Severity}} {{.ID}} {{.Title}}\n{{end}}{{range .Vulnerabilities}}{{$t}}: {{.Severity}} {{.VulnerabilityID}} {{.PkgName}} {{.InstalledVersion}} -> {{.FixedVersion}}\n{{end}}{{end}}",
+    ".",
+];
 
 /// What trivy reads: container files, infrastructure code, lockfiles.
 fn scanned(file: &str) -> bool {
@@ -52,19 +47,6 @@ fn scanned(file: &str) -> bool {
     let iac = ["tf", "tofu", "hcl", "yaml", "yml"].contains(&ext);
     let container = name.starts_with("Dockerfile") || name.starts_with("Containerfile");
     iac && !file.starts_with(".github/") || container || LOCKS.contains(&name)
-}
-
-/// The installed version, when it is one of the compromised releases.
-fn compromised(root: &Path) -> Option<String> {
-    let argv = mise::command(root, "trivy", &["trivy", "--version"]);
-    let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
-    bad_version(&run(&argv, root, 60).text)
-}
-
-/// `trivy --version` names a compromised release.
-fn bad_version(text: &str) -> Option<String> {
-    let version = text.lines().find_map(|l| l.strip_prefix("Version: "))?;
-    COMPROMISED.contains(&version).then(|| version.to_string())
 }
 
 /// Report lines about the files the push changes; None when none are left.
@@ -76,6 +58,24 @@ fn about(report: &str, files: &[&String]) -> Option<String> {
     };
     let kept: Vec<&str> = report.lines().filter(changed).collect();
     (!kept.is_empty()).then(|| kept.join("\n"))
+}
+
+/// One scan of the repository; findings (exit 3) kept to `touched`, any other failure a note.
+fn scan(root: &Path, touched: &[&String]) -> Findings {
+    let mut res = Findings::default();
+    let argv = mise::command(root, "trivy", TRIVY);
+    let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+    let out = run(&argv, root, 600);
+    let first = out.text.lines().next().unwrap_or("");
+    match out.code {
+        0 => {}
+        3 => {
+            let report: Vec<String> = out.text.lines().map(|l| format!("[trivy] {l}")).collect();
+            res.problems.extend(about(&report.join("\n"), touched));
+        }
+        _ => res.note(format!("trivy could not scan, skipped: {first}")),
+    }
+    res
 }
 
 /// High and critical findings in the files the push changes.
@@ -92,10 +92,7 @@ pub fn trivy(root: &Path, files: &[String]) -> Findings {
         ));
         return res;
     }
-    let found = run_tool(root, root, TRIVY, &[]);
-    let problems = found.problems.iter().filter_map(|p| about(p, &touched));
-    res.problems.extend(problems);
-    res.notes.extend(found.notes);
+    res.extend(scan(root, &touched));
     res
 }
 

@@ -55,7 +55,7 @@ pub fn opengrep(root: &Path, base: &str, files: &[String]) -> Findings {
     if files.is_empty() {
         return Findings::default();
     }
-    let head = ["--config", rules, "--baseline-commit", base];
+    let head = ["--config", rules, "--baseline-commit", base, "--"];
     let args: Vec<&str> = head
         .into_iter()
         .chain(files.iter().map(String::as_str))

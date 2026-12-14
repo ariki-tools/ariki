@@ -7,12 +7,17 @@ use std::path::Path;
 
 /// The files the push adds or changes that are still there.
 fn changed(root: &Path, base: &str) -> Vec<String> {
-    let names = git(
-        &["diff", "--name-only", "--diff-filter=ACMR", base, "HEAD"],
-        root,
-    );
-    let exist = |f: &&str| root.join(f).is_file();
-    names.lines().filter(exist).map(String::from).collect()
+    let args = [
+        "diff",
+        "-z",
+        "--name-only",
+        "--diff-filter=ACMR",
+        base,
+        "HEAD",
+    ];
+    let names = git(&args, root);
+    let exist = |f: &&str| !f.is_empty() && root.join(f).is_file();
+    names.split('\0').filter(exist).map(String::from).collect()
 }
 
 /// When `enabled`, opengrep and trivy over the files the push changes since `base`.

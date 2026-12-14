@@ -18,6 +18,7 @@ mod snapshot;
 mod stacks;
 mod tool;
 mod trivy;
+mod trivy_guard;
 
 pub use agent_rules::agent_rules;
 pub use format::format;
