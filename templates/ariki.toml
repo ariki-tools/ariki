@@ -45,7 +45,9 @@ profiles = true             # the stack tools the project chose (golangci-lint, 
                             # mise x. `ariki doctor` lists them with their pinned versions
 security = true             # at push, when the project chose them: opengrep with its own rules
                             # (.opengrep.yml / .semgrep.yml), trivy (trivy.yaml, .trivyignore or
-                            # pinned) on changed Dockerfiles, IaC and lockfiles
+                            # pinned) on changed Dockerfiles, IaC and lockfiles; on a changed
+                            # lockfile, osv-scanner (osv-scanner.toml or pinned; what the push adds)
+                            # and cargo-deny (deny.toml)
 graph = true                # when an agent finishes, name once the calls its change left behind:
                             # of functions it removed or whose signature it changed (ast-grep)
 skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run

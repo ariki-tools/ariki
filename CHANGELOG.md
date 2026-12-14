@@ -34,6 +34,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 - shfmt formats edited shell scripts and checks them at commit, when the project chose it:
   shfmt keys in `.editorconfig` (`switch_case_indent`, `binary_next_line`…) or a mise pin.
 - Every formatter the project pins with mise runs through `mise x`, as the linters do.
+- Dependencies at push, when the push changes a lockfile and the project chose the tool:
+  osv-scanner (`osv-scanner.toml` or a mise pin) reports the known vulnerabilities the push
+  adds, judged against the base lockfile, and cargo-deny (`deny.toml`) checks the project's
+  advisories, bans, licenses and sources when `Cargo.lock`, a `Cargo.toml` or `deny.toml`
+  changes. A lockfile change adds 10 to the review's risk. Part of `checks.security`.
 - `ariki doctor` lists the stack tools the repository chose (the stack profiles, shfmt,
   opengrep, trivy): the file or mise pin that chose each, its pinned version, and whether it
   is installed. A mise shim with no version here shows as such, not as installed.

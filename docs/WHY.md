@@ -46,7 +46,7 @@ exactly what to fix.
 
 - ariki itself went from B- (77.3) to A++ (98.3) under its own gates: first refactoring the
   Python prototype (89.2 at its first commit), then rewriting it in Rust with the same tests as
-  the specification (97.3). Since then the code doubled to 6,631 lines and the score kept
+  the specification (97.3). Since then the code doubled to 6,812 lines and the score kept
   rising; the history is in the README, "ariki on ariki". The push gate fails any change that
   lowers the score of what it touches.
 - On one early project, a gate on changed files stopped tangled code three times in its first

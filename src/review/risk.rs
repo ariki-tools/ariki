@@ -1,7 +1,8 @@
-//! How risky a change is: size, spread, sensitive paths, what kimün sees, and the calls the
-//! change left behind.
+//! How risky a change is: size, spread, sensitive paths, changed dependencies, what kimün
+//! sees, and the calls the change left behind.
 
 use super::Tier;
+use crate::checks::is_lockfile;
 use crate::config::Review;
 use crate::util::{git, parse_kv, run, which};
 use std::path::Path;
@@ -35,22 +36,26 @@ pub(super) fn is_sensitive(path: &str, markers: &[String]) -> bool {
     markers.iter().any(|m| low.contains(&m.to_lowercase()))
 }
 
+/// `points` when any changed file is `hit`, naming up to four of them.
+fn flagged(files: &[String], points: u32, label: &str, hit: impl Fn(&str) -> bool) -> Factor {
+    let found: Vec<&str> = files
+        .iter()
+        .map(String::as_str)
+        .filter(|f| hit(f))
+        .take(4)
+        .collect();
+    let points = if found.is_empty() { 0 } else { points };
+    (points, format!("{label}: {}", found.join(", ")))
+}
+
 fn shape_factors(root: &Path, base: &str, markers: &[String]) -> Vec<Factor> {
     let (lines, files) = numstat(root, base);
-    let sensitive: Vec<&str> = files
-        .iter()
-        .filter(|f| is_sensitive(f, markers))
-        .take(4)
-        .map(String::as_str)
-        .collect();
     let spread = (files.len() as u32 * 3 / 2).min(15);
     vec![
         ((lines / 20).min(30), format!("{lines} lines changed")),
         (spread, format!("{} files", files.len())),
-        (
-            if sensitive.is_empty() { 0 } else { 25 },
-            format!("sensitive paths: {}", sensitive.join(", ")),
-        ),
+        flagged(&files, 25, "sensitive paths", |f| is_sensitive(f, markers)),
+        flagged(&files, 10, "dependencies changed", is_lockfile),
     ]
 }
 

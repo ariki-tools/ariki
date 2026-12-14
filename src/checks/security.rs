@@ -1,5 +1,6 @@
 //! The security scanners of the push tier, on what the push changes: opengrep with the
-//! project's rules, and trivy for containers, infrastructure and dependencies.
+//! project's rules, trivy for containers, infrastructure and dependencies, and for the
+//! dependencies osv-scanner and cargo-deny.
 
 use super::Findings;
 use crate::util::git;
@@ -20,7 +21,7 @@ fn changed(root: &Path, base: &str) -> Vec<String> {
     names.split('\0').filter(exist).map(String::from).collect()
 }
 
-/// When `enabled`, opengrep and trivy over the files the push changes since `base`.
+/// When `enabled`, the scanners the project chose, over the files the push changes since `base`.
 pub fn security(root: &Path, base: &str, enabled: bool) -> Findings {
     if !enabled {
         return Findings::default();
@@ -28,5 +29,7 @@ pub fn security(root: &Path, base: &str, enabled: bool) -> Findings {
     let files = changed(root, base);
     let mut res = super::sast::opengrep(root, base, &files);
     res.extend(super::trivy::trivy(root, &files));
+    res.extend(super::osv::osv(root, base, &files));
+    res.extend(super::deny::cargo_deny(root, &files));
     res
 }

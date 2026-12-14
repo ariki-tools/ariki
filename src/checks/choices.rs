@@ -1,8 +1,9 @@
-//! The tools a project chose, for `ariki doctor`: each stack profile, shfmt, opengrep and
-//! trivy, by the config that chooses it anywhere in the repository or by a mise pin.
+//! The tools a project chose, for `ariki doctor`: each stack profile, shfmt, opengrep, trivy,
+//! osv-scanner and cargo-deny, by the config that chooses it anywhere in the repository or by
+//! a mise pin.
 
 use super::stacks::PROFILES;
-use super::{sast, trivy};
+use super::{osv, sast, trivy};
 use crate::project::{mise, shfmt_editorconfig};
 use crate::util::{git, run, which};
 use std::path::Path;
@@ -22,6 +23,8 @@ fn candidates() -> Vec<(&'static str, &'static [&'static str])> {
     all.extend([
         ("opengrep", &sast::RULES[..]),
         ("trivy", &trivy::CONFIG[..]),
+        ("osv-scanner", &osv::CONFIG[..]),
+        ("cargo-deny", &["deny.toml"][..]),
     ]);
     all
 }
