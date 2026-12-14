@@ -8,7 +8,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 ### Fixes
 - JavaScript projects run their scripts with the runner their lockfile names (bun, pnpm, yarn,
   npm); with no lockfile, bun when it is installed. pnpm and yarn projects used to get npm.
-- The CI workflow `ariki init --ci` writes pins `actions/checkout` v7 (Node.js 24).
+- The CI workflow `ariki init --ci` writes is leaner: `actions/checkout` v7 (Node.js 24), kimün
+  in one line, no informative-only step.
 
 ## 0.4.0 · rules for agent mistakes
 

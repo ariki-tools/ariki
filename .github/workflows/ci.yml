@@ -1,9 +1,6 @@
 name: ci
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: pull_request
 
 permissions:
   contents: read
@@ -14,61 +11,37 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest]
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Rust toolchain
-        run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
-      - name: Install kimün
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          case "$RUNNER_OS" in
-            Linux) asset=km-x86_64-unknown-linux-gnu.tar.gz ;;
-            macOS) asset=km-aarch64-apple-darwin.tar.gz ;;
-          esac
-          gh release download --repo lnds/kimun --pattern "$asset" -O km.tgz
-          tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
-      - name: Install ast-grep (the agent-rule tests run it)
-        # The release binary, checked against its pinned digest: no JavaScript runtime needed.
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
+      - name: kimün and ast-grep
         run: |
           case "$RUNNER_OS-$RUNNER_ARCH" in
-            Linux-X64) asset=app-x86_64-unknown-linux-gnu.zip sum=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
-            macOS-ARM64) asset=app-aarch64-apple-darwin.zip sum=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
-            *) echo "::error::no ast-grep binary for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+            Linux-X64) km=x86_64-unknown-linux-gnu sg=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
+            macOS-ARM64) km=aarch64-apple-darwin sg=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
+            *) echo "::error::no binaries for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
           esac
-          gh release download 0.51.3 --repo ast-grep/ast-grep --pattern "$asset" -O sg.zip
-          echo "$sum  sg.zip" | shasum -a 256 -c -
-          unzip -q sg.zip ast-grep && sudo install ast-grep /usr/local/bin/ast-grep && ast-grep --version
-      - name: Format
-        run: cargo fmt --check
-      - name: Lint
-        run: cargo clippy --all-targets -- -D warnings
-      - name: Tests
-        run: |
-          git config --global user.name ci && git config --global user.email ci@example.com
-          cargo test
+          gh release download -R lnds/kimun -p "km-$km.tar.gz" -O - | tar xz km
+          gh release download 0.51.3 -R ast-grep/ast-grep -p "app-$km.zip" -O sg.zip
+          echo "$sg  sg.zip" | shasum -a 256 -c - && unzip -q sg.zip ast-grep
+          sudo install km ast-grep /usr/local/bin
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: git config --global user.name ci && git config --global user.email ci@example.com && cargo test
 
   dco:
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - name: Every commit is signed off (Developer Certificate of Origin)
+      - name: Every commit is signed off (git commit -s)
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: |
-          missing=0
-          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
-            if ! grep -q '^Signed-off-by: ' <<<"$(git log -1 --format=%B "$sha")"; then
-              echo "::error::commit $sha has no Signed-off-by line (use git commit -s)"
-              missing=1
-            fi
+          for sha in $(git rev-list --no-merges "$RANGE"); do
+            grep -q '^Signed-off-by: ' <<<"$(git log -1 --format=%B "$sha")" || { echo "::error::$sha is not signed off"; bad=1; }
           done
-          exit $missing
+          exit "${bad:-0}"
