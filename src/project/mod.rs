@@ -5,6 +5,7 @@
 
 pub mod js;
 pub mod just;
+pub mod mise;
 mod others;
 
 pub use others::run_at_commit;
@@ -154,6 +155,14 @@ pub fn lint_command(root: &Path) -> String {
         }
     };
     own.or_else(usual).unwrap_or_default()
+}
+
+/// The nearest directory, from the file's up to the root, that holds one of `names`.
+pub fn nearest(root: &Path, file: &str, names: &[&str]) -> Option<std::path::PathBuf> {
+    let dir = root.join(file);
+    let mut dirs = dir.ancestors().skip(1).take_while(|d| d.starts_with(root));
+    let holds = |d: &&Path| names.iter().any(|n| d.join(n).exists());
+    dirs.find(holds).map(Path::to_path_buf)
 }
 
 #[cfg(test)]

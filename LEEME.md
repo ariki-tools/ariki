@@ -140,6 +140,7 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | [shellcheck](https://www.shellcheck.net) · [rubocop](https://rubocop.org) · [hadolint](https://github.com/hadolint/hadolint) · [actionlint](https://github.com/rhysd/actionlint) | shell · Ruby · Dockerfiles · workflows de GitHub | edición, stage | si están presentes |
 | rustfmt · gofmt · dart format | formato de Rust, Go, Dart | edición, stage | vienen con el toolchain |
 | eslint · prettier · black | tu propio estilo, cuando el proyecto lo configura | edición, stage | de tu proyecto |
+| [golangci-lint](https://golangci-lint.run) · [squawk](https://squawkhq.com) · [zizmor](https://docs.zizmor.sh) · [typos](https://github.com/crate-ci/typos) | perfiles por stack: paquetes Go, migraciones Postgres, seguridad de workflows, ortografía; solo si el proyecto los eligió (su archivo de config, o fijados en mise, y entonces corren con `mise x`), desde el directorio más cercano con su config | edición, stage | de tu proyecto |
 | tus comandos de lint y tests | `checks.lint`, `checks.test`, detectados por `ariki init` | push | tuyos |
 | [just](https://just.systems) | las tareas del proyecto: ariki llama a `just lint`, `just test` | push, ci | recomendado |
 | [gh](https://cli.github.com) | solo `ariki ci --signoff` | ci | tuyo |

@@ -32,9 +32,7 @@ pub(super) fn file_checks(root: &Path, files: &[String], source: Source, cfg: &C
     if c.secrets && !skip.contains("gitleaks") {
         res.extend(secrets(root, files, source));
     }
-    if c.linters {
-        res.extend(checks::lint(root, files, &skip));
-    }
+    res.extend(checks::tools(root, files, &skip, c));
     if c.agent_rules {
         res.extend(checks::agent_rules(root, files, source));
     }
