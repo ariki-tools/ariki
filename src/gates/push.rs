@@ -62,13 +62,19 @@ fn strings(items: &[&str]) -> Vec<String> {
 
 /// Every kimün gate that is switched on: (label, arguments).
 pub(super) fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String>)> {
-    let (tolerance, ratio) = (g.push_tolerance.to_string(), g.max_dup_ratio.to_string());
+    let tolerance = match g.push_scope.as_str() {
+        "project" => g.push_tolerance,
+        _ => g.commit_tolerance,
+    };
+    let (tolerance, ratio) = (tolerance.to_string(), g.max_dup_ratio.to_string());
     let (infra, tokens) = (g.infra_fail_on.join(","), g.context_max_tokens.to_string());
     let score = [
         "score",
         "--trend",
         base,
         "--fail-if-worse",
+        "--gate-scope",
+        &g.push_scope,
         "--gate-tolerance",
         &tolerance,
         "--fail-below",

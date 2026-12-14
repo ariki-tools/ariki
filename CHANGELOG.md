@@ -25,6 +25,14 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
 
+## Unreleased
+
+### Fixes
+- The push gate judges the files a push adds or modifies (`gate.push_scope = "changed"`, the
+  new default): one that ends below the project score fails it. Deleting files that scored
+  above the average no longer fails a push by lowering the mean. `push_scope = "project"`
+  keeps the old project-score comparison with `push_tolerance`.
+
 ## 0.4.1 · lean CI, JS runner from the lockfile
 
 ### Fixes

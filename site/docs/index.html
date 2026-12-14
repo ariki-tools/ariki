@@ -159,7 +159,7 @@ ariki ci --fresh           # run even if this tree already passed</pre>
 </ul>
 <p>Untouched code, deletions and unstaged work can never fail it. Secrets in the stage are caught by gitleaks; commit messages must follow Conventional Commits, and carry a DCO sign-off if you enable <code>commit.signoff</code>.</p>
 <h3>Push, seconds</h3>
-<p>The whole project against where the pushed commits start: the health score may not drop (<code>push_tolerance</code>) nor fall below <code>fail_below</code>; duplication under <code>max_dup_ratio</code>; no infrastructure smells from <code>infra_fail_on</code>; no dead links in the docs the push touches; the context agents load stays under <code>context_max_tokens</code>. Then your <code>checks.lint</code> and <code>checks.test</code> commands.</p>
+<p>The whole project against where the pushed commits start: no file the push adds or modifies may end below the project score (<code>push_scope = "changed"</code>, the default: deleting good code never fails a push; <code>"project"</code> judges the project score instead, within <code>push_tolerance</code>), and the project may not fall below <code>fail_below</code>; duplication under <code>max_dup_ratio</code>; no infrastructure smells from <code>infra_fail_on</code>; no dead links in the docs the push touches; the context agents load stays under <code>context_max_tokens</code>. Then your <code>checks.lint</code> and <code>checks.test</code> commands.</p>
 <h3>Review, by risk</h3>
 <p>See <a href="#review">Review</a>.</p>
 
