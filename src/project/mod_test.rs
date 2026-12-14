@@ -63,6 +63,6 @@ fn an_editorconfig_with_shfmt_keys_chooses_shfmt() {
     let root = dir.path();
     write(root, ".editorconfig", "[*]\nindent_size = 2\n");
     assert!(!Style::detect(root).shfmt);
-    write(root, ".editorconfig", "[*.sh]\nswitch_case_indent = true\n");
+    write(root, ".editorconfig", "[*.sh]\nSwitch_Case_Indent = true\n");
     assert!(Style::detect(root).shfmt && shfmt_editorconfig(root));
 }

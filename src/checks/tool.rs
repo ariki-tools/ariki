@@ -24,7 +24,7 @@ pub(super) fn unavailable(code: i32, text: &str) -> bool {
 }
 
 /// Tools that answer with the files they would change, and exit 0 all the same.
-const LISTS: [&str; 1] = ["gofmt"];
+const LISTS: [&str; 2] = ["gofmt", "shfmt"];
 
 /// Exit 0, and for a listing tool, nothing listed.
 fn passed(tool: &str, out: &Output) -> bool {

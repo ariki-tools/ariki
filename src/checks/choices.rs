@@ -4,10 +4,11 @@
 use super::stacks::PROFILES;
 use super::{sast, trivy};
 use crate::project::{mise, shfmt_editorconfig};
-use crate::util::{git, which};
+use crate::util::{git, run, which};
 use std::path::Path;
 
-/// A tool the project chose: the file that chose it, its mise pin, whether it is installed.
+/// A tool the project chose: the file that chose it, its mise pin, whether it can run (for a
+/// pinned tool, mise has that version).
 #[derive(Debug, PartialEq)]
 pub struct Choice {
     pub tool: &'static str,
@@ -40,7 +41,10 @@ fn found(files: &[&str], names: &[&str]) -> Option<String> {
 
 fn choice(root: &Path, tool: &'static str, config: Option<String>) -> Option<Choice> {
     let pin = mise::version(root, tool);
-    let installed = which(tool);
+    let installed = match pin {
+        Some(_) => run(&["mise", "which", tool], root, 10).ok(),
+        None => which(tool),
+    };
     (config.is_some() || pin.is_some()).then_some(Choice {
         tool,
         config,

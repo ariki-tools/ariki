@@ -74,7 +74,8 @@ fn read(root: &Path, name: &str) -> String {
 pub fn shfmt_editorconfig(root: &Path) -> bool {
     let text = read(root, ".editorconfig");
     let keys = text.lines().filter_map(|l| l.split('=').next());
-    keys.map(str::trim).any(|k| SHFMT_KEYS.contains(&k))
+    let keys = keys.map(|k| k.trim().to_ascii_lowercase());
+    keys.into_iter().any(|k| SHFMT_KEYS.contains(&k.as_str()))
 }
 
 impl Style {
