@@ -14,6 +14,7 @@ fn callers_are_found_across_the_repository() {
         file: "b.py".into(),
         line: 4,
         within: Some("main".into()),
+        calls: vec![],
     };
     assert_eq!(found, [expected]);
     assert!(callers(dir.path(), "missing").is_empty());

@@ -5,6 +5,7 @@ fn caller(line: usize) -> Caller {
         file: "b.py".into(),
         line,
         within: (line == 1).then(|| "main".to_string()),
+        calls: vec![],
     }
 }
 
@@ -55,4 +56,13 @@ fn a_name_too_common_to_follow_says_so() {
         "`parse` changed its signature (a.py:3); more than 200 files name it, too many to follow:"
     );
     assert_eq!(lines[1], "  list them with `ariki graph callers parse`");
+}
+
+#[test]
+fn a_caller_known_only_by_its_file_is_named_by_it() {
+    let mut c = caller(3);
+    c.line = 0;
+    assert_eq!(caller_line(&c), "b.py");
+    c.calls = vec!["a.parse".into()];
+    assert_eq!(caller_line(&c), "b.py (a.parse)");
 }

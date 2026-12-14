@@ -28,8 +28,11 @@ pub struct Call {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Caller {
     pub file: String,
+    /// 0 when only the file is known (kimün names callers by file).
     pub line: usize,
     pub within: Option<String>,
+    /// The calls that reach the function, when kimün tells them (`prices.tax`).
+    pub calls: Vec<String>,
 }
 
 #[derive(Default, Debug)]
@@ -60,6 +63,7 @@ impl Scan {
             file: c.file.clone(),
             line: c.line,
             within,
+            calls: vec![],
         }
     }
 

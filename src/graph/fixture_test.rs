@@ -11,7 +11,9 @@ fn git(root: &Path, args: &[&str]) {
 
 fn put(root: &Path, files: &[(&str, &str)]) {
     for (name, text) in files {
-        std::fs::write(root.join(name), text).unwrap();
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
     }
 }
 

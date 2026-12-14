@@ -39,7 +39,7 @@ const TOOL: &str = "from lib import parse, helper\n\ndef run():\n    return pars
 fn effects(after: &[(&str, &str)]) -> Vec<Effect> {
     let before = [("lib.py", LIB), ("app.py", APP), ("tool.py", TOOL)];
     let dir = fixture::changed(&before, after);
-    impact(dir.path(), "HEAD", &fixture::names(after))
+    crate::graph::impact(dir.path(), "HEAD", &fixture::names(after))
 }
 
 #[test]
@@ -63,22 +63,29 @@ fn a_new_signature_reports_the_calls_the_change_left() {
     assert_eq!(callers, [("tool.py", 4)]);
 }
 
+/// What name matching alone finds, without kimün.
+fn by_names(after: &[(&str, &str)]) -> Vec<Effect> {
+    let before = [("lib.py", LIB), ("app.py", APP), ("tool.py", TOOL)];
+    let dir = fixture::changed(&before, after);
+    by_name(dir.path(), "HEAD", &fixture::names(after))
+}
+
 #[test]
-fn a_removed_function_still_called_is_reported_unless_it_moved() {
+fn name_matching_reports_a_removed_function_unless_it_is_defined_elsewhere() {
     if !available() {
         return;
     }
     let lib = LIB.replace("def helper():\n    return 1\n", "");
-    let removed = effects(&[("lib.py", &lib)]);
+    let removed = by_names(&[("lib.py", &lib)]);
     assert_eq!(
         (removed[0].name.as_str(), removed[0].kind),
         ("helper", Kind::Removed)
     );
-    let moved = effects(&[
+    let moved = by_names(&[
         ("lib.py", &lib),
         ("util.py", "def helper():\n    return 1\n"),
     ]);
-    assert!(moved.is_empty());
+    assert!(moved.is_empty(), "a name defined elsewhere looks moved");
 }
 
 #[test]

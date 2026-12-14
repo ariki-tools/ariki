@@ -65,8 +65,8 @@ fn rare(root: &Path, a: &Altered) -> bool {
     mentioning(root, &[&a.name]).len() <= COMMON
 }
 
-/// What the changes to `files` since `base` leave for callers to absorb.
-pub fn impact(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
+/// What name matching finds: removed and re-signed functions, and their callers.
+pub(super) fn by_name(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
     if base.starts_with('-') {
         return vec![];
     }
