@@ -10,13 +10,32 @@ mod format;
 mod formatters;
 mod kimun;
 mod lint;
+mod profiles;
 mod snapshot;
+mod stacks;
+mod tool;
 
 pub use agent_rules::agent_rules;
 pub use format::format;
 pub use kimun::{km_functions, project_score};
 pub use lint::{lint, secrets_files, secrets_staged};
 pub use snapshot::{Source, snapshot_gate};
+
+use crate::config::Checks;
+use std::collections::BTreeSet;
+use std::path::Path;
+
+/// The per-file linters and the stack profiles the project chose, minus the tools in `skip`.
+pub fn tools(root: &Path, files: &[String], skip: &BTreeSet<&str>, c: &Checks) -> Findings {
+    let mut res = Findings::default();
+    if c.linters {
+        res.extend(lint(root, files, skip));
+    }
+    if c.profiles {
+        res.extend(profiles::profiles(root, files, skip));
+    }
+    res
+}
 
 /// What a check found: problems fail the gate, notes inform.
 #[derive(Default, Debug)]

@@ -1,0 +1,49 @@
+//! Running one checking tool: through mise when the project pins it, its findings as
+//! problems, and a tool that cannot start as a note, never as a finding.
+
+use super::Findings;
+use crate::project::mise;
+use crate::util::run;
+use std::path::Path;
+
+/// A tool's name and the command that runs it; file arguments are appended.
+pub(super) type Linter = (&'static str, &'static [&'static str]);
+
+/// A tool that cannot start is not a finding: a missing program, or a version manager's shim
+/// with no version for this directory (mise, asdf).
+pub(super) fn unavailable(code: i32, text: &str) -> bool {
+    const SIGNS: [&str; 3] = [
+        "No version is set for shim",
+        "No version is set for command",
+        "is not installed",
+    ];
+    code == 127 || SIGNS.iter().any(|s| text.contains(s))
+}
+
+/// One tool run over `args` from `cwd`, through mise when the project pins it. Its findings
+/// fail; a tool that cannot start is a note.
+pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&str]) -> Findings {
+    let mut res = Findings::default();
+    let argv = mise::command(root, tool.split(' ').next().unwrap_or(tool), argv);
+    let cmd: Vec<&str> = argv
+        .iter()
+        .map(String::as_str)
+        .chain(args.iter().copied())
+        .collect();
+    let out = run(&cmd, cwd, 120);
+    let first = out.text.lines().next().unwrap_or("");
+    match (out.ok(), unavailable(out.code, &out.text)) {
+        (true, _) => {}
+        (_, true) => res.note(format!("{tool} could not start, skipped: {first}")),
+        _ if out.text.is_empty() => res.fail(format!("[{tool}] failed on: {}", args.join(" "))),
+        _ => res.fail(format!(
+            "[{tool}] {}",
+            out.text.replace('\n', &format!("\n[{tool}] "))
+        )),
+    }
+    res
+}
+
+#[cfg(test)]
+#[path = "tool_test.rs"]
+mod tests;

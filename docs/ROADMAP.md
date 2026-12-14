@@ -15,8 +15,10 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
   is public; `ariki wt land` for repositories without a remote.
 - ~~ast-grep rules for agent mistakes~~ (done). Next: typos, zizmor for workflows; osv-scanner
   and cargo-deny when a lockfile changes, and lockfile changes as a review-risk factor.
-- Quality profiles per stack (go, proto, svelte, flutter, sql, iac, actions, shell), run through
-  `mise x` when the repository pins its tools, with `doctor` checking the pinned versions.
+- ~~Quality profiles per stack: Go (golangci-lint), SQL migrations (squawk), workflows
+  (zizmor), spelling (typos), through `mise x` when pinned~~ (done). *Next:* proto (buf),
+  shell format (shfmt), IaC and containers (trivy, pinned and checksummed), opengrep at push
+  with open rules, `doctor` listing the profiles and their pinned versions.
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.

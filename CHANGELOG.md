@@ -10,6 +10,12 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   black, rustfmt, gofmt, and prettier or biome when the project uses them): no tokens spent on
   layout, and format checks no longer reach the agent. A file that was not formatted before
   the edit is left alone. `hooks.format` turns it off; the commit still checks formatting.
+- Stack profiles: golangci-lint (Go packages), squawk (Postgres migrations), zizmor (workflow
+  security) and typos (spelling) run on the touched files at edit and at commit, when the
+  project chose them: their config file is there, or mise pins them. Each runs from the
+  nearest directory with its config, in its compact format. `checks.profiles` turns it off.
+- Every linter the project pins with mise runs through `mise x`, at the project's version; a
+  shim with no global version no longer fails to start.
 
 ## 0.4.1 · lean CI, JS runner from the lockfile
 
