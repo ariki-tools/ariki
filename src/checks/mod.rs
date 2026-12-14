@@ -6,6 +6,7 @@
 
 mod added;
 mod agent_rules;
+mod choices;
 mod format;
 mod formatters;
 mod kimun;
@@ -22,6 +23,7 @@ mod trivy_guard;
 
 pub(crate) use added::{covers, parse as added_ranges};
 pub use agent_rules::agent_rules;
+pub use choices::{Choice, choices};
 pub use format::format;
 pub use kimun::{km_functions, project_score};
 pub use lint::{lint, secrets_files, secrets_staged};

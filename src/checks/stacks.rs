@@ -1,5 +1,5 @@
 //! The stack tools ariki knows: when a project chose one, where it runs and how it is called
-//! for compact, one-line-per-finding output.
+//! for compact, one-line-per-finding output. shfmt is a formatter: see `formatters`.
 
 use super::lint::file_kind;
 use crate::project::{mise, nearest};
@@ -17,6 +17,8 @@ pub struct Profile {
     pub by_package: bool,
     /// Has no "new issues only" mode: its report is kept to the lines the change adds.
     pub added_only: bool,
+    /// Written before each file, as one argument (`--path=`).
+    pub flag: &'static str,
 }
 
 const GOLANGCI: [&str; 4] = [
@@ -26,8 +28,9 @@ const GOLANGCI: [&str; 4] = [
     ".golangci.json",
 ];
 const TYPOS: [&str; 3] = [".typos.toml", "_typos.toml", "typos.toml"];
+const BUF: [&str; 2] = ["buf.yaml", "buf.work.yaml"];
 
-pub const PROFILES: [Profile; 4] = [
+pub const PROFILES: [Profile; 5] = [
     Profile {
         tool: "golangci-lint",
         config: &GOLANGCI,
@@ -42,6 +45,7 @@ pub const PROFILES: [Profile; 4] = [
         ],
         by_package: true,
         added_only: false,
+        flag: "",
     },
     Profile {
         tool: "squawk",
@@ -51,6 +55,7 @@ pub const PROFILES: [Profile; 4] = [
         argv: &["squawk", "--reporter", "gcc"],
         by_package: false,
         added_only: false,
+        flag: "",
     },
     Profile {
         tool: "zizmor",
@@ -68,6 +73,7 @@ pub const PROFILES: [Profile; 4] = [
         ],
         by_package: false,
         added_only: false,
+        flag: "",
     },
     Profile {
         tool: "typos",
@@ -77,6 +83,17 @@ pub const PROFILES: [Profile; 4] = [
         argv: &["typos", "--force-exclude", "--format", "brief"],
         by_package: false,
         added_only: true,
+        flag: "",
+    },
+    Profile {
+        tool: "buf",
+        config: &BUF,
+        anchor: &BUF,
+        applies: |f| f.ends_with(".proto"),
+        argv: &["buf", "lint", "--error-format", "text"],
+        by_package: false,
+        added_only: true,
+        flag: "--path=",
     },
 ];
 
@@ -96,11 +113,8 @@ impl Profile {
     pub fn argument(&self, root: &Path, cwd: &Path, file: &str) -> String {
         let path = root.join(file);
         if !self.by_package {
-            return path
-                .strip_prefix(cwd)
-                .unwrap_or(&path)
-                .display()
-                .to_string();
+            let rel = path.strip_prefix(cwd).unwrap_or(&path).display();
+            return format!("{}{rel}", self.flag);
         }
         let dir = path.parent().unwrap_or(root);
         let rel = dir.strip_prefix(cwd).unwrap_or(dir).display().to_string();

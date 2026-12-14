@@ -11,3 +11,20 @@ fn a_tool_that_cannot_start_is_not_a_finding() {
         "ci.yml:3:5: unexpected key \"on\" [syntax-check]"
     ));
 }
+
+#[test]
+fn a_tool_that_lists_what_it_would_change_fails_on_the_list() {
+    if !crate::util::which("gofmt") {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    std::fs::write(root.join("a.go"), "package a\nfunc  F( ) {}\n").unwrap();
+    std::fs::write(root.join("b.go"), "package a\n\nfunc F() {}\n").unwrap();
+    let gofmt = ("gofmt", &["gofmt", "-l"][..]);
+    assert_eq!(
+        run_tool(root, root, gofmt, &["a.go"]).problems,
+        ["[gofmt] a.go"]
+    );
+    assert!(run_tool(root, root, gofmt, &["b.go"]).ok());
+}

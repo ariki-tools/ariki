@@ -5,6 +5,7 @@ mod doctor;
 mod exposure;
 mod githooks;
 mod scaffold;
+mod stack_lines;
 mod tasks;
 mod template;
 

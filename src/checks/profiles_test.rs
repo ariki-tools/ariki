@@ -58,3 +58,18 @@ fn only_migrations_and_workflows_reach_squawk_and_zizmor() {
     assert!((zizmor.applies)(".github/workflows/ci.yml"));
     assert!(!(zizmor.applies)("deploy/app.yml"));
 }
+
+#[test]
+fn buf_lints_each_proto_file_from_its_module_with_a_path_flag() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    write(root, "api/buf.yaml", "version: v2\n");
+    write(root, "api/acme/v1/a.proto", "syntax = \"proto3\";\n");
+    write(root, "api/acme/v1/b.txt", "");
+    let files = ["api/acme/v1/a.proto", "api/acme/v1/b.txt"].map(String::from);
+    let found = groups(root, &files, &BTreeSet::new());
+    assert_eq!(tools(&found), ["buf"]);
+    let ((_, cwd), args) = found.iter().next().unwrap();
+    assert_eq!(cwd, &root.join("api"));
+    assert_eq!(args.iter().collect::<Vec<_>>(), ["--path=acme/v1/a.proto"]);
+}

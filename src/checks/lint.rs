@@ -36,7 +36,9 @@ const OWN_JS: &[Linter] = &[
         ],
     ),
 ];
-const SHELLCHECK: &[Linter] = &[("shellcheck", &["shellcheck", "-f", "gcc"])];
+const SHELLCHECK_GCC: Linter = ("shellcheck", &["shellcheck", "-f", "gcc"]);
+const SHELLCHECK: &[Linter] = &[SHELLCHECK_GCC];
+const SHELL_SHFMT: &[Linter] = &[SHELLCHECK_GCC, ("shfmt", &["shfmt", "-l"])];
 const GOFMT: &[Linter] = &[("gofmt", &["gofmt", "-l"])];
 const RUSTFMT: &[Linter] = &[("rustfmt", &["rustfmt", "--check", "--edition", "2024"])];
 const RUBOCOP: &[Linter] = &[(
@@ -56,10 +58,12 @@ pub(super) const JS_KINDS: [&str; 9] = [
 
 /// Where the project's own config picks a different tool than ariki's default.
 fn styled(kind: &str, style: &Style) -> Option<&'static [Linter]> {
-    if kind == "py" && style.black_not_ruff() {
-        return Some(RUFF_BLACK);
-    }
-    (JS_KINDS.contains(&kind) && style.own_js()).then_some(OWN_JS)
+    let choices = [
+        (kind == "py" && style.black_not_ruff(), RUFF_BLACK),
+        (["sh", "bash"].contains(&kind) && style.shfmt, SHELL_SHFMT),
+        (JS_KINDS.contains(&kind) && style.own_js(), OWN_JS),
+    ];
+    choices.into_iter().find(|(on, _)| *on).map(|(_, l)| l)
 }
 
 /// The default linters for a kind of file; file arguments are appended.

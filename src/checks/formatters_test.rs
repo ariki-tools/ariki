@@ -12,3 +12,14 @@ fn javascript_is_formatted_only_with_the_projects_formatter() {
     assert_eq!(formatter("py", &none), Some(RUFF));
     assert!(formatter("md", &none).is_none());
 }
+
+#[test]
+fn shell_is_formatted_only_when_the_project_chose_shfmt() {
+    let shfmt = Style {
+        shfmt: true,
+        ..Style::default()
+    };
+    assert_eq!(formatter("sh", &shfmt), Some(SHFMT));
+    assert_eq!(formatter("bash", &shfmt), Some(SHFMT));
+    assert!(formatter("sh", &Style::default()).is_none());
+}
