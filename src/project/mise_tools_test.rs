@@ -16,3 +16,19 @@ fn reads_tool_versions() {
     let keys: Vec<String> = tools(dir.path()).into_iter().map(|(k, _)| k).collect();
     assert_eq!(keys, ["ruff", "nodejs"]);
 }
+
+#[test]
+fn reads_the_version_however_it_is_written() {
+    let pairs = [
+        ("trivy = \"0.69.4\" # pinned", "0.69.4"),
+        (
+            "trivy = { version = \"0.69.5\", os = [\"linux\"] }",
+            "0.69.5",
+        ),
+        ("\"aqua:aquasecurity/trivy\" = \"0.77.0\"", "0.77.0"),
+        ("trivy 0.69.6 0.70.0", "0.69.6"),
+    ];
+    for (line, version) in pairs {
+        assert_eq!(name(line).unwrap().1, version, "{line}");
+    }
+}

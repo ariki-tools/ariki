@@ -20,7 +20,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   opengrep with the project's own rules (`.opengrep.yml` or `.semgrep.yml`, new findings only,
   semgrep as fallback), and trivy for Dockerfiles, IaC and lockfiles (`trivy.yaml`,
   `.trivyignore` or pinned; high and critical). The compromised trivy releases 0.69.4–0.69.6
-  are refused. `checks.security` turns it off.
+  are refused without running them, as the mise pin or the install path tells the version;
+  pin trivy with mise so the version is always known. `checks.security` turns it off.
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
 
