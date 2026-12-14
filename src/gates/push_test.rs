@@ -33,3 +33,11 @@ fn the_push_gate_judges_changed_files_unless_told_otherwise() {
     g.push_scope = "project".into();
     assert!(score(&g).contains("--gate-scope project --gate-tolerance 0.01"));
 }
+
+#[test]
+fn an_unknown_push_scope_is_changed() {
+    let mut g = Config::default().gate;
+    g.push_scope = "Project".into();
+    let args = kimun_gates(&g, "main")[0].1.join(" ");
+    assert!(args.contains("--gate-scope changed --gate-tolerance 0.5"));
+}
