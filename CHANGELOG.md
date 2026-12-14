@@ -3,7 +3,7 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
-## Unreleased
+## 0.4.0 · rules for agent mistakes
 
 ### Gates
 - Rules for the mistakes coding agents make and linters miss, run with ast-grep at edit, change
@@ -15,6 +15,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ### Fixes
 - `ariki wt sync` no longer refuses to fast-forward because of an untracked file.
+- A linter that cannot start (not installed, or a version-manager shim with no version set) is
+  a note, not a failed check.
 
 ## 0.3.0 · first public release
 
