@@ -20,8 +20,9 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
   pinned, and `doctor` listing them with their pinned versions~~ (done). *Next:* `buf breaking`
   against the base at push, svelte-check and flutter analyze.
 - ~~The code graph: calls a change left behind, at stop and in review; `ariki graph callers`
-  and `impact`~~ (done). *Next:* imports to tell same-named functions apart; the same check
-  at commit for dynamic languages; Elixir and PHP rules.
+  and `impact`~~ (done). *Next:* [RFC 0001](rfcs/0001-code-graph.md), a local graph in SQLite
+  that resolves each call with a stated confidence (imports and scopes, SCIP when an indexer is
+  there, co-change and ranking from git), the base of `ariki graph --json` and `ariki mcp`.
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.
