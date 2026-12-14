@@ -27,6 +27,24 @@ by content hash, built from layers that each say how sure they are.
 
 ## Design
 
+### What kimün already knows, and what ariki adds
+
+ariki orchestrates tools; the graph must not rebuild what kimün measures. kimün 0.53 already
+gives, as JSON:
+
+- `km deps`: the resolved import graph between files (319 edges on ariki, Rust `mod` and `use`
+  followed), with cycles and fan-in and fan-out.
+- `km tc`: temporal coupling, the files that change together and how strongly.
+- `km impact`: a change's blast radius by file, function by function for Python and Elixir.
+- `km docs stale` and `km docs context`: documents behind the code they describe, and the
+  token cost of the agent's context files.
+
+What is missing is the step from file to function: which definition a call reaches, and how
+sure that is. ariki adds only that, and takes the rest from kimün: a call in file A can only
+reach a function defined in A or in a file A imports (`km deps`), which is most of what
+"resolved" needs. Function-level resolution is also worth proposing to kimün upstream, where
+every kimün user would gain it; until then ariki keeps it in its own index.
+
 ### One database, many layers
 
 `.git/ariki/graph.db`, SQLite through the `rusqlite` ariki already ships (bundled, so FTS5 is
@@ -39,7 +57,8 @@ refs(id, file, line, name, kind, -- call | import | type | inherit
      target,                      -- symbols.id, NULL when unresolved
      confidence)                  -- exact | resolved | likely | name
 imports(file, alias, module, target_file)
-cochange(a, b, commits)                                  -- from git history
+cochange(a, b, commits, strength)                        -- from km tc
+deps(from_file, to_file, kind)                           -- from km deps
 symbols_fts USING fts5(name, qualified, signature, doc)  -- lexical search
 meta(key, value)                                         -- engine versions, last SCIP run
 ```
@@ -60,10 +79,10 @@ notice follow repeated names.
 
 ast-grep already reads definitions and calls; the rules grow to read what disambiguates them:
 
-- **Imports**, per language: `use a::b::{c, d as e}`, `from a.b import c`,
-  `import { c } from "./b"`, Go import paths, Ruby `require_relative`. Resolved to files with
-  each language's module rules (Rust `mod` tree and crate roots, Python packages and
-  `pyproject` roots, TS relative paths and `tsconfig` paths, Go module path plus directory).
+- **Imports**: which files a file imports comes from `km deps`, which already applies each
+  language's module rules. ast-grep adds what kimün does not keep: the names an import brings
+  in and their aliases (`use a::b::{c, d as e}`, `from a.b import c`, `import { c as d }`), so
+  a call to `e` resolves to `d` in `a/b`.
 - **Qualifiers**: `crate::util::git`, `checks::lint`, `module.func`, `pkg.Func`.
 - **Enclosing scope**: the `impl` or class a method sits in, so `self.parse()` and
   `Self::parse` resolve to the type's own method.
@@ -92,8 +111,8 @@ the few messages ariki uses. The second keeps dependencies few.
 
 What git and the graph already know, computed in SQL or in a few lines of Rust:
 
-- **Co-change**: files (and, with the graph, functions) that change in the same commits,
-  weighted by recency. "This file changes with `report.rs` in 80% of commits" is a strong hint
+- **Co-change**: from `km tc`, files that change in the same commits; with the graph, the
+  functions in them. "This file changes with `report.rs` in 80% of commits" is a strong hint
   that a change is incomplete, and a reviewer's best context.
 - **Centrality**: personalized PageRank over call and import edges, seeded by the change, ranks
   what a change most likely affects; plain PageRank ranks the hubs a review should not miss.
@@ -111,6 +130,39 @@ downloaded only when asked, and never consulted by a gate: it ranks context for 
 answers questions. Candidates measured on CPU: CodeRankEmbed int8 (137M parameters, 132 MB,
 MIT) and smaller distilled code models.
 
+### The context in the code
+
+Code carries its own instructions: doc comments state a function's contract, module headers
+state why the module exists, AGENTS.md files state rules per directory. The index keeps each
+symbol's doc comment and each file's header (in `symbols.doc` and `symbols_fts`), so:
+
+- `ariki graph symbol X` and the MCP tool return a function's contract with its callers, on
+  request: the agent pulls what it needs instead of every session paying for it in tokens.
+- The stop notice can name a re-signed function whose doc comment still describes the old
+  parameters (doc drift), alongside its callers.
+- `km docs stale` already finds documents behind the code; at push, ariki can name the
+  documents the push leaves behind (the push gate checks dead links today).
+
+### Where each piece runs
+
+The goal is the right check in the right tier: cheap and frequent next to the agent, expensive
+where it is worth the wait, and heavy work done ahead of time so no gate pays for it.
+
+| Where | Budget | Graph work |
+|---|---|---|
+| `ariki init` | one-off, in the background | first full build: layer 1, `km deps`, `km tc`; SCIP if an indexer is there |
+| edit | ~25 ms | refresh the edited file's rows (blob changed); nothing else |
+| stop | < 1 s | callers left behind at `resolved` and up, with doc drift |
+| commit | < 1 s | in Python, Ruby and JS, a removed or re-signed function with `resolved` callers left fails |
+| background (after a commit, at session start) | minutes, never waited on by edit, stop or commit | SCIP indexing, `km tc` refresh, embeddings if enabled; results keyed by commit |
+| push | seconds to minutes: worth it | the tests the change reaches (graph and co-change), not only the whole suite; `exact` callers when the SCIP run for HEAD is ready, waiting for it up to a budget |
+| CI | whatever it takes | the full index and suite, from scratch |
+
+Background work follows one rule: it writes results keyed by the commit or tree it describes,
+and a gate uses them only when they match what it judges, as `ariki ci` already caches by tree.
+A gate never trusts a stale result and never blocks on a missing one, except at push, where
+waiting a bounded time for a precise answer is worth it.
+
 ### What uses it
 
 - **Stop notice and review** (0.4's graph): callers at `resolved` and up; the review prompt
@@ -127,9 +179,11 @@ MIT) and smaller distilled code models.
 
 ### Phases
 
-1. Database and layer 1 with imports and scopes for Rust, Python and TypeScript; the stop
-   notice and review move to it; `ariki graph` gains `--json` and confidences.
-2. Co-change, ranking and FTS; `related` and `search`; the review context uses them.
+1. Database and layer 1 with imports (from `km deps`) and scopes for Rust, Python and
+   TypeScript; the first build at `ariki init`, in the background; the stop notice and review
+   move to it; `ariki graph` gains `--json` and confidences.
+2. Co-change from `km tc`, ranking, FTS and doc comments; `related`, `search` and `symbol`;
+   the review context uses them; affected tests at push.
 3. `ariki mcp`.
 4. SCIP ingestion for the languages with a stable indexer.
 5. Commit check for dynamic languages, once phase 1's precision is measured.
@@ -137,6 +191,13 @@ MIT) and smaller distilled code models.
 
 ## Alternatives
 
+- **Tag indexers** (universal-ctags, GNU Global, the repository map of Aider, which ranks
+  tree-sitter tags with PageRank): fast and serverless, but matched by name, the problem this
+  RFC solves.
+- **Build-integrated indexes** (Kythe at Google, Glean at Meta): precise across a monorepo, but
+  they need the build wired in and a server to query.
+- **Query engines** (CodeQL, Joern's code property graph): precise and expressive, but minutes
+  per database and, for CodeQL, a license that covers open-source and research code only.
 - **Keep name matching and widen the skip rules.** Cheap, but it buys precision by answering
   less: today it already skips 36% of calls to project functions.
 - **Stack graphs** (GitHub's name-resolution rules on tree-sitter): the right idea and
