@@ -3,9 +3,11 @@
 
 use super::lint::JS_KINDS;
 use crate::project::Style;
+use crate::util::{command, reader, wait};
 use std::io::Write;
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::Stdio;
+use std::time::Duration;
 
 /// Reads the file on stdin, writes it formatted on stdout. `{file}` becomes the path, so the
 /// tool applies the project's config and excludes.
@@ -49,34 +51,40 @@ fn js_formatter(style: &Style) -> Option<Formatter> {
     chosen.into_iter().find(|(on, _)| *on).map(|(_, f)| f)
 }
 
-/// The formatter, started in the project with the path filled in.
-fn spawn(root: &Path, argv: Formatter, file: &str) -> Option<Child> {
-    let local = root.join(argv[0]);
-    let program = if local.is_file() {
-        local
+/// `text` as the formatter writes it; None when it cannot (not installed, syntax error,
+/// slower than 10 s). Only a path with a `/` is the project's own copy: a file named `ruff`
+/// in the repository never runs in place of the tool.
+pub(super) fn formatted(root: &Path, argv: Formatter, file: &str, text: &str) -> Option<String> {
+    let local = argv[0].contains('/');
+    let program = if local {
+        root.join(argv[0]).to_string_lossy().into_owned()
     } else {
-        argv[0].into()
+        argv[0].to_string()
     };
-    Command::new(program)
-        .args(argv[1..].iter().map(|a| a.replace("{file}", file)))
-        .current_dir(root)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()
+    let args: Vec<String> = argv[1..]
+        .iter()
+        .map(|a| a.replace("{file}", file))
+        .collect();
+    let cmd: Vec<&str> = std::iter::once(program.as_str())
+        .chain(args.iter().map(String::as_str))
+        .collect();
+    filter(&cmd, root, text, 10)
 }
 
-/// `text` as the formatter writes it; None when it cannot (not installed, syntax error).
-pub(super) fn formatted(root: &Path, argv: Formatter, file: &str, text: &str) -> Option<String> {
-    let mut child = spawn(root, argv, file)?;
+/// A filter's exact stdout (not trimmed, no stderr): None when it fails, prints nothing or
+/// runs past `secs` (then it is killed).
+fn filter(cmd: &[&str], cwd: &Path, input: &str, secs: u64) -> Option<String> {
+    let mut child = command(cmd, Some(cwd), true)
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
     let mut pipe = child.stdin.take()?;
-    let input = text.to_string();
-    let feed = std::thread::spawn(move || pipe.write_all(input.as_bytes()));
-    let out = child.wait_with_output().ok()?;
-    let _ = feed.join();
-    let result = String::from_utf8(out.stdout).ok()?;
-    (out.status.success() && !result.is_empty()).then_some(result)
+    let input = input.to_string();
+    std::thread::spawn(move || pipe.write_all(input.as_bytes()));
+    let out = reader(child.stdout.take()?);
+    let code = wait(&mut child, Duration::from_secs(secs));
+    let text = out.join().ok()?;
+    (code == Some(0) && !text.is_empty()).then_some(text)
 }
 
 #[cfg(test)]

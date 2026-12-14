@@ -16,14 +16,14 @@ fn was_formatted(root: &Path, argv: Formatter, file: &str) -> bool {
     before.is_empty() || formatted(root, argv, file, &before).is_some_and(|f| f.trim() == before)
 }
 
-/// Format one file in place, when it was formatted before the edit. True when it changed.
+/// Format one file in place. True when it changed. Already formatted costs one run; a file
+/// that needs it is first checked as of HEAD.
 fn format_file(root: &Path, argv: Formatter, file: &str) -> bool {
     let path = root.join(file);
     let now = std::fs::read_to_string(&path).unwrap_or_default();
-    let new = was_formatted(root, argv, file)
-        .then(|| formatted(root, argv, file, &now))
-        .flatten();
-    new.is_some_and(|new| new != now && std::fs::write(&path, new).is_ok())
+    let new = formatted(root, argv, file, &now)
+        .filter(|new| *new != now && was_formatted(root, argv, file));
+    new.is_some_and(|new| std::fs::write(&path, new).is_ok())
 }
 
 /// Format the files the agent just wrote; returns the ones that changed.
@@ -40,11 +40,9 @@ fn format_files(root: &Path, files: &[String]) -> Vec<String> {
 
 /// When `enabled`, format the files and return the format checks the linters can skip.
 pub fn format(root: &Path, files: &[String], enabled: bool) -> BTreeSet<&'static str> {
-    if !enabled {
-        return BTreeSet::new();
-    }
-    format_files(root, files);
-    CHECKS.into()
+    enabled
+        .then(|| format_files(root, files))
+        .map_or_else(BTreeSet::new, |_| CHECKS.into())
 }
 
 #[cfg(test)]

@@ -28,7 +28,7 @@ impl Output {
     }
 }
 
-fn reader<R: Read + Send + 'static>(mut src: R) -> thread::JoinHandle<String> {
+pub(crate) fn reader<R: Read + Send + 'static>(mut src: R) -> thread::JoinHandle<String> {
     thread::spawn(move || {
         let mut buf = String::new();
         let _ = src.read_to_string(&mut buf);
@@ -36,7 +36,7 @@ fn reader<R: Read + Send + 'static>(mut src: R) -> thread::JoinHandle<String> {
     })
 }
 
-fn wait(child: &mut std::process::Child, timeout: Duration) -> Option<i32> {
+pub(crate) fn wait(child: &mut std::process::Child, timeout: Duration) -> Option<i32> {
     let start = Instant::now();
     loop {
         if let Ok(Some(status)) = child.try_wait() {
@@ -51,7 +51,7 @@ fn wait(child: &mut std::process::Child, timeout: Duration) -> Option<i32> {
     }
 }
 
-fn command(cmd: &[&str], cwd: Option<&Path>, stdin: bool) -> Command {
+pub(crate) fn command(cmd: &[&str], cwd: Option<&Path>, stdin: bool) -> Command {
     let mut command = Command::new(cmd[0]);
     command
         .args(&cmd[1..])
