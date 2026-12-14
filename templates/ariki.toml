@@ -13,6 +13,7 @@ dead_doc_refs = true        # push fails on links to files or headings that no l
 
 [hooks]
 post_edit = true            # check each file right after the agent writes it
+format = true               # format it too, with the project's formatter: no tokens spent on layout
 stop_gate = true            # gate the agent's changes when it says it is done
 session_context = true      # one-line briefing at session start (~60 tokens)
 max_feedback_lines = 20     # cap what goes back to the model

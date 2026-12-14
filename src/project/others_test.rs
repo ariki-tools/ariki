@@ -38,5 +38,8 @@ fn reads_every_manager() {
         r#"{"lint-staged": {"*.ts": ["eslint --fix", "prettier --write"]}}"#,
     );
     let found: Vec<_> = run_at_commit(root).into_iter().collect();
-    assert_eq!(found, ["eslint", "gitleaks", "prettier", "ruff"]);
+    assert_eq!(
+        found,
+        ["eslint", "gitleaks", "prettier", "ruff", "ruff format"]
+    );
 }

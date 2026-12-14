@@ -20,7 +20,8 @@
 ## How we work (ariki)
 - Never commit to main: start each change with `ariki wt new <short-name>` and work in the
   folder it prints. `ariki wt sync` keeps it current; `ariki wt clean` removes merged ones.
-- Every edit is checked: linters, and functions above cognitive complexity 15 are flagged.
+- Every edit is formatted for you by the project's formatter (never format by hand), then
+  checked: linters, and functions above cognitive complexity 15 are flagged.
 - When you finish, the changes of your session are gated against HEAD; a commit gates only
   the stage; a push runs the code-health gates and `just lint`, `just test`.
 - Never bypass hooks (`--no-verify`, `core.hooksPath`, `HUSKY=0`). Fix what they report.

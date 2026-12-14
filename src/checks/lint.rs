@@ -14,7 +14,7 @@ const RUFF: &[Linter] = &[
         "ruff",
         &["ruff", "check", "--quiet", "--output-format", "concise"],
     ),
-    ("ruff", &["ruff", "format", "--check", "--quiet"]),
+    ("ruff format", &["ruff", "format", "--check", "--quiet"]),
 ];
 const RUFF_BLACK: &[Linter] = &[
     (
@@ -50,7 +50,7 @@ const DART: &[Linter] = &[(
 const ACTIONLINT: &[Linter] = &[("actionlint", &["actionlint", "-oneline"])];
 const HADOLINT: &[Linter] = &[("hadolint", &["hadolint"])];
 
-const JS_KINDS: [&str; 9] = [
+pub(super) const JS_KINDS: [&str; 9] = [
     "js", "ts", "tsx", "jsx", "mjs", "cjs", "json", "jsonc", "css",
 ];
 
