@@ -80,8 +80,7 @@ fn rust(root: &Path) -> Option<Tasks> {
 fn node(root: &Path) -> Option<Tasks> {
     let scripts = load_json(&root.join("package.json"))["scripts"].clone();
     let scripts = scripts.as_object()?;
-    let bun = root.join("bun.lock").exists() || root.join("bun.lockb").exists();
-    let runner = if bun { "bun run" } else { "npm run" };
+    let runner = format!("{} run", super::js::runner(root));
     let tasks = [
         ("test", "test"),
         ("lint", "lint"),

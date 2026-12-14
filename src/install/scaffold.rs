@@ -20,15 +20,7 @@ const TEST_COMMANDS: [(&str, &str); 8] = [
 
 fn node_test(root: &Path) -> Option<String> {
     load_json(&root.join("package.json"))["scripts"]["test"].as_str()?;
-    let bun = root.join("bun.lock").exists() || root.join("bun.lockb").exists();
-    Some(
-        (if bun {
-            "bun run test"
-        } else {
-            "npm test --silent"
-        })
-        .into(),
-    )
+    Some(project::js::script(root, "test"))
 }
 
 /// The project's test command, guessed from its manifests.

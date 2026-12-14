@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Rust toolchain
@@ -31,7 +31,17 @@ jobs:
           gh release download --repo lnds/kimun --pattern "$asset" -O km.tgz
           tar xzf km.tgz && sudo install km /usr/local/bin/km && km --version
       - name: Install ast-grep (the agent-rule tests run it)
-        run: npm install --global @ast-grep/cli@0.51.3 && ast-grep --version
+        # The release binary, checked against its pinned digest: no JavaScript runtime needed.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$RUNNER_OS" in
+            Linux) asset=app-x86_64-unknown-linux-gnu.zip sum=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
+            macOS) asset=app-aarch64-apple-darwin.zip sum=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
+          esac
+          gh release download 0.51.3 --repo ast-grep/ast-grep --pattern "$asset" -O sg.zip
+          echo "$sum  sg.zip" | shasum -a 256 -c -
+          unzip -q sg.zip ast-grep && sudo install ast-grep /usr/local/bin/ast-grep && ast-grep --version
       - name: Format
         run: cargo fmt --check
       - name: Lint
@@ -45,7 +55,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Every commit is signed off (Developer Certificate of Origin)
@@ -55,7 +65,7 @@ jobs:
         run: |
           missing=0
           for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
-            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
+            if ! grep -q '^Signed-off-by: ' <<<"$(git log -1 --format=%B "$sha")"; then
               echo "::error::commit $sha has no Signed-off-by line (use git commit -s)"
               missing=1
             fi

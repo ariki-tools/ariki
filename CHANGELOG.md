@@ -3,6 +3,13 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+### Fixes
+- JavaScript projects run their scripts with the runner their lockfile names (bun, pnpm, yarn,
+  npm); with no lockfile, bun when it is installed. pnpm and yarn projects used to get npm.
+- The CI workflow `ariki init --ci` writes pins `actions/checkout` v7 (Node.js 24).
+
 ## 0.4.0 · rules for agent mistakes
 
 ### Gates

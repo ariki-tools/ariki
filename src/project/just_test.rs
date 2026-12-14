@@ -27,6 +27,7 @@ fn node_uses_its_scripts() {
         r#"{"scripts":{"test":"vitest","dev":"vite"}}"#,
     )
     .unwrap();
+    std::fs::write(root.join("package-lock.json"), "{}").unwrap();
     let tasks = detect(root);
     assert_eq!(
         tasks,
