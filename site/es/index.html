@@ -56,7 +56,7 @@ cd tu-repo &amp;&amp; ariki init</pre>
     <div class="steps">
       <div><b>~25 ms</b><h3>Edición</h3>El archivo que el agente acaba de escribir: formateado con el formateador del proyecto, sin gastar tokens; luego linters, las herramientas de stack que eligió el proyecto (golangci-lint, buf, squawk, typos…) y cualquier función sobre complejidad cognitiva 15.</div>
       <div><b>&lt; 1 s</b><h3>Stage</h3>Solo lo que lleva el commit, archivo por archivo y función por función contra HEAD. El código no tocado no puede hacerlo fallar. Cuando un agente termina, su sesión pasa la misma revisión y se le avisa una vez de las llamadas que su cambio dejó atrás.</div>
-      <div><b>segundos</b><h3>Push</h3>Lo que cambia el push, contra su base: tendencia y piso de la salud del código, duplicación, seguridad de infraestructura, enlaces muertos, presupuesto de contexto de agentes, los análisis de seguridad que eligió el proyecto (opengrep, trivy), tu lint y tus tests.</div>
+      <div><b>segundos</b><h3>Push</h3>Lo que cambia el push, contra su base: tendencia y piso de la salud del código, duplicación, seguridad de infraestructura, enlaces muertos, presupuesto de contexto de agentes, los análisis de seguridad que eligió el proyecto (opengrep, trivy, osv-scanner, cargo-deny), tu lint y tus tests.</div>
       <div><b>0 – minutos</b><h3>Revisión</h3>Revisión agéntica solo cuando el diff es riesgoso: un modelo rápido o un panel de proveedores en paralelo.</div>
       <div><b>local</b><h3>CI</h3><code>ariki ci</code>: todo lo anterior, en paralelo, sobre HEAD, con caché por árbol, en tu máquina. <code>--signoff</code> marca el commit en GitHub.</div>
     </div>
@@ -112,7 +112,7 @@ ariki stage: FAILED
 <tr><td>Reescritura en Rust, primer commit bajo sus propios gates</td><td>3.235</td><td>31</td><td>97,3 (A++)</td></tr>
 <tr><td>0.3.0, primera versión publicada</td><td>5.140</td><td>58</td><td>97,9 (A++)</td></tr>
 <tr><td>0.4.1</td><td>5.372</td><td>64</td><td>97,9 (A++)</td></tr>
-<tr><td>Hoy: formato automático, perfiles de stack, seguridad en el push, grafo de código</td><td>6.631</td><td>92</td><td>98,3 (A++)</td></tr>
+<tr><td>Hoy: formato automático, perfiles de stack, seguridad y dependencias en el push, grafo de código</td><td>6.812</td><td>97</td><td>98,3 (A++)</td></tr>
 </tbody></table></div>
 <p>Lo que sostuvo el nivel: el gate de stage rechaza un archivo nuevo que parte bajo el puntaje del proyecto, así que las funcionalidades llegan como módulos pequeños (el grafo de código son ocho archivos de 24 a 78 líneas); el gate de push impide que un archivo que toca pierda terreno; y la revisión, según el riesgo, encontró bugs reales antes del merge, como una protección contra versiones comprometidas de Trivy que ejecutaba justo el binario que debía verificar.</p>
 <p class="small">kimün 0.53 con el <code>.kimun.toml</code> actual, sobre cada commit de main exportado limpio, diciembre de 2026.</p>

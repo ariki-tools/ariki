@@ -7,10 +7,15 @@
 mod added;
 mod agent_rules;
 mod choices;
+mod deny;
 mod format;
 mod formatters;
 mod kimun;
 mod lint;
+mod locks;
+mod osv;
+mod osv_report;
+mod osv_scan;
 mod profiles;
 mod report;
 mod sast;
@@ -27,8 +32,9 @@ pub use choices::{Choice, choices};
 pub use format::format;
 pub use kimun::{km_functions, project_score};
 pub use lint::{lint, secrets_files, secrets_staged};
+pub use locks::is_lockfile;
 pub use security::security;
-pub use snapshot::{Source, snapshot_gate};
+pub use snapshot::{Source, snapshot_gate, write_files};
 
 use crate::config::Checks;
 use std::collections::BTreeSet;

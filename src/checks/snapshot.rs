@@ -37,16 +37,21 @@ fn save(target: &Path, bytes: Vec<u8>) -> bool {
     dir_ready && std::fs::write(target, bytes).is_ok()
 }
 
-/// Write the files as `source` has them under `dest`; returns how many were written.
+/// Write the files as `source` has them under `dest`, at the same paths; how many were.
+pub fn write_files(root: &Path, files: &[String], source: Source, dest: &Path) -> usize {
+    let saved = files
+        .iter()
+        .filter_map(|f| content(root, f, source).map(|bytes| save(&dest.join(f), bytes)));
+    saved.filter(|ok| *ok).count()
+}
+
+/// The files and the project's kimün config, as `source` has them, under `dest`.
 fn materialize(root: &Path, files: &[String], source: Source, dest: &Path) -> usize {
     let kimun = root.join(".kimun.toml");
     if kimun.is_file() {
         let _ = std::fs::copy(kimun, dest.join(".kimun.toml"));
     }
-    let saved = files
-        .iter()
-        .filter_map(|f| content(root, f, source).map(|bytes| save(&dest.join(f), bytes)));
-    saved.filter(|ok| *ok).count()
+    write_files(root, files, source, dest)
 }
 
 pub(super) struct Measure {

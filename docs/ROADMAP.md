@@ -13,8 +13,8 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
 - ~~`ariki ci` with `--signoff`, worktrees (`ariki wt`), main protected, just as the task
   runner~~ (done). *Next:* ariki's own pull requests merge on `ariki/ci` plus DCO once the repo
   is public; `ariki wt land` for repositories without a remote.
-- ~~ast-grep rules for agent mistakes~~ (done). Next: typos, zizmor for workflows; osv-scanner
-  and cargo-deny when a lockfile changes, and lockfile changes as a review-risk factor.
+- ~~ast-grep rules for agent mistakes; typos and zizmor; osv-scanner and cargo-deny when a
+  lockfile changes, and lockfile changes as a review-risk factor~~ (done).
 - ~~Quality profiles per stack: Go (golangci-lint), SQL migrations (squawk), workflows
   (zizmor), spelling (typos), Protobuf (buf), shell format (shfmt), through `mise x` when
   pinned, and `doctor` listing them with their pinned versions~~ (done). *Next:* `buf breaking`

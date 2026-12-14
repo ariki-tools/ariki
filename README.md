@@ -102,7 +102,7 @@ ariki guards the quality process; it does not replace a sandbox.
 ## Agentic review, routed by risk
 
 `ariki review` (and the pre-push hook, with `review.mode = "auto"`) scores the diff: size, spread,
-sensitive paths (auth, crypto, migrations, CI, infra, payments), callers without tests
+sensitive paths (auth, crypto, migrations, CI, infra, payments), changed lockfiles, callers without tests
 (`km impact`), calls the change left behind (`ariki graph impact`), and the drop in code-health
 score. Then:
 
@@ -195,6 +195,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 | eslint · prettier · black | your own style, when the project configures it | edit, stage | from your project |
 | [golangci-lint](https://golangci-lint.run) · [squawk](https://squawkhq.com) · [zizmor](https://docs.zizmor.sh) · [typos](https://github.com/crate-ci/typos) · [buf](https://buf.build) | stack profiles: Go packages, Postgres migrations, workflow security, spelling, Protobuf (`buf lint`, on the lines a change adds); only when the project chose them (their config file, or pinned in mise, then run through `mise x`), from the nearest directory with their config | edit, stage | from your project |
 | [opengrep](https://opengrep.dev) · [trivy](https://trivy.dev) | security at push, on what the push changes, when the project chose them: opengrep with your own rules (`.opengrep.yml` or `.semgrep.yml`; only new findings, semgrep if opengrep is absent), trivy for Dockerfiles, IaC and lockfiles (`trivy.yaml`, `.trivyignore` or pinned; high and critical; the compromised 0.69.4–0.69.6 releases are refused). Pin both with mise | push, ci | from your project |
+| [osv-scanner](https://google.github.io/osv-scanner/) · [cargo-deny](https://embarkstudios.github.io/cargo-deny/) | dependencies at push, when the push changes a lockfile and the project chose them: osv-scanner (`osv-scanner.toml` or pinned) reports the known vulnerabilities the push adds, against the base lockfile; it asks osv.dev about the packages, as it does in your CI. cargo-deny (`deny.toml`) checks advisories, bans, licenses and sources when `Cargo.lock`, a `Cargo.toml` or `deny.toml` changes, in each workspace the push touches; it judges the whole workspace, so a new advisory on an untouched crate fails too | push, ci | from your project |
 | your lint and test commands | `checks.lint`, `checks.test`, detected by `ariki init` | push | yours |
 | [just](https://just.systems) | the project's tasks: ariki calls `just lint`, `just test` | push, ci | recommended |
 | [gh](https://cli.github.com) | `ariki ci --signoff` only | ci | yours |
@@ -275,7 +276,7 @@ from daily use.
 ### ariki on ariki
 
 ariki has been built under its own gates since its first Rust commit, and holds itself to them:
-code-health grade **A++** (98.3), 125 unit and 10 end-to-end tests, clippy with warnings as
+code-health grade **A++** (98.3), 132 unit and 10 end-to-end tests, clippy with warnings as
 errors. The prototype before it, written without gates, scored 89.2 (A-). Since then the code
 doubled and its health went up:
 
@@ -285,7 +286,7 @@ doubled and its health went up:
 | Rust rewrite, first commit under its own gates | 3,235 | 31 | 97.3 (A++) |
 | 0.3.0, first release | 5,140 | 58 | 97.9 (A++) |
 | 0.4.1 | 5,372 | 64 | 97.9 (A++) |
-| Today: auto-format, stack profiles, security at push, code graph | 6,631 | 92 | 98.3 (A++) |
+| Today: auto-format, stack profiles, security and dependencies at push, code graph | 6,812 | 97 | 98.3 (A++) |
 
 The stage gate refuses a new file that starts below the project's score, so features arrive as
 small modules (the code graph is eight files of 24 to 78 lines); the push gate stops any file it

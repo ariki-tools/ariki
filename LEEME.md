@@ -96,7 +96,7 @@ sandbox.
 ## Revisión agéntica según el riesgo
 
 `ariki review` (y el pre-push, con `review.mode = "auto"`) calcula el riesgo del diff: tamaño,
-dispersión, rutas sensibles (auth, cripto, migraciones, CI, infra, pagos), llamadores sin tests
+dispersión, rutas sensibles (auth, cripto, migraciones, CI, infra, pagos), lockfiles cambiados, llamadores sin tests
 (`km impact`), las llamadas que el cambio dejó atrás (`ariki graph impact`) y la caída de la salud
 del código. Bajo 25 no gasta tokens; bajo 60 usa un agente con
 modelo rápido; desde 60, todos los agentes configurados con modelo profundo, en paralelo. Un
@@ -144,6 +144,7 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | eslint · prettier · black | tu propio estilo, cuando el proyecto lo configura | edición, stage | de tu proyecto |
 | [golangci-lint](https://golangci-lint.run) · [squawk](https://squawkhq.com) · [zizmor](https://docs.zizmor.sh) · [typos](https://github.com/crate-ci/typos) · [buf](https://buf.build) | perfiles por stack: paquetes Go, migraciones Postgres, seguridad de workflows, ortografía, Protobuf (`buf lint`, en las líneas que agrega un cambio); solo si el proyecto los eligió (su archivo de config, o fijados en mise, y entonces corren con `mise x`), desde el directorio más cercano con su config | edición, stage | de tu proyecto |
 | [opengrep](https://opengrep.dev) · [trivy](https://trivy.dev) | seguridad en el push, sobre lo que el push cambia, si el proyecto los eligió: opengrep con tus propias reglas (`.opengrep.yml` o `.semgrep.yml`; solo hallazgos nuevos, semgrep si no hay opengrep), trivy para Dockerfiles, IaC y lockfiles (`trivy.yaml`, `.trivyignore` o fijado; altos y críticos; rechaza las versiones comprometidas 0.69.4–0.69.6). Fíjalos con mise | push, ci | de tu proyecto |
+| [osv-scanner](https://google.github.io/osv-scanner/) · [cargo-deny](https://embarkstudios.github.io/cargo-deny/) | dependencias en el push, cuando el push cambia un lockfile y el proyecto los eligió: osv-scanner (`osv-scanner.toml` o fijado) informa las vulnerabilidades conocidas que agrega el push, contra el lockfile de la base; consulta a osv.dev por los paquetes, como en tu CI. cargo-deny (`deny.toml`) revisa avisos, prohibiciones, licencias y fuentes cuando cambia `Cargo.lock`, un `Cargo.toml` o `deny.toml`, en cada workspace que toca el push; juzga el workspace completo, así que un aviso nuevo sobre un crate no tocado también falla | push, ci | de tu proyecto |
 | tus comandos de lint y tests | `checks.lint`, `checks.test`, detectados por `ariki init` | push | tuyos |
 | [just](https://just.systems) | las tareas del proyecto: ariki llama a `just lint`, `just test` | push, ci | recomendado |
 | [gh](https://cli.github.com) | solo `ariki ci --signoff` | ci | tuyo |
@@ -178,7 +179,7 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 ### ariki sobre ariki
 
 ariki se construye bajo sus propios gates desde su primer commit en Rust y se los exige: salud
-del código **A++** (98,3), 125 tests unitarios y 10 de punta a punta, y clippy sin advertencias.
+del código **A++** (98,3), 132 tests unitarios y 10 de punta a punta, y clippy sin advertencias.
 El prototipo anterior, escrito sin gates, tenía 89,2 (A-). Desde entonces el código se duplicó y
 su salud subió:
 
@@ -188,7 +189,7 @@ su salud subió:
 | Reescritura en Rust, primer commit bajo sus propios gates | 3.235 | 31 | 97,3 (A++) |
 | 0.3.0, primera versión publicada | 5.140 | 58 | 97,9 (A++) |
 | 0.4.1 | 5.372 | 64 | 97,9 (A++) |
-| Hoy: formato automático, perfiles de stack, seguridad en el push, grafo de código | 6.631 | 92 | 98,3 (A++) |
+| Hoy: formato automático, perfiles de stack, seguridad y dependencias en el push, grafo de código | 6.812 | 97 | 98,3 (A++) |
 
 El gate de stage rechaza un archivo nuevo que parte bajo el puntaje del proyecto, así que las
 funcionalidades llegan como módulos pequeños (el grafo de código son ocho archivos de 24 a 78

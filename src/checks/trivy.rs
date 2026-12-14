@@ -3,26 +3,13 @@
 //! and known vulnerabilities, high and critical, in the files the push changes.
 
 use super::Findings;
+use super::locks::is_lockfile;
 use super::trivy_guard::compromised;
 use crate::project::mise;
 use crate::util::run;
 use std::path::Path;
 
 pub(super) const CONFIG: [&str; 3] = ["trivy.yaml", ".trivyignore", ".trivyignore.yaml"];
-const LOCKS: [&str; 12] = [
-    "Cargo.lock",
-    "go.mod",
-    "package-lock.json",
-    "yarn.lock",
-    "pnpm-lock.yaml",
-    "bun.lock",
-    "uv.lock",
-    "poetry.lock",
-    "Gemfile.lock",
-    "composer.lock",
-    "pubspec.lock",
-    "requirements.txt",
-];
 const TRIVY: &[&str] = &[
     "trivy",
     "fs",
@@ -46,7 +33,7 @@ fn scanned(file: &str) -> bool {
     let ext = name.rsplit_once('.').map_or("", |(_, e)| e);
     let iac = ["tf", "tofu", "hcl", "yaml", "yml"].contains(&ext);
     let container = name.starts_with("Dockerfile") || name.starts_with("Containerfile");
-    iac && !file.starts_with(".github/") || container || LOCKS.contains(&name)
+    iac && !file.starts_with(".github/") || container || is_lockfile(file)
 }
 
 /// Report lines about the files the push changes; None when none are left.

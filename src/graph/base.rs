@@ -1,27 +1,15 @@
 //! The other side of a change: the files as `base` has them, and the lines the change adds.
 
 use super::scan::{Caller, Scan, scan};
-use crate::checks::{added_ranges, covers};
+use crate::checks::{Source, added_ranges, covers, write_files};
 use crate::util::{git, state_dir};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-fn copy(root: &Path, base: &str, file: &str, dir: &Path) {
-    let text = git(&["show", &format!("{base}:{file}")], root);
-    let to = dir.join(file);
-    if text.is_empty() {
-        return;
-    }
-    if let Some(parent) = to.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(to, text);
-}
-
 /// The changed files as `base` has them, scanned from a scratch copy.
 pub fn scan_base(root: &Path, base: &str, files: &[String]) -> Scan {
     let dir = state_dir(root).join(format!("graph-{}", std::process::id()));
-    files.iter().for_each(|f| copy(root, base, f, &dir));
+    write_files(root, files, Source::Rev(base), &dir);
     let found = scan(&dir, files);
     let _ = std::fs::remove_dir_all(&dir);
     found

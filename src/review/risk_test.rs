@@ -15,3 +15,18 @@ fn sensitive_paths() {
     assert!(is_sensitive(".github/workflows/ci.yml", &markers));
     assert!(!is_sensitive("src/parser.rs", &markers));
 }
+
+#[test]
+fn a_changed_lockfile_adds_ten_points_and_names_it() {
+    let files = ["src/a.rs", "web/package-lock.json", "Cargo.lock"].map(String::from);
+    let (points, why) = flagged(&files, 10, "dependencies changed", is_lockfile);
+    assert_eq!(
+        (points, why.as_str()),
+        (
+            10,
+            "dependencies changed: web/package-lock.json, Cargo.lock"
+        )
+    );
+    let none = ["src/a.rs".to_string()];
+    assert_eq!(flagged(&none, 10, "dependencies changed", is_lockfile).0, 0);
+}
