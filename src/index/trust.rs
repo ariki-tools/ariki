@@ -1,19 +1,23 @@
-//! Automatic runs need the person's say-so, once per clone: a run by hand leaves a mark in
-//! `.git`, which nothing committed can set.
+//! Automatic runs need the person's say-so, per clone and per indexer: a run by hand records
+//! the indexers it ran in `.git`, which nothing committed can set. An indexer a later branch
+//! adds runs automatically only after another run by hand.
 
 use super::store::base;
-use crate::util::now;
 use std::path::Path;
 
-/// Automatic runs (a commit, a session start) need the person's first run in this clone:
-/// what the repository commits cannot start its own toolchain alone.
-pub fn trusted(root: &Path) -> bool {
-    base(root).join("trusted").is_file()
+/// The indexers the person ran by hand in this clone.
+pub fn trusted(root: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(base(root).join("trusted")).unwrap_or_default();
+    text.lines().map(str::to_string).collect()
 }
 
-pub fn trust(root: &Path) {
+pub fn trust(root: &Path, tools: &[&str]) {
+    let mut all = trusted(root);
+    all.extend(tools.iter().map(|t| t.to_string()));
+    all.sort();
+    all.dedup();
     let _ = std::fs::create_dir_all(base(root));
-    let _ = std::fs::write(base(root).join("trusted"), now().to_string());
+    let _ = std::fs::write(base(root).join("trusted"), all.join("\n"));
 }
 
 #[cfg(test)]

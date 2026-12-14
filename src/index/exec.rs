@@ -1,5 +1,6 @@
 //! Running an indexer: its command in the project root, outside git's hook environment, and
-//! the file it wrote. One that writes in the project is refused when a file is already there.
+//! the file it wrote. One that writes in the project is refused when a file is already there,
+//! and what it wrote there is removed when it fails.
 
 use super::indexers::Indexer;
 use crate::util::run_project;
@@ -29,8 +30,10 @@ pub(super) fn produce(
     }
     let ran = run_project(&shell(&indexer.command(root, dir, tmp)), &cwd, BUDGET_SECS);
     let written = in_place.unwrap_or_else(|| tmp.to_path_buf());
-    match ran.ok() && written.is_file() {
-        true => Ok(written),
-        false => Err(ran.last_line().to_string()),
+    let kept = ran.ok() && written.is_file() && std::fs::rename(&written, tmp).is_ok();
+    if kept {
+        return Ok(tmp.to_path_buf());
     }
+    let _ = std::fs::remove_file(&written);
+    Err(ran.last_line().to_string())
 }

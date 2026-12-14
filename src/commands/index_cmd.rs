@@ -4,65 +4,61 @@
 use super::{load, root};
 use ariki::index;
 use serde_json::Value;
+use std::path::Path;
 
 fn line(r: &Value) -> String {
     let mark = if r["ok"] == true { "✓" } else { "✗" };
-    let note = r["note"].as_str().filter(|n| !n.is_empty());
+    let text = |key: &str| r[key].as_str().unwrap_or_default().to_string();
+    let note = Some(text("note")).filter(|n| !n.is_empty());
     let note = note.map(|n| format!(" · {n}")).unwrap_or_default();
-    format!(
-        "  {mark} {:16} {:24} {}s{note}",
-        r["tool"].as_str().unwrap_or_default(),
-        r["dir"].as_str().unwrap_or_default(),
-        r["seconds"]
-    )
+    let (tool, dir) = (text("tool"), text("dir"));
+    format!("  {mark} {tool:16} {dir:24} {}s{note}", r["seconds"])
 }
 
 fn show(results: &[Value]) {
     results.iter().for_each(|r| println!("{}", line(r)));
 }
 
-fn status(root: &std::path::Path) -> u8 {
+/// How the last run went, and whether it read the code as it is now.
+fn status(root: &Path) {
     let last = index::status(root);
-    match last["results"].as_array() {
-        None => println!("no index yet: `ariki index` builds one"),
-        Some(results) => {
-            let fresh = index::state(root).is_some_and(|s| last["state"] == s.as_str());
-            let when = if fresh {
-                "the code as it is"
-            } else {
-                "an older state of the code"
-            };
-            println!(
-                "last index: {when} ({})",
-                last["state"].as_str().unwrap_or_default()
-            );
-            show(results);
-        }
+    let Some(results) = last["results"].as_array() else {
+        println!("no index yet: `ariki index` builds one");
+        return;
+    };
+    let state = last["state"].as_str().unwrap_or_default();
+    let fresh = index::state(root).is_some_and(|s| s == state);
+    let when = ["an older state of the code", "the code as it is"][usize::from(fresh)];
+    println!("last index: {when} ({state})");
+    show(results);
+}
+
+fn nothing_chosen() {
+    let tools: Vec<&str> = index::INDEXERS.iter().map(|i| i.tool).collect();
+    let tools = tools.join(", ");
+    println!("no indexer chosen: pin one in mise or list it in [index] tools ({tools})");
+}
+
+/// A run now: by hand, or automatic (`--auto`, only what a run by hand trusted).
+fn run_now(root: &Path, cfg: &ariki::config::Config, by_hand: bool) {
+    match index::index(root, cfg, by_hand) {
+        Some(results) => show(&results),
+        None => println!("another index run is going on"),
     }
-    0
 }
 
 pub(crate) fn cmd_index(background: bool, show_status: bool, auto: bool) -> Result<u8, String> {
     let root = root()?;
     let cfg = load(&root)?;
-    if show_status {
-        return Ok(status(&root));
-    }
-    if index::chosen(&root, &cfg).is_empty() {
-        let tools: Vec<&str> = index::INDEXERS.iter().map(|i| i.tool).collect();
-        println!(
-            "no indexer chosen: pin one in mise or list it in [index] tools ({})",
-            tools.join(", ")
-        );
-        return Ok(0);
-    }
-    if background {
-        ariki::util::spawn_background(&["index"], &root);
-        return Ok(0);
-    }
-    match index::index(&root, &cfg, !auto) {
-        Some(results) => show(&results),
-        None => println!("another index run is going on"),
+    match (
+        show_status,
+        background,
+        index::chosen(&root, &cfg).is_empty(),
+    ) {
+        (true, _, _) => status(&root),
+        (_, _, true) if !auto => nothing_chosen(),
+        (_, true, _) => ariki::util::spawn_background(&["index"], &root),
+        _ => run_now(&root, &cfg, !auto),
     }
     Ok(0)
 }

@@ -34,3 +34,14 @@ fn the_state_is_the_code_on_disk_untracked_files_included() {
     let staged = run(&["git", "diff", "--cached", "--name-only"], root, 30);
     assert!(staged.text.trim().is_empty(), "the stage is not touched");
 }
+
+#[test]
+fn reading_the_state_writes_nothing_into_git() {
+    let dir = repo();
+    let root = dir.path();
+    std::fs::write(root.join("big.bin"), vec![7u8; 4096]).unwrap();
+    let objects = || run(&["git", "count-objects"], root, 30).text;
+    let before = objects();
+    assert!(state(root).is_some());
+    assert_eq!(objects(), before);
+}

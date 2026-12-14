@@ -1,27 +1,62 @@
-//! The state of the code an index reads: the tree of the working directory as it is,
-//! untracked files included, written through a throwaway index so the stage is never touched.
+//! The state of the code an index reads: the commit's tree when nothing differs from it on
+//! disk, else a digest of that tree and of each changed or untracked file's content. Read
+//! only: `git hash-object` without `-w` writes nothing, and only what differs is hashed.
 
+use crate::util::{git, run_with};
 use std::path::Path;
-use std::process::Command;
 
-/// `git` with a throwaway index; its output when it succeeds.
-fn git_scratch(root: &Path, index: &Path, args: &[&str]) -> Option<String> {
-    let out = Command::new("git")
-        .args(args)
-        .current_dir(root)
-        .env("GIT_INDEX_FILE", index)
-        .output()
-        .ok()?;
-    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    out.status.success().then_some(text)
+/// The paths `git status` shows as differing from HEAD, untracked files included.
+fn differing(root: &Path) -> Vec<String> {
+    let args = [
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--untracked-files=all",
+        "--no-renames",
+    ];
+    let listed = git(&args, root);
+    let entries = listed.split('\0').filter(|e| e.len() > 3);
+    entries.map(|e| e[3..].to_string()).collect()
 }
 
-/// The tree of the code on disk, tracked or not; None when git cannot tell.
+/// Each differing path with its content hash, or `gone`.
+fn summary(root: &Path, paths: &[String]) -> String {
+    let present: Vec<&str> = paths
+        .iter()
+        .filter(|p| root.join(p).is_file())
+        .map(String::as_str)
+        .collect();
+    let mut args = vec!["hash-object", "--"];
+    args.extend(&present);
+    let hashes = if present.is_empty() {
+        String::new()
+    } else {
+        git(&args, root)
+    };
+    let mut hashed = present.iter().zip(hashes.lines());
+    let line = |p: &String| match hashed.find(|(q, _)| **q == p.as_str()) {
+        Some((_, h)) => format!("{p} {h}\n"),
+        None => format!("{p} gone\n"),
+    };
+    paths.iter().map(line).collect()
+}
+
+/// The state of the code on disk; None when git cannot tell.
 pub fn state(root: &Path) -> Option<String> {
-    let scratch = tempfile::tempdir().ok()?;
-    let index = scratch.path().join("index");
-    git_scratch(root, &index, &["add", "-A", "."])?;
-    git_scratch(root, &index, &["write-tree"]).filter(|t| !t.is_empty())
+    let head = git(&["rev-parse", "--verify", "-q", "HEAD^{tree}"], root);
+    let paths = differing(root);
+    if paths.is_empty() {
+        return (!head.is_empty()).then_some(head);
+    }
+    let digest = format!("{head}\n{}", summary(root, &paths));
+    let out = run_with(
+        &["git", "hash-object", "--stdin"],
+        Some(root),
+        Some(&digest),
+        30,
+    );
+    let id = out.text.trim().to_string();
+    (out.ok() && !id.is_empty()).then_some(id)
 }
 
 #[cfg(test)]

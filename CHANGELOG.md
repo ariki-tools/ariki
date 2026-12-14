@@ -42,10 +42,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 - Precise indexes, built ahead of time: `ariki index` runs the SCIP indexers the project chose
   (pinned in mise, or listed in `[index] tools`: scip-go, scip-dart, scip-typescript,
   scip-python, rust-analyzer) in each project root they apply to, and keeps each index by the
-  state of the code it read (the tree of the working directory, untracked files included,
-  taken without touching the stage). A commit (the new named hook `ariki-index`) and a session
-  start run it in the background, never inside a gate, and only in a clone where you ran
-  `ariki index` once by hand: a repository cannot start its own toolchain alone. An index is
+  state of the code it read: the commit's tree, plus a digest of whatever differs from it on
+  disk, read without writing anything into git. A commit (the new named hook `ariki-index`)
+  and a session start run it in the background, never inside a gate, and only the indexers
+  you ran by hand once in that clone: a repository, or a branch pulled later, cannot start
+  its own toolchain alone. An index of code that changed during the run is not kept. An index is
   written to a temporary file and kept only when the run succeeds; one run at a time, the
   newest three states kept. `--status` shows the last run. They are what
   kimün will read to tell methods and interfaces apart, which syntax cannot. On a Go service of

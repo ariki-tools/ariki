@@ -2,7 +2,6 @@
 
 use super::store::base;
 use crate::util::now;
-use std::fs::OpenOptions;
 use std::path::{Path, PathBuf};
 
 /// A lock older than this belongs to a run that died: longer than any run is allowed.
@@ -23,16 +22,20 @@ fn stale(path: &Path) -> bool {
     at.is_none_or(|at| now() - at > STALE_SECS)
 }
 
-/// Take the lock in one step, unless another run holds it; a stale one is taken over.
+/// Take the lock in one step, unless another run holds it; a stale one is taken over. The
+/// lock is written whole under a name of its own, then linked into place: no one ever reads it
+/// half written.
 pub fn lock(root: &Path) -> Option<Lock> {
     let path = base(root).join("lock");
     let _ = std::fs::create_dir_all(base(root));
     if path.exists() && stale(&path) {
         let _ = std::fs::remove_file(&path);
     }
-    let created = OpenOptions::new().write(true).create_new(true).open(&path);
-    std::io::Write::write_all(&mut created.ok()?, now().to_string().as_bytes()).ok()?;
-    Some(Lock(path))
+    let mine = base(root).join(format!("lock.{}", std::process::id()));
+    std::fs::write(&mine, now().to_string()).ok()?;
+    let taken = std::fs::hard_link(&mine, &path).is_ok();
+    let _ = std::fs::remove_file(&mine);
+    taken.then(|| Lock(path))
 }
 
 #[cfg(test)]
