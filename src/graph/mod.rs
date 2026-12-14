@@ -6,12 +6,13 @@ mod altered;
 mod base;
 mod hit;
 mod impact;
+mod kimun;
 mod report;
 mod rules;
 mod scan;
 
 pub use altered::Kind;
-pub use impact::{Effect, impact};
+pub use impact::Effect;
 pub use report::{caller_line, describe};
 pub use scan::{Caller, Scan, scan};
 
@@ -34,6 +35,17 @@ pub(crate) fn mentioning(root: &Path, names: &[&str]) -> Vec<String> {
     args.push("--");
     args.extend(globs.iter().map(String::as_str));
     lines(&git(&args, root))
+}
+
+/// What the changes to `files` since `base` leave for callers to absorb: kimün's removed
+/// functions where it tells them, name matching for the rest.
+pub fn impact(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
+    let known = kimun::removed(root, base, files);
+    let told = |e: &Effect| e.kind == Kind::Removed && known.iter().any(|k| k.name == e.name);
+    let mut effects = impact::by_name(root, base, files);
+    effects.retain(|e| !told(e));
+    effects.extend(known);
+    effects
 }
 
 /// Every call of `name` in the repository.

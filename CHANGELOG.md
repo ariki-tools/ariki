@@ -34,6 +34,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 - shfmt formats edited shell scripts and checks them at commit, when the project chose it:
   shfmt keys in `.editorconfig` (`switch_case_indent`, `binary_next_line`…) or a mise pin.
 - Every formatter the project pins with mise runs through `mise x`, as the linters do.
+- The code graph asks kimün first: the session's changes go to `km impact` as a patch, and
+  the functions it reports removed come with the files that still call them, as kimün
+  resolves them through imports (Python and Elixir today, Go next). A Python function moved to
+  another module is reported, since its importers break; name matching alone took it for a
+  move. ast-grep's name matching covers the rest.
 - Dependencies at push, when the push changes a lockfile and the project chose the tool:
   osv-scanner (`osv-scanner.toml` or a mise pin) reports the known vulnerabilities the push
   adds, judged against the base lockfile, and cargo-deny (`deny.toml`) checks the project's

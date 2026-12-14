@@ -5,6 +5,7 @@ fn caller(line: usize) -> Caller {
         file: "b.py".into(),
         line,
         within: (line == 1).then(|| "main".to_string()),
+        calls: vec![],
     }
 }
 
