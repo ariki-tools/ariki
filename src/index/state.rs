@@ -3,20 +3,37 @@
 //! only: `git hash-object` without `-w` writes nothing, and only what differs is hashed.
 
 use crate::util::{git, run_with};
+use std::collections::HashMap;
 use std::path::Path;
 
-/// The paths `git status` shows as differing from HEAD, untracked files included.
-fn differing(root: &Path) -> Vec<String> {
-    let args = [
-        "status",
-        "--porcelain=v1",
-        "-z",
-        "--untracked-files=all",
-        "--no-renames",
-    ];
-    let listed = git(&args, root);
-    let entries = listed.split('\0').filter(|e| e.len() > 3);
-    entries.map(|e| e[3..].to_string()).collect()
+fn names(listed: &str) -> impl Iterator<Item = String> + '_ {
+    listed
+        .split('\0')
+        .filter(|p| !p.is_empty())
+        .map(str::to_string)
+}
+
+/// The paths that differ from HEAD (deleted ones included) and the untracked ones, sorted.
+fn differing(root: &Path, head: &str) -> Vec<String> {
+    let tracked = match head.is_empty() {
+        true => git(&["ls-files", "-z"], root),
+        false => git(&["diff", "--name-only", "-z", "HEAD"], root),
+    };
+    let untracked = git(&["ls-files", "-o", "--exclude-standard", "-z"], root);
+    let mut paths: Vec<String> = names(&tracked).chain(names(&untracked)).collect();
+    paths.sort();
+    paths.dedup();
+    paths
+}
+
+/// Each path that still exists with its content hash, read through stdin: no limit on how
+/// many.
+fn hashes<'a>(root: &Path, present: &[&'a str]) -> HashMap<&'a str, String> {
+    let stdin = present.join("\n");
+    let argv = ["git", "hash-object", "--stdin-paths"];
+    let out = run_with(&argv, Some(root), Some(&stdin), 60);
+    let lines = out.text.lines().map(str::to_string);
+    present.iter().copied().zip(lines).collect()
 }
 
 /// Each differing path with its content hash, or `gone`.
@@ -26,17 +43,10 @@ fn summary(root: &Path, paths: &[String]) -> String {
         .filter(|p| root.join(p).is_file())
         .map(String::as_str)
         .collect();
-    let mut args = vec!["hash-object", "--"];
-    args.extend(&present);
-    let hashes = if present.is_empty() {
-        String::new()
-    } else {
-        git(&args, root)
-    };
-    let mut hashed = present.iter().zip(hashes.lines());
-    let line = |p: &String| match hashed.find(|(q, _)| **q == p.as_str()) {
-        Some((_, h)) => format!("{p} {h}\n"),
-        None => format!("{p} gone\n"),
+    let hashed = hashes(root, &present);
+    let line = |p: &String| {
+        let hash = hashed.get(p.as_str()).map_or("gone", String::as_str);
+        format!("{p} {hash}\n")
     };
     paths.iter().map(line).collect()
 }
@@ -44,7 +54,7 @@ fn summary(root: &Path, paths: &[String]) -> String {
 /// The state of the code on disk; None when git cannot tell.
 pub fn state(root: &Path) -> Option<String> {
     let head = git(&["rev-parse", "--verify", "-q", "HEAD^{tree}"], root);
-    let paths = differing(root);
+    let paths = differing(root, &head);
     if paths.is_empty() {
         return (!head.is_empty()).then_some(head);
     }

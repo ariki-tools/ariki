@@ -29,7 +29,12 @@ pub fn lock(root: &Path) -> Option<Lock> {
     let path = base(root).join("lock");
     let _ = std::fs::create_dir_all(base(root));
     if path.exists() && stale(&path) {
-        let _ = std::fs::remove_file(&path);
+        // Taken over by renaming: of two runs that saw it stale, only one rename succeeds.
+        let aside = base(root).join(format!("lock.stale.{}", std::process::id()));
+        if std::fs::rename(&path, &aside).is_err() {
+            return None;
+        }
+        let _ = std::fs::remove_file(aside);
     }
     let mine = base(root).join(format!("lock.{}", std::process::id()));
     std::fs::write(&mine, now().to_string()).ok()?;

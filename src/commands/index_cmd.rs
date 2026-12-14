@@ -39,6 +39,12 @@ fn nothing_chosen() {
     println!("no indexer chosen: pin one in mise or list it in [index] tools ({tools})");
 }
 
+/// Start a run detached; an automatic one stays automatic, so it runs only what was trusted.
+fn detached(root: &Path, auto: bool) {
+    let args = [&["index"][..], &["index", "--auto"][..]][usize::from(auto)];
+    ariki::util::spawn_background(args, root);
+}
+
 /// A run now: by hand, or automatic (`--auto`, only what a run by hand trusted).
 fn run_now(root: &Path, cfg: &ariki::config::Config, by_hand: bool) {
     match index::index(root, cfg, by_hand) {
@@ -57,7 +63,7 @@ pub(crate) fn cmd_index(background: bool, show_status: bool, auto: bool) -> Resu
     ) {
         (true, _, _) => status(&root),
         (_, _, true) if !auto => nothing_chosen(),
-        (_, true, _) => ariki::util::spawn_background(&["index"], &root),
+        (_, true, _) => detached(&root, auto),
         _ => run_now(&root, &cfg, !auto),
     }
     Ok(0)

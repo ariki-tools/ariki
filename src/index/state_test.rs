@@ -45,3 +45,32 @@ fn reading_the_state_writes_nothing_into_git() {
     assert!(state(root).is_some());
     assert_eq!(objects(), before);
 }
+
+#[test]
+fn every_change_moves_the_state_deleted_files_and_the_first_one_included() {
+    let dir = repo();
+    let root = dir.path();
+    std::fs::write(root.join("b.go"), "package a\n").unwrap();
+    let mut argv = vec!["git", "-c", "user.name=t", "-c", "user.email=t@t"];
+    argv.extend(["add", "-A"]);
+    assert!(run(&argv, root, 30).ok());
+    let commit = [
+        "git",
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-qm",
+        "b",
+    ];
+    assert!(run(&commit, root, 30).ok());
+    std::fs::remove_file(root.join("a.go")).unwrap();
+    std::fs::write(root.join("c.go"), "package a\n").unwrap();
+    let one = state(root).unwrap();
+    std::fs::write(root.join("c.go"), "package a\n\nfunc C() {}\n").unwrap();
+    let two = state(root).unwrap();
+    assert_ne!(one, two, "a file after a deleted one still counts");
+    std::fs::write(root.join("b.go"), "package a\n\nfunc B() {}\n").unwrap();
+    assert_ne!(state(root).unwrap(), two, "so does the first changed file");
+}
