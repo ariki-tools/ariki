@@ -41,7 +41,7 @@ to check it worked.
      the key is Ed25519 until it does.
    - `CARGO_REGISTRY_TOKEN`: crates.io → Account Settings → API Tokens, scopes publish-new and
      publish-update (log in to crates.io with GitHub first).
-5. **Site.** `npx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on
+5. **Site.** `bunx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on
    the first run). Cloudflare → Workers & Pages → ariki → Custom domains → add `ariki.tools`.
    *Check:* https://ariki.tools and https://ariki.tools/install.sh load.
 6. **First release.**

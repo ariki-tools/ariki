@@ -175,8 +175,27 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
 
-ariki se exige a sí mismo sus gates: salud del código **A++** (97,9), 73 tests y clippy sin
-advertencias.
+### ariki sobre ariki
+
+ariki se construye bajo sus propios gates desde su primer commit en Rust y se los exige: salud
+del código **A++** (98,3), 125 tests unitarios y 10 de punta a punta, y clippy sin advertencias.
+El prototipo anterior, escrito sin gates, tenía 89,2 (A-). Desde entonces el código se duplicó y
+su salud subió:
+
+| Momento | Líneas de código | Archivos | Salud del código |
+|---|---|---|---|
+| Prototipo en Python, sin gates | 1.822 | 18 | 89,2 (A-) |
+| Reescritura en Rust, primer commit bajo sus propios gates | 3.235 | 31 | 97,3 (A++) |
+| 0.3.0, primera versión publicada | 5.140 | 58 | 97,9 (A++) |
+| 0.4.1 | 5.372 | 64 | 97,9 (A++) |
+| Hoy: formato automático, perfiles de stack, seguridad en el push, grafo de código | 6.631 | 92 | 98,3 (A++) |
+
+El gate de stage rechaza un archivo nuevo que parte bajo el puntaje del proyecto, así que las
+funcionalidades llegan como módulos pequeños (el grafo de código son ocho archivos de 24 a 78
+líneas); el gate de push impide que un archivo que toca pierda terreno; y la revisión, según el
+riesgo, encontró bugs reales antes del merge, como una protección contra versiones comprometidas
+de Trivy que ejecutaba justo el binario que debía verificar. Medido con kimün 0.53 y el
+`.kimun.toml` actual sobre cada commit de main, diciembre de 2026.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La
 investigación detrás de cada decisión: [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md).

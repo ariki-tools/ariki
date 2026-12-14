@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+### Docs
+- "ariki on ariki": its code-health history, from the ungated prototype (89.2) to 98.3 with
+  the code doubled, in the READMEs and on the site. The site's landing names the stack
+  profiles, the code graph and the security scans; `site/deploy.sh` runs wrangler with bun.
+
 ### Gates
 - Right after an agent edits a file, ariki formats it with the project's formatter (ruff or
   black, rustfmt, gofmt, and prettier or biome when the project uses them): no tokens spent on
