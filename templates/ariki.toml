@@ -82,5 +82,10 @@ update = "auto"             # how sync catches a branch up: auto (rebase if neve
 steps = []                  # more commands `ariki ci` runs in parallel, e.g. ["just e2e"]
 status_context = "ariki/ci" # the commit status `ariki ci --signoff` sets on GitHub
 
+[index]
+tools = []                  # precise indexers run in the background after a commit and at session
+                            # start, never inside a gate: scip-go, scip-dart, scip-typescript,
+                            # scip-python, rust-analyzer. One pinned in mise runs without being named
+
 [telemetry]
 enabled = true              # local SQLite only (~/.local/share/ariki/ariki.db)

@@ -1,4 +1,5 @@
-//! `ariki git <event>`: what git's named hooks run (stage, commit message, push).
+//! `ariki git <event>`: what git's named hooks run (stage, commit message, push, and after a
+//! commit the indexes, in the background).
 
 use super::{code, load, root, stdin_text};
 use ariki::checks::Findings;
@@ -48,6 +49,10 @@ fn git_gate(event: &str, root: &Path, cfg: &Config, rest: &[String]) -> Option<(
             "commit-msg".into(),
         ),
         "pre-push" => git_pre_push(root, cfg),
+        "post-commit" => {
+            ariki::index::in_background(root, cfg);
+            return None;
+        }
         _ => return None,
     })
 }

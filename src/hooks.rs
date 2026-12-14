@@ -66,6 +66,7 @@ fn on_session_start(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outc
     if cfg.worktree.sync_on_start {
         spawn_background(&["wt", "sync-base"], root);
     }
+    crate::index::in_background(root, cfg);
     if !cfg.hooks.session_context {
         return Outcome::skip("");
     }

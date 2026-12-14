@@ -22,7 +22,9 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
 - ~~The code graph: calls a change left behind, at stop and in review; `ariki graph callers`
   and `impact`~~ (done). *Next:* [RFC 0001](rfcs/0001-code-graph.md): kimün resolves which function
   a call reaches (Go and Dart first, then Rust and TypeScript) and reads coverage; ariki gates
-  on it at stop, commit and push, and serves it through `ariki mcp`.
+  on it at stop, commit and push, and serves it through `ariki mcp`. ~~Stop and review read
+  kimün's removed functions; precise indexes built in the background by state (`ariki
+  index`)~~ (done).
 - `ariki handoff`: a context handoff built from verifiable state (gates, findings, diff, cost),
   injected at session start.
 - `ariki stats --by model`, and an rtk on/off comparison of cost per session.
