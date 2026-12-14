@@ -1,0 +1,59 @@
+//! The code-health gates of the push tier (kimün: score, duplication, infra, docs, impact),
+//! and the security scanners the project chose.
+
+use super::push::kimun_gates;
+use crate::checks::{self, Findings};
+use crate::config::{Config, Gate};
+use crate::util::{has_head, run, which};
+use std::path::Path;
+
+/// Run one km gate: its last line when it passed; the failure is recorded otherwise.
+fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Option<String> {
+    let cmd: Vec<&str> = ["km"]
+        .into_iter()
+        .chain(args.iter().map(String::as_str))
+        .chain(["--format", "short"])
+        .collect();
+    let out = run(&cmd, root, 300);
+    if out.ok() {
+        return Some(out.last_line().to_string());
+    }
+    let last = Some(out.last_line()).filter(|l| !l.is_empty());
+    let why = last.map_or_else(|| format!("exit {}", out.code), str::to_string);
+    res.fail(format!(
+        "[km {label}] {why}\n  reproduce: {}",
+        cmd.join(" ")
+    ));
+    None
+}
+
+fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
+    for (label, args) in kimun_gates(g, base) {
+        let passed = km_gate(res, root, label, &args);
+        if let Some(line) = passed.filter(|_| label == "score") {
+            res.note(line);
+        }
+    }
+    impact(res, root, base);
+}
+
+/// The blast radius of the push, as a note.
+fn impact(res: &mut Findings, root: &Path, base: &str) {
+    let argv = ["km", "impact", "--since-ref", base, "--format", "short"];
+    let out = run(&argv, root, 300);
+    if out.ok() && !out.text.is_empty() {
+        res.note(out.last_line().to_string());
+    }
+}
+
+/// The code-health gates (kimün) against `base`: score, duplication, infra, docs, impact;
+/// then the security scanners the project chose.
+pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
+    let mut res = checks::security(root, base, cfg.checks.security);
+    if !which("km") {
+        res.note("km not installed: health gate skipped".into());
+    } else if has_head(root) {
+        kimun_full(&mut res, root, base, &cfg.gate);
+    }
+    res
+}

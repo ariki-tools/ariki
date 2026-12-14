@@ -12,14 +12,19 @@ mod kimun;
 mod lint;
 mod profiles;
 mod report;
+mod sast;
+mod security;
 mod snapshot;
 mod stacks;
 mod tool;
+mod trivy;
+mod trivy_guard;
 
 pub use agent_rules::agent_rules;
 pub use format::format;
 pub use kimun::{km_functions, project_score};
 pub use lint::{lint, secrets_files, secrets_staged};
+pub use security::security;
 pub use snapshot::{Source, snapshot_gate};
 
 use crate::config::Checks;

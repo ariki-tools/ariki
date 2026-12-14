@@ -6,6 +6,7 @@
 pub mod js;
 pub mod just;
 pub mod mise;
+mod mise_tools;
 mod others;
 
 pub use others::run_at_commit;

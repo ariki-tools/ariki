@@ -1,9 +1,10 @@
 //! Tier 2: full kimün against the base of the push, plus the project's own lint and tests.
 
+use super::health::health;
 use super::save_status;
 use crate::checks::Findings;
 use crate::config::{Config, Gate};
-use crate::util::{git, has_head, now, run, run_project, tail, which};
+use crate::util::{git, now, run, run_project, tail};
 use std::path::Path;
 
 const ZERO: &str = "0000000000000000000000000000000000000000";
@@ -55,35 +56,12 @@ pub fn push_base(root: &Path, stdin_lines: &[String]) -> String {
         .unwrap_or_else(parent)
 }
 
-/// Run one km gate: its last line when it passed; the failure is recorded otherwise.
-fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Option<String> {
-    let cmd: Vec<&str> = ["km"]
-        .into_iter()
-        .chain(args.iter().map(String::as_str))
-        .chain(["--format", "short"])
-        .collect();
-    let out = run(&cmd, root, 300);
-    if out.ok() {
-        return Some(out.last_line().to_string());
-    }
-    let why = if out.text.is_empty() {
-        format!("exit {}", out.code)
-    } else {
-        out.last_line().to_string()
-    };
-    res.fail(format!(
-        "[km {label}] {why}\n  reproduce: {}",
-        cmd.join(" ")
-    ));
-    None
-}
-
 fn strings(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| s.to_string()).collect()
 }
 
 /// Every kimün gate that is switched on: (label, arguments).
-fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String>)> {
+pub(super) fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String>)> {
     let (tolerance, ratio) = (g.push_tolerance.to_string(), g.max_dup_ratio.to_string());
     let (infra, tokens) = (g.infra_fail_on.join(","), g.context_max_tokens.to_string());
     let score = [
@@ -121,23 +99,6 @@ fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String>)> {
         .collect()
 }
 
-fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
-    for (label, args) in kimun_gates(g, base) {
-        let passed = km_gate(res, root, label, &args);
-        if let Some(line) = passed.filter(|_| label == "score") {
-            res.note(line);
-        }
-    }
-    let impact = run(
-        &["km", "impact", "--since-ref", base, "--format", "short"],
-        root,
-        300,
-    );
-    if impact.ok() && !impact.text.is_empty() {
-        res.note(impact.last_line().to_string());
-    }
-}
-
 fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
     for (key, cmd) in commands.into_iter().filter(|(_, cmd)| !cmd.is_empty()) {
@@ -146,17 +107,6 @@ fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
             res.fail(format!("[{key}] `{cmd}` failed:\n{}", tail(&out.text, 25)));
         }
     }
-}
-
-/// The code-health gates (kimün) against `base`: score, duplication, infra, docs, impact.
-pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
-    let mut res = Findings::default();
-    if !which("km") {
-        res.note("km not installed: health gate skipped".into());
-    } else if has_head(root) {
-        kimun_full(&mut res, root, base, &cfg.gate);
-    }
-    res
 }
 
 /// Full kimün against the base of the push, plus the project's own lint and tests.

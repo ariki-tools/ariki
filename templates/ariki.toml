@@ -38,6 +38,9 @@ agent_rules = true          # ast-grep rules for agent mistakes (focused/skipped
                             # debugger calls, stubs), on the lines a change adds; plus your sgconfig.yml
 profiles = true             # the stack tools the project chose (golangci-lint, squawk, zizmor,
                             # typos), on touched files at edit and commit; mise-pinned run via mise x
+security = true             # at push, when the project chose them: opengrep with its own rules
+                            # (.opengrep.yml / .semgrep.yml), trivy (trivy.yaml, .trivyignore or
+                            # pinned) on changed Dockerfiles, IaC and lockfiles
 skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run
 secrets = true              # gitleaks on the stage and on agent changes
 lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"
