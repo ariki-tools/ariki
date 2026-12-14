@@ -1,6 +1,12 @@
 use super::*;
 
 #[test]
+fn tail_keeps_the_end() {
+    assert_eq!(tail("a\nb\nc", 2), "b\nc");
+    assert_eq!(tail("a", 5), "a");
+}
+
+#[test]
 fn every_gate_can_be_switched_off() {
     let mut g = Config::default().gate;
     let labels = |g: &Gate| {
@@ -17,10 +23,4 @@ fn every_gate_can_be_switched_off() {
     g.dead_doc_refs = false;
     g.context_max_tokens = 0;
     assert_eq!(labels(&g), ["score", "dups"]);
-}
-
-#[test]
-fn tail_keeps_the_end() {
-    assert_eq!(tail("a\nb\nc", 2), "b\nc");
-    assert_eq!(tail("a", 5), "a");
 }

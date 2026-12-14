@@ -141,6 +141,7 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | rustfmt · gofmt · dart format | formato de Rust, Go, Dart | edición, stage | vienen con el toolchain |
 | eslint · prettier · black | tu propio estilo, cuando el proyecto lo configura | edición, stage | de tu proyecto |
 | [golangci-lint](https://golangci-lint.run) · [squawk](https://squawkhq.com) · [zizmor](https://docs.zizmor.sh) · [typos](https://github.com/crate-ci/typos) | perfiles por stack: paquetes Go, migraciones Postgres, seguridad de workflows, ortografía; solo si el proyecto los eligió (su archivo de config, o fijados en mise, y entonces corren con `mise x`), desde el directorio más cercano con su config | edición, stage | de tu proyecto |
+| [opengrep](https://opengrep.dev) · [trivy](https://trivy.dev) | seguridad en el push, sobre lo que el push cambia, si el proyecto los eligió: opengrep con tus propias reglas (`.opengrep.yml` o `.semgrep.yml`; solo hallazgos nuevos, semgrep si no hay opengrep), trivy para Dockerfiles, IaC y lockfiles (`trivy.yaml`, `.trivyignore` o fijado; altos y críticos; rechaza las versiones comprometidas 0.69.4–0.69.6). Fíjalos con mise | push, ci | de tu proyecto |
 | tus comandos de lint y tests | `checks.lint`, `checks.test`, detectados por `ariki init` | push | tuyos |
 | [just](https://just.systems) | las tareas del proyecto: ariki llama a `just lint`, `just test` | push, ci | recomendado |
 | [gh](https://cli.github.com) | solo `ariki ci --signoff` | ci | tuyo |

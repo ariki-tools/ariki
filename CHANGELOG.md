@@ -16,6 +16,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   nearest directory with its config, in its compact format, and reports only what the change
   adds (golangci-lint with `--new-from-rev=HEAD`, typos filtered to added lines). A hook never
   installs a missing pinned tool. `checks.profiles` turns it off.
+- Security at push and in `ariki ci`, on what the push changes, when the project chose it:
+  opengrep with the project's own rules (`.opengrep.yml` or `.semgrep.yml`, new findings only,
+  semgrep as fallback), and trivy for Dockerfiles, IaC and lockfiles (`trivy.yaml`,
+  `.trivyignore` or pinned; high and critical). The compromised trivy releases 0.69.4–0.69.6
+  are refused. `checks.security` turns it off.
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
 
