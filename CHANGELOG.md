@@ -3,7 +3,7 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
-## Unreleased
+## 0.4.1 · lean CI, JS runner from the lockfile
 
 ### Fixes
 - JavaScript projects run their scripts with the runner their lockfile names (bun, pnpm, yarn,

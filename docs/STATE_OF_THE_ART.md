@@ -59,7 +59,7 @@ coexist with anything else. On older git it falls back to classic hook files and
 a foreign one.
 
 *Revised in 0.3:* versions 0.1–0.2 kept the hooks in a versioned config file inside the
-repository, pulled in with `include.path`. A security review (thanks to the finruka project) showed that an included
+repository, pulled in with `include.path`. A security review showed that an included
 file is applied as local config, so a pull request could add `core.fsmonitor`, `core.sshCommand`
 or a hook and run code on the next `git status` of whoever checks it out. `ariki init` now removes
 that include, and `ariki doctor` warns about any include of a file in the working tree.
