@@ -2,6 +2,7 @@
 
 use super::exposure::versioned_includes;
 use super::githooks::installed;
+use super::stack_lines::stack_lines;
 use crate::adapters::Agent;
 use crate::util::{git, run, which};
 use crate::wiring;
@@ -46,7 +47,11 @@ const TOOLS: [(&str, &str, &str); 19] = [
     ("rubocop", "--version", "ruby"),
     ("actionlint", "-version", "github workflows"),
     ("hadolint", "--version", "dockerfiles"),
-    ("semgrep", "--version", "optional deep SAST in CI"),
+    (
+        "semgrep",
+        "--version",
+        "SAST at push with your rules, when opengrep is missing",
+    ),
 ];
 
 fn version(name: &str, flag: &str) -> String {
@@ -60,10 +65,10 @@ fn version(name: &str, flag: &str) -> String {
 }
 
 fn tool_line((name, flag, note): (&str, &str, &str)) -> String {
-    let (mark, version) = if which(name) {
-        ("✓", version(name, flag))
-    } else {
-        ("✗", "missing".into())
+    let (mark, version) = match which(name).then(|| version(name, flag)) {
+        Some(v) if v.contains("No version is set") => ("·", "mise shim, no version here".into()),
+        Some(v) => ("✓", v),
+        None => ("✗", "missing".into()),
     };
     format!("  {mark} {name:13} {version:42} {note}")
 }
@@ -93,6 +98,7 @@ fn repo_lines(root: &Path) -> Vec<String> {
             "  ⚠ {key} = {file}: a file in the working tree feeds your git config; any branch can set core.fsmonitor or hooks through it and run code on checkout. Remove it: git config --local --unset-all {key} {file}"
         ));
     }
+    out.extend(stack_lines(root));
     let listed = git(&["hook", "list", "pre-commit"], root);
     if !listed.is_empty() {
         out.push(format!(

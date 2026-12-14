@@ -8,7 +8,7 @@ use crate::project::mise;
 use crate::util::run;
 use std::path::Path;
 
-const CONFIG: [&str; 3] = ["trivy.yaml", ".trivyignore", ".trivyignore.yaml"];
+pub(super) const CONFIG: [&str; 3] = ["trivy.yaml", ".trivyignore", ".trivyignore.yaml"];
 const LOCKS: [&str; 12] = [
     "Cargo.lock",
     "go.mod",

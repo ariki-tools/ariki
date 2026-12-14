@@ -23,6 +23,7 @@ pub struct Style {
     pub prettier: bool,
     pub ruff: bool,
     pub black: bool,
+    pub shfmt: bool,
 }
 
 const BIOME: &[&str] = &["biome.json", "biome.jsonc"];
@@ -51,6 +52,15 @@ const PRETTIER: &[&str] = &[
     "prettier.config.mjs",
 ];
 const RUFF: &[&str] = &["ruff.toml", ".ruff.toml"];
+/// EditorConfig keys only shfmt reads: a project that sets one formats shell with it.
+const SHFMT_KEYS: [&str; 6] = [
+    "switch_case_indent",
+    "binary_next_line",
+    "space_redirects",
+    "keep_padding",
+    "function_next_line",
+    "shell_variant",
+];
 
 fn any_file(root: &Path, names: &[&str]) -> bool {
     names.iter().any(|n| root.join(n).is_file())
@@ -58,6 +68,13 @@ fn any_file(root: &Path, names: &[&str]) -> bool {
 
 fn read(root: &Path, name: &str) -> String {
     std::fs::read_to_string(root.join(name)).unwrap_or_default()
+}
+
+/// The project's `.editorconfig` sets a key only shfmt reads.
+pub fn shfmt_editorconfig(root: &Path) -> bool {
+    let text = read(root, ".editorconfig");
+    let keys = text.lines().filter_map(|l| l.split('=').next());
+    keys.map(str::trim).any(|k| SHFMT_KEYS.contains(&k))
 }
 
 impl Style {
@@ -70,6 +87,7 @@ impl Style {
             prettier: any_file(root, PRETTIER) || !package["prettier"].is_null(),
             ruff: any_file(root, RUFF) || pyproject.contains("[tool.ruff"),
             black: pyproject.contains("[tool.black"),
+            shfmt: mise::pinned(root, "shfmt") || shfmt_editorconfig(root),
         }
     }
 
@@ -91,6 +109,7 @@ impl Style {
             ("prettier", self.prettier),
             ("ruff", self.ruff),
             ("black", self.black),
+            ("shfmt", self.shfmt),
         ];
         let found: Vec<&str> = names
             .iter()

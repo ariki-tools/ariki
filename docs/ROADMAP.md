@@ -16,8 +16,9 @@ The survey behind these items: [TOOLING_RESEARCH.md](TOOLING_RESEARCH.md).
 - ~~ast-grep rules for agent mistakes~~ (done). Next: typos, zizmor for workflows; osv-scanner
   and cargo-deny when a lockfile changes, and lockfile changes as a review-risk factor.
 - ~~Quality profiles per stack: Go (golangci-lint), SQL migrations (squawk), workflows
-  (zizmor), spelling (typos), through `mise x` when pinned~~ (done). *Next:* proto (buf),
-  shell format (shfmt), `doctor` listing the profiles and their pinned versions.
+  (zizmor), spelling (typos), Protobuf (buf), shell format (shfmt), through `mise x` when
+  pinned, and `doctor` listing them with their pinned versions~~ (done). *Next:* `buf breaking`
+  against the base at push, svelte-check and flutter analyze.
 - ~~The code graph: calls a change left behind, at stop and in review; `ariki graph callers`
   and `impact`~~ (done). *Next:* imports to tell same-named functions apart; the same check
   at commit for dynamic languages; Elixir and PHP rules.

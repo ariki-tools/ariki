@@ -24,6 +24,14 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   pin trivy with mise so the version is always known. `checks.security` turns it off.
 - Every linter the project pins with mise runs through `mise x`, at the project's version; a
   shim with no global version no longer fails to start.
+- buf joins the stack profiles: with a `buf.yaml`, `buf lint` runs on the touched `.proto`
+  files from their module, and reports what lands on the lines the change adds.
+- shfmt formats edited shell scripts and checks them at commit, when the project chose it:
+  shfmt keys in `.editorconfig` (`switch_case_indent`, `binary_next_line`…) or a mise pin.
+- Every formatter the project pins with mise runs through `mise x`, as the linters do.
+- `ariki doctor` lists the stack tools the repository chose (the stack profiles, shfmt,
+  opengrep, trivy): the file or mise pin that chose each, its pinned version, and whether it
+  is installed. A mise shim with no version here shows as such, not as installed.
 - The code graph: when an agent finishes, ariki names once the calls its change left behind,
   of functions it removed or whose signature it changed, with the function each call sits in;
   a second stop with the same calls passes. The review prompt gets the same list, and each
@@ -34,6 +42,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   more than 200 files name is reported without its calls. `checks.graph` turns it off.
 
 ### Fixes
+- The commit gate's gofmt check failed nothing: `gofmt -l` lists unformatted files and
+  exits 0. A tool that answers with a list now fails when the list is not empty.
 - The push gate judges the files a push adds or modifies (`gate.push_scope = "changed"`, the
   new default): one that ends below the project score fails it. Deleting files that scored
   above the average no longer fails a push by lowering the mean. `push_scope = "project"`

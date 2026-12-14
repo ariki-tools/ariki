@@ -3,7 +3,7 @@
 
 use super::Findings;
 use crate::project::mise;
-use crate::util::run;
+use crate::util::{Output, run};
 use std::path::Path;
 
 /// A tool's name and the command that runs it; file arguments are appended.
@@ -23,6 +23,14 @@ pub(super) fn unavailable(code: i32, text: &str) -> bool {
     code == 127 || SIGNS.iter().any(|s| text.contains(s))
 }
 
+/// Tools that answer with the files they would change, and exit 0 all the same.
+const LISTS: [&str; 1] = ["gofmt"];
+
+/// Exit 0, and for a listing tool, nothing listed.
+fn passed(tool: &str, out: &Output) -> bool {
+    out.ok() && !(LISTS.contains(&tool) && !out.text.trim().is_empty())
+}
+
 /// One tool run over `args` from `cwd`, through mise when the project pins it. Its findings
 /// fail; a tool that cannot start is a note.
 pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&str]) -> Findings {
@@ -35,7 +43,7 @@ pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&s
         .collect();
     let out = run(&cmd, cwd, 120);
     let first = out.text.lines().next().unwrap_or("");
-    match (out.ok(), unavailable(out.code, &out.text)) {
+    match (passed(tool, &out), unavailable(out.code, &out.text)) {
         (true, _) => {}
         (_, true) => res.note(format!("{tool} could not start, skipped: {first}")),
         _ if out.text.is_empty() => res.fail(format!("[{tool}] failed on: {}", args.join(" "))),

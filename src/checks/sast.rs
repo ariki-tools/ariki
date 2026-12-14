@@ -8,7 +8,7 @@ use crate::project::mise;
 use crate::util::which;
 use std::path::Path;
 
-const RULES: [&str; 6] = [
+pub(super) const RULES: [&str; 6] = [
     ".opengrep.yml",
     ".opengrep.yaml",
     ".opengrep",

@@ -2,7 +2,7 @@
 //! from stdin to stdout.
 
 use super::lint::JS_KINDS;
-use crate::project::Style;
+use crate::project::{Style, mise};
 use crate::util::{command, reader, wait};
 use std::io::Write;
 use std::path::Path;
@@ -27,14 +27,25 @@ const RUSTFMT: Formatter = &["rustfmt", "--edition", "2024"];
 const GOFMT: Formatter = &["gofmt"];
 const PRETTIER: Formatter = &["node_modules/.bin/prettier", "--stdin-filepath", "{file}"];
 const BIOME: Formatter = &["biome", "format", "--stdin-file-path={file}"];
+const SHFMT: Formatter = &["shfmt", "--filename", "{file}"];
 
 /// The lint table's format checks: after `format` they have nothing to say.
-pub(super) const CHECKS: [&str; 5] = ["ruff format", "black", "rustfmt", "gofmt", "prettier"];
+pub(super) const CHECKS: [&str; 6] = [
+    "ruff format",
+    "black",
+    "rustfmt",
+    "gofmt",
+    "prettier",
+    "shfmt",
+];
 
 /// The project's formatter for a kind of file.
 pub(super) fn formatter(kind: &str, style: &Style) -> Option<Formatter> {
     if JS_KINDS.contains(&kind) {
         return js_formatter(style);
+    }
+    if ["sh", "bash"].contains(&kind) {
+        return style.shfmt.then_some(SHFMT);
     }
     let python = if style.black_not_ruff() { BLACK } else { RUFF };
     let by_kind = [("py", python), ("rs", RUSTFMT), ("go", GOFMT)];
@@ -51,23 +62,21 @@ fn js_formatter(style: &Style) -> Option<Formatter> {
     chosen.into_iter().find(|(on, _)| *on).map(|(_, f)| f)
 }
 
+/// The program: only a path with a `/` is the project's own copy, so a file named `ruff` in
+/// the repository never runs in place of the tool; a tool the project pins runs through mise.
+fn program(root: &Path, argv: Formatter) -> Vec<String> {
+    if argv[0].contains('/') {
+        return vec![root.join(argv[0]).to_string_lossy().into_owned()];
+    }
+    mise::command(root, argv[0], &argv[..1])
+}
+
 /// `text` as the formatter writes it; None when it cannot (not installed, syntax error,
-/// slower than 10 s). Only a path with a `/` is the project's own copy: a file named `ruff`
-/// in the repository never runs in place of the tool.
+/// slower than 10 s).
 pub(super) fn formatted(root: &Path, argv: Formatter, file: &str, text: &str) -> Option<String> {
-    let local = argv[0].contains('/');
-    let program = if local {
-        root.join(argv[0]).to_string_lossy().into_owned()
-    } else {
-        argv[0].to_string()
-    };
-    let args: Vec<String> = argv[1..]
-        .iter()
-        .map(|a| a.replace("{file}", file))
-        .collect();
-    let cmd: Vec<&str> = std::iter::once(program.as_str())
-        .chain(args.iter().map(String::as_str))
-        .collect();
+    let args = argv[1..].iter().map(|a| a.replace("{file}", file));
+    let cmd: Vec<String> = program(root, argv).into_iter().chain(args).collect();
+    let cmd: Vec<&str> = cmd.iter().map(String::as_str).collect();
     filter(&cmd, root, text, 10)
 }
 
