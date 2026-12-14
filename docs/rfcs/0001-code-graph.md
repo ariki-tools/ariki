@@ -55,7 +55,7 @@ files(path PRIMARY KEY, blob, lang, indexed_at)          -- blob = git object id
 symbols(id, file, name, qualified, kind, start, end, signature, parent)
 refs(id, file, line, name, kind, -- call | import | type | inherit
      target,                      -- symbols.id, NULL when unresolved
-     confidence)                  -- exact | resolved | likely | name
+     confidence)                  -- exact | observed | resolved | likely | name
 imports(file, alias, module, target_file)
 cochange(a, b, commits, strength)                        -- from km tc
 deps(from_file, to_file, kind)                           -- from km deps
@@ -68,6 +68,7 @@ Every edge carries a confidence, and every consumer chooses its bar:
 | Confidence | Where it comes from | Who acts on it |
 |---|---|---|
 | `exact` | a compiler-grade index (SCIP) | gates, review, API |
+| `observed` | a test run reached it (per-test coverage, layer 4) | gates, review, API |
 | `resolved` | the file's imports and qualifiers point to one definition | gates, review, API |
 | `likely` | one candidate after scope rules (same file, same module, `self` in the same type) | review context, API |
 | `name` | only the name matches | `ariki graph callers` on request; never a gate |
