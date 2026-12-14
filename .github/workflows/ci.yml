@@ -35,10 +35,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          case "$RUNNER_OS" in
-            Linux) asset=app-x86_64-unknown-linux-gnu.zip sum=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
-            macOS) asset=app-aarch64-apple-darwin.zip sum=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
-            *) echo "::error::no ast-grep binary for $RUNNER_OS"; exit 1 ;;
+          case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) asset=app-x86_64-unknown-linux-gnu.zip sum=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
+            macOS-ARM64) asset=app-aarch64-apple-darwin.zip sum=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
+            *) echo "::error::no ast-grep binary for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
           esac
           gh release download 0.51.3 --repo ast-grep/ast-grep --pattern "$asset" -O sg.zip
           echo "$sum  sg.zip" | shasum -a 256 -c -
