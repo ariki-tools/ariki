@@ -19,7 +19,7 @@ Tasks live in the justfile (`just --list`).
 - Unit tests live next to each module in `<name>_test.rs` (kimün's convention), wired with
   `#[cfg(test)] #[path = "..."] mod tests;`. End-to-end tests are in `tests/e2e.rs`.
 - Defaults live only in `templates/ariki.toml`; `config.rs` merges `.ariki.toml` over it.
-- Hooks fail open on ariki's own errors and never trap an agent (stop budget in `hooks.rs`).
+- Hooks fail open on ariki's own errors and never trap an agent (stop budget in `stop.rs`).
 - Everything sent back to a model goes through `util::cap`.
 - Agent-specific JSON lives only in `adapters.rs` (input and answers) and `wiring.rs` (hook
   files). Policy (`hooks.rs`, `guard/`, `gates/`) must not know any CLI's dialect.

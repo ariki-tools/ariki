@@ -20,6 +20,7 @@ mod tool;
 mod trivy;
 mod trivy_guard;
 
+pub(crate) use added::{covers, parse as added_ranges};
 pub use agent_rules::agent_rules;
 pub use format::format;
 pub use kimun::{km_functions, project_score};

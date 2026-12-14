@@ -244,6 +244,36 @@ fn stop_hook_never_traps_the_agent() {
     assert_eq!(answers[3], "", "after the budget the agent is let go");
 }
 
+fn has_ast_grep() -> bool {
+    Command::new("ast-grep")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
+#[test]
+fn stop_hook_names_the_calls_a_change_left_behind_once() {
+    if !has_km() || !has_ast_grep() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write("lib.py", "def parse(text):\n    return text\n");
+    repo.write(
+        "cli.py",
+        "from lib import parse\n\n\ndef main():\n    return parse(\"x\")\n",
+    );
+    repo.git(&["add", "."]);
+    repo.git(&["commit", "-qm", "feat: parse"]);
+    let payload = json!({"session_id": "s4", "cwd": repo.dir.path(), "stop_hook_active": false});
+    repo.hook("claude", "session-start", payload.clone());
+    repo.write("lib.py", "def parse(text, strict):\n    return text\n");
+    let out: Value = serde_json::from_str(&repo.hook("claude", "stop", payload.clone())).unwrap();
+    assert_eq!(out["decision"], "block");
+    let reason = out["reason"].as_str().unwrap();
+    assert!(reason.contains("cli.py:5 in main"), "{reason}");
+    assert_eq!(repo.hook("claude", "stop", payload), "", "named once");
+}
+
 #[test]
 fn stop_gates_only_what_the_session_changed() {
     if !has_km() {

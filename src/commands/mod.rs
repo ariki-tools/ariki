@@ -2,10 +2,12 @@
 
 mod gate_cmds;
 mod git_cmd;
+mod graph_cmd;
 mod work;
 
 pub(crate) use gate_cmds::*;
 pub(crate) use git_cmd::*;
+pub(crate) use graph_cmd::*;
 pub(crate) use work::*;
 
 use ariki::adapters::Agent;

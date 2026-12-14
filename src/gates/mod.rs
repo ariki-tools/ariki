@@ -3,11 +3,13 @@
 mod commit;
 mod edit;
 mod files;
+mod graph;
 mod health;
 mod push;
 
 pub use commit::commit_msg;
 pub use edit::edit_checks;
+pub use graph::graph_notice;
 pub use health::health;
 pub use push::{pre_push, push_base};
 

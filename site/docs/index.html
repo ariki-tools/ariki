@@ -157,6 +157,7 @@ ariki ci --fresh           # run even if this tree already passed</pre>
 <li>a new file fails when it starts below the project's score;</li>
 <li>a function fails when it crosses <code>cognitive_max</code>, or grows while above it.</li>
 </ul>
+<p>Once the session's gates pass, the code graph looks for calls the change left behind: of functions it removed, or whose signature it changed, that the change did not touch. The agent is told once, with each call and the function it sits in, to check that they still fit; a second stop with the same calls passes. ast-grep reads the files that name the function (Rust, Python, Go, TypeScript, JavaScript, Ruby): no index, nothing to keep fresh. Names are matched as names, so a name defined more than once is not followed. <code>checks.graph</code> turns it off.</p>
 <p>Untouched code, deletions and unstaged work can never fail it. Secrets in the stage are caught by gitleaks; commit messages must follow Conventional Commits, and carry a DCO sign-off if you enable <code>commit.signoff</code>.</p>
 <h3>Push, seconds</h3>
 <p>The whole project against where the pushed commits start: no file the push adds or modifies may end below the project score (<code>push_scope = "changed"</code>, the default: deleting good code never fails a push; <code>"project"</code> judges the project score instead, within <code>push_tolerance</code>), and the project may not fall below <code>fail_below</code>; duplication under <code>max_dup_ratio</code>; no infrastructure smells from <code>infra_fail_on</code>; no dead links in the docs the push touches; the context agents load stays under <code>context_max_tokens</code>. Then your <code>checks.lint</code> and <code>checks.test</code> commands.</p>
@@ -218,7 +219,7 @@ models.codex = { deep = "gpt-6" }</pre>
 <ul>
 <li>size: one point per 20 changed lines, up to 30; spread: 1.5 per file, up to 15;</li>
 <li>25 when a path is sensitive (auth, crypto, secrets, migrations, infra, CI, payments…);</li>
-<li>3 per caller left without tests (<code>km impact</code>), up to 15; 5 per point of code-health score lost, up to 15.</li>
+<li>3 per caller left without tests (<code>km impact</code>), up to 15; 2 per call the change left behind (<code>ariki graph impact</code>, also handed to the reviewers), up to 15; 5 per point of code-health score lost, up to 15.</li>
 </ul>
 <p>Under <code>risk_fast</code> (25) no tokens are spent. Under <code>risk_deep</code> (60) one agent reviews with its fast model. From there every configured agent reviews with its deep model, in parallel, read-only. A finding at <code>block_on</code> (critical) blocks the push; answers stay in <code>.git/ariki/reviews/</code>.</p>
 <pre>ariki review --base origin/main
@@ -248,6 +249,8 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <tr><td><code>ariki check [--stage]</code></td><td>Run the change or stage gate now</td></tr>
 <tr><td><code>ariki push-check [--base REF]</code></td><td>Run the push gate now</td></tr>
 <tr><td><code>ariki review [--base] [--tier] [--agents]</code></td><td>Agentic review by risk</td></tr>
+<tr><td><code>ariki graph callers NAME</code></td><td>Every call of a function, and the function each sits in</td></tr>
+<tr><td><code>ariki graph impact [--base REF]</code></td><td>Calls of what the change removed or re-signed that it left as they were</td></tr>
 <tr><td><code>ariki guard "CMD"</code></td><td>Test a command against the rules</td></tr>
 <tr><td><code>ariki statusline [--install [--replace]]</code></td><td>The Claude Code status line</td></tr>
 <tr><td><code>ariki stats [--days N] [--json]</code></td><td>What hooks and gates did</td></tr>

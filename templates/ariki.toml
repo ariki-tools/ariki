@@ -45,6 +45,8 @@ profiles = true             # the stack tools the project chose (golangci-lint, 
 security = true             # at push, when the project chose them: opengrep with its own rules
                             # (.opengrep.yml / .semgrep.yml), trivy (trivy.yaml, .trivyignore or
                             # pinned) on changed Dockerfiles, IaC and lockfiles
+graph = true                # when an agent finishes, name once the calls its change left behind:
+                            # of functions it removed or whose signature it changed (ast-grep)
 skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run
 secrets = true              # gitleaks on the stage and on agent changes
 lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"

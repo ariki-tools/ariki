@@ -157,6 +157,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <li>un archivo nuevo falla si parte bajo el puntaje del proyecto;</li>
 <li>una función falla si cruza <code>cognitive_max</code>, o si crece estando sobre él.</li>
 </ul>
+<p>Cuando los gates de la sesión pasan, el grafo de código busca las llamadas que el cambio dejó atrás: a funciones que quitó o cuya firma cambió, en código que el cambio no tocó. El agente recibe el aviso una vez, con cada llamada y la función donde está, para que revise que siguen calzando; un segundo stop con las mismas llamadas pasa. ast-grep lee los archivos que nombran la función (Rust, Python, Go, TypeScript, JavaScript, Ruby): sin índice, nada que mantener al día. Los nombres se comparan como nombres, así que un nombre definido más de una vez no se sigue. <code>checks.graph</code> lo apaga.</p>
 <p>El código no tocado, lo borrado y lo que no está en stage nunca lo hacen fallar. gitleaks detecta secretos en el stage; los mensajes de commit deben seguir Conventional Commits y llevar firma DCO si activas <code>commit.signoff</code>.</p>
 <h3>Push, segundos</h3>
 <p>El proyecto completo contra donde empiezan los commits que se suben: ningún archivo que el push agregue o modifique puede quedar bajo el puntaje del proyecto (<code>push_scope = "changed"</code>, por defecto: borrar código bueno nunca hace fallar un push; <code>"project"</code> juzga el puntaje del proyecto, dentro de <code>push_tolerance</code>), y el proyecto no puede quedar bajo <code>fail_below</code>; la duplicación bajo <code>max_dup_ratio</code>; sin problemas de infraestructura de <code>infra_fail_on</code>; sin enlaces muertos en los documentos que toca el push; y el contexto que cargan los agentes bajo <code>context_max_tokens</code>. Después, tus comandos <code>checks.lint</code> y <code>checks.test</code>.</p>
@@ -218,7 +219,7 @@ models.codex = { deep = "gpt-6" }</pre>
 <ul>
 <li>tamaño: un punto por cada 20 líneas cambiadas, hasta 30; dispersión: 1,5 por archivo, hasta 15;</li>
 <li>25 si alguna ruta es sensible (auth, cripto, secretos, migraciones, infra, CI, pagos…);</li>
-<li>3 por cada llamador que queda sin tests (<code>km impact</code>), hasta 15; 5 por cada punto de salud del código perdido, hasta 15.</li>
+<li>3 por cada llamador que queda sin tests (<code>km impact</code>), hasta 15; 2 por cada llamada que el cambio dejó atrás (<code>ariki graph impact</code>, que también recibe quien revisa), hasta 15; 5 por cada punto de salud del código perdido, hasta 15.</li>
 </ul>
 <p>Bajo <code>risk_fast</code> (25) no se gastan tokens. Bajo <code>risk_deep</code> (60) revisa un agente con su modelo rápido. Desde ahí revisan todos los agentes configurados con su modelo profundo, en paralelo y en modo solo lectura. Un hallazgo de severidad <code>block_on</code> (critical) bloquea el push; las respuestas quedan en <code>.git/ariki/reviews/</code>.</p>
 <pre>ariki review --base origin/main
@@ -248,6 +249,8 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <tr><td><code>ariki check [--stage]</code></td><td>Ejecuta ahora el gate de cambio o de stage</td></tr>
 <tr><td><code>ariki push-check [--base REF]</code></td><td>Ejecuta ahora el gate de push</td></tr>
 <tr><td><code>ariki review [--base] [--tier] [--agents]</code></td><td>Revisión agéntica según el riesgo</td></tr>
+<tr><td><code>ariki graph callers NOMBRE</code></td><td>Cada llamada a una función, y la función donde está</td></tr>
+<tr><td><code>ariki graph impact [--base REF]</code></td><td>Llamadas a lo que el cambio quitó o cambió de firma y que dejó como estaban</td></tr>
 <tr><td><code>ariki guard "CMD"</code></td><td>Prueba un comando contra las reglas</td></tr>
 <tr><td><code>ariki statusline [--install [--replace]]</code></td><td>La statusline de Claude Code</td></tr>
 <tr><td><code>ariki stats [--days N] [--json]</code></td><td>Qué hicieron los hooks y gates</td></tr>

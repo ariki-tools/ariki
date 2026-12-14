@@ -1,4 +1,5 @@
-//! How risky a change is: size, spread, sensitive paths, and what kimün sees.
+//! How risky a change is: size, spread, sensitive paths, what kimün sees, and the calls the
+//! change left behind.
 
 use super::Tier;
 use crate::config::Review;
@@ -116,10 +117,17 @@ fn capped_diff(root: &Path, base: &str, limit: usize) -> String {
 }
 
 /// (risk, diff text, static context) of the branch and working tree against base.
-pub fn assess(root: &Path, base: &str, cfg: &Review) -> (Risk, String, String) {
+pub fn assess(root: &Path, base: &str, cfg: &Review, graph: bool) -> (Risk, String, String) {
     let mut context = vec![];
     let mut factors = shape_factors(root, base, &cfg.sensitive_paths);
     factors.extend(kimun_factors(root, base, &mut context));
+    let reach = graph
+        .then(|| super::reach::left_behind(root, base))
+        .flatten();
+    if let Some((points, why, calls)) = reach {
+        factors.push((points, why));
+        context.push(calls);
+    }
     let score = factors.iter().map(|f| f.0).sum::<u32>().min(100);
     let reasons = factors
         .iter()

@@ -78,6 +78,11 @@ enum Cmd {
         #[arg(long, value_delimiter = ',')]
         agents: Vec<Agent>,
     },
+    /// The code graph: who calls a function, what a change leaves behind
+    Graph {
+        #[command(subcommand)]
+        action: GraphAction,
+    },
     /// Test a shell command against the guard rules
     Guard { command: String },
     /// Claude Code status line (reads JSON on stdin)
@@ -167,6 +172,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
                 cmd_wt_lines(|root, cfg| worktree::clean(root, cfg, !dry_run))
             }
         },
+        Cmd::Graph { action } => cmd_graph(action),
         Cmd::Guard { command } => cmd_guard(&command),
         Cmd::Statusline {
             install: true,
