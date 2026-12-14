@@ -27,6 +27,7 @@ pub mod review;
 pub mod session;
 pub mod setup;
 pub mod statusline;
+mod stop;
 pub mod telemetry;
 pub mod util;
 pub mod wiring;
