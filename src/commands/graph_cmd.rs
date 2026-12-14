@@ -41,6 +41,11 @@ pub(crate) fn cmd_graph(action: GraphAction) -> Result<u8, String> {
     if !graph::available() {
         return Err("ariki graph reads code with ast-grep: install it (`ariki setup`)".into());
     }
+    if let GraphAction::Impact { base: Some(b) } = &action
+        && b.starts_with('-')
+    {
+        return Err(format!("not a git ref: {b}"));
+    }
     let root = root()?;
     match action {
         GraphAction::Callers { name } => callers(&root, &name),

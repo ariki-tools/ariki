@@ -59,7 +59,7 @@ pub fn run_review(
     tier: Option<Tier>,
     agents: Option<Vec<Agent>>,
 ) -> (bool, String) {
-    let (risk, diff, context) = assess(root, base, &cfg.review);
+    let (risk, diff, context) = assess(root, base, &cfg.review, cfg.checks.graph);
     let tier = tier.unwrap_or(risk.tier);
     let mut report = header(&risk, tier);
     let agents = reviewers(cfg, agents, tier);

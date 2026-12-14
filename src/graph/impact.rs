@@ -50,10 +50,18 @@ fn effect(a: Altered, wide: &Scan, fresh: &mut Fresh) -> Option<Effect> {
     })
 }
 
+/// Files mentioning a name past which it is too common to follow by name.
+const COMMON: usize = 200;
+
+fn rare(root: &Path, a: &Altered) -> bool {
+    mentioning(root, &[&a.name]).len() <= COMMON
+}
+
 /// What the changes to `files` since `base` leave for callers to absorb.
 pub fn impact(root: &Path, base: &str, files: &[String]) -> Vec<Effect> {
     let files: Vec<String> = files.iter().filter(|f| supported(f)).cloned().collect();
-    let changed = changed_defs(root, base, &files);
+    let mut changed = changed_defs(root, base, &files);
+    changed.retain(|a| rare(root, a));
     let names: Vec<&str> = changed.iter().map(|c| c.name.as_str()).collect();
     if names.is_empty() {
         return vec![];

@@ -86,7 +86,7 @@ pub fn scan(dir: &Path, files: &[String]) -> Scan {
             &rules,
         ];
         argv.extend(chunk);
-        let out = run(&argv, dir, 120).text;
+        let out = run(&argv, dir, 30).text;
         out.lines().filter_map(read).for_each(|f| found.add(f));
     }
     found
