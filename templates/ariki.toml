@@ -43,6 +43,7 @@ agent_rules = true          # ast-grep rules for agent mistakes (focused/skipped
 profiles = true             # the stack tools the project chose (golangci-lint, squawk, zizmor,
                             # typos, buf), on touched files at edit and commit; mise-pinned run via
                             # mise x. `ariki doctor` lists them with their pinned versions
+# required_sast = "semgrep"  # or "opengrep". Require a full project scan on push and CI.
 security = true             # at push, when the project chose them: opengrep with its own rules
                             # (.opengrep.yml / .semgrep.yml), trivy (trivy.yaml, .trivyignore or
                             # pinned) on changed Dockerfiles, IaC and lockfiles; on a changed

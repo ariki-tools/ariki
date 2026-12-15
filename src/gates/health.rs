@@ -49,7 +49,7 @@ fn impact(res: &mut Findings, root: &Path, base: &str) {
 /// The code-health gates (kimün) against `base`: score, duplication, infra, docs, impact;
 /// then the security scanners the project chose.
 pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
-    let mut res = checks::security(root, base, cfg.checks.security);
+    let mut res = checks::security(root, base, &cfg.checks);
     if !which("km") {
         res.note("km not installed: health gate skipped".into());
     } else if has_head(root) {

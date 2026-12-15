@@ -31,6 +31,7 @@ pub use agent_rules::agent_rules;
 pub use choices::{Choice, choices};
 pub use format::format;
 pub use kimun::{km_functions, project_score};
+pub(crate) use lint::gitleaks;
 pub use lint::{lint, secrets_files, secrets_staged};
 pub use locks::is_lockfile;
 pub use security::security;

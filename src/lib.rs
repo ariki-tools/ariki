@@ -23,6 +23,7 @@ pub mod guard;
 pub mod hooks;
 pub mod index;
 pub mod install;
+pub mod policy;
 pub mod project;
 pub mod review;
 pub mod session;

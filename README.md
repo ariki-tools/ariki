@@ -18,6 +18,15 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 ⎇ feat/billing ±4 · health A 91.7 · change ✗2 · stage ✓ · push ✓
 ```
 
+## Your first change
+
+Run `ariki guide` in your project folder. It looks at Git and suggests one next step.
+You can use it before setup, without an AI account. It runs no project tests and installs
+nothing. In a project you trust, try `ariki check` after an edit. Fix one problem, run the
+same check again and add a test that would catch the problem next time.
+
+Teams can [require shared checks](docs/policy.md) with `ariki policy` or `ariki ci --policy`. Individual projects can skip this setup.
+
 ## Feedback in tiers: narrowest and fastest first
 
 | Tier | When | What runs | Typical time |
@@ -165,8 +174,8 @@ It writes, when missing:
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
 | `.codex/hooks.json` | yes | same events; trust them once with `/hooks` in Codex |
-| `.agents/hooks.json` | yes | Antigravity CLI |
-| `.cursor/hooks.json` | yes | beforeShellExecution, afterFileEdit, stop |
+| `.agents/hooks.json` | yes | Antigravity CLI, including a SessionStart baseline |
+| `.cursor/hooks.json` | yes | sessionStart, beforeShellExecution, afterFileEdit, stop |
 | `AGENTS.md`, `CLAUDE.md` | yes | only if missing: one source of truth, `CLAUDE.md` imports it |
 | `.github/workflows/ariki.yml` | yes | with `--ci`: tier 2 on every pull request |
 
@@ -220,6 +229,21 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
   `--replace` keeps only ariki's.
 
 ## Configuration
+
+When installed and enabled, Gitleaks checks the commit range even on a CI cache hit. A nonzero exit from an invoked scan blocks the check. An absent optional scanner still needs a separate installation check in managed environments.
+
+To require a specific scanner, add `required_sast = "semgrep"` or `required_sast = "opengrep"`
+under `[checks]`. Commit the matching rules file at the root (`.semgrep.yml` or
+`.opengrep.yml`). Leave this option unset for automatic detection and incremental scanning.
+
+With a required scanner, `ariki push-check`, the ariki pre-push hook and `ariki ci` scan
+the project from a clean checkout, subject to the scanner's exclusions. Push the checked-out
+commit. Missing rules, missing tools, errors and findings block the check. CI runs fresh
+and completes the health checks before project commands. For centrally enforced rules,
+verify the tool and policy from a trusted CI configuration independent of the branch.
+
+New agent and Git events omit raw shell commands and Git failure messages from SQLite.
+Existing rows are unchanged. Repository paths, session IDs and rule identifiers remain local.
 
 `.ariki.toml` holds only what you change; everything else comes from the commented
 [defaults](templates/ariki.toml). Unknown keys are errors, so a typo never turns a gate off.

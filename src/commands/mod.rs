@@ -1,9 +1,16 @@
 //! What each subcommand does; main.rs only parses the command line.
 
+mod ci;
+pub(crate) use ci::*;
+mod guide;
+pub(crate) use guide::cmd_guide;
 mod gate_cmds;
 mod git_cmd;
+mod policy_cmd;
+pub(crate) use policy_cmd::cmd_policy;
 mod graph_cmd;
 mod index_cmd;
+mod push;
 mod work;
 
 pub(crate) use gate_cmds::*;

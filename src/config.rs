@@ -75,11 +75,28 @@ pub struct Checks {
     pub agent_rules: bool,
     pub profiles: bool,
     pub security: bool,
+    pub required_sast: Option<Scanner>,
     pub graph: bool,
     pub skip_duplicates: bool,
     pub secrets: bool,
     pub lint: String,
     pub test: String,
+}
+
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum Scanner {
+    Semgrep,
+    Opengrep,
+}
+
+impl Scanner {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Semgrep => "semgrep",
+            Self::Opengrep => "opengrep",
+        }
+    }
 }
 
 #[derive(Deserialize, Clone, Default)]
@@ -160,7 +177,11 @@ fn parse(user: &str) -> Result<Config, String> {
         &mut table,
         user.parse().map_err(|e| format!(".ariki.toml: {e}"))?,
     );
-    Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))
+    let cfg = Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))?;
+    if !cfg.checks.security && cfg.checks.required_sast.is_some() {
+        return Err(".ariki.toml: required_sast needs checks.security = true".into());
+    }
+    Ok(cfg)
 }
 
 impl Default for Config {
