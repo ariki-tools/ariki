@@ -68,7 +68,7 @@
     <div>
       <h1>Detecta problemas mientras el cambio aún es pequeño</h1>
       <p>Ariki ejecuta los controles de tu proyecto mientras trabajas. Te indica qué archivo revisar para que puedas corregirlo y volver a probar. Puedes usar Git por sí solo o conectar Claude Code, Codex, Cursor o Antigravity.</p>
-      <p class="actions"><a href="/es/docs/#inicio">Revisa tu primer cambio</a> <a href="#dogfood">Ver un caso real ↓</a></p>
+      <p class="actions"><a href="/es/docs/#inicio">Revisa tu primer cambio</a> <a href="#dogfood">Ver la evolución de Ariki ↓</a></p>
       <p class="small"><a href="/es/docs/#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
     </div>
     <img src="../assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
@@ -76,26 +76,48 @@
 </header>
 <main id="software">
 <section class="band" id="dogfood"><div class="wrap case">
-<div><h2>El puntaje mejoró. Cuatro archivos aún necesitaban revisión.</h2>
-<p>Al desarrollar Ariki, el primer borrador bajó el puntaje del proyecto. Dividimos funciones complejas y llegamos a 98,3504, por encima del valor inicial. Aun así, cuatro archivos incumplían las reglas.</p>
-<p>Ejecutamos <code>ariki check --stage</code> a mano. Revisa los archivos preparados para el próximo commit, igual que el control automático de Git. Separamos tareas como iniciar una herramienta e interpretar su respuesta. Al repetir la revisión, los cuatro archivos pasaron.</p>
+<div>
+<p class="era">13–16 de diciembre de 2026 · 49 commits</p>
+<h2>Del prototipo en Python a Ariki v0.5.0</h2>
+<p>Kimün dio al prototipo <strong>89,18 puntos sobre 100</strong>. Al reescribirlo en Rust, el puntaje subió a <strong>97,29</strong>. Ahí ocurrió la mayor parte de la mejora. El gráfico empieza en el primer commit de Rust para que puedas ver los cambios más pequeños que siguieron.</p>
+<p>Desde la reescritura, el código analizado pasó de 3235 a 8293 líneas. El puntaje llegó a <strong>98,48</strong> y las pruebas declaradas aumentaron de <strong>47 a 180</strong>.</p>
+<details class="event"><summary>¿Qué cambiaron las ocho correcciones?</summary>
+<p>Ocho commits llevan la etiqueta <code>fix</code>. Por ejemplo, una revisión de solo lectura podía quedar bloqueada por cambios de otra sesión. El <a href="https://github.com/ariki-tools/ariki/commit/46f3966">commit 17</a> limitó el control a los cambios desde el inicio de la sesión. El puntaje bajó ligeramente aunque el comportamiento mejoró.</p>
+<p>Contamos etiquetas de commits. Una corrección puede resolver varios problemas y una función nueva también puede corregir un error. El historial no revela cuántos errores quedan.</p></details>
+<details class="event"><summary>¿Qué se le escapó al control de seguridad?</summary>
+<p>Kimün no detectó problemas de infraestructura en las 49 mediciones. Solo analizó dos o tres archivos de infraestructura por commit. Una revisión de seguridad detectó un riesgo en la instalación de hooks. El <a href="https://github.com/ariki-tools/ariki/commit/877695f">commit 16</a> trasladó su configuración a los ajustes locales de Git. Esta corrección de seguridad está incluida en las ocho.</p></details>
+<details class="event"><summary>Cómo reproducir las mediciones</summary>
+<p>Recorre la historia de <code>v0.5.0</code> desde el primer commit siguiendo el primer padre. En una copia limpia de cada commit obtenida con <code>git archive</code>, ejecuta <code>km score --format json</code> y <code>km infra smells --format short</code> con Kimün 0.53.0. Cuenta las líneas que empiezan por <code>#[test]</code> tras la sangría en los archivos Rust versionados. Esto mide pruebas declaradas. Desconocemos su cobertura y cuántas pasaron en cada versión.</p>
+<p>El eje horizontal sigue el orden de Git, sin medir tiempo transcurrido. El puntaje mide mantenibilidad. Consulta <a href="https://github.com/ariki-tools/ariki/pull/26">un cambio en el que cuatro archivos necesitaron otra revisión</a>.</p></details>
 </div>
-<figure><figcaption>Puntaje de Kimün durante un cambio</figcaption>
-<svg viewBox="0 0 360 203" role="img" aria-labelledby="plot-title plot-desc">
-<title id="plot-title">Puntaje de Kimün durante un cambio</title><desc id="plot-desc">Base 98,3084. Borrador 97,8580. Revisión 98,3504. Final 98,4479</desc>
-<path d="M36 154H349" stroke="currentColor" opacity=".22"/><text x="1" y="158">97,8</text>
-<path d="M36 106H349" stroke="currentColor" opacity=".22"/><text x="1" y="110">98,1</text>
-<path d="M36 58H349" stroke="currentColor" opacity=".22"/><text x="1" y="62">98,4</text>
-<path d="M65 73L150 145L233 66L320 50" fill="none" stroke="#f4bc7d" stroke-width="3"/>
-<circle cx="65" cy="73" r="5" fill="#f4bc7d"/><text class="value" x="65" y="58">98,3084</text><text text-anchor="middle" x="65" y="185">Base</text>
-<circle cx="150" cy="145" r="5" fill="#f4bc7d"/><text class="value" x="150" y="130">97,8580</text><text text-anchor="middle" x="150" y="185">Borrador</text>
-<circle cx="233" cy="66" r="5" fill="#f4bc7d"/><text class="value" x="233" y="51">98,3504</text><text text-anchor="middle" x="233" y="185">Revisión</text>
-<circle cx="320" cy="50" r="5" fill="#f4bc7d"/><text class="value" x="320" y="35">98,4479</text><text text-anchor="middle" x="320" y="185">Final</text>
+<figure class="trend">
+<figcaption>48 commits en Rust</figcaption>
+<p>Un paso por commit, desde la reescritura hasta v0.5.0</p>
+<svg viewBox="0 0 356 302" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">48 commits en Rust</title><desc id="plot-desc">Del commit 2 al 49, el puntaje de Kimün subió de 97,29 a 98,48 y las pruebas pasaron de 47 a 180. De las ocho correcciones, la del commit 16 fue de seguridad.</desc>
+<text class="track" x="0" y="17">Kimün / 100</text>
+<path class="grid" d="M38 40H320"/><text x="0" y="44">98,5</text><path class="grid" d="M38 70H320"/><text x="0" y="74">98</text><path class="grid" d="M38 100H320"/><text x="0" y="104">97,5</text><path class="grid" d="M38 130H320"/><text x="0" y="134">97</text>
+<polyline id="scores" points="38,112.703 44,112.703 50,112.713 56,106.319 62,105.432 68,105.432 74,101.838 80,101.838 86,100.090 92,100.090 98,100.090 104,78.285 110,78.589 116,78.589 122,78.502 128,79.613 134,79.613 140,78.344 146,78.344 152,78.344 158,78.344 164,77.933 170,77.933 176,77.933 182,77.217 188,76.729 194,76.513 200,76.568 206,75.117 212,75.117 218,74.765 224,74.765 230,72.388 236,67.633 242,61.082 248,61.027 254,55.082 260,54.725 266,54.725 272,53.982 278,53.982 284,54.021 290,51.497 296,51.497 302,51.497 308,43.125 314,41.449 320,41.449"/>
+<text class="track" x="0" y="152">Pruebas de Rust</text>
+<path class="grid" d="M38 166.4H320"/><text x="0" y="170">180</text><path class="grid" d="M38 192H320"/><text x="0" y="196">100</text><path class="grid" d="M38 224H320"/><text x="0" y="228">0</text>
+<polyline id="tests" points="38,208.960 44,208.960 50,208.960 56,208.000 62,208.000 68,208.000 74,205.760 80,205.760 86,204.800 92,204.800 98,204.800 104,201.280 110,200.640 116,200.640 122,200.000 128,199.360 134,199.360 140,199.040 146,199.040 152,199.040 158,199.040 164,198.720 170,198.720 176,198.720 182,198.720 188,198.720 194,198.720 200,198.400 206,196.480 212,196.480 218,196.160 224,196.160 230,194.880 236,192.640 242,191.040 248,190.400 254,183.360 260,180.800 266,180.800 272,178.560 278,178.560 284,176.960 290,171.520 296,171.520 302,171.520 308,167.360 314,166.400 320,166.400"/>
+<text class="track" x="0" y="249">Correcciones</text>
+<path class="grid" d="M38 266H320"/><circle cx="50" cy="266" r="2.8" class="repair"/><circle cx="110" cy="266" r="2.8" class="repair"/><path class="security" d="M122 261l4 5-4 5-4-5Z"/><circle cx="128" cy="266" r="2.8" class="repair"/><circle cx="158" cy="266" r="2.8" class="repair"/><circle cx="164" cy="266" r="2.8" class="repair"/><circle cx="200" cy="266" r="2.8" class="repair"/><circle cx="248" cy="266" r="2.8" class="repair"/>
+<g class="axis"><text x="38" y="292">#2</text><text x="122" y="292">#16</text><text x="218" y="292">#32</text><text x="320" y="292">#49</text></g>
+<g id="marker" transform="translate(320 0)">
+<path d="M0 30V275" stroke="white" stroke-dasharray="3 3" opacity=".6"/>
+<circle r="4" cy="41.449" class="quality"/><circle r="4" cy="166.4" class="suite"/>
+</g>
 </svg>
-<p>Escala ampliada de un puntaje sobre 100. Las cuatro versiones recibieron A++.</p>
-<details><summary>Cómo lo medimos</summary>
-<p>Kimün 0.53.0, base 9d26395 y commit propuesto 16e2ef3. Los dos puntajes intermedios se midieron localmente. Este indicador refleja aspectos de la mantenibilidad. Para saber si el programa funciona necesitas pruebas.</p>
-<a href="https://github.com/ariki-tools/ariki/pull/26">Ver la propuesta ↗</a></details></figure>
+<div class="explore" hidden>
+<label for="commit">Explora los commits</label>
+<input id="commit" type="range" min="2" max="49" value="49" step="1">
+<output for="commit"></output>
+<a class="revision" href="https://github.com/ariki-tools/ariki/commit/e8e627f">e8e627f</a>
+</div>
+<p class="legend">Los puntos indican correcciones. El rombo indica una corrección de seguridad.</p>
+<a href="/assets/history.csv" download>Descargar las 49 mediciones (CSV)</a>
+</figure>
 </div></section>
 <section class="band alt"><div class="wrap"><h2>Elige cuándo revisar</h2>
 <p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Primero puedes probar los comandos a mano. Abre cada paso para ver qué revisa.</p>
@@ -123,6 +145,6 @@
     <span><a href="/es/docs/">Documentación</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Investigación</a> · <a href="/">English</a></span>
   </div>
 </footer>
-<script src="../assets/site.js"></script>
+<script src="../assets/history.js"></script>
 </body>
 </html>

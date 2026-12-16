@@ -21,6 +21,6 @@ Use a trusted checkout. Inspect project commands before running them. Install wi
 - [Local CI](https://ariki.tools/docs/#ci)
 - [Troubleshooting](https://ariki.tools/docs/#faq)
 - [Data and privacy](https://ariki.tools/docs/#data)
-- [Measured example and limitations](https://ariki.tools/#dogfood)
+- [Commit history, fixes and limitations](https://ariki.tools/#dogfood)
 - [Release notes](https://github.com/ariki-tools/ariki/releases)
 - [Guía en español](https://ariki.tools/es/llms.txt)

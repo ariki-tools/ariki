@@ -21,6 +21,6 @@ Trabaja en un repositorio de confianza. Revisa los comandos del proyecto antes d
 - [CI local](https://ariki.tools/es/docs/#ci)
 - [Solución de problemas](https://ariki.tools/es/docs/#problemas)
 - [Datos y privacidad](https://ariki.tools/es/docs/#datos)
-- [Ejemplo medido y sus límites](https://ariki.tools/es/#dogfood)
+- [Historial, correcciones y límites de las mediciones](https://ariki.tools/es/#dogfood)
 - [Versiones publicadas](https://github.com/ariki-tools/ariki/releases)
 - [English guide](https://ariki.tools/llms.txt)

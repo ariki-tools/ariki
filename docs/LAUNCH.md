@@ -18,6 +18,16 @@
 
 ## Website checks
 
+The history chart covers the first 49 commits through v0.5.0. Its CSV is a
+fixed snapshot, independent of the current release. To audit a point, count
+from 1 in `git rev-list --first-parent --reverse v0.5.0`. Unpack the corresponding
+`git archive` in a fresh directory. Run Kimün 0.53.0 with `km score --format json`
+(score and total_loc) and `km infra smells --format short` (files and total).
+Use the commit subject prefix `fix` with optional scope and breaking marker,
+including `fix(security)!` in both fix columns. Count tracked Rust lines matching
+`^[[:space:]]*#\[test\]` with `git grep` at that commit. The Python row has no Rust
+test count. Keep both SVGs, the CSV and the snapshot assertions in sync.
+
 Run `just site-check` with Python 3.9+ to test the exact files staged for Pages.
 Both `just test` and `just site` run this offline check. Keep canonical URLs,
 translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.

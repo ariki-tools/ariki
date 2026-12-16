@@ -331,6 +331,12 @@ from daily use.
 
 ### How we used Ariki on Ariki
 
+[Explore the first 49 commits](https://ariki.tools/#dogfood) or download the
+[measurements](site/assets/history.csv). The Python prototype scored 89.18.
+The first Rust commit scored 97.29 and v0.5.0 scored 98.48. Most of the difference
+came with the rewrite. The eight commits labeled `fix` include one security fix.
+These counts cannot establish a defect rate or isolate the effect of hooks.
+
 In [PR #26](https://github.com/ariki-tools/ariki/pull/26), the first local draft
 scored 97.8580 against a base of 98.3084. After an initial refactor the score
 reached 98.3504. Running `ariki check --stage` by hand still caught four files

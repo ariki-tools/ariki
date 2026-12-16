@@ -17,7 +17,7 @@ cp "$here"/index.html "$here"/_headers "$here"/favicon.ico "$here"/apple-touch-i
   "$here"/404.html "$here"/robots.txt "$here"/sitemap.xml "$here"/llms.txt \
   "$here"/site.webmanifest "$out"/
 mkdir -p "$out/assets" "$out/docs" "$out/es/docs"
-cp "$here"/assets/*.svg "$here"/assets/*.png "$here"/assets/site.js "$here"/assets/style.css "$out/assets/"
+cp "$here"/assets/*.svg "$here"/assets/*.png "$here"/assets/history.csv "$here"/assets/history.js "$here"/assets/site.js "$here"/assets/style.css "$out/assets/"
 cp "$here/docs/index.html" "$out/docs/"
 cp "$here/es/index.html" "$here/es/llms.txt" "$out/es/"
 cp "$here/es/docs/index.html" "$out/es/docs/"

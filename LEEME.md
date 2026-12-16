@@ -189,6 +189,13 @@ toman por consenso perezoso entre mantenedores y los cambios grandes pasan por u
 
 ### Cómo usamos Ariki en el propio proyecto
 
+[Explora los primeros 49 commits](https://ariki.tools/es/#dogfood) o descarga
+[las mediciones](site/assets/history.csv). El prototipo en Python obtuvo 89,18.
+El primer commit en Rust obtuvo 97,29 y la versión 0.5.0 alcanzó 98,48.
+La mayor parte de la diferencia coincide con la reescritura. Los ocho commits
+marcados como `fix` incluyen una corrección de seguridad. Estos datos no permiten
+calcular la tasa de errores ni aislar el efecto de los hooks.
+
 En el [PR #26](https://github.com/ariki-tools/ariki/pull/26), el primer borrador
 local obtuvo 97,8580 frente a una base de 98,3084. Tras la primera refactorización
 llegamos a 98,3504. Al ejecutar `ariki check --stage` a mano, cuatro archivos

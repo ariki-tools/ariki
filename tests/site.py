@@ -1,5 +1,6 @@
 """Integration tests for the staged Cloudflare Pages directory. No network required."""
 
+import csv
 import json
 import re
 import sys
@@ -123,6 +124,38 @@ class PublishedSite(unittest.TestCase):
             for link in links:
                 self.check_link(route, link)
 
+    def test_history_snapshot(self):
+        with (ROOT / "assets/history.csv").open() as source:
+            history = list(csv.DictReader(source))
+        self.assertEqual(len(history), 49)
+        self.assertEqual(len({row["commit"] for row in history}), 49)
+        self.assertEqual([row["commit"][:7] for row in (history[0], history[-1])],
+                         ["480619d", "e8e627f"])
+        self.assertEqual(sum(int(r["infra_findings"]) for r in history), 0)
+        for route in ("/", "/es/"):
+            with self.subTest(route=route):
+                self.check_chart(self.pages[route], history[1:])
+
+    def check_chart(self, page, rows):
+        page.one("input", id="commit", min="2", max=str(len(rows) + 1))
+        scores = page.one("polyline", id="scores")["points"].split()
+        tests = page.one("polyline", id="tests")["points"].split()
+        repairs = [int(p["cx"]) for t, p in page.tags if p.get("class") == "repair"]
+        self.assertEqual(len(scores), len(rows))
+        self.assertEqual(len(tests), len(rows))
+        expected = []
+        for i, row in enumerate(rows):
+            x = 38 + 6 * i
+            score_y = 130 - (float(row["score"]) - 97) * 60
+            count_y = 224 - int(row["rust_tests"]) * 0.32
+            self.assertEqual(scores[i], f"{x},{score_y:.3f}")
+            self.assertEqual(tests[i], f"{x},{count_y:.3f}")
+            if row["security_fix"] == "1":
+                self.assertTrue(page.one("path", **{"class": "security"})["d"].startswith(f"M{x} "))
+            elif row["fix"] == "1":
+                expected.append(x)
+        self.assertEqual(repairs, expected)
+
     def test_automatic_beacon(self):
         headers = (ROOT / "_headers").read_text()
         policy = re.search(r"Content-Security-Policy: (.+)", headers)[1]
@@ -134,8 +167,9 @@ class PublishedSite(unittest.TestCase):
         for route, page in self.pages.items():
             with self.subTest(route=route):
                 scripts = [p for t, p in page.tags if t == "script" and "src" in p]
+                script = "site.js" if route.endswith("/docs/") else "history.js"
                 self.assertEqual([urljoin(HOST + route, p["src"]) for p in scripts],
-                                 [HOST + "/assets/site.js"])
+                                 [HOST + "/assets/" + script])
                 self.assertEqual(len(page.text.get("script", [])), 1)
                 self.assertFalse(page.values("style"))
                 self.assertNotIn("style", [t for t, _ in page.tags])
