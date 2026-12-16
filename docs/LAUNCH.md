@@ -1,7 +1,6 @@
 # Launch checklist
 
-What is ready, and the steps that need the maintainer's accounts. In order; each step says how
-to check it worked.
+The original launch checklist records version 0.3.0. For a website update use step 5 only.
 
 ## Ready in the repository (0.3.0)
 - Rust binary, 78 tests, code health A++, clippy with warnings as errors; `just ci` passes.
@@ -41,9 +40,14 @@ to check it worked.
      the key is Ed25519 until it does.
    - `CARGO_REGISTRY_TOKEN`: crates.io → Account Settings → API Tokens, scopes publish-new and
      publish-update (log in to crates.io with GitHub first).
-5. **Site.** `bunx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on
-   the first run). Cloudflare → Workers & Pages → ariki → Custom domains → add `ariki.tools`.
-   *Check:* https://ariki.tools and https://ariki.tools/install.sh load.
+5. **Site.** Review the English and Spanish pages together. After merge, a maintainer
+   with access to the existing Cloudflare Pages project can run `just site` from a clean
+   checkout of main. This publishes both languages and the installer together.
+   Verify [home](https://ariki.tools/), [inicio](https://ariki.tools/es/),
+   [docs](https://ariki.tools/docs/) and [guía](https://ariki.tools/es/docs/).
+   Check the language switch in both directions, the first example on mobile, the chart
+   and the downloadable installer. Compare the visible text to the merged revision.
+   A successful HTTP response alone can still be an older build.
 6. **First release.**
    ```bash
    git tag -a v0.3.0 -m "ariki 0.3.0" && git push origin v0.3.0

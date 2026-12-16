@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ariki: code quality at its best, with agents</title>
-<meta name="claude:search" content="Landing page for ariki, an open-source tool whose goal is to keep code quality at its best while coding agents such as Claude Code, Codex, Antigravity and Cursor write it. It orchestrates existing tools (linters, secret scanning, a code-health analyzer, the project&#39;s tests, other models as reviewers) in fast tiers, keeps the project&#39;s own configuration, and logs everything locally. It shows five moai on a stone platform whose blocks are the tiers, install commands, the list of tools, figures and a comparison table.">
-<meta name="description" content="Keep code quality at its best while AI agents write it: tiered quality gates, guardrails and observability for Claude Code, Codex, Antigravity, Cursor and git.">
+<title>Ariki · Catch problems while the change is still small</title>
+<link rel="canonical" href="https://ariki.tools/">
+<link rel="alternate" hreflang="en" href="https://ariki.tools/">
+<link rel="alternate" hreflang="es" href="https://ariki.tools/es/">
+<link rel="alternate" hreflang="x-default" href="https://ariki.tools/">
+<meta name="description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,8 +16,8 @@
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ariki">
-<meta property="og:title" content="ariki: code quality at its best, with agents">
-<meta property="og:description" content="Keep code quality at its best while AI agents write it">
+<meta property="og:title" content="Ariki · Catch problems while the change is still small">
+<meta property="og:description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
 <meta property="og:url" content="https://ariki.tools/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
@@ -35,176 +38,54 @@
 <header class="band hero">
   <div class="wrap">
     <div>
-      <h1>Keep code quality at its best while agents write it</h1>
-      <p>ariki puts tiered quality gates around Claude Code, Codex, Antigravity, Cursor and git. It does not add one more analyzer: it runs tools you can trust, linters, secret scanning, a code-health score, your own tests and other models as reviewers, each at the moment it is cheapest and most useful. Feedback reaches the agent in milliseconds, and nothing below your bar is pushed.</p>
-      <div class="install">
-        <pre id="cmd">brew install ariki-tools/tap/ariki
-ariki setup --yes      # the tools below, for your languages
-cd your-repo &amp;&amp; ariki init</pre>
-        <button type="button" data-copy="cmd">Copy</button>
-      </div>
-      <p class="small">One binary for macOS and Linux · MIT · nothing leaves your machine. Without Homebrew: <a href="docs/index.html#install">other ways to install</a>.</p>
+      <h1>Catch problems while the change is still small</h1>
+      <p>Ariki runs the checks your project uses while you work. See which file needs attention, fix it and check again. Use Git on its own or connect Claude Code, Codex, Cursor or Antigravity.</p>
+      <p class="actions"><a href="docs/index.html#start">Check your first change</a> <a href="#dogfood">See a real example ↓</a></p>
+      <p class="small">macOS · Linux · MIT</p>
     </div>
     <img src="assets/hero.svg" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of ariki: edit, stage, push, review, CI.">
   </div>
 </header>
-
-<section class="band">
-  <div class="wrap">
-    <h2>Feedback in tiers, narrowest and fastest first</h2>
-    <p>An agent iterates in seconds; a gate that takes a minute gets skipped. ariki checks the smallest thing that can be wrong, as soon as it can be wrong, and keeps the whole-project analysis for the push. Every change lives in its own worktree, always synced with main, and main is never committed to.</p>
-    <div class="steps">
-      <div><b>~25 ms</b><h3>Edit</h3>The file the agent just wrote: formatted with the project's formatter, no tokens spent; then linters, the stack tools the project chose (golangci-lint, buf, squawk, typos…), and any function above cognitive complexity 15.</div>
-      <div><b>&lt; 1 s</b><h3>Stage</h3>Only what the commit holds, file by file and function by function against HEAD. Untouched code cannot fail it. When an agent finishes, its session gets the same check, and is told once about the calls its change left behind.</div>
-      <div><b>seconds</b><h3>Push</h3>What the push changes, against its base: health trend and floor, duplication, infra security, dead doc links, agent context budget, the security scans the project chose (opengrep, trivy, osv-scanner, cargo-deny), your lint and tests.</div>
-      <div><b>0 – minutes</b><h3>Review</h3>Agentic review only when the diff is risky: one fast model, or a panel of vendors in parallel.</div>
-      <div><b>local</b><h3>CI</h3><code>ariki ci</code>: everything above, in parallel, on HEAD, cached by tree, on your machine. <code>--signoff</code> marks the commit on GitHub.</div>
-    </div>
-  </div>
-</section>
-
-<section class="band alt">
-  <div class="wrap two">
-    <div>
-      <h2>The agent hears about it, and fixes it</h2>
-      <p>When a gate fails inside a session, the findings go back to the model, capped to save tokens, and it keeps working until they are fixed. It is never trapped: after three blocked stops it is let go.</p>
-      <p>Before each shell command, about 15 ms decide whether it may run. Skipping hooks, rewriting shared history and piping downloads into a shell are refused; discarding work, sudo and reading credentials need a human.</p>
-      <p class="small">ariki guards the quality process. For sandboxing and malware-style threats, pair it with a security layer such as Sage.</p>
-    </div>
-    <pre class="term"><span class="m">$ ariki guard "git commit --no-verify -m wip"</span>
-<span class="d">deny</span>  [guard.no-verify] Quality gates are mandatory.
-<span class="m">$ ariki guard "git push --force origin main"</span>
-<span class="d">deny</span>  [guard.force-push] Use --force-with-lease on your own branch.
-<span class="m">$ ariki guard "cat .env"</span>
-<span class="a">ask</span>   [guard.secret-read] Its contents would enter the model context.
-<span class="m">$ git commit -m "feat: parser"</span>
-ariki stage: FAILED
-  ✗ src/parse.rs parse_args: cognitive complexity 22 &gt; 15
-    (new function). Extract helpers or flatten the nesting.
-<span class="m">$ git commit -m "feat: parser"</span>
-<span class="o">ariki stage: ok</span></pre>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2>Measured, not promised</h2>
-    <div class="figs">
-      <div><b>15 ms</b>guard check before each agent command</div>
-      <div><b>&lt; 1 s</b>stage gate on a typical commit</div>
-      <div><b>98.3</b>ariki's own code-health score (A++), held by its own push gate</div>
-      <div><b>4</b>agent CLIs from one policy: Claude Code, Codex, Antigravity, Cursor</div>
-      <div><b>0</b>bytes sent anywhere: telemetry is a local SQLite file</div>
-    </div>
-    <p class="small">Timings on an Apple Silicon Mac with ariki 0.4 and kimün 0.53, December 2026. In early use, a gate on changed files stopped tangled code three times in its first days on one project.</p>
-  </div>
-</section>
-
-<section class="band alt" id="dogfood">
-<div class="wrap">
-<h2>ariki on ariki</h2>
-<p>ariki has been built under its own gates since its first Rust commit. The prototype before it, written without them, scored 89.2 (A-). Since then every commit has gone through the tiers ariki ships: the code doubled, and its health went up.</p>
-<div class="scroll">
-<table class="stack">
-<thead><tr><th>Point in history</th><th>Lines of code</th><th>Files</th><th>Code health</th></tr></thead>
-<tbody>
-<tr><td>Prototype in Python, no gates</td><td>1,822</td><td>18</td><td>89.2 (A-)</td></tr>
-<tr><td>Rust rewrite, first commit under its own gates</td><td>3,235</td><td>31</td><td>97.3 (A++)</td></tr>
-<tr><td>0.3.0, first release</td><td>5,140</td><td>58</td><td>97.9 (A++)</td></tr>
-<tr><td>0.4.1</td><td>5,372</td><td>64</td><td>97.9 (A++)</td></tr>
-<tr><td>Today: auto-format, stack profiles, security and dependencies at push, code graph</td><td>6,812</td><td>97</td><td>98.3 (A++)</td></tr>
-</tbody></table></div>
-<p>What held the line: the stage gate refuses a new file that starts below the project's score, so features arrive as small modules (the code graph is eight files of 24 to 78 lines); the push gate stops any file it touches from losing ground; and the review, routed by risk, caught real bugs before merge, such as a guard against compromised Trivy releases that ran the very binary it was meant to vet.</p>
-<p class="small">kimün 0.53 with today's <code>.kimun.toml</code>, on every commit of main from a clean export, December 2026.</p>
+<main>
+<section class="band" id="dogfood"><div class="wrap case">
+<div><h2>The score improved. Four files still needed work.</h2>
+<p>While building Ariki, our first draft lowered the project score. We split up complex functions and reached 98.3504, above the original score. The project still had four files that failed its rules.</p>
+<p>We ran <code>ariki check --stage</code> manually. It checks the files selected for the next commit, just like the pre-commit hook. We separated tasks such as starting a checker and reading its output, then ran the check again. All four files passed.</p>
 </div>
-</section>
+<figure><figcaption>Kimün score during one change</figcaption>
+<svg viewBox="0 0 360 203" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Kimün score during one change</title><desc id="plot-desc">Base 98.3084. Draft 97.8580. Refactor 98.3504. Final 98.4479</desc>
+<path d="M36 154H349" stroke="currentColor" opacity=".22"/><text x="1" y="158">97.8</text>
+<path d="M36 106H349" stroke="currentColor" opacity=".22"/><text x="1" y="110">98.1</text>
+<path d="M36 58H349" stroke="currentColor" opacity=".22"/><text x="1" y="62">98.4</text>
+<path d="M65 73L150 145L233 66L320 50" fill="none" stroke="#f4bc7d" stroke-width="3"/>
+<circle cx="65" cy="73" r="5" fill="#f4bc7d"/><text class="value" x="65" y="58">98.3084</text><text text-anchor="middle" x="65" y="185">Base</text>
+<circle cx="150" cy="145" r="5" fill="#f4bc7d"/><text class="value" x="150" y="130">97.8580</text><text text-anchor="middle" x="150" y="185">Draft</text>
+<circle cx="233" cy="66" r="5" fill="#f4bc7d"/><text class="value" x="233" y="51">98.3504</text><text text-anchor="middle" x="233" y="185">Refactor</text>
+<circle cx="320" cy="50" r="5" fill="#f4bc7d"/><text class="value" x="320" y="35">98.4479</text><text text-anchor="middle" x="320" y="185">Final</text>
+</svg>
+<p>Score out of 100, zoomed scale. All four versions received A++.</p>
+<details><summary>How we measured it</summary>
+<p>Kimün 0.53.0, base 9d26395 and proposed commit 16e2ef3. The two intermediate scores came from local edits. This is one example of a maintainability metric. It cannot tell you whether the software behaves correctly.</p>
+<a href="https://github.com/ariki-tools/ariki/pull/26">See the proposed change ↗</a></details></figure>
+</div></section>
+<section class="band alt"><div class="wrap"><h2>Choose when to check</h2>
+<p>A hook is a command that runs automatically when something happens, such as making a commit. Try the commands by hand first. Open a step to see what it checks.</p>
+<details class="event" open><summary>While editing <code>ariki check</code></summary><p>Review uncommitted changes. If a function is hard to follow, separate one task, then run the same check again. An agent can receive feedback when its client calls a configured hook.</p></details>
+<details class="event" ><summary>Before a commit <code>ariki check --stage</code></summary><p>Check what you selected with git add. If you staged part of a file, compare git diff with git diff --cached. Some linters read the entire working file.</p></details>
+<details class="event" ><summary>Before sharing <code>ariki ci --fresh</code></summary><p>In a trusted project, commit your work on a branch first. Check the committed version against a base and run configured tests. Keep independent checks on the server.</p></details>
+</div></section>
+<section class="band"><div class="wrap two">
+<div><h2 id="tools">What Ariki brings together</h2>
+<p>Kimün measures code health. Gitleaks can flag exposed credentials. Your linters check local conventions and your tests check behavior. Coverage depends on what you install and configure.</p>
+<a href="docs/index.html#tools">Explore the tools →</a></div>
+<div><h2>What still needs you</h2>
+<p>Ariki does not write your feature, decide what customers need or guarantee security. A green check can miss a wrong price or a missing permission. Test those cases and ask someone to review the change.</p>
+<a href="docs/index.html#data">Understand data and privacy →</a></div>
+</div></section>
+<section class="band alt" id="name"><div class="wrap"><h2>Why Ariki?</h2><p>Ariki means chief in Rapa Nui. The name reflects the work of coordinating tools. The moai in the illustration stand on an ahu, a ceremonial platform.</p></div></section>
+</main>
 
-<section class="band">
-  <div class="wrap">
-    <h2 id="tools">Built from tools you can trust</h2>
-    <p>ariki is the conductor, not the orchestra. Each check is done by a proven open-source tool; ariki decides when it runs, on what, and what the agent hears back. <code>ariki setup</code> installs only what your repository needs, with Homebrew or cargo, never with sudo.</p>
-    <div class="scroll">
-    <table class="stack">
-      <thead><tr><th>Tool</th><th>What it checks</th><th>Tiers</th><th>ariki setup</th></tr></thead>
-      <tbody>
-        <tr><td><a href="https://git-scm.com">git</a> 2.54+</td><td>named hooks, so ariki runs next to any other hook manager</td><td>stage · push</td><td class="y">required</td></tr>
-        <tr><td><a href="https://kimun.tools">kimün</a> 0.53+</td><td>code-health score per file and function, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact</td><td>edit · stage · push · review</td><td class="y">required</td></tr>
-        <tr><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a></td><td>secrets in the stage and in agent changes</td><td>stage · change</td><td>recommended</td></tr>
-        <tr><td><a href="https://ast-grep.github.io">ast-grep</a></td><td>mistakes agents make and linters miss: focused or skipped tests, swallowed errors, debugger calls, stubs left behind, only on added lines; the code graph: callers of what a change removes or re-signs</td><td>edit · stage · change · review</td><td>recommended</td></tr>
-        <tr><td>ruff · biome · shellcheck · rubocop · hadolint · actionlint</td><td>lint for Python, JS/TS/JSON/CSS, shell, Ruby, Dockerfiles, GitHub workflows</td><td>edit · stage</td><td>if the language is there</td></tr>
-        <tr><td>rustfmt · gofmt · dart format</td><td>format of Rust, Go, Dart</td><td>edit · stage</td><td>come with the toolchain</td></tr>
-        <tr><td>eslint · prettier · black</td><td>your own style, when the project configures it</td><td>edit · stage</td><td>from your project</td></tr>
-        <tr><td><a href="https://just.systems">just</a> and your justfile</td><td>the project's tasks: <code>just test</code> is <code>bin/rails test</code>, <code>cargo test</code> or <code>npm test</code>, as your project says</td><td>push · ci</td><td>recommended</td></tr>
-        <tr><td>claude · codex · agy · cursor-agent</td><td>the agents ariki wires, and the reviewers of risky diffs</td><td>all · review</td><td>yours</td></tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-</section>
-
-<section class="band alt">
-  <div class="wrap two">
-    <div>
-      <h2>Your setup stays yours</h2>
-      <p>Most repositories already have opinions. <code>ariki init</code> reads them first and writes only what is missing; running it again changes nothing.</p>
-    </div>
-    <ul class="checks">
-      <li><b>Hook managers keep running.</b> husky, lefthook, pre-commit: ariki adds named git hooks beside them, never in their place, and at commit skips the linters they already run.</li>
-      <li><b>Your style wins.</b> With eslint or prettier configured, ariki runs them from your <code>node_modules</code> instead of biome; with black, black.</li>
-      <li><b>Your commands run.</b> <code>npm run lint</code>, <code>make lint</code>, <code>just lint</code> and your test script become the push checks.</li>
-      <li><b>Agent settings are merged.</b> Your own hooks, models and permissions in <code>.claude/settings.json</code> and the rest stay; only entries that call ariki are replaced.</li>
-      <li><b>Files you have are kept.</b> AGENTS.md, CLAUDE.md, .kimun.toml, .ariki.toml, CI workflows.</li>
-      <li><b>Your status line stays on top.</b> ariki's lines go under it; <code>--replace</code> if you want only ariki's.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap two">
-    <div>
-      <h2>Your status line tells you whether to ship</h2>
-      <p>What the session costs, how full the context is, how warm the prompt cache is, and the project's grade with the last result of each gate. It reads only caches, so it answers in about 60 ms.</p>
-      <p><code>ariki stats</code> turns every hook, gate and review into data: which rules fire, how slow each gate is, what each model costs per hundred lines. That is how the defaults get better.</p>
-    </div>
-    <pre class="term">Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41%
-⎇ feat/billing ±4 · health A 91.7 · change <span class="d">✗2</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
-  </div>
-</section>
-
-<section class="band alt">
-  <div class="wrap">
-    <h2>Where it fits</h2>
-    <p>ariki does not replace your hook manager, your security layer or your session manager. It makes every session, in any of them, pass the same gates.</p>
-    <div class="scroll">
-    <table class="stack">
-      <thead><tr><th></th><th>ariki</th><th>Hook managers</th><th>Agent security layers</th><th>Session orchestrators</th></tr></thead>
-      <tbody>
-        <tr><td>Examples</td><td>this</td><td>pre-commit, lefthook, husky</td><td>Sage, Snyk guardrails</td><td>Conductor, Claude Squad, lonko</td></tr>
-        <tr><td>Talks to the agent while it works</td><td class="y">yes</td><td>no</td><td>yes</td><td>shows it</td></tr>
-        <tr><td>Measures only the stage</td><td class="y">yes</td><td>by file list</td><td>no</td><td>no</td></tr>
-        <tr><td>Code health gate</td><td class="y">yes</td><td>if you add it</td><td>no</td><td>no</td></tr>
-        <tr><td>Review routed by risk</td><td class="y">yes</td><td>no</td><td>no</td><td>no</td></tr>
-        <tr><td>Runs alongside the others</td><td class="y">named git hooks</td><td>—</td><td>yes</td><td>yes</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p class="small">By our reading of each project's documentation, December 2026. Corrections welcome.</p>
-  </div>
-</section>
-
-<section class="band" id="name">
-  <div class="wrap">
-    <h2>Why ariki</h2>
-    <p><em>Ariki</em> is the Rapa Nui word for chief. A chief does not do every task; it keeps the whole crew working well. That is ariki's job with coding agents: it does not write your code or replace your tools, it makes every agent and every tool meet the same bar.</p>
-    <div class="steps">
-      <div><b>ariki</b><h3>Chief</h3>The hereditary leaders of Rapa Nui, Easter Island; in the island's tradition its first <em>ariki mau</em>, supreme chief, was Hotu Matu'a. The word is shared across Polynesia: Māori <em>ariki</em>, Hawaiian <em>aliʻi</em>, Tahitian <em>ariʻi</em>.</div>
-      <div><b>moai</b><h3>The mark</h3>The stone face of an ancestor, watching over the community. Here it watches over your code.</div>
-      <div><b>ahu</b><h3>The platform</h3>The stone platform the moai stand on. In the picture above, its stones are ariki's tiers: edit, stage, push, review, CI.</div>
-      <div><b>pukao</b><h3>The red</h3>The topknot of chiefs, carved from the red scoria of Puna Pau. It is the accent colour of everything ariki.</div>
-    </div>
-    <p class="small">These are the heritage of the Rapa Nui people. We use them with respect, and we will listen to anyone from Rapa Nui about how we do it.</p>
-  </div>
-</section>
 
 <footer>
   <div class="wrap">

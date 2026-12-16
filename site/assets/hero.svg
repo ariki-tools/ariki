@@ -40,11 +40,11 @@
     <g stroke="#4c3f36" stroke-width="3">
       <path d="M298 500l-6 82M506 500l-3 82M714 500l3 82M922 500l6 82"/>
     </g>
-    <text x="196" y="550">edit · ms</text>
-    <text x="400" y="550">stage · &lt;1 s</text>
-    <text x="610" y="550">push · full km</text>
-    <text x="818" y="550">review · by risk</text>
-    <text x="1024" y="550">CI · truth</text>
+    <text x="196" y="550">edit</text>
+    <text x="400" y="550">stage</text>
+    <text x="610" y="550">push</text>
+    <text x="818" y="550">review</text>
+    <text x="1024" y="550">CI</text>
   </g>
   <use href="#moai" x="196" y="500"/>
   <use href="#moai" x="400" y="500"/>

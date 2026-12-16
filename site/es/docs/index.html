@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentación de ariki</title>
-<meta name="claude:search" content="Documentación en español de ariki, que mantiene la calidad del código en su mejor nivel mientras la escriben agentes de programación: instalación, las herramientas que usa, cómo respeta la configuración que el proyecto ya tiene, configuración de un repositorio, los niveles de feedback, Claude Code, Codex, Antigravity y Cursor, reglas del guard, configuración, revisión según el riesgo, statusline, observabilidad local, comandos y solución de problemas. Una página de referencia larga con una fila de enlaces a secciones.">
+<title>Documentación de Ariki</title>
+<meta name="description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
+<link rel="canonical" href="https://ariki.tools/es/docs/">
+<link rel="alternate" hreflang="en" href="https://ariki.tools/docs/">
+<link rel="alternate" hreflang="es" href="https://ariki.tools/es/docs/">
+<link rel="alternate" hreflang="x-default" href="https://ariki.tools/docs/">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,8 +16,8 @@
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ariki">
-<meta property="og:title" content="Documentación de ariki">
-<meta property="og:description" content="Instala ariki, las herramientas que usa, worktrees, CI local, tareas con just, gates y configuración">
+<meta property="og:title" content="Documentación de Ariki">
+<meta property="og:description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
 <meta property="og:url" content="https://ariki.tools/es/docs/">
 <meta property="og:locale" content="es_CL">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
@@ -30,15 +34,26 @@
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
   <a href="../../docs/index.html" lang="en" hreflang="en">English</a>
 </nav>
-<div class="toc scroll">
-  <a href="#instalar">Instalar</a><a href="#herramientas">Herramientas</a><a href="#existente">Tu configuración</a><a href="#inicio">Inicio rápido</a><a href="#worktrees">Worktrees</a><a href="#ci">CI local</a><a href="#tareas">Tareas</a><a href="#niveles">Niveles</a><a href="#agentes">Agentes</a><a href="#guard">Guard</a><a href="#config">Configuración</a><a href="#revision">Revisión</a><a href="#statusline">Statusline</a><a href="#datos">Observabilidad</a><a href="#comandos">Comandos</a><a href="#problemas">Problemas</a>
-</div>
+<details class="contents"><summary>En esta página</summary>
+<div class="toc">
+  <a href="#instalar">Instalar</a><a href="#herramientas">Herramientas</a><a href="#existente">Tu configuración</a><a href="#inicio">Activar hooks</a><a href="#worktrees">Worktrees</a><a href="#ci">CI local</a><a href="#tareas">Tareas</a><a href="#niveles">Niveles</a><a href="#agentes">Agentes</a><a href="#guard">Guard</a><a href="#config">Configuración</a><a href="#revision">Revisión</a><a href="#statusline">Statusline</a><a href="#datos">Observabilidad</a><a href="#comandos">Comandos</a><a href="#problemas">Problemas</a>
+</div></details>
 
 <main class="band doc">
 <div class="wrap">
-<h1>Documentación de ariki</h1>
-<p>ariki tiene un solo objetivo: mantener la calidad de tu código en su mejor nivel mientras la escriben agentes. Pone los mismos gates escalonados alrededor de cada agente de programación y de git, y los llena con herramientas probadas, cada una en el momento en que es más barata y más útil. Se instala una vez por máquina, se ejecuta <code>ariki init</code> una vez por repositorio y se commitea lo que escribe, para que todo el equipo comparta los gates.</p>
-
+<h1>Revisa tu primer cambio</h1>
+<p>Empieza con Git en un proyecto de confianza. Puedes revisar un cambio sin cuenta de IA. Los comandos del proyecto pueden ejecutar código en tu equipo. Revisa primero los proyectos desconocidos.</p>
+<p>Un hook es un comando que se ejecuta automáticamente ante un evento, como un commit. Prueba primero la revisión manual.</p>
+<p><a href="#instalar">Instalar Ariki</a> · <a href="#inicio">Activar hooks</a> · <a href="#ci">Ejecutar las pruebas</a></p>
+<p>Si ya tienes Ariki, edita un archivo en tu rama. Por ejemplo, cambia el texto de un botón. Después ejecuta</p>
+<pre>ariki doctor
+git diff
+ariki check</pre>
+<p>Lee el primer aviso. Si una función tiene demasiadas condiciones, extrae una decisión a una función con un nombre claro. Repite la revisión y prueba que el botón siga funcionando. Un resultado limpio solo cubre los controles que se ejecutaron.</p>
+<p>Usa <code>git add</code> para seleccionar un archivo para tu próximo commit. Revisa esa selección antes de guardarla.</p>
+<pre>git diff --cached
+ariki check --stage</pre>
+<p>Esta guía describe la rama principal. Consulta <code>ariki --help</code> para ver los comandos de tu versión.</p>
 <h2 id="instalar">Instalar</h2>
 <p>ariki es un solo binario. Necesita git 2.54 o superior (para los hooks con nombre) y el analizador de salud del código kimün 0.53 o superior; todo lo demás es opcional y está en <a href="#herramientas">Herramientas</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS y Linux; trae también git y kimün</pre>
@@ -92,13 +107,15 @@ ariki doctor         # qué está instalado y qué está configurado en este rep
 <li><strong>Statusline.</strong> La tuya queda arriba (ver <a href="#statusline">Statusline</a>).</li>
 </ul>
 
-<h2 id="inicio">Inicio rápido</h2>
-<pre>cd tu-repo
-ariki init                 # configura git y cada CLI de agente que encuentre
-git switch -c chore/ariki  # nunca en main: los archivos te acompañan
-git add .ariki.toml .kimun.toml justfile .claude .codex .agents .cursor AGENTS.md CLAUDE.md
-git commit -s -m "chore: wire ariki"</pre>
-<p><code>ariki init</code> es idempotente y nunca sobrescribe lo que no es suyo (ver <a href="#existente">Tu configuración existente</a>). Escribe, si no existen:</p>
+<h2 id="inicio">Activar hooks</h2>
+<p>Desde la raíz de un repositorio de confianza, comienza sin cambios pendientes. Crea una rama para la configuración.</p>
+<pre>git switch -c chore/ariki
+ariki init
+ariki doctor
+git hook list pre-commit
+git hook list pre-push
+git status --short</pre>
+<p>Busca ariki-stage y ariki-push en Git 2.54 o posterior. Revisa cada archivo generado antes de agregarlo. Cada clon necesita registrar sus propios hooks de Git. Comprueba que tanto tu terminal como tu asistente encuentren el ejecutable.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Archivo</th><th>Qué es</th></tr></thead>
 <tbody>
@@ -110,10 +127,10 @@ git commit -s -m "chore: wire ariki"</pre>
 <tr><td><code>AGENTS.md</code>, <code>CLAUDE.md</code></td><td>Solo si faltan: una fuente única que leen todos los agentes; <code>CLAUDE.md</code> la importa.</td></tr>
 <tr><td><code>.github/workflows/ariki.yml</code></td><td>Con <code>--ci</code>: el nivel de push en cada pull request.</td></tr>
 </tbody></table></div>
-<p>Cada integrante del equipo ejecuta <code>ariki init</code> una vez después de clonar, lo que agrega el include a su propio <code>.git/config</code>. Quien no tiene ariki ve un aviso y commitea normalmente; el CI igual revisa.</p>
+<p>Un archivo de hooks indica configuración. Confirma que tu asistente envíe eventos con una edición pequeña y consulta <code>ariki stats</code> si habilitaste la telemetría. Mantén controles en el servidor para quienes no usen hooks locales.</p>
 
 <h2 id="worktrees">Worktrees: nunca en main</h2>
-<p>Cada cambio vive en su propia rama y carpeta, a partir de la base más reciente. Los agentes pueden trabajar en paralelo sin pisarse, y <code>main</code> solo se mueve cuando se integra trabajo.</p>
+<p>Un worktree es una carpeta independiente para una rama. Te permite trabajar en dos cambios a la vez sin mezclar los archivos. También puedes seguir usando tu flujo habitual de Git.</p>
 <pre>ariki wt new feat/carro    # fetch, avanza main, rama nueva en ../tu-repo.worktrees/feat-carro
 ariki wt new f1 --from f0  # apilada sobre f0: sync la pone al día con f0, no con main
 ariki wt list              # cada worktree y cuánto va detrás de main (↓N)
@@ -122,7 +139,7 @@ ariki wt sync --all        # …todos los worktrees limpios
 ariki wt clean             # borra los worktrees cuyo trabajo ya está en main (--dry-run para ver)</pre>
 <ul>
 <li><strong>main está protegida.</strong> Un commit en una rama protegida (<code>guard.protected_branches</code>) falla y pide abrir un worktree. El primer commit de un repositorio nuevo se permite. Se apaga con <code>worktree.protect_base = false</code>.</li>
-<li><strong>Siempre al día.</strong> Al iniciar la sesión, ariki hace fetch y avanza la base en segundo plano; al agente se le avisa cuando su rama va atrasada y que corra <code>ariki wt sync</code>; la statusline muestra <code>↓N</code>.</li>
+<li>Si la sincronización está activa y el asistente informa el inicio de sesión, Ariki intenta actualizar la base en segundo plano. Comprueba el resultado antes de continuar.</li>
 <li><strong>Sync nunca reescribe historia compartida.</strong> Una rama que nunca se subió se rebasea; una ya subida recibe un merge firmado. Un conflicto se aborta y se informa, nunca queda a medias. Una rama con cambios sin commit no se toca.</li>
 <li><strong>Clean nunca pierde trabajo.</strong> Un worktree se borra solo si sus commits ya están en la base: integrados por merge, rebase o squash (el squash se reconoce comparando el cambio completo de la rama). Se queda si tiene cambios sin commit, algún commit que la base no tiene, o todavía ningún commit.</li>
 <li><strong>Ramas apiladas</strong> (f0 → f1 → f2, un pull request por nivel) siguen a su rama madre: la que se da con <code>--from</code>; si no, el upstream de la rama cuando sigue a otra rama; si no, la base de su pull request en GitHub (se consulta una vez con <code>gh</code> y se recuerda). <code>sync --all</code> actualiza las madres antes que las ramas sobre ellas; una madre cuyo trabajo ya está en main deja de contar y la rama sigue a main. Con <code>worktree.update = "merge"</code> siempre hace merge y nunca reescribe historia subida (<code>"rebase"</code> siempre rebasea; <code>"auto"</code>, por defecto, rebasea solo lo que nunca se subió).</li>
@@ -130,13 +147,13 @@ ariki wt clean             # borra los worktrees cuyo trabajo ya está en main (
 </ul>
 
 <h2 id="ci">CI local</h2>
-<p>La CI corre en tu máquina, donde las cachés están calientes y nada espera un runner: los gates de salud contra la base, los secretos de los commits que se van a subir, <code>just lint</code>, <code>just test</code> y cualquier <code>[ci] steps</code>, todo en paralelo, sobre HEAD.</p>
+<p>CI significa integración continua. Ariki puede comparar tu último commit (HEAD) con una rama base y ejecutar los análisis, las pruebas y los pasos adicionales del proyecto. Lee esos comandos antes de ejecutarlos.</p>
 <pre>ariki ci                   # o: just ci
 ariki ci --signoff         # si pasa, marca el estado ariki/ci de HEAD en GitHub
 ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <ul>
 <li><strong>Solo HEAD.</strong> Los cambios sin commit se rechazan: lo que pasa, y lo que se firma, es exactamente el commit.</li>
-<li><strong>Caché por árbol.</strong> Un árbol que pasó una vez no vuelve a correr, en ningún worktree.</li>
+<li>Se pueden reutilizar resultados para los mismos archivos y la misma base. Ejecuta <code>ariki ci --fresh</code> cuando cambien las herramientas o dependencias.</li>
 <li><strong>Signoff</strong> usa <code>gh</code> para marcar un estado del commit, como gh-signoff de Basecamp; HEAD debe estar subido. Exige <code>ariki/ci</code> en la protección de ramas y deja en la CI hospedada solo lo que debe correr ahí: la revisión DCO, los builds de release, las plataformas que no tienes.</li>
 <li>Un signoff local es tan honesto como quien lo corre. Para contribuciones externas, la CI hospedada sigue siendo la fuente de verdad.</li>
 </ul>
@@ -153,16 +170,16 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <h3>Edición, unos 25 ms</h3>
 <p>Justo después de que el agente escribe un archivo: los linters instalados para su lenguaje y la complejidad cognitiva de cada función del archivo. Una función sobre <code>cognitive_max</code> (15) vuelve de inmediato al agente.</p>
 <h3>Cambio y stage, menos de un segundo</h3>
-<p>Cuando el agente dice que terminó (el hook Stop), ariki revisa lo que cambió esa sesión: al iniciarla registra el estado sin commitear, así el trabajo de otra sesión o persona nunca se le atribuye, y una sesión en plan mode, que no puede editar, solo recibe el aviso. En <code>git commit</code> revisa <strong>solo el stage</strong>. Cada archivo tocado se escribe, tal como quedará en el commit, en un directorio temporal junto a su versión de HEAD, y se miden ambos:</p>
+<p>El hook Stop revisa cambios atribuidos a la sesión. Las ediciones simultáneas pueden solaparse. Al crear un commit, Ariki compara los archivos preparados con sus versiones anteriores en HEAD.</p>
 <ul>
 <li>un archivo falla si empeora más que <code>commit_tolerance</code> y queda bajo el puntaje del proyecto;</li>
-<li>un archivo nuevo falla si parte bajo el puntaje del proyecto;</li>
+<li>un archivo nuevo falla si queda por debajo del puntaje del proyecto por más de <code>commit_tolerance</code>;</li>
 <li>una función falla si cruza <code>cognitive_max</code>, o si crece estando sobre él.</li>
 </ul>
-<p>Cuando los gates de la sesión pasan, el grafo de código busca las llamadas que el cambio dejó atrás: a funciones que quitó o cuya firma cambió, en código que el cambio no tocó. El agente recibe el aviso una vez, con cada llamada y la función donde está, para que revise que siguen calzando; un segundo stop con las mismas llamadas pasa. ast-grep lee los archivos que nombran la función (Rust, Python, Go, TypeScript, JavaScript, Ruby): sin índice, nada que mantener al día. Donde kimün distingue funciones (Python y Elixir), responde kimün: los cambios de la sesión van a <code>km impact</code> como un parche, y una función eliminada viene con los archivos que todavía la llaman, resueltos por sus imports. En el resto los nombres se comparan como nombres, así que un nombre definido más de una vez no se sigue. <code>checks.graph</code> lo apaga.</p>
-<p>El código no tocado, lo borrado y lo que no está en stage nunca lo hacen fallar. gitleaks detecta secretos en el stage; los mensajes de commit deben seguir Conventional Commits y llevar firma DCO si activas <code>commit.signoff</code>.</p>
+<p>Si cambias una función, el grafo de código puede indicar dónde se usa y qué llamadas conviene revisar. Confirma cada aviso con una prueba. La cobertura depende del lenguaje y de las herramientas instaladas.</p>
+<p>Los analizadores pueden leer el archivo del disco aunque solo prepares parte de él. La detección de secretos requiere Gitleaks.</p>
 <h3>Push, segundos</h3>
-<p>El proyecto completo contra donde empiezan los commits que se suben: ningún archivo que el push agregue o modifique puede quedar bajo el puntaje del proyecto (<code>push_scope = "changed"</code>, por defecto: borrar código bueno nunca hace fallar un push; <code>"project"</code> juzga el puntaje del proyecto, dentro de <code>push_tolerance</code>), y el proyecto no puede quedar bajo <code>fail_below</code>; la duplicación bajo <code>max_dup_ratio</code>; sin problemas de infraestructura de <code>infra_fail_on</code>; sin enlaces muertos en los documentos que toca el push; y el contexto que cargan los agentes bajo <code>context_max_tokens</code>. Después, tus comandos <code>checks.lint</code> y <code>checks.test</code>.</p>
+<p>El proyecto completo contra donde empiezan los commits que se suben: los archivos modificados se comparan con el puntaje del proyecto usando <code>commit_tolerance</code> (<code>push_scope = "changed"</code>, por defecto: borrar código bueno nunca hace fallar un push; <code>"project"</code> juzga el puntaje del proyecto, dentro de <code>push_tolerance</code>), y el proyecto no puede quedar bajo <code>fail_below</code>; la duplicación bajo <code>max_dup_ratio</code>; sin problemas de infraestructura de <code>infra_fail_on</code>; sin enlaces muertos en los documentos que toca el push; y el contexto que cargan los agentes bajo <code>context_max_tokens</code>. Después, tus comandos <code>checks.lint</code> y <code>checks.test</code>.</p>
 <h3>Revisión, según el riesgo</h3>
 <p>Ver <a href="#revision">Revisión</a>.</p>
 
@@ -175,7 +192,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <tr><td>Antigravity (<code>agy</code>)</td><td><code>.agents/hooks.json</code></td><td>PreToolUse(run_command), PostToolUse(ediciones), Stop</td><td>Revisa que cargaron con <code>/hooks</code>. agy no puede responder a una edición; el gate de stop repite esos hallazgos.</td></tr>
 <tr><td>Cursor CLI</td><td><code>.cursor/hooks.json</code></td><td>beforeShellExecution, afterFileEdit, stop</td><td>Usa una versión de 2026. Se ha reportado que los hooks de usuario no cargan en el CLI; ariki escribe los del proyecto.</td></tr>
 </tbody></table></div>
-<p>Cada adaptador deja pasar al agente si falla ariki mismo, y nunca impide que un agente termine más de tres veces seguidas.</p>
+<p>Si ocurre un error interno, Ariki permite que el asistente continúe. Si falta el ejecutable o el hook no está autorizado, es posible que no recibas avisos.</p>
 
 <h2 id="guard">Reglas del guard</h2>
 <p>Se revisan antes de cada comando de shell del agente. Prueba cualquier comando con <code>ariki guard "…"</code>.</p>
@@ -233,7 +250,7 @@ ariki review --tier panel --agents claude,codex</pre>
 <p>Primera línea: modelo y esfuerzo, contexto usado, costo de la sesión, aciertos de la caché del prompt y límites de cinco horas y siete días. Segunda línea: rama y cambios pendientes, la nota de salud del código en HEAD (se actualiza en segundo plano) y el último resultado de los gates de cambio, stage y push.</p>
 
 <h2 id="datos">Observabilidad</h2>
-<p>Cada hook, gate y revisión es una fila en <code>~/.local/share/ariki/ariki.db</code> (SQLite), con su decisión, regla y latencia; la statusline agrega cuánto cuesta cada sesión. No se envía nada a ninguna parte.</p>
+<p>La telemetría local puede guardar decisiones, tiempos y datos sensibles como rutas o comandos marcados en <code>~/.local/share/ariki/ariki.db</code>. Protege el archivo y revisa la configuración antes de compartir registros. Los revisores externos, comandos del proyecto y exportadores de telemetría pueden enviar datos fuera del equipo.</p>
 <pre>ariki stats --days 30
 ariki stats --json | jq '.rules'
 sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group by rule"</pre>
@@ -264,12 +281,16 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <h2 id="problemas">Solución de problemas</h2>
 <h3>Los hooks no corren</h3>
 <p><code>ariki doctor</code> muestra qué está configurado y <code>git hook list pre-commit</code> qué va a ejecutar git. Los hooks con nombre necesitan git 2.54; en versiones anteriores ariki escribe hooks clásicos y nunca sobrescribe los de otra herramienta. En Codex, confía en los hooks con <code>/hooks</code>.</p>
-<h3>De verdad necesito commitear algo que falla</h3>
-<p>Tú, no el agente, puedes usar <code>git commit --no-verify</code>; a los agentes se les niega a propósito. Mejor: sube el umbral en <code>.ariki.toml</code> en su propio commit, para que la decisión quede a la vista.</p>
+<h3>¿Qué hago si falla una revisión?</h3>
+<p>Identifica el archivo y la regla. Reproduce el fallo con <code>ariki check --stage</code>. Corrige el problema, prepara la corrección y vuelve a probar. Si falta una herramienta, consulta <code>ariki doctor</code> y <code>ariki setup</code>. Si sospechas un falso positivo, repórtalo con un ejemplo mínimo.</p>
+<h3>¿La documentación sigue describiendo el código?</h3>
+<p>Kimün comprueba referencias y el tamaño del contexto. No puede verificar el significado de un ejemplo. Ejecuta los comandos, compara las salidas y lee las dos versiones.</p>
+<pre>km docs refs --fail-on-dead
+km docs context --max-tokens 12000</pre>
 <h3>Solo una parte de un archivo está en stage</h3>
 <p>La revisión de salud mide exactamente el contenido en stage; los linters leen la copia de trabajo, y ariki lo avisa.</p>
 <h3>Un monorepo con muchos lenguajes</h3>
-<p>Cada nivel lee solo lo que toca el cambio. <code>km impact --since-ref origin/main --affected</code> lista los proyectos que alcanza un diff, para filtrar tus propios comandos de test.</p>
+<p><code>km impact --since-ref origin/main --affected</code> lista los proyectos que alcanza un diff, para filtrar tus propios comandos de test.</p>
 <h3>La salud del código no cubre uno de mis lenguajes</h3>
 <p><code>km loc</code> muestra lo que lee el analizador. Los archivos que no lee no pueden hacer fallar los gates de salud; sus linters, la detección de secretos y tus tests igual corren.</p>
 <h3>Mi proyecto ya hace lint en pre-commit</h3>
