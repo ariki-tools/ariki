@@ -291,9 +291,10 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.4: early, and in daily use on a few projects. Auto-format, stack profiles, security
-at push and the code graph are merged for the next release (see the
-[CHANGELOG](CHANGELOG.md)). Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
+[Version 0.5.0](CHANGELOG.md) adds guided checks, shared policies, formatting,
+stack profiles, security scans and code graph checks. Pushes now check changed
+files by default. Set `push_scope = "project"` under `[gate]` to keep comparing
+the project score. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
 Codex, Antigravity and Cursor adapters follow their published hook schemas and need reports
 from daily use.
 

@@ -53,7 +53,9 @@ ariki check</pre>
 <p>Use <code>git add</code> to select a file for your next commit. Review that selection before committing.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
-<p>This guide follows the main branch. Check <code>ariki --help</code> for commands in your installed version.</p>
+<h2 id="v050">What changed in Ariki 0.5.0</h2>
+<p>Check your version with <code>ariki --version</code>. Run <code>ariki guide</code> to see a next step for your project. Teams can require shared checks with <code>ariki ci --policy</code>.</p>
+<p>Pushes now check changed files. To keep comparing the whole project score, set <code>push_scope = "project"</code> under <code>[gate]</code> in <code>.ariki.toml</code>.</p>
 <h2 id="install">Install</h2>
 <p>ariki is one binary. It needs git 2.54 or newer (for named hooks) and the code-health analyzer kimün 0.53 or newer; everything else is optional and listed under <a href="#tools">Tools</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS and Linux; brings git and kimün too</pre>

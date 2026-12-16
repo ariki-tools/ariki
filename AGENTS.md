@@ -14,6 +14,12 @@ Tasks live in the justfile (`just --list`).
 - Health: `just health` (the project holds A++; the push gate enforces it)
 - The whole CI, locally: `just ci`
 
+## Releasing behavior changes
+Every user-visible behavior change needs a release. Update the changelog, both
+READMEs and both languages of the site and guide. Before tagging, follow the
+[release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
+installed binaries and the public site unchanged.
+
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
 - Unit tests live next to each module in `<name>_test.rs` (kimün's convention), wired with

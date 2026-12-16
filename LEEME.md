@@ -2,6 +2,10 @@
 
 # ariki
 
+[Versión 0.5.0](CHANGELOG.md) · Ejecuta `ariki guide` para saber por dónde empezar.
+Al hacer push se evalúan los archivos modificados. Para seguir comparando el
+puntaje global, usa `push_scope = "project"` en la sección `[gate]`.
+
 **Detecta problemas mientras el cambio aún es pequeño.** Ariki ejecuta revisiones
 de código en tu proyecto Git. Trabaja desde la terminal o conecta Claude Code,
 Codex, Cursor o Antigravity. Tú decides qué debe hacer el programa y cómo probarlo.
