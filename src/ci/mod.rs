@@ -77,8 +77,7 @@ pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Repo
     }
     let started = now();
     let path = cache::path(root, &tree, base);
-    // A cached tree says nothing about the scanner available on this machine.
-    let reusable = cfg.checks.required_sast.is_none();
+    let reusable = cache::reusable(cfg);
     if reusable
         && !fresh
         && let Some(mut steps) = cache::passed(&path)

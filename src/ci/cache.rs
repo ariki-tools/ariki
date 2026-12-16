@@ -6,6 +6,11 @@ use crate::util::{git, now, read_json};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
+// Tool availability and documentation scope must be checked on every run.
+pub(super) fn reusable(cfg: &crate::config::Config) -> bool {
+    cfg.checks.required_sast.is_none() && !cfg.gate.stale_docs
+}
+
 pub(super) fn path(root: &Path, tree: &str, base: &str) -> PathBuf {
     let common = git(
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
