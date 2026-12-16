@@ -37,7 +37,7 @@ in the human guides. Check both languages on mobile and desktop.
    If an extension reports a violation, compare a clean browser profile before
    changing CSP. Respect visitor privacy settings and content blockers.
 
-The original launch checklist records version 0.3.0. For a website update use step 5 only.
+The following sections record the original launch of version 0.3.0.
 
 ## Ready in the repository (0.3.0)
 - Rust binary, 78 tests, code health A++, clippy with warnings as errors; `just ci` passes.
