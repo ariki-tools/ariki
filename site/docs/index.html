@@ -81,6 +81,9 @@ ariki check</pre>
 <p>Use <code>git add</code> to select a file for your next commit. Review that selection before committing.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
+<h2 id="v051">What changed in Ariki 0.5.1</h2>
+<p>After deleting a module, run <code>ariki graph impact</code>. If Kimün reports imports that still point to the deleted file, Ariki lists its path and the files to review. Update those imports and run the relevant tests.</p>
+<p>Ariki keeps name matching for files where Kimün could not read functions. If two files define <code>parse</code>, a result for one no longer hides a removal in the other.</p>
 <h2 id="v050">What changed in Ariki 0.5.0</h2>
 <p>Check your version with <code>ariki --version</code>. Run <code>ariki guide</code> to see a next step for your project. Teams can require shared checks with <code>ariki ci --policy</code>.</p>
 <p>Pushes now check changed files. To keep comparing the whole project score, set <code>push_scope = "project"</code> under <code>[gate]</code> in <code>.ariki.toml</code>.</p>

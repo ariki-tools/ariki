@@ -23,16 +23,21 @@ fn caller(c: &Value) -> Caller {
     }
 }
 
+/// A removed function still called; a deleted file still imported is named by its path.
 fn effect(r: &Value) -> Option<Effect> {
-    let name = r["function"].as_str()?.to_string();
+    let file = text(&r["file"]);
+    let name = r["function"]
+        .as_str()
+        .map_or_else(|| file.clone(), str::to_string);
     let callers: Vec<Caller> = r["callers"].as_array()?.iter().map(caller).collect();
-    (!callers.is_empty()).then(|| Effect {
+    let effect = Effect {
         name,
         kind: Kind::Removed,
-        at: text(&r["file"]),
+        at: file,
         callers,
         common: false,
-    })
+    };
+    (!effect.callers.is_empty()).then_some(effect)
 }
 
 /// What kimün answered for a change: the removed functions still called, and the files whose
@@ -53,10 +58,23 @@ fn report(output: &str) -> Value {
     values.next().and_then(Result::ok).unwrap_or(Value::Null)
 }
 
-/// A changed file kimün narrowed, or could have: its language tells functions.
+/// Why kimün did not narrow a file and yet read its functions: what it reports removed
+/// there stands. A file it did not read (another language, a new file, no lines known) is
+/// left to name matching.
+const READ: [&str; 6] = [
+    "deleted",
+    "is outside every function",
+    "callers reach without naming it",
+    "read when the module compiles",
+    "which no function reads",
+    "read when the router compiles",
+];
+
+/// A changed file kimün read the functions of: narrowed, or for a reason that still read them.
 fn covered(n: &Value) -> Option<String> {
-    let untold = n["reason"] == "its language does not tell functions";
-    (!untold).then(|| text(&n["file"]))
+    let reason = n["reason"].as_str();
+    let read = reason.is_none_or(|r| READ.iter().any(|known| r.ends_with(known)));
+    read.then(|| text(&n["file"]))
 }
 
 pub(super) fn parse(output: &str) -> Told {

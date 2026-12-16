@@ -322,8 +322,12 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.5.0](CHANGELOG.md) adds guided checks, shared policies, formatting,
-stack profiles, security scans and code graph checks. Pushes now check changed
+[Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
+module that other files still import, Ariki can show the missing path and the
+files to review. A function with the same name in a different file can no
+longer hide a removal. Confirm each notice with a test.
+
+Pushes check changed
 files by default. Set `push_scope = "project"` under `[gate]` to keep comparing
 the project score. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
 Codex, Antigravity and Cursor adapters follow their published hook schemas and need reports

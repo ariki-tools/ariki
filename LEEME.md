@@ -2,7 +2,11 @@
 
 # Ariki
 
-[Versión 0.5.0](CHANGELOG.md) · Ejecuta `ariki guide` para saber por dónde empezar.
+[Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
+mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
+nombre en otro archivo ya no oculta la eliminación. Confirma cada aviso con una prueba.
+
+Ejecuta `ariki guide` para saber por dónde empezar.
 Al hacer push se evalúan los archivos modificados. Para seguir comparando el
 puntaje global, usa `push_scope = "project"` en la sección `[gate]`.
 
