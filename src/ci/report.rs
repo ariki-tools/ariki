@@ -5,7 +5,7 @@ use super::{Report, Step};
 fn header(report: &Report) -> String {
     let verdict = if report.ok() { "ok" } else { "FAILED" };
     let cached = if report.cached {
-        " (cached: this tree already passed)"
+        " (reused cached project checks)"
     } else {
         ""
     };

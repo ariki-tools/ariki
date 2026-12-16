@@ -1,4 +1,4 @@
-//! A tree that passed once never runs again: results by tree and base, shared by every
+//! Reusable project checks by tree and base, shared by every
 //! worktree of the repository (they live in the common git directory).
 
 use super::Step;

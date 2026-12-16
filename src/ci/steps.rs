@@ -1,51 +1,56 @@
 //! The steps of the local CI and how each one runs: in parallel, one thread per step.
 
 use super::Step;
+use super::execute::execute;
 use super::plan::{Check, plan};
 use crate::config::Config;
-use crate::gates;
-use crate::util::{now, run, run_project, tail};
 use std::path::Path;
 
-fn health(root: &Path, cfg: &Config, base: &str) -> (bool, String) {
-    let res = gates::health(root, cfg, base);
-    (res.ok(), res.problems.join("\n"))
+pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<Step> {
+    let mut checks = plan(cfg, base, head);
+    let health = Check::Health(base.into());
+    if cfg.checks.required_sast.is_none() {
+        checks.insert(0, ("health".into(), health));
+        return parallel(root, cfg, checks);
+    }
+    // Project commands may generate files. Finish the mandatory scan first.
+    let mut steps = vec![execute(root, cfg, "health".into(), &health)];
+    steps.extend(parallel(root, cfg, checks));
+    steps
 }
 
-/// gitleaks over the commits being shipped; exit 1 means it found something.
-fn secrets(root: &Path, base: &str) -> (bool, String) {
-    let range = format!("--log-opts={base}..HEAD");
-    let argv = ["gitleaks", "git", &range, "--no-banner", "--redact"];
-    let out = run(&argv, root, 300);
-    (out.code != 1, out.text)
-}
-
-fn command(root: &Path, cmd: &str) -> (bool, String) {
-    let out = run_project(cmd, root, 3600);
-    (out.ok(), tail(&out.text, 25))
-}
-
-fn execute(root: &Path, cfg: &Config, name: String, check: &Check) -> Step {
-    let started = now();
-    let (ok, detail) = match check {
-        Check::Health(base) => health(root, cfg, base),
-        Check::Secrets(base) => secrets(root, base),
-        Check::Command(cmd) => command(root, cmd),
-    };
+fn worker_failed(_: Box<dyn std::any::Any + Send>) -> Step {
     Step {
-        name,
-        ok,
-        seconds: ((now() - started) * 10.0).round() / 10.0,
-        detail: if ok { String::new() } else { detail },
+        name: "worker".into(),
+        ok: false,
+        seconds: 0.0,
+        detail: "A CI check stopped unexpectedly. Run ariki ci --fresh to retry.".into(),
     }
 }
 
-pub(super) fn run_all(root: &Path, cfg: &Config, base: &str) -> Vec<Step> {
+fn parallel(root: &Path, cfg: &Config, checks: Vec<(String, Check)>) -> Vec<Step> {
     std::thread::scope(|scope| {
-        let handles: Vec<_> = plan(cfg, base)
+        let handles: Vec<_> = checks
             .into_iter()
             .map(|(name, check)| scope.spawn(move || execute(root, cfg, name, &check)))
             .collect();
-        handles.into_iter().filter_map(|h| h.join().ok()).collect()
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap_or_else(worker_failed))
+            .collect()
     })
+}
+
+// A tree hash cannot attest to the history being pushed or the current scanner.
+pub(super) fn refresh_secrets(
+    root: &Path,
+    cfg: &Config,
+    base: &str,
+    head: &str,
+    steps: &mut Vec<Step>,
+) {
+    steps.retain(|s| s.name != "secrets");
+    if let Some((name, check)) = super::plan::secrets(cfg, base, head) {
+        steps.push(execute(root, cfg, name, &check));
+    }
 }

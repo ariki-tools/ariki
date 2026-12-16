@@ -141,23 +141,41 @@ pub fn lint(root: &Path, files: &[String], skip: &BTreeSet<&str>) -> Findings {
 
 const GITLEAKS_QUIET: [&str; 4] = ["--no-banner", "--redact", "--log-level", "warn"];
 
-fn gitleaks(root: &Path, args: &[&str]) -> Option<String> {
+pub(crate) fn gitleaks(
+    root: &Path,
+    args: &[&str],
+    scope: &str,
+    timeout: u64,
+) -> Result<(), String> {
     let cmd: Vec<&str> = ["gitleaks"]
         .iter()
         .chain(args)
         .chain(&GITLEAKS_QUIET)
         .copied()
         .collect();
-    let out = run(&cmd, root, 60);
-    (out.code == 1).then_some(out.text)
+    // Scanner diagnostics can contain source text even when redaction was requested.
+    match run(&cmd, root, timeout).code {
+        0 => Ok(()),
+        1 => Err(format!(
+            "[gitleaks] Possible secret in {scope}. Review locally with gitleaks --redact before sharing."
+        )),
+        code => Err(format!(
+            "[gitleaks] Could not scan {scope} (exit {code}). Check gitleaks version and configuration, then retry."
+        )),
+    }
 }
 
 pub fn secrets_staged(root: &Path) -> Findings {
     let mut res = Findings::default();
     if !which("gitleaks") {
         res.note("gitleaks not installed: secrets not scanned".into());
-    } else if let Some(found) = gitleaks(root, &["git", "--pre-commit", "--staged"]) {
-        res.fail(format!("[gitleaks] secret in the stage:\n{found}"));
+    } else if let Err(reason) = gitleaks(
+        root,
+        &["git", "--pre-commit", "--staged"],
+        "staged changes",
+        60,
+    ) {
+        res.fail(reason);
     }
     res
 }
@@ -168,8 +186,8 @@ pub fn secrets_files(root: &Path, files: &[String]) -> Findings {
         return res;
     }
     for file in files.iter().filter(|f| root.join(f).is_file()) {
-        if let Some(found) = gitleaks(root, &["dir", file]) {
-            res.fail(format!("[gitleaks] secret in {file}:\n{found}"));
+        if let Err(reason) = gitleaks(root, &["dir", file], file, 60) {
+            res.fail(reason);
         }
     }
     res

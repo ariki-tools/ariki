@@ -40,6 +40,7 @@ impl Agent {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
 pub enum Kind {
+    Baseline,
     SessionStart,
     PreTool,
     PostEdit,
@@ -49,6 +50,7 @@ pub enum Kind {
 impl Kind {
     pub fn name(self) -> &'static str {
         match self {
+            Kind::Baseline => "baseline",
             Kind::SessionStart => "session-start",
             Kind::PreTool => "pre-tool",
             Kind::PostEdit => "post-edit",
@@ -171,7 +173,7 @@ fn parse_cursor(data: &Value) -> Event {
     let file = text(data, &["file_path"]).to_string();
     Event {
         cwd: cwd.into(),
-        session: text(data, &["conversation_id"]).into(),
+        session: text(data, &["conversation_id", "session_id"]).into(),
         tool: (if !command.is_empty() {
             "shell"
         } else if !file.is_empty() {

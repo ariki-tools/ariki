@@ -26,6 +26,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Show the next step for your project without installing anything
+    Guide,
     /// Wire this repository: git hooks, agent hooks, AGENTS.md, config
     Init {
         /// Comma-separated agents (default: the installed ones)
@@ -51,8 +53,27 @@ enum Cmd {
         #[arg(long)]
         base: Option<String>,
     },
+    /// Verify a trusted policy or check a committed range
+    Policy {
+        #[arg(long)]
+        file: PathBuf,
+        #[arg(long)]
+        policy_sha256: Option<String>,
+        /// Verify files without starting any checker
+        #[arg(long, conflicts_with = "base")]
+        explain: bool,
+        #[arg(long, required_unless_present = "explain")]
+        base: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
     /// The local CI: push gates, secrets, lint, tests and extra steps in parallel, on HEAD
     Ci {
+        /// Require checks from an absolute policy path outside the repository
+        #[arg(long, requires = "base")]
+        policy: Option<PathBuf>,
+        #[arg(long, requires = "policy")]
+        policy_sha256: Option<String>,
         /// Git ref to compare against (default: the base branch)
         #[arg(long)]
         base: Option<String>,
@@ -162,17 +183,27 @@ enum WtAction {
 
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
+        Cmd::Guide => cmd_guide(),
         Cmd::Init { agents, ci } => cmd_init(agents, ci),
         Cmd::Hook { agent, event } => Ok(hooks::main(agent, event, &stdin_text()) as u8),
         Cmd::Git { event, rest } => cmd_git(&event, &rest),
         Cmd::Check { stage } => cmd_check(stage),
         Cmd::PushCheck { base } => cmd_push_check(base),
         Cmd::Review { base, tier, agents } => cmd_review(base, tier, agents),
+        Cmd::Policy {
+            file,
+            policy_sha256,
+            base,
+            json,
+            ..
+        } => cmd_policy(file, policy_sha256, base, json),
         Cmd::Ci {
+            policy,
+            policy_sha256,
             base,
             signoff,
             fresh,
-        } => cmd_ci(base, signoff, fresh),
+        } => cmd_ci(base, signoff, fresh, policy, policy_sha256),
         Cmd::Wt { action } => match action {
             WtAction::New { name, from } => cmd_wt_new(&name, from.as_deref()),
             WtAction::List => cmd_wt_list(),
