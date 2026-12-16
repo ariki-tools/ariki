@@ -125,6 +125,7 @@ class PublishedSite(unittest.TestCase):
                 self.check_link(route, link)
 
     def test_history_snapshot(self):
+        self.assertTrue((ROOT / "assets/history-data.js").is_file())
         with (ROOT / "assets/history.csv").open() as source:
             history = list(csv.DictReader(source))
         self.assertEqual(len(history), 49)
@@ -132,6 +133,11 @@ class PublishedSite(unittest.TestCase):
         self.assertEqual([row["commit"][:7] for row in (history[0], history[-1])],
                          ["480619d", "e8e627f"])
         self.assertEqual(sum(int(r["infra_findings"]) for r in history), 0)
+        self.assertEqual(sum(int(r["fix"]) for r in history), 8)
+        self.assertEqual(sum(int(r["security_fix"]) for r in history), 1)
+        self.assertEqual([history[i]["rust_tests"] for i in (1, -1)], ["47", "180"])
+        for row in history:
+            self.assertRegex(row["commit"], r"^[a-f0-9]{40}$")
         for route in ("/", "/es/"):
             with self.subTest(route=route):
                 self.check_chart(self.pages[route], history[1:])
@@ -167,9 +173,12 @@ class PublishedSite(unittest.TestCase):
         for route, page in self.pages.items():
             with self.subTest(route=route):
                 scripts = [p for t, p in page.tags if t == "script" and "src" in p]
-                script = "site.js" if route.endswith("/docs/") else "history.js"
-                self.assertEqual([urljoin(HOST + route, p["src"]) for p in scripts],
-                                 [HOST + "/assets/" + script])
+                expected = []
+                if page.values("data-copy") or "stack" in page.values("class"):
+                    expected.append(HOST + "/assets/site.js")
+                if "scores" in page.values("id"):
+                    expected.append(HOST + "/assets/history.js")
+                self.assertCountEqual([urljoin(HOST + route, p["src"]) for p in scripts], expected)
                 self.assertEqual(len(page.text.get("script", [])), 1)
                 self.assertFalse(page.values("style"))
                 self.assertNotIn("style", [t for t, _ in page.tags])

@@ -19,7 +19,12 @@
 ## Website checks
 
 The history chart covers the first 49 commits through v0.5.0. Its CSV is a
-fixed snapshot, independent of the current release. To audit a point, count
+fixed snapshot, independent of the current release. The deployment bundles
+`site/assets/history.js`, `site/assets/history-data.js` and the CSV together.
+Check that moving the slider updates the link to the selected commit. If the
+CSV fails to load, the static SVG should remain visible with a short notice.
+
+To audit a point, count
 from 1 in `git rev-list --first-parent --reverse v0.5.0`. Unpack the corresponding
 `git archive` in a fresh directory. Run Kimün 0.53.0 with `km score --format json`
 (score and total_loc) and `km infra smells --format short` (files and total).

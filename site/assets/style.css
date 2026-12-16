@@ -101,6 +101,7 @@ section:target h2,.doc h2:target{border-inline-start:5px solid var(--red);paddin
 .trend #tests{stroke:#75e0da}
 .trend .quality{fill:#ffc47d}
 .trend .suite{fill:#75e0da}
+.trend .repair{fill:#fff}
 .trend .security{fill:#ff926a}
 .trend .explore{padding:14px 0;border-block:1px solid #ffffff50}
 /* Align the slider thumb with x=38…320 in the 356-unit plot. */
