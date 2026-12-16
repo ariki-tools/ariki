@@ -36,6 +36,7 @@ pub struct Gate {
     pub context_max_tokens: u32,
     pub cognitive_max: u32,
     pub dead_doc_refs: bool,
+    pub stale_docs: bool,
 }
 
 #[derive(Deserialize, Clone)]
@@ -169,7 +170,7 @@ fn merge(base: &mut Table, over: Table) {
     }
 }
 
-fn parse(user: &str) -> Result<Config, String> {
+pub(crate) fn parse(user: &str) -> Result<Config, String> {
     let mut table: Table = DEFAULTS
         .parse()
         .map_err(|e| format!("built-in defaults: {e}"))?;

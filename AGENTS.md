@@ -28,6 +28,10 @@ Tasks live in the justfile (`just --list`).
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 
 ## Quality gates (ariki + kimün)
+- This repository enables `gate.stale_docs`. Include documentation that covers or links to
+  changed code. Run `ariki check` before staging and `ariki check --stage` before committing.
+  Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
+  fixture repositories from personal Git configuration.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

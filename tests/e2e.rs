@@ -416,3 +416,117 @@ fn first_turn_reports_only_the_new_change() {
         assert_eq!(repo.hook(agent, "stop", payload), "");
     }
 }
+
+#[test]
+fn stale_docs_reach_stop_and_the_actual_git_hook() {
+    let repo = Repo::new();
+    let guide = "---\ncovers:\n  - app.py\n---\nInitial behavior\n";
+    repo.write("guide.md", guide);
+    repo.write(".ariki.toml", "[gate]\nstale_docs=true\n");
+    repo.git(&["add", "guide.md", ".ariki.toml"]);
+    let setup = repo.git(&["commit", "-qm", "docs: cover app"]);
+    assert!(setup.status.success(), "{setup:?}");
+    let payload = json!({"cwd":repo.dir.path(),"session_id":"drift"});
+    repo.hook("codex", "session-start", payload.clone());
+    repo.write("app.py", "def total():\n    return 42\n");
+    let feedback = repo.hook("codex", "stop", payload.clone());
+    assert!(
+        feedback.contains("guide.md") && feedback.contains("app.py"),
+        "{feedback}"
+    );
+    repo.git(&["add", "app.py"]);
+    let blocked = repo.git(&["commit", "-qm", "feat: return total"]);
+    assert!(
+        !blocked.status.success() && String::from_utf8_lossy(&blocked.stderr).contains("guide.md"),
+        "{blocked:?}"
+    );
+    repo.write("guide.md", &format!("{guide}The total is 42.\n"));
+    assert_eq!(repo.hook("codex", "stop", payload), "");
+    let partial = repo.run(&["ariki", "check", "--stage"], None);
+    assert!(
+        !partial.status.success()
+            && String::from_utf8_lossy(&partial.stdout).contains("unstaged Markdown"),
+        "{partial:?}"
+    );
+    repo.git(&["add", "guide.md"]);
+    let fixed = repo.git(&["commit", "-qm", "feat: document total"]);
+    assert!(fixed.status.success(), "{fixed:?}");
+}
+
+#[test]
+fn stale_docs_at_ci_use_the_committed_range() {
+    let repo = Repo::new();
+    repo.write("guide.md", "Read [app](app.py) for the behavior.\n");
+    repo.git(&["add", "guide.md"]);
+    assert!(
+        repo.git(&["commit", "-qm", "docs: reference app"])
+            .status
+            .success()
+    );
+    repo.write("app.py", "def total():\n    return 1\n");
+    repo.git(&["add", "app.py"]);
+    assert!(
+        repo.git(&["commit", "-qm", "feat: return one"])
+            .status
+            .success()
+    );
+    repo.write(".ariki.toml", "[gate]\nstale_docs=true\n");
+    repo.git(&["add", ".ariki.toml"]);
+    assert!(
+        repo.git(&["commit", "-qm", "chore: adopt docs gate"])
+            .status
+            .success()
+    );
+    let result = repo.run(&["ariki", "ci", "--base", "HEAD~2"], None);
+    assert!(
+        !result.status.success() && String::from_utf8_lossy(&result.stdout).contains("guide.md"),
+        "{result:?}"
+    );
+    repo.write(
+        "guide.md",
+        "Read [app](app.py) for total, which returns one.\n",
+    );
+    repo.git(&["add", "guide.md"]);
+    assert!(
+        repo.git(&["commit", "-qm", "docs: explain total"])
+            .status
+            .success()
+    );
+    let fixed = repo.run(&["ariki", "ci", "--base", "HEAD~3"], None);
+    assert!(fixed.status.success(), "{fixed:?}");
+}
+
+#[test]
+fn staged_docs_do_not_trust_worktree_settings_or_unreadable_patches() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[gate]\nstale_docs=true\n");
+    repo.write("guide.md", "---\ncovers:\n  - app.py\n---\nBehavior\n");
+    repo.git(&["add", "guide.md", ".ariki.toml"]);
+    assert!(
+        repo.git(&["commit", "-qm", "docs: enable drift checks"])
+            .status
+            .success()
+    );
+    repo.write(".ariki.toml", "[gate]\nstale_docs=false\n");
+    repo.write("app.py", "def total():\n    return 42\n");
+    repo.git(&["add", "app.py"]);
+    let check = |msg: &str| {
+        let result = repo.run(&["ariki", "check", "--stage"], None);
+        assert!(
+            !result.status.success() && String::from_utf8_lossy(&result.stdout).contains(msg),
+            "{result:?}"
+        );
+    };
+    check("guide.md");
+    std::fs::write(repo.path("mixed.txt"), [0xff, 10]).unwrap();
+    repo.git(&["add", "mixed.txt"]);
+    check("UTF-8");
+    std::fs::rename(repo.path(".kimun.toml"), repo.path("backup.toml")).unwrap();
+    repo.git(&["add", "-u", ".kimun.toml"]);
+    repo.write(".kimun.toml", "[docs]\nignore=['guide.md']\n");
+    check("untracked .kimun.toml");
+    std::fs::write(repo.path(".ariki.toml"), [0xff, 10]).unwrap();
+    repo.git(&["add", ".ariki.toml"]);
+    repo.write(".ariki.toml", "[gate]\nstale_docs=false\n");
+    check("Invalid staged .ariki.toml");
+}

@@ -1,5 +1,9 @@
 # Roadmap
 
+For the current opt-in documentation checks, see the [configuration guide](../README.md#keep-instructions-close-to-the-change).
+The gate detects missing companion edits. Assessing whether examples still describe
+the code remains a review task.
+
 Ordered by value for the effort. Each item names how we will know it works: ariki's own data
 (`ariki stats`) should decide what comes next.
 

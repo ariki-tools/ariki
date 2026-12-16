@@ -1,6 +1,7 @@
 # ariki's own gates: only what differs from the defaults (see templates/ariki.toml).
 
 [gate]
+stale_docs = true           # keep our own documentation in the change
 fail_below = "A++"          # this project holds itself to the top grade
 
 [commit]
