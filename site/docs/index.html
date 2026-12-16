@@ -289,6 +289,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <p>Kimün checks references and the context budget. It cannot verify the meaning of an example. Run the commands, compare their output and read both language versions.</p>
 <pre>km docs refs --fail-on-dead
 km docs context --max-tokens 12000</pre>
+<p>Starting with Ariki 0.5.0, you can set <code>stale_docs = true</code> under <code>[gate]</code>. If a linked file changes, review the guide and stage it with the code. Run <code>ariki check --stage</code>. Leave no pending edits in tracked Markdown or the kimün configuration. Push and CI check the committed range. Use <code>km docs stale</code> to inspect older gaps.</p>
 <h3>Only part of a file is staged</h3>
 <p>The health check measures exactly the staged content; linters read the working copy, and ariki says so.</p>
 <h3>A monorepo with many languages</h3>

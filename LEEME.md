@@ -174,6 +174,14 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 
 ## Comunidad
 
+En este repositorio usamos `stale_docs = true` en `[gate]`. Actualiza Ariki antes
+de configurar esta opción. Si modificas código que una guía cubre o enlaza,
+revisa el texto y prepara ambos archivos en el mismo commit. Prueba primero
+`ariki check` y luego `ariki check --stage`. El control detecta si se modificó
+la guía. Una persona debe confirmar que la explicación sea correcta.
+Consulta el [ejemplo completo](README.md#keep-instructions-close-to-the-change).
+
+
 Licencia MIT. Los aportes se firman con DCO (`git commit -s`), sin CLA; las decisiones se
 toman por consenso perezoso entre mantenedores y los cambios grandes pasan por un RFC:
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),

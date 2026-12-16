@@ -230,6 +230,37 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 
 ## Configuration
 
+### Keep instructions close to the change
+
+Enable `stale_docs = true` under `[gate]` to ask for a documentation update alongside
+a code change. Ariki uses this setting in its own repository. Other projects start
+with the check off. Upgrade the binary before adding this key.
+
+For example, put this at the top of a Markdown guide in a repository that has a
+calculator module.
+
+```yaml
+---
+covers:
+  - src/calculator.rs
+---
+```
+
+Edit the module and run `ariki check`. Review the named guide, update its example,
+stage both files and run `ariki check --stage`. Kimün also recognizes Markdown links
+and some path references. Historical correlations alone do not block a change.
+Use `km docs stale` to inspect older debt separately.
+
+Stop filters findings to files in the session. The commit check uses the staged
+diff and requires tracked Markdown and kimün configuration to have no unstaged
+edits because patch analysis reads documents from disk. A new local kimün
+configuration must be staged first. Push and local CI compare committed HEAD
+with the base. Run these checks from the branch you intend to push. The gate
+requires kimün with documentation impact support and a UTF-8 patch. It starts
+after the first commit. Missing reports block the check. A document changed
+anywhere in the range counts as updated, so reviewers must still verify the text.
+
+
 When installed and enabled, Gitleaks checks the commit range even on a CI cache hit. A nonzero exit from an invoked scan blocks the check. An absent optional scanner still needs a separate installation check in managed environments.
 
 To require a specific scanner, add `required_sast = "semgrep"` or `required_sast = "opengrep"`

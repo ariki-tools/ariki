@@ -34,7 +34,9 @@ fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
             res.note(line);
         }
     }
-    impact(res, root, base);
+    if !g.stale_docs {
+        impact(res, root, base);
+    }
 }
 
 /// The blast radius of the push, as a note.
@@ -50,6 +52,9 @@ fn impact(res: &mut Findings, root: &Path, base: &str) {
 /// then the security scanners the project chose.
 pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
     let mut res = checks::security(root, base, &cfg.checks);
+    if cfg.gate.stale_docs {
+        super::docs::committed(&mut res, root, base);
+    }
     if !which("km") {
         res.note("km not installed: health gate skipped".into());
     } else if has_head(root) {

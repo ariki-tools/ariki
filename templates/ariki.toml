@@ -13,6 +13,7 @@ max_dup_ratio = 5.0         # % of duplicated lines allowed on push
 infra_fail_on = ["hard-coded-secret", "empty-password", "ci-permissions"]
 context_max_tokens = 12000  # what an agent loads from AGENTS.md/CLAUDE.md/rules, per directory
 cognitive_max = 15          # per function, checked on every edit and in the stage
+stale_docs = false          # require updates to documents that cover or reference changed files
 dead_doc_refs = true        # push fails on links to files or headings that no longer exist
 
 [hooks]

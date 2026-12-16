@@ -8,6 +8,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 ## 0.5.0 · guided checks and shared policies
 
 ### Getting started
+- Set `stale_docs = true` under `[gate]` to flag changes that leave linked guides
+  untouched. Ariki enables this check in its own repository. It is opt-in elsewhere.
 - Run `ariki guide` to see a next step based on the state of your Git checkout.
   Try `ariki check --stage` before enabling automatic hooks.
 - Teams can run required checks with `ariki policy` or `ariki ci --policy`.
