@@ -20,7 +20,7 @@ nav a{text-decoration:none;font-weight:600}
 .hero{background:var(--sea);color:#f3ead8;padding-bottom:0}
 .hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 .hero p{font-size:18px;color:#d7e3ea}
-.hero img{width:100%;border-radius:14px 14px 0 0}
+.hero img{width:100%;height:auto;border-radius:14px 14px 0 0}
 .install{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:22px 0 8px}
 .install pre{margin:0;flex:1 1 320px;background:#062538;color:#f3ead8;padding:14px 16px;border-radius:10px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
@@ -59,7 +59,6 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
 .case figure{margin:0;color:#fff;background:#0b3a5b;padding:clamp(14px,2vw,32px);border-radius:16px}
 .case figcaption{font-weight:600;font-size:18px;line-height:1.35}
 .case svg{width:100%;display:block;fill:currentColor;font:12px Inter,system-ui,sans-serif}
-.case .value{text-anchor:middle;font-weight:700;font-size:15px}
 .case figure p{margin:0 0 12px;color:#d7e3ea;font-size:14px}
 summary{cursor:pointer;font-weight:600;padding-block:10px}
 .event{border-top:1px solid var(--soft)}
@@ -88,3 +87,25 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
   .doc .stack td::before{float:none;display:block;width:auto;margin:0;font-weight:700;color:var(--soft)}
   .doc .stack tr{border-bottom:1px solid var(--line)}
 }
+
+/* A fragment near the footer may already be visible when selected. */
+section:target h2,.doc h2:target{border-inline-start:5px solid var(--red);padding-inline-start:.45em}
+
+.era{font-size:14px;font-weight:600;color:var(--soft)}
+.case .event summary{font-size:18px;line-height:1.4;padding:14px 0}
+.trend .grid{stroke:currentColor;opacity:.2}
+.trend .axis{text-anchor:middle}
+.trend .track{font-size:14px;font-weight:600}
+.trend polyline{fill:none;stroke-width:2.8;stroke-linejoin:round}
+.trend #scores{stroke:#ffc47d}
+.trend #tests{stroke:#75e0da}
+.trend .quality{fill:#ffc47d}
+.trend .suite{fill:#75e0da}
+.trend .repair{fill:#fff}
+.trend .security{fill:#ff926a}
+.trend .explore{padding:14px 0;border-block:1px solid #ffffff50}
+/* Align the slider thumb with x=38…320 in the 356-unit plot. */
+.trend input{display:block;width:calc(79.21% + 16px);margin:0 0 0 calc(10.67% - 8px);height:40px;accent-color:#ffc47d;cursor:pointer}
+.trend output,.trend .revision{font-variant-numeric:tabular-nums;font-size:14px}
+.trend .revision{display:inline-block;margin-inline-start:.35em}
+.trend .legend{margin:12px 0}

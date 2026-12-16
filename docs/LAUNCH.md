@@ -16,7 +16,43 @@
    without moving the tag or republishing an existing crate.
 
 
-The original launch checklist records version 0.3.0. For a website update use step 5 only.
+## Website checks
+
+The history chart covers the first 49 commits through v0.5.0. Its CSV is a
+fixed snapshot, independent of the current release. The deployment bundles
+`site/assets/history.js`, `site/assets/history-data.js` and the CSV together.
+Check that moving the slider updates the link to the selected commit. If the
+CSV fails to load, the static SVG should remain visible with a short notice.
+
+To audit a point, count
+from 1 in `git rev-list --first-parent --reverse v0.5.0`. Unpack the corresponding
+`git archive` in a fresh directory. Run Kimün 0.53.0 with `km score --format json`
+(score and total_loc) and `km infra smells --format short` (files and total).
+Use the commit subject prefix `fix` with optional scope and breaking marker,
+including `fix(security)!` in both fix columns. Count tracked Rust lines matching
+`^[[:space:]]*#\[test\]` with `git grep` at that commit. The Python row has no Rust
+test count. Keep both SVGs, the CSV and the snapshot assertions in sync.
+
+Run `just site-check` with Python 3.9+ to test the exact files staged for Pages.
+Both `just test` and `just site` run this offline check. Keep canonical URLs,
+translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
+Use the assistant guides as short entry points. Keep the complete instructions
+in the human guides. Check both languages on mobile and desktop.
+
+1. In a preview, verify the name links from each page, the two charts and the
+   language switch. Fetch the sitemap, robots file and both plain-text guides.
+   Confirm an unknown URL returns HTTP 404.
+2. Use [Pages Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+   automatic injection. Avoid a second script tag. On an enabled hostname check
+   the injected module has integrity metadata and loads successfully. Check the
+   same-origin POST to `/cdn-cgi/rum` in the browser Network panel after navigation.
+   A GET does not test ingestion. Confirm traffic in the Web Analytics dashboard.
+3. Keep the [beacon CSP](https://developers.cloudflare.com/web-analytics/faq/)
+   restricted to the filename and versioned paths. Avoid `no-transform` on HTML.
+   If an extension reports a violation, compare a clean browser profile before
+   changing CSP. Respect visitor privacy settings and content blockers.
+
+The following sections record the original launch of version 0.3.0.
 
 ## Ready in the repository (0.3.0)
 - Rust binary, 78 tests, code health A++, clippy with warnings as errors; `just ci` passes.

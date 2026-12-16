@@ -1,6 +1,6 @@
 {
-  "name": "ariki",
-  "short_name": "ariki",
+  "name": "Ariki",
+  "short_name": "Ariki",
   "description": "Check changes locally with Git or a coding agent",
   "start_url": "/",
   "display": "browser",

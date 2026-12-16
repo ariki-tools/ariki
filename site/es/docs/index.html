@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentación de Ariki</title>
-<meta name="description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
+<title>Guía de Ariki | Instalación, configuración y hooks de Git</title>
+<meta name="description" content="Instala Ariki, revisa cambios, conecta agentes de IA y resuelve problemas con los hooks de Git. Configura controles locales y requisitos para tu equipo en CI.">
 <link rel="canonical" href="https://ariki.tools/es/docs/">
 <link rel="alternate" hreflang="en" href="https://ariki.tools/docs/">
 <link rel="alternate" hreflang="es" href="https://ariki.tools/es/docs/">
@@ -15,28 +15,56 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ariki">
-<meta property="og:title" content="Documentación de Ariki">
-<meta property="og:description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
+<meta property="og:site_name" content="Ariki">
+<meta property="og:title" content="Guía de Ariki | Instalación, configuración y hooks de Git">
+<meta property="og:description" content="Instala Ariki, revisa cambios, conecta agentes de IA y resuelve problemas con los hooks de Git. Configura controles locales y requisitos para tu equipo en CI.">
 <meta property="og:url" content="https://ariki.tools/es/docs/">
 <meta property="og:locale" content="es_CL">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="ariki: a moai with a red pukao, and the line Keep code quality at its best while AI agents write it">
+<meta property="og:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../../assets/style.css">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
+<link rel="alternate" type="text/plain" href="/es/llms.txt" title="Guía para asistentes">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "Guía de Ariki | Instalación, configuración y hooks de Git",
+  "url": "https://ariki.tools/es/docs/",
+  "inLanguage": "es",
+  "description": "Instala Ariki, revisa cambios, conecta agentes de IA y resuelve problemas con los hooks de Git. Configura controles locales y requisitos para tu equipo en CI.",
+  "about": {
+    "@type": "SoftwareApplication",
+    "@id": "https://ariki.tools/#software",
+    "name": "Ariki",
+    "url": "https://ariki.tools/",
+    "operatingSystem": "macOS, Linux",
+    "applicationCategory": "DeveloperApplication",
+    "license": "https://opensource.org/license/mit",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}
+</script>
 </head>
 <body>
 <nav>
-  <a class="brand" href="../index.html"><img src="../../assets/logo.svg" alt="">ariki</a>
-  <a href="index.html">Documentación</a>
+  <a class="brand" href="/es/"><img src="../../assets/logo.svg" alt="">Ariki</a>
+  <a href="/es/docs/">Documentación</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
-  <a href="../../docs/index.html" lang="en" hreflang="en">English</a>
+  <a href="/docs/" lang="en" hreflang="en">English</a>
+  <a href="/es/#nombre">¿Por qué Ariki?</a>
 </nav>
 <details class="contents"><summary>En esta página</summary>
 <div class="toc">
-  <a href="#instalar">Instalar</a><a href="#herramientas">Herramientas</a><a href="#existente">Tu configuración</a><a href="#inicio">Activar hooks</a><a href="#worktrees">Worktrees</a><a href="#ci">CI local</a><a href="#tareas">Tareas</a><a href="#niveles">Niveles</a><a href="#agentes">Agentes</a><a href="#guard">Guard</a><a href="#config">Configuración</a><a href="#revision">Revisión</a><a href="#statusline">Statusline</a><a href="#datos">Observabilidad</a><a href="#comandos">Comandos</a><a href="#problemas">Problemas</a>
+  <a href="#instalar">Instalar</a><a href="#herramientas">Herramientas</a><a href="#existente">Tu configuración</a><a href="#inicio">Activar hooks</a><a href="#worktrees">Worktrees</a><a href="#ci">CI local</a><a href="#tareas">Tareas</a><a href="#niveles">Niveles</a><a href="#agentes">Agentes</a><a href="#guard">Guard</a><a href="#config">Configuración</a><a href="#revision">Revisión</a><a href="#statusline">Statusline</a><a href="#datos">Datos y privacidad</a><a href="#comandos">Comandos</a><a href="#problemas">Problemas</a>
 </div></details>
 
 <main class="band doc">
@@ -57,24 +85,24 @@ ariki check --stage</pre>
 <p>Comprueba tu versión con <code>ariki --version</code>. Ejecuta <code>ariki guide</code> para ver el siguiente paso en tu proyecto. Los equipos pueden exigir controles comunes con <code>ariki ci --policy</code>.</p>
 <p>Al hacer push se revisan los archivos modificados. Para comparar el puntaje global como antes, configura <code>push_scope = "project"</code> en <code>[gate]</code> dentro de <code>.ariki.toml</code>.</p>
 <h2 id="instalar">Instalar</h2>
-<p>ariki es un solo binario. Necesita git 2.54 o superior (para los hooks con nombre) y el analizador de salud del código kimün 0.53 o superior; todo lo demás es opcional y está en <a href="#herramientas">Herramientas</a>.</p>
+<p>Ariki es un solo binario. Necesita git 2.54 o superior (para los hooks con nombre) y el analizador de salud del código kimün 0.53 o superior; todo lo demás es opcional y está en <a href="#herramientas">Herramientas</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS y Linux; trae también git y kimün</pre>
 <p>Sin Homebrew: descarga el instalador, léelo y ejecútalo. Elige el binario para tu máquina, lo rechaza si el checksum no coincide y lo deja en <code>~/.local/bin</code>:</p>
 <pre>curl -fsSLO https://ariki.tools/install.sh
 less install.sh
 sh install.sh</pre>
 <p>Desde el código fuente: <code>cargo install --git https://github.com/ariki-tools/ariki</code>.</p>
-<p>Después, deja que ariki instale lo que puede usar en el repositorio donde estás: las herramientas requeridas, gitleaks y el linter de cada lenguaje que encuentre, salvo los que el proyecto reemplaza con los suyos. Usa Homebrew o cargo, nunca sudo; sin <code>--yes</code> solo muestra el plan.</p>
+<p>Después, deja que Ariki instale lo que puede usar en el repositorio donde estás: las herramientas requeridas, gitleaks y el linter de cada lenguaje que encuentre, salvo los que el proyecto reemplaza con los suyos. Usa Homebrew o cargo, nunca sudo; sin <code>--yes</code> solo muestra el plan.</p>
 <pre>ariki setup          # el plan
 ariki setup --yes    # ejecutarlo
 ariki doctor         # qué está instalado y qué está configurado en este repositorio</pre>
 
 <h2 id="herramientas">Herramientas</h2>
-<p>ariki no analiza código por sí mismo. Decide cuándo corre cada una de estas herramientas, sobre qué, y qué le llega de vuelta al agente. Solo corren las que están instaladas; si falta una opcional, se omite con un aviso.</p>
+<p>Ariki no analiza código por sí mismo. Decide cuándo corre cada una de estas herramientas, sobre qué, y qué le llega de vuelta al agente. Solo corren las que están instaladas; si falta una opcional, se omite con un aviso.</p>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Herramienta</th><th>Para qué</th><th>Niveles</th><th><code>ariki setup</code></th></tr></thead>
 <tbody>
-<tr><td><a href="https://git-scm.com">git</a> 2.54+</td><td>Hooks con nombre, para que ariki conviva con cualquier gestor de hooks. Con git más antiguo se usan hooks clásicos.</td><td>stage, push</td><td>requerido</td></tr>
+<tr><td><a href="https://git-scm.com">git</a> 2.54+</td><td>Hooks con nombre, para que Ariki conviva con cualquier gestor de hooks. Con git más antiguo se usan hooks clásicos.</td><td>stage, push</td><td>requerido</td></tr>
 <tr><td><a href="https://kimun.tools">kimün</a> 0.53+ (<code>km</code>)</td><td>Salud del código por archivo y proyecto, complejidad cognitiva por función, duplicación, problemas de infraestructura, enlaces muertos en la documentación, presupuesto de contexto de agentes, impacto de un cambio. También le dice a <code>setup</code> qué lenguajes tiene el repositorio.</td><td>edición, stage, push, revisión</td><td>requerido</td></tr>
 <tr><td><a href="https://github.com/gitleaks/gitleaks">gitleaks</a></td><td>Secretos en el stage y en los cambios del agente.</td><td>cambio, stage</td><td>recomendado</td></tr>
 <tr><td><a href="https://ast-grep.github.io">ast-grep</a></td><td>Errores típicos de agentes que los linters no ven: un test enfocado u omitido, un catch vacío o un except que solo hace pass, una llamada al debugger, un stub todo!() o "not implemented". Solo lo que cae en las líneas que el cambio agrega; los errores bloquean, los tests omitidos se informan. También corren las reglas del propio <code>sgconfig.yml</code>.</td><td>edición, cambio, stage</td><td>recomendado</td></tr>
@@ -92,17 +120,17 @@ ariki doctor         # qué está instalado y qué está configurado en este rep
 <tr><td>eslint, prettier</td><td>Tu estilo de JS/TS, desde <code>node_modules/.bin</code>, cuando el proyecto los configura.</td><td>edición, stage</td><td>de tu proyecto</td></tr>
 <tr><td>black</td><td>Tu formato de Python, cuando <code>pyproject.toml</code> lo configura y no a ruff.</td><td>edición, stage</td><td>si está configurado</td></tr>
 <tr><td>Tus comandos de lint y tests</td><td><code>checks.lint</code> y <code>checks.test</code>, detectados por <code>init</code>.</td><td>push</td><td>tuyos</td></tr>
-<tr><td><a href="https://just.systems">just</a></td><td>Las tareas del proyecto: ariki llama a <code>just lint</code> y <code>just test</code>, los agentes a cualquier receta.</td><td>push, ci</td><td>recomendado</td></tr>
+<tr><td><a href="https://just.systems">just</a></td><td>Las tareas del proyecto: Ariki llama a <code>just lint</code> y <code>just test</code>, los agentes a cualquier receta.</td><td>push, ci</td><td>recomendado</td></tr>
 <tr><td><a href="https://cli.github.com">gh</a></td><td>Solo para <code>ariki ci --signoff</code>: el estado del commit en GitHub.</td><td>ci</td><td>tuyo</td></tr>
-<tr><td>claude, codex, agy, cursor-agent</td><td>Los agentes que ariki conecta, y los revisores de diffs riesgosos.</td><td>todos, revisión</td><td>tuyos</td></tr>
+<tr><td>claude, codex, agy, cursor-agent</td><td>Los agentes que Ariki conecta, y los revisores de diffs riesgosos.</td><td>todos, revisión</td><td>tuyos</td></tr>
 </tbody></table></div>
 <p>La fórmula de Homebrew depende de git y kimün, así que <code>brew install</code> trae las herramientas requeridas. <code>ariki doctor</code> muestra la versión de cada una en tu máquina.</p>
 
 <h2 id="existente">Tu configuración existente</h2>
 <p><code>ariki init</code> lee lo que el repositorio ya tiene antes de escribir nada, escribe solo lo que falta y te dice qué respetó.</p>
 <ul>
-<li><strong>Gestores de hooks.</strong> husky, lefthook, pre-commit, simple-git-hooks y lint-staged siguen corriendo: los hooks de ariki son hooks con nombre junto a los suyos, nunca un reemplazo. Al hacer commit, ariki lee su configuración y se salta los linters, y gitleaks, que ya corren; mientras el agente edita los corre todos, porque los otros hooks solo corren en el commit.</li>
-<li><strong>Estilo.</strong> Con una configuración de eslint o prettier, ariki los corre desde <code>node_modules/.bin</code> en vez de biome. Con <code>[tool.black]</code> y sin configuración de ruff, revisa el formato con black en vez de <code>ruff format</code>. Cada linter lee los archivos de configuración del propio proyecto.</li>
+<li><strong>Gestores de hooks.</strong> husky, lefthook, pre-commit, simple-git-hooks y lint-staged siguen corriendo: los hooks de Ariki son hooks con nombre junto a los suyos, nunca un reemplazo. Al hacer commit, Ariki lee su configuración y se salta los linters, y gitleaks, que ya corren; mientras el agente edita los corre todos, porque los otros hooks solo corren en el commit.</li>
+<li><strong>Estilo.</strong> Con una configuración de eslint o prettier, Ariki los corre desde <code>node_modules/.bin</code> en vez de biome. Con <code>[tool.black]</code> y sin configuración de ruff, revisa el formato con black en vez de <code>ruff format</code>. Cada linter lee los archivos de configuración del propio proyecto.</li>
 <li><strong>Comandos.</strong> <code>checks.lint</code> pasa a ser tu <code>npm run lint</code>, <code>make lint</code> o <code>just lint</code> si lo tienes; si no, el habitual del ecosistema (<code>cargo clippy</code>, <code>go vet</code>). <code>checks.test</code> es tu script de tests.</li>
 <li><strong>Configuración de los agentes.</strong> Los archivos de hooks se combinan: tus hooks, modelo, permisos y todo lo demás se quedan; solo se reemplazan las entradas que llaman a <code>ariki hook</code>. Un archivo que no se puede leer se respalda antes de escribir.</li>
 <li><strong>Archivos.</strong> Un <code>.ariki.toml</code>, <code>.kimun.toml</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code> o workflow de CI que ya exista se deja tal cual.</li>
@@ -161,7 +189,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 </ul>
 
 <h2 id="tareas">Tareas con just</h2>
-<p>Cada proyecto define qué significan sus tareas en un <code>justfile</code>; ariki y los agentes solo llaman a <code>just test</code>, <code>just lint</code>, <code>just fmt</code>. En una app Rails <code>just test</code> es <code>bin/rails test</code>, en Rust <code>cargo test</code>, en Node tu <code>npm run test</code>.</p>
+<p>Cada proyecto define qué significan sus tareas en un <code>justfile</code>; Ariki y los agentes solo llaman a <code>just test</code>, <code>just lint</code>, <code>just fmt</code>. En una app Rails <code>just test</code> es <code>bin/rails test</code>, en Rust <code>cargo test</code>, en Node tu <code>npm run test</code>.</p>
 <ul>
 <li><code>ariki init</code> escribe un justfile para el ecosistema que encuentra (Rails, Rust, Node, Python con uv, Go, Elixir), siempre con <code>ci</code>. Un justfile existente solo se lee, e init nombra las recetas que le faltan.</li>
 <li><code>checks.lint</code> y <code>checks.test</code> pasan a ser <code>just lint</code> y <code>just test</code> cuando esas recetas existen.</li>
@@ -192,7 +220,7 @@ ariki ci --fresh           # corre aunque este árbol ya haya pasado</pre>
 <tr><td>Claude Code</td><td><code>.claude/settings.json</code></td><td>SessionStart, PreToolUse(Bash), PostToolUse(Edit, Write), Stop</td><td>Probado de punta a punta. El inicio de sesión agrega unos 60 tokens de contexto.</td></tr>
 <tr><td>Codex</td><td><code>.codex/hooks.json</code></td><td>los mismos</td><td>Codex solo ejecuta hooks del proyecto después de confiar en ellos: <code>/hooks</code> en Codex. No puede preguntar, así que las reglas "ask" niegan y explican por qué.</td></tr>
 <tr><td>Antigravity (<code>agy</code>)</td><td><code>.agents/hooks.json</code></td><td>PreToolUse(run_command), PostToolUse(ediciones), Stop</td><td>Revisa que cargaron con <code>/hooks</code>. agy no puede responder a una edición; el gate de stop repite esos hallazgos.</td></tr>
-<tr><td>Cursor CLI</td><td><code>.cursor/hooks.json</code></td><td>beforeShellExecution, afterFileEdit, stop</td><td>Usa una versión de 2026. Se ha reportado que los hooks de usuario no cargan en el CLI; ariki escribe los del proyecto.</td></tr>
+<tr><td>Cursor CLI</td><td><code>.cursor/hooks.json</code></td><td>beforeShellExecution, afterFileEdit, stop</td><td>Usa una versión de 2026. Se ha reportado que los hooks de usuario no cargan en el CLI; Ariki escribe los del proyecto.</td></tr>
 </tbody></table></div>
 <p>Si ocurre un error interno, Ariki permite que el asistente continúe. Si falta el ejecutable o el hook no está autorizado, es posible que no recibas avisos.</p>
 
@@ -248,10 +276,13 @@ ariki review --tier panel --agents claude,codex</pre>
 
 <h2 id="statusline">Statusline</h2>
 <pre>ariki statusline --install    # escribe el statusLine de ~/.claude/settings.json, con respaldo</pre>
-<p>Si ya tienes una statusline, queda arriba y las líneas de ariki van debajo, con la misma entrada. <code>--replace</code> deja solo las de ariki.</p>
+<p>Si ya tienes una statusline, queda arriba y las líneas de Ariki van debajo, con la misma entrada. <code>--replace</code> deja solo las de Ariki.</p>
 <p>Primera línea: modelo y esfuerzo, contexto usado, costo de la sesión, aciertos de la caché del prompt y límites de cinco horas y siete días. Segunda línea: rama y cambios pendientes, la nota de salud del código en HEAD (se actualiza en segundo plano) y el último resultado de los gates de cambio, stage y push.</p>
 
-<h2 id="datos">Observabilidad</h2>
+<h2 id="datos">Datos y privacidad</h2>
+<h3>Sitio web</h3>
+<p>Este sitio usa Cloudflare Web Analytics para medir visitas y tiempos de carga. El navegador envía las métricas a Cloudflare mediante <code>/cdn-cgi/rum</code>. El script del sitio no lee los registros locales de la CLI. <a href="https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/">Qué datos recopila Cloudflare</a>.</p>
+<h3>Herramienta local</h3>
 <p>La telemetría local puede guardar decisiones, tiempos y datos sensibles como rutas o comandos marcados en <code>~/.local/share/ariki/ariki.db</code>. Protege el archivo y revisa la configuración antes de compartir registros. Los revisores externos, comandos del proyecto y exportadores de telemetría pueden enviar datos fuera del equipo.</p>
 <pre>ariki stats --days 30
 ariki stats --json | jq '.rules'
@@ -262,7 +293,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <div class="scroll"><table class="stack">
 <thead><tr><th>Comando</th><th>Hace</th></tr></thead>
 <tbody>
-<tr><td><code>ariki setup [--yes]</code></td><td>Instala lo que ariki necesita aquí</td></tr>
+<tr><td><code>ariki setup [--yes]</code></td><td>Instala lo que Ariki necesita aquí</td></tr>
 <tr><td><code>ariki wt new|list|sync|clean</code></td><td>Worktrees: crear, ver, actualizar, borrar lo integrado</td></tr>
 <tr><td><code>ariki ci [--signoff] [--fresh]</code></td><td>La CI local sobre HEAD; firmarla en GitHub</td></tr>
 <tr><td><code>ariki init [--agents …] [--ci]</code></td><td>Configura el repositorio</td></tr>
@@ -282,7 +313,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 
 <h2 id="problemas">Solución de problemas</h2>
 <h3>Los hooks no corren</h3>
-<p><code>ariki doctor</code> muestra qué está configurado y <code>git hook list pre-commit</code> qué va a ejecutar git. Los hooks con nombre necesitan git 2.54; en versiones anteriores ariki escribe hooks clásicos y nunca sobrescribe los de otra herramienta. En Codex, confía en los hooks con <code>/hooks</code>.</p>
+<p><code>ariki doctor</code> muestra qué está configurado y <code>git hook list pre-commit</code> qué va a ejecutar git. Los hooks con nombre necesitan git 2.54; en versiones anteriores Ariki escribe hooks clásicos y nunca sobrescribe los de otra herramienta. En Codex, confía en los hooks con <code>/hooks</code>.</p>
 <h3>¿Qué hago si falla una revisión?</h3>
 <p>Identifica el archivo y la regla. Reproduce el fallo con <code>ariki check --stage</code>. Corrige el problema, prepara la corrección y vuelve a probar. Si falta una herramienta, consulta <code>ariki doctor</code> y <code>ariki setup</code>. Si sospechas un falso positivo, repórtalo con un ejemplo mínimo.</p>
 <h3>¿La documentación sigue describiendo el código?</h3>
@@ -291,19 +322,21 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 km docs context --max-tokens 12000</pre>
 <p>Desde Ariki 0.5.0 puedes agregar <code>stale_docs = true</code> en <code>[gate]</code>. Si cambia un archivo enlazado, revisa la guía y prepárala junto al código. Ejecuta <code>ariki check --stage</code>. No dejes ediciones pendientes en Markdown versionado ni en la configuración de kimün. El push y la CI revisan los commits. Usa <code>km docs stale</code> para detectar atrasos anteriores.</p>
 <h3>Solo una parte de un archivo está en stage</h3>
-<p>La revisión de salud mide exactamente el contenido en stage; los linters leen la copia de trabajo, y ariki lo avisa.</p>
+<p>La revisión de salud mide exactamente el contenido en stage; los linters leen la copia de trabajo, y Ariki lo avisa.</p>
 <h3>Un monorepo con muchos lenguajes</h3>
 <p><code>km impact --since-ref origin/main --affected</code> lista los proyectos que alcanza un diff, para filtrar tus propios comandos de test.</p>
 <h3>La salud del código no cubre uno de mis lenguajes</h3>
 <p><code>km loc</code> muestra lo que lee el analizador. Los archivos que no lee no pueden hacer fallar los gates de salud; sus linters, la detección de secretos y tus tests igual corren.</p>
 <h3>Mi proyecto ya hace lint en pre-commit</h3>
-<p>No hay que hacer nada: al hacer commit ariki lee <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged y simple-git-hooks, se salta las herramientas que ya corren y lo avisa. Para correrlas dos veces de todos modos, pon <code>checks.skip_duplicates = false</code>.</p>
+<p>No hay que hacer nada: al hacer commit Ariki lee <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged y simple-git-hooks, se salta las herramientas que ya corren y lo avisa. Para correrlas dos veces de todos modos, pon <code>checks.skip_duplicates = false</code>.</p>
 </div>
 </main>
 <footer>
   <div class="wrap">
+    <a href="/es/llms.txt">Guía para asistentes de IA</a>
+    <a href="/es/docs/#datos">Datos y privacidad</a>
     <span>MIT · <a href="https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md">Contribuir</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/GOVERNANCE.md">Gobernanza</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/SECURITY.md">Seguridad</a></span>
-    <span><a href="../index.html">ariki.tools</a> · <a href="../../docs/index.html">English</a></span>
+    <span><a href="/es/">ariki.tools</a> · <a href="/docs/">English</a></span>
   </div>
 </footer>
 <script src="../../assets/site.js"></script>

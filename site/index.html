@@ -3,71 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ariki · Catch problems while the change is still small</title>
+<title>Ariki | Code quality checks for Git and AI coding agents</title>
 <link rel="canonical" href="https://ariki.tools/">
 <link rel="alternate" hreflang="en" href="https://ariki.tools/">
 <link rel="alternate" hreflang="es" href="https://ariki.tools/es/">
 <link rel="alternate" hreflang="x-default" href="https://ariki.tools/">
-<meta name="description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
+<meta name="description" content="Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ariki">
-<meta property="og:title" content="Ariki · Catch problems while the change is still small">
-<meta property="og:description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
+<meta property="og:site_name" content="Ariki">
+<meta property="og:title" content="Ariki | Code quality checks for Git and AI coding agents">
+<meta property="og:description" content="Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.">
 <meta property="og:url" content="https://ariki.tools/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="ariki: a moai with a red pukao, and the line Keep code quality at its best while AI agents write it">
+<meta property="og:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/style.css">
+<meta property="og:locale:alternate" content="es_CL">
+<meta name="twitter:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Assistant guide">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Ariki | Code quality checks for Git and AI coding agents",
+  "url": "https://ariki.tools/",
+  "inLanguage": "en",
+  "description": "Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.",
+  "mainEntity": {
+    "@type": "SoftwareApplication",
+    "@id": "https://ariki.tools/#software",
+    "name": "Ariki",
+    "url": "https://ariki.tools/",
+    "operatingSystem": "macOS, Linux",
+    "applicationCategory": "DeveloperApplication",
+    "license": "https://opensource.org/license/mit",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}
+</script>
 </head>
 <body>
 <nav>
-  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">ariki</a>
-  <a href="docs/index.html">Docs</a>
+  <a class="brand" href="/"><img src="assets/logo.svg" alt="">Ariki</a>
+  <a href="/docs/">Docs</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
-  <a href="es/index.html" lang="es" hreflang="es">Español</a>
+  <a href="/es/" lang="es" hreflang="es">Español</a>
+  <a href="#name">Why Ariki?</a>
 </nav>
 
-<header class="band hero">
+<header class="band hero" id="top">
   <div class="wrap">
     <div>
       <h1>Catch problems while the change is still small</h1>
       <p>Ariki runs the checks your project uses while you work. See which file needs attention, fix it and check again. Use Git on its own or connect Claude Code, Codex, Cursor or Antigravity.</p>
-      <p class="actions"><a href="docs/index.html#start">Check your first change</a> <a href="#dogfood">See a real example ↓</a></p>
-      <p class="small"><a href="docs/index.html#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
+      <p class="actions"><a href="/docs/#start">Check your first change</a> <a href="#dogfood">Explore Ariki’s history ↓</a></p>
+      <p class="small"><a href="/docs/#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
     </div>
-    <img src="assets/hero.svg" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of ariki: edit, stage, push, review, CI.">
+    <img src="assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of Ariki: edit, stage, push, review, CI.">
   </div>
 </header>
-<main>
+<main id="software">
 <section class="band" id="dogfood"><div class="wrap case">
-<div><h2>The score improved. Four files still needed work.</h2>
-<p>While building Ariki, our first draft lowered the project score. We split up complex functions and reached 98.3504, above the original score. The project still had four files that failed its rules.</p>
-<p>We ran <code>ariki check --stage</code> manually. It checks the files selected for the next commit, just like the pre-commit hook. We separated tasks such as starting a checker and reading its output, then ran the check again. All four files passed.</p>
+<div>
+<p class="era">13–16 December 2026 · 49 commits</p>
+<h2>How Ariki grew from a Python prototype to v0.5.0</h2>
+<p>Kimün scored the prototype <strong>89.18 out of 100</strong>. Rewriting it in Rust brought the score to <strong>97.29</strong>. That change accounts for most of the increase. The chart starts with the first Rust commit so you can see the smaller changes that followed.</p>
+<p>Since the rewrite, the code Kimün measured grew from 3,235 to 8,293 lines. The score reached <strong>98.48</strong> and the number of declared tests grew from <strong>47 to 180</strong>.</p>
+<details class="event"><summary>What did the eight fixes change?</summary>
+<p>Eight commits were labeled <code>fix</code>. For example, a read-only review could get stuck because another session had edited files. <a href="https://github.com/ariki-tools/ariki/commit/46f3966">Commit 17</a> limited the check to changes since the session began. The score fell slightly even as the behavior improved.</p>
+<p>The count tracks commit labels. A commit may fix several problems and a feature may also fix a bug. The history cannot tell us how many bugs remain.</p></details>
+<details class="event"><summary>What did the security check miss?</summary>
+<p>Kimün reported zero infrastructure findings across the snapshots. It scanned only two or three infrastructure files per commit. A security review found a risk in how Git hooks were installed. <a href="https://github.com/ariki-tools/ariki/commit/877695f">Commit 16</a> moved the configuration into local Git settings. This security fix is one of the eight fixes.</p></details>
+<details class="event"><summary>How to reproduce the numbers</summary>
+<p>Follow the first parent of <code>v0.5.0</code> from the root commit. For each clean Git archive, run <code>km score --format json</code> and <code>km infra smells --format short</code> with Kimün 0.53.0. Count lines starting with <code>#[test]</code> after whitespace in tracked Rust files. This measures declared tests. Coverage and historical pass rates are unknown.</p>
+<p>Commit positions follow Git history, regardless of elapsed time. The score measures maintainability. See <a href="https://github.com/ariki-tools/ariki/pull/26">a change where four files needed another review</a>.</p></details>
 </div>
-<figure><figcaption>Kimün score during one change</figcaption>
-<svg viewBox="0 0 360 203" role="img" aria-labelledby="plot-title plot-desc">
-<title id="plot-title">Kimün score during one change</title><desc id="plot-desc">Base 98.3084. Draft 97.8580. Refactor 98.3504. Final 98.4479</desc>
-<path d="M36 154H349" stroke="currentColor" opacity=".22"/><text x="1" y="158">97.8</text>
-<path d="M36 106H349" stroke="currentColor" opacity=".22"/><text x="1" y="110">98.1</text>
-<path d="M36 58H349" stroke="currentColor" opacity=".22"/><text x="1" y="62">98.4</text>
-<path d="M65 73L150 145L233 66L320 50" fill="none" stroke="#f4bc7d" stroke-width="3"/>
-<circle cx="65" cy="73" r="5" fill="#f4bc7d"/><text class="value" x="65" y="58">98.3084</text><text text-anchor="middle" x="65" y="185">Base</text>
-<circle cx="150" cy="145" r="5" fill="#f4bc7d"/><text class="value" x="150" y="130">97.8580</text><text text-anchor="middle" x="150" y="185">Draft</text>
-<circle cx="233" cy="66" r="5" fill="#f4bc7d"/><text class="value" x="233" y="51">98.3504</text><text text-anchor="middle" x="233" y="185">Refactor</text>
-<circle cx="320" cy="50" r="5" fill="#f4bc7d"/><text class="value" x="320" y="35">98.4479</text><text text-anchor="middle" x="320" y="185">Final</text>
+<figure class="trend">
+<figcaption>48 commits in Rust</figcaption>
+<p>One step per commit, from the rewrite to v0.5.0</p>
+<svg viewBox="0 0 356 302" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">48 commits in Rust</title><desc id="plot-desc">From commit 2 to 49, the Kimün score rose from 97.29 to 98.48 and the test count from 47 to 180. Eight fixes include one security fix at commit 16.</desc>
+<text class="track" x="0" y="17">Kimün / 100</text>
+<path class="grid" d="M38 40H320"/><text x="0" y="44">98.5</text><path class="grid" d="M38 70H320"/><text x="0" y="74">98</text><path class="grid" d="M38 100H320"/><text x="0" y="104">97.5</text><path class="grid" d="M38 130H320"/><text x="0" y="134">97</text>
+<polyline id="scores" points="38,112.703 44,112.703 50,112.713 56,106.319 62,105.432 68,105.432 74,101.838 80,101.838 86,100.090 92,100.090 98,100.090 104,78.285 110,78.589 116,78.589 122,78.502 128,79.613 134,79.613 140,78.344 146,78.344 152,78.344 158,78.344 164,77.933 170,77.933 176,77.933 182,77.217 188,76.729 194,76.513 200,76.568 206,75.117 212,75.117 218,74.765 224,74.765 230,72.388 236,67.633 242,61.082 248,61.027 254,55.082 260,54.725 266,54.725 272,53.982 278,53.982 284,54.021 290,51.497 296,51.497 302,51.497 308,43.125 314,41.449 320,41.449"/>
+<text class="track" x="0" y="152">Rust tests</text>
+<path class="grid" d="M38 166.4H320"/><text x="0" y="170">180</text><path class="grid" d="M38 192H320"/><text x="0" y="196">100</text><path class="grid" d="M38 224H320"/><text x="0" y="228">0</text>
+<polyline id="tests" points="38,208.960 44,208.960 50,208.960 56,208.000 62,208.000 68,208.000 74,205.760 80,205.760 86,204.800 92,204.800 98,204.800 104,201.280 110,200.640 116,200.640 122,200.000 128,199.360 134,199.360 140,199.040 146,199.040 152,199.040 158,199.040 164,198.720 170,198.720 176,198.720 182,198.720 188,198.720 194,198.720 200,198.400 206,196.480 212,196.480 218,196.160 224,196.160 230,194.880 236,192.640 242,191.040 248,190.400 254,183.360 260,180.800 266,180.800 272,178.560 278,178.560 284,176.960 290,171.520 296,171.520 302,171.520 308,167.360 314,166.400 320,166.400"/>
+<text class="track" x="0" y="249">Fixes</text>
+<path class="grid" d="M38 266H320"/><circle cx="50" cy="266" r="2.8" class="repair"/><circle cx="110" cy="266" r="2.8" class="repair"/><path class="security" d="M122 261l4 5-4 5-4-5Z"/><circle cx="128" cy="266" r="2.8" class="repair"/><circle cx="158" cy="266" r="2.8" class="repair"/><circle cx="164" cy="266" r="2.8" class="repair"/><circle cx="200" cy="266" r="2.8" class="repair"/><circle cx="248" cy="266" r="2.8" class="repair"/>
+<g class="axis"><text x="38" y="292">#2</text><text x="122" y="292">#16</text><text x="218" y="292">#32</text><text x="320" y="292">#49</text></g>
+<g id="marker" transform="translate(320 0)">
+<path d="M0 30V275" stroke="white" stroke-dasharray="3 3" opacity=".6"/>
+<circle r="4" cy="41.449" class="quality"/><circle r="4" cy="166.4" class="suite"/>
+</g>
 </svg>
-<p>Score out of 100, zoomed scale. All four versions received A++.</p>
-<details><summary>How we measured it</summary>
-<p>Kimün 0.53.0, base 9d26395 and proposed commit 16e2ef3. The two intermediate scores came from local edits. This is one example of a maintainability metric. It cannot tell you whether the software behaves correctly.</p>
-<a href="https://github.com/ariki-tools/ariki/pull/26">See the proposed change ↗</a></details></figure>
+<p class="history-error" hidden>Interactive data could not load. You can still read the chart.</p>
+<div class="explore" hidden>
+<label for="commit">Explore the commits</label>
+<input id="commit" type="range" min="2" max="49" value="49" step="1">
+<output for="commit"></output>
+<a class="revision" href="https://github.com/ariki-tools/ariki/commit/e8e627f">e8e627f</a>
+</div>
+<p class="legend">Dots mark fixes. The diamond marks a security fix.</p>
+<a href="/assets/history.csv" download>Download all 49 measurements (CSV)</a>
+</figure>
 </div></section>
 <section class="band alt"><div class="wrap"><h2>Choose when to check</h2>
 <p>A hook is a command that runs automatically when something happens, such as making a commit. Try the commands by hand first. Open a step to see what it checks.</p>
@@ -78,21 +129,23 @@
 <section class="band"><div class="wrap two">
 <div><h2 id="tools">What Ariki brings together</h2>
 <p>Kimün measures code health. Gitleaks can flag exposed credentials. Your linters check local conventions and your tests check behavior. Coverage depends on what you install and configure.</p>
-<a href="docs/index.html#tools">Explore the tools →</a></div>
+<a href="/docs/#tools">Explore the tools →</a></div>
 <div><h2>What still needs you</h2>
 <p>Ariki does not write your feature, decide what customers need or guarantee security. A green check can miss a wrong price or a missing permission. Test those cases and ask someone to review the change.</p>
-<a href="docs/index.html#data">Understand data and privacy →</a></div>
+<a href="/docs/#data">Understand data and privacy →</a></div>
 </div></section>
-<section class="band alt" id="name"><div class="wrap"><h2>Why Ariki?</h2><p>Ariki means chief in Rapa Nui. The name reflects the work of coordinating tools. The moai in the illustration stand on an ahu, a ceremonial platform.</p></div></section>
+<section class="band alt" tabindex="-1" id="name"><div class="wrap"><h2>Why Ariki?</h2><p>Ariki means chief in Rapa Nui. The name reflects the work of coordinating tools. The moai in the illustration stand on an ahu, a ceremonial platform.</p><a href="#top">Back to top ↑</a></div></section>
 </main>
 
 
 <footer>
   <div class="wrap">
-    <span><a href="#name">ariki is Rapa Nui for chief</a>. MIT licensed · contributions signed off (DCO) · built on open-source tools, <a href="docs/index.html#tools">listed here</a>.</span>
-    <span><a href="docs/index.html">Docs</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Research</a> · <a href="es/index.html">Español</a></span>
+    <a href="/llms.txt">AI assistant guide</a>
+    <a href="/docs/#data">Data and privacy</a>
+    <span><a href="#name">Ariki is Rapa Nui for chief</a>. MIT licensed · contributions signed off (DCO) · built on open-source tools, <a href="/docs/#tools">listed here</a>.</span>
+    <span><a href="/docs/">Docs</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Research</a> · <a href="/es/">Español</a></span>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script type="module" src="assets/history.js"></script>
 </body>
 </html>

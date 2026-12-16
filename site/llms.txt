@@ -1,0 +1,26 @@
+# Ariki
+
+> Ariki is an open-source CLI for checking Git changes on macOS and Linux. It runs project tools locally and can return findings to Claude Code, Codex, Cursor and Antigravity. No agent account is required for Git checks.
+
+## First review
+
+Use a trusted checkout. Inspect project commands before running them. Install with `brew install ariki-tools/tap/ariki`. Use `ariki --version` and `ariki --help` to check which commands are available locally.
+
+1. Run `ariki doctor` to inspect tools and `ariki guide` to choose a next step.
+2. Use `git diff` and `ariki check` for uncommitted work. Review the first finding, make a small correction and repeat.
+3. Use `git diff --cached` and `ariki check --stage` before committing. A linter may read the working copy. Report skipped checks and test the intended behavior separately.
+4. Run `ariki init` only when the user wants to change hook configuration. Check `git hook list pre-commit` and confirm agent trust in the client. Configuration alone does not prove that an event fired.
+
+## Reference
+
+- [Installation and prerequisites](https://ariki.tools/docs/#install)
+- [Existing hooks and linters](https://ariki.tools/docs/#existing)
+- [Agent support](https://ariki.tools/docs/#agents)
+- [Commands](https://ariki.tools/docs/#commands)
+- [Configuration](https://ariki.tools/docs/#config)
+- [Local CI](https://ariki.tools/docs/#ci)
+- [Troubleshooting](https://ariki.tools/docs/#faq)
+- [Data and privacy](https://ariki.tools/docs/#data)
+- [Commit history, fixes and limitations](https://ariki.tools/#dogfood)
+- [Release notes](https://github.com/ariki-tools/ariki/releases)
+- [Guía en español](https://ariki.tools/es/llms.txt)

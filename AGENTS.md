@@ -14,6 +14,12 @@ Tasks live in the justfile (`just --list`).
 - Health: `just health` (the project holds A++; the push gate enforces it)
 - The whole CI, locally: `just ci`
 
+## Website updates
+Use Ariki for the product and preserve lowercase executable names, paths and URLs.
+Update both languages together, including the assistant guides when commands change.
+Run `just site-check` (Python 3.9+) before review. Confirm the automatic Cloudflare
+beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
+
 ## Releasing behavior changes
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
