@@ -1,5 +1,11 @@
 # Why ariki
 
+Ariki helps you notice a risky edit while you still remember why you made it.
+A Git hook can check a commit by a person. An editor integration can also send
+the same finding to a coding agent. Neither decides whether the change meets a
+user need. Try the [first change guide](https://ariki.tools/docs/) or inspect
+[a measured example](https://ariki.tools/#dogfood).
+
 The case in five claims, each with the evidence we have today and what would prove it wrong.
 Numbers are measured on an Apple Silicon Mac with ariki 0.2 to 0.4 and kimün 0.53 (December 2026)
 unless a source is given. Help us replace the small samples with field data: see
