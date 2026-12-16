@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+### Website
+- Keep automatic Cloudflare analytics working with the versioned beacon path.
+- Add a bilingual search and assistant index, direct links to the name explanation,
+  and offline checks for the Pages payload before deployment.
+
 ## 0.5.0 · guided checks and shared policies
 
 ### Getting started

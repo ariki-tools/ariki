@@ -20,7 +20,7 @@ nav a{text-decoration:none;font-weight:600}
 .hero{background:var(--sea);color:#f3ead8;padding-bottom:0}
 .hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 .hero p{font-size:18px;color:#d7e3ea}
-.hero img{width:100%;border-radius:14px 14px 0 0}
+.hero img{width:100%;height:auto;border-radius:14px 14px 0 0}
 .install{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:22px 0 8px}
 .install pre{margin:0;flex:1 1 320px;background:#062538;color:#f3ead8;padding:14px 16px;border-radius:10px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
@@ -88,3 +88,6 @@ summary{cursor:pointer;font-weight:600;padding-block:10px}
   .doc .stack td::before{float:none;display:block;width:auto;margin:0;font-weight:700;color:var(--soft)}
   .doc .stack tr{border-bottom:1px solid var(--line)}
 }
+
+/* A fragment near the footer may already be visible when selected. */
+section:target h2,.doc h2:target{border-inline-start:5px solid var(--red);padding-inline-start:.45em}

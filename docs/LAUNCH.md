@@ -16,6 +16,27 @@
    without moving the tag or republishing an existing crate.
 
 
+## Website checks
+
+Run `just site-check` with Python 3.9+ to test the exact files staged for Pages.
+Both `just test` and `just site` run this offline check. Keep canonical URLs,
+translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
+Use the assistant guides as short entry points. Keep the complete instructions
+in the human guides. Check both languages on mobile and desktop.
+
+1. In a preview, verify the name links from each page, the two charts and the
+   language switch. Fetch the sitemap, robots file and both plain-text guides.
+   Confirm an unknown URL returns HTTP 404.
+2. Use [Pages Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+   automatic injection. Avoid a second script tag. On an enabled hostname check
+   the injected module has integrity metadata and loads successfully. Check the
+   same-origin POST to `/cdn-cgi/rum` in the browser Network panel after navigation.
+   A GET does not test ingestion. Confirm traffic in the Web Analytics dashboard.
+3. Keep the [beacon CSP](https://developers.cloudflare.com/web-analytics/faq/)
+   restricted to the filename and versioned paths. Avoid `no-transform` on HTML.
+   If an extension reports a violation, compare a clean browser profile before
+   changing CSP. Respect visitor privacy settings and content blockers.
+
 The original launch checklist records version 0.3.0. For a website update use step 5 only.
 
 ## Ready in the repository (0.3.0)

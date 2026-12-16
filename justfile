@@ -13,7 +13,7 @@ install:
     cargo install --quiet --path .
 
 # Fixture repositories must not inherit personal signing settings or hook managers.
-test:
+test: site-check
     #!/bin/sh
     set -eu
     test_home=$(mktemp -d)
@@ -46,6 +46,10 @@ wt *args:
 # rebuild the logo in every size (brand/) and the site's copies
 brand:
     sh brand/build.sh
+
+# validate the publication payload offline
+site-check:
+    sh site/deploy.sh --check
 
 # publish the site (needs `wrangler login`)
 site:

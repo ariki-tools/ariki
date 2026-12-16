@@ -3,50 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ariki · Catch problems while the change is still small</title>
+<title>Ariki | Code quality checks for Git and AI coding agents</title>
 <link rel="canonical" href="https://ariki.tools/">
 <link rel="alternate" hreflang="en" href="https://ariki.tools/">
 <link rel="alternate" hreflang="es" href="https://ariki.tools/es/">
 <link rel="alternate" hreflang="x-default" href="https://ariki.tools/">
-<meta name="description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
+<meta name="description" content="Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ariki">
-<meta property="og:title" content="Ariki · Catch problems while the change is still small">
-<meta property="og:description" content="Check code changes locally with Git or a coding agent. Learn how Ariki runs your tools and where human review matters.">
+<meta property="og:site_name" content="Ariki">
+<meta property="og:title" content="Ariki | Code quality checks for Git and AI coding agents">
+<meta property="og:description" content="Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.">
 <meta property="og:url" content="https://ariki.tools/">
 <meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="ariki: a moai with a red pukao, and the line Keep code quality at its best while AI agents write it">
+<meta property="og:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/style.css">
+<meta property="og:locale:alternate" content="es_CL">
+<meta name="twitter:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Assistant guide">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Ariki | Code quality checks for Git and AI coding agents",
+  "url": "https://ariki.tools/",
+  "inLanguage": "en",
+  "description": "Check changes before you commit or push. Ariki runs local tests, linters and security checks with Git, Claude Code, Codex, Cursor and Antigravity.",
+  "mainEntity": {
+    "@type": "SoftwareApplication",
+    "@id": "https://ariki.tools/#software",
+    "name": "Ariki",
+    "url": "https://ariki.tools/",
+    "operatingSystem": "macOS, Linux",
+    "applicationCategory": "DeveloperApplication",
+    "license": "https://opensource.org/license/mit",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}
+</script>
 </head>
 <body>
 <nav>
-  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="">ariki</a>
-  <a href="docs/index.html">Docs</a>
+  <a class="brand" href="/"><img src="assets/logo.svg" alt="">Ariki</a>
+  <a href="/docs/">Docs</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
-  <a href="es/index.html" lang="es" hreflang="es">Español</a>
+  <a href="/es/" lang="es" hreflang="es">Español</a>
+  <a href="#name">Why Ariki?</a>
 </nav>
 
-<header class="band hero">
+<header class="band hero" id="top">
   <div class="wrap">
     <div>
       <h1>Catch problems while the change is still small</h1>
       <p>Ariki runs the checks your project uses while you work. See which file needs attention, fix it and check again. Use Git on its own or connect Claude Code, Codex, Cursor or Antigravity.</p>
-      <p class="actions"><a href="docs/index.html#start">Check your first change</a> <a href="#dogfood">See a real example ↓</a></p>
-      <p class="small"><a href="docs/index.html#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
+      <p class="actions"><a href="/docs/#start">Check your first change</a> <a href="#dogfood">See a real example ↓</a></p>
+      <p class="small"><a href="/docs/#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
     </div>
-    <img src="assets/hero.svg" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of ariki: edit, stage, push, review, CI.">
+    <img src="assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of Ariki: edit, stage, push, review, CI.">
   </div>
 </header>
-<main>
+<main id="software">
 <section class="band" id="dogfood"><div class="wrap case">
 <div><h2>The score improved. Four files still needed work.</h2>
 <p>While building Ariki, our first draft lowered the project score. We split up complex functions and reached 98.3504, above the original score. The project still had four files that failed its rules.</p>
@@ -78,19 +106,21 @@
 <section class="band"><div class="wrap two">
 <div><h2 id="tools">What Ariki brings together</h2>
 <p>Kimün measures code health. Gitleaks can flag exposed credentials. Your linters check local conventions and your tests check behavior. Coverage depends on what you install and configure.</p>
-<a href="docs/index.html#tools">Explore the tools →</a></div>
+<a href="/docs/#tools">Explore the tools →</a></div>
 <div><h2>What still needs you</h2>
 <p>Ariki does not write your feature, decide what customers need or guarantee security. A green check can miss a wrong price or a missing permission. Test those cases and ask someone to review the change.</p>
-<a href="docs/index.html#data">Understand data and privacy →</a></div>
+<a href="/docs/#data">Understand data and privacy →</a></div>
 </div></section>
-<section class="band alt" id="name"><div class="wrap"><h2>Why Ariki?</h2><p>Ariki means chief in Rapa Nui. The name reflects the work of coordinating tools. The moai in the illustration stand on an ahu, a ceremonial platform.</p></div></section>
+<section class="band alt" tabindex="-1" id="name"><div class="wrap"><h2>Why Ariki?</h2><p>Ariki means chief in Rapa Nui. The name reflects the work of coordinating tools. The moai in the illustration stand on an ahu, a ceremonial platform.</p><a href="#top">Back to top ↑</a></div></section>
 </main>
 
 
 <footer>
   <div class="wrap">
-    <span><a href="#name">ariki is Rapa Nui for chief</a>. MIT licensed · contributions signed off (DCO) · built on open-source tools, <a href="docs/index.html#tools">listed here</a>.</span>
-    <span><a href="docs/index.html">Docs</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Research</a> · <a href="es/index.html">Español</a></span>
+    <a href="/llms.txt">AI assistant guide</a>
+    <a href="/docs/#data">Data and privacy</a>
+    <span><a href="#name">Ariki is Rapa Nui for chief</a>. MIT licensed · contributions signed off (DCO) · built on open-source tools, <a href="/docs/#tools">listed here</a>.</span>
+    <span><a href="/docs/">Docs</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Research</a> · <a href="/es/">Español</a></span>
   </div>
 </footer>
 <script src="assets/site.js"></script>

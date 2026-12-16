@@ -1,6 +1,6 @@
-<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="ariki logo: a moai with a red pukao"></p>
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="Ariki logo: a moai with a red pukao"></p>
 
-# ariki
+# Ariki
 
 **Catch problems while a change is still small.** Ariki runs code checks in your
 Git project. Use the terminal on your own or connect Claude Code, Codex, Cursor

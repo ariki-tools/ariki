@@ -3,50 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ariki · Detecta problemas mientras el cambio aún es pequeño</title>
+<title>Ariki | Calidad de código con Git y agentes de IA</title>
 <link rel="canonical" href="https://ariki.tools/es/">
 <link rel="alternate" hreflang="en" href="https://ariki.tools/">
 <link rel="alternate" hreflang="es" href="https://ariki.tools/es/">
 <link rel="alternate" hreflang="x-default" href="https://ariki.tools/">
-<meta name="description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
+<meta name="description" content="Revisa cambios antes de hacer commit o push. Ariki ejecuta pruebas y controles de seguridad con Git, Claude Code, Codex, Cursor y Antigravity.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0b3a5b">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ariki">
-<meta property="og:title" content="Ariki · Detecta problemas mientras el cambio aún es pequeño">
-<meta property="og:description" content="Revisa cambios de código en tu equipo con Git o un asistente de IA. Aprende cómo Ariki usa tus herramientas y qué requiere revisión humana.">
+<meta property="og:site_name" content="Ariki">
+<meta property="og:title" content="Ariki | Calidad de código con Git y agentes de IA">
+<meta property="og:description" content="Revisa cambios antes de hacer commit o push. Ariki ejecuta pruebas y controles de seguridad con Git, Claude Code, Codex, Cursor y Antigravity.">
 <meta property="og:url" content="https://ariki.tools/es/">
 <meta property="og:locale" content="es_CL">
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="ariki: a moai with a red pukao, and the line Keep code quality at its best while AI agents write it">
+<meta property="og:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
+<link rel="alternate" type="text/plain" href="/es/llms.txt" title="Guía para asistentes">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Ariki | Calidad de código con Git y agentes de IA",
+  "url": "https://ariki.tools/es/",
+  "inLanguage": "es",
+  "description": "Revisa cambios antes de hacer commit o push. Ariki ejecuta pruebas y controles de seguridad con Git, Claude Code, Codex, Cursor y Antigravity.",
+  "mainEntity": {
+    "@type": "SoftwareApplication",
+    "@id": "https://ariki.tools/#software",
+    "name": "Ariki",
+    "url": "https://ariki.tools/",
+    "operatingSystem": "macOS, Linux",
+    "applicationCategory": "DeveloperApplication",
+    "license": "https://opensource.org/license/mit",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+}
+</script>
 </head>
 <body>
 <nav>
-  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt="">ariki</a>
-  <a href="docs/index.html">Documentación</a>
+  <a class="brand" href="/es/"><img src="../assets/logo.svg" alt="">Ariki</a>
+  <a href="/es/docs/">Documentación</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
-  <a href="../index.html" lang="en" hreflang="en">English</a>
+  <a href="/" lang="en" hreflang="en">English</a>
+  <a href="#nombre">¿Por qué Ariki?</a>
 </nav>
 
-<header class="band hero">
+<header class="band hero" id="top">
   <div class="wrap">
     <div>
       <h1>Detecta problemas mientras el cambio aún es pequeño</h1>
       <p>Ariki ejecuta los controles de tu proyecto mientras trabajas. Te indica qué archivo revisar para que puedas corregirlo y volver a probar. Puedes usar Git por sí solo o conectar Claude Code, Codex, Cursor o Antigravity.</p>
-      <p class="actions"><a href="docs/index.html#inicio">Revisa tu primer cambio</a> <a href="#dogfood">Ver un caso real ↓</a></p>
-      <p class="small"><a href="docs/index.html#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
+      <p class="actions"><a href="/es/docs/#inicio">Revisa tu primer cambio</a> <a href="#dogfood">Ver un caso real ↓</a></p>
+      <p class="small"><a href="/es/docs/#v050">Ariki 0.5.0</a> · macOS · Linux · MIT</p>
     </div>
-    <img src="../assets/hero.svg" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de ariki: edición, stage, push, revisión, CI.">
+    <img src="../assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
   </div>
 </header>
-<main>
+<main id="software">
 <section class="band" id="dogfood"><div class="wrap case">
 <div><h2>El puntaje mejoró. Cuatro archivos aún necesitaban revisión.</h2>
 <p>Al desarrollar Ariki, el primer borrador bajó el puntaje del proyecto. Dividimos funciones complejas y llegamos a 98,3504, por encima del valor inicial. Aun así, cuatro archivos incumplían las reglas.</p>
@@ -78,19 +106,21 @@
 <section class="band"><div class="wrap two">
 <div><h2 id="herramientas">Qué herramientas coordina</h2>
 <p>Kimün mide la salud del código. Gitleaks puede detectar credenciales expuestas. Los analizadores comprueban las convenciones del proyecto y tus pruebas verifican el comportamiento. La cobertura depende de lo que instales y configures.</p>
-<a href="docs/index.html#herramientas">Explora las herramientas →</a></div>
+<a href="/es/docs/#herramientas">Explora las herramientas →</a></div>
 <div><h2>Qué sigue en tus manos</h2>
 <p>Tú decides qué necesitan tus usuarios y escribes la solución. Ariki no garantiza la seguridad. Un precio mal calculado o un permiso ausente pueden pasar los controles. Prueba esos casos y pide que alguien revise el cambio.</p>
-<a href="docs/index.html#datos">Datos y privacidad →</a></div>
+<a href="/es/docs/#datos">Datos y privacidad →</a></div>
 </div></section>
-<section class="band alt" id="nombre"><div class="wrap"><h2>¿Por qué Ariki?</h2><p>Ariki significa jefe en rapa nui. El nombre alude a la labor de coordinar herramientas. Los moái de la ilustración están sobre un ahu, una plataforma ceremonial.</p></div></section>
+<section class="band alt" tabindex="-1" id="nombre"><div class="wrap"><h2>¿Por qué Ariki?</h2><p>Ariki significa jefe en rapa nui. El nombre alude a la labor de coordinar herramientas. Los moái de la ilustración están sobre un ahu, una plataforma ceremonial.</p><a href="#top">Volver arriba ↑</a></div></section>
 </main>
 
 
 <footer>
   <div class="wrap">
-    <span><a href="#nombre">Ariki significa jefe en rapa nui</a>. Licencia MIT · aportes firmados (DCO) · construido sobre herramientas open source, <a href="docs/index.html#herramientas">listadas aquí</a>.</span>
-    <span><a href="docs/index.html">Documentación</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Investigación</a> · <a href="../index.html">English</a></span>
+    <a href="/es/llms.txt">Guía para asistentes de IA</a>
+    <a href="/es/docs/#datos">Datos y privacidad</a>
+    <span><a href="#nombre">Ariki significa jefe en rapa nui</a>. Licencia MIT · aportes firmados (DCO) · construido sobre herramientas open source, <a href="/es/docs/#herramientas">listadas aquí</a>.</span>
+    <span><a href="/es/docs/">Documentación</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Investigación</a> · <a href="/">English</a></span>
   </div>
 </footer>
 <script src="../assets/site.js"></script>

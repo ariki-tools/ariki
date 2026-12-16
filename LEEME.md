@@ -1,6 +1,6 @@
-<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="logo de ariki: un moai con su pukao rojo"></p>
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="Logo de Ariki: un moai con su pukao rojo"></p>
 
-# ariki
+# Ariki
 
 [Versión 0.5.0](CHANGELOG.md) · Ejecuta `ariki guide` para saber por dónde empezar.
 Al hacer push se evalúan los archivos modificados. Para seguir comparando el

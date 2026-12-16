@@ -1,0 +1,26 @@
+# Ariki
+
+> Ariki es una herramienta de código abierto para revisar cambios de Git en macOS y Linux. Ejecuta los controles del proyecto en tu equipo y puede entregar los resultados a Claude Code, Codex, Cursor y Antigravity. Puedes usar Git sin una cuenta de IA.
+
+## Primera revisión
+
+Trabaja en un repositorio de confianza. Revisa los comandos del proyecto antes de ejecutarlos. Instala con `brew install ariki-tools/tap/ariki`. Consulta `ariki --version` y `ariki --help` para confirmar los comandos disponibles en tu versión.
+
+1. Ejecuta `ariki doctor` para comprobar las herramientas y `ariki guide` para elegir el siguiente paso.
+2. Revisa los cambios con `git diff` y `ariki check`. Corrige el primer problema y repite la revisión.
+3. Antes del commit, ejecuta `git diff --cached` y `ariki check --stage`. Algunos analizadores leen la copia de trabajo. Informa qué controles se omitieron y prueba por separado el comportamiento esperado.
+4. Ejecuta `ariki init` solo si el usuario quiere configurar los hooks. Comprueba `git hook list pre-commit` y los permisos del cliente de IA. La configuración por sí sola no demuestra que el evento se haya ejecutado.
+
+## Referencias
+
+- [Instalación y requisitos](https://ariki.tools/es/docs/#instalar)
+- [Hooks y herramientas existentes](https://ariki.tools/es/docs/#existente)
+- [Agentes compatibles](https://ariki.tools/es/docs/#agentes)
+- [Comandos](https://ariki.tools/es/docs/#comandos)
+- [Configuración](https://ariki.tools/es/docs/#config)
+- [CI local](https://ariki.tools/es/docs/#ci)
+- [Solución de problemas](https://ariki.tools/es/docs/#problemas)
+- [Datos y privacidad](https://ariki.tools/es/docs/#datos)
+- [Ejemplo medido y sus límites](https://ariki.tools/es/#dogfood)
+- [Versiones publicadas](https://github.com/ariki-tools/ariki/releases)
+- [English guide](https://ariki.tools/llms.txt)
