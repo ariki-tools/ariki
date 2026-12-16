@@ -1,16 +1,13 @@
-<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="ariki logo: a moai with a red pukao"></p>
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="Ariki logo: a moai with a red pukao"></p>
 
-# ariki
+# Ariki
 
-**Keep code quality at its best while agents write it.** One install wires Claude Code, Codex,
-Antigravity (`agy`) and Cursor, plus git itself, so that everything an agent writes is checked as
-early and as cheaply as possible, and nothing below your bar gets pushed.
+**Catch problems while a change is still small.** Ariki runs code checks in your
+Git project. Use the terminal on your own or connect Claude Code, Codex, Cursor
+or Antigravity. You decide what the software should do and how to test it.
 
-ariki does not add one more analyzer. It is the conductor: it runs proven tools, linters, secret
-scanning, a code-health score, your own tests and other models as reviewers, each at the moment
-it is cheapest and most useful, and tells the agent what to fix. It reads the setup your
-repository already has and works with it. *Ariki* is Rapa Nui for *chief*: the one who keeps the
-whole crew working well ([the name](#the-name)).
+[Start with a small edit](https://ariki.tools/docs/) · [See a real example](https://ariki.tools/#dogfood)
+
 Website: [ariki.tools](https://ariki.tools) · [Leer en español](LEEME.md).
 
 ```
@@ -18,25 +15,34 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93% · 5h 41% · 7d 12%
 ⎇ feat/billing ±4 · health A 91.7 · change ✗2 · stage ✓ · push ✓
 ```
 
+## Your first change
+
+Run `ariki guide` in your project folder. It looks at Git and suggests one next step.
+You can use it before setup, without an AI account. It runs no project tests and installs
+nothing. In a project you trust, try `ariki check` after an edit. Fix one problem, run the
+same check again and add a test that would catch the problem next time.
+
+Teams can [require shared checks](docs/policy.md) with `ariki policy` or `ariki ci --policy`. Individual projects can skip this setup.
+
 ## Feedback in tiers: narrowest and fastest first
 
 | Tier | When | What runs | Typical time |
 |---|---|---|---|
 | 0 · edit | the agent writes a file | formats it with the project's formatter (no tokens) · linters for that file · functions above cognitive complexity 15 · rules for agent mistakes on the lines it added | ~25 ms + linter |
-| 1 · change | the agent says it is done (Stop hook) | what this session changed, vs HEAD (never another session's work; plan mode only reports): linters, secrets, code health per file and per function · once, the calls it left behind (code graph) | < 1 s |
+| 1 · change | the agent says it is done (Stop hook) | what this session changed, vs HEAD (concurrent edits may overlap): linters, secrets, code health per file and per function · once, the calls it left behind (code graph) | < 1 s |
 | 1 · stage | `git commit` | **only the stage**, exactly what the commit will hold, vs HEAD | < 1 s |
 | 2 · push | `git push` | the whole project vs the base of the push: health trend and floor, duplication, infra security smells, dead doc links, agent-context budget, impact · your lint and tests | seconds |
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
 | 4 · CI | `ariki ci`, on your machine | tiers 2 and tests in parallel on HEAD, cached by tree; `--signoff` marks the commit on GitHub | seconds |
 
-The stage gate materializes each staged file from the index and from HEAD into temporary
-directories and compares them file by file and function by function. A file fails when it gets
-worse and ends below the project score; a function fails when it crosses the complexity limit or
-grows while above it. Untouched code, deletions and unstaged work can never fail it.
+The stage check compares the files selected for your next commit with HEAD.
+New files must meet the project score within `commit_tolerance`. Existing files
+can fail if they regress beyond that tolerance and end below the project score.
+Functions also have a complexity limit. Some linters read the working file,
+so review both `git diff` and `git diff --cached` when staging only part of a file.
 
-When a gate fails inside an agent, the findings go back to the model (capped, to save tokens) and
-it keeps working until they are fixed. It is never trapped: after three blocked stops in a row it is
-let go. A hook that fails for ariki's own reasons lets the agent through and says so.
+Agent hooks can send findings back for another attempt. After repeated blocked
+stops, the session can end with issues outstanding. Keep independent CI checks.
 
 ## Worktrees, never main
 
@@ -60,7 +66,7 @@ changes, a commit the base lacks, or no commit yet.
 
 `ariki ci` (or `just ci`) is the CI on your machine: the health gates against the base, the
 secrets of the commits being shipped, `just lint`, `just test` and any `[ci] steps`, in parallel,
-on HEAD. A tree that passed is never run again. `ariki ci --signoff` sets the `ariki/ci` commit
+on HEAD. Results can be reused for the same tree and base. Use `ariki ci --fresh` to repeat the checks. `ariki ci --signoff` sets the `ariki/ci` commit
 status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
 must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
 
@@ -116,7 +122,7 @@ Each CLI runs headless and read-only with the same prompt; answers are saved und
 ## Observability
 
 Every hook, gate and review is logged to a local SQLite database (`~/.local/share/ariki/ariki.db`),
-and the status line records what each Claude Code session costs. Nothing leaves your machine.
+and the status line records what each Claude Code session costs. Protect local logs, which can contain flagged commands. External reviewers and project tools may send data to other services.
 
 Example output (illustrative numbers):
 
@@ -144,8 +150,11 @@ ariki is a single binary. It needs git 2.54+ and kimün 0.53+; the rest is optio
 
 ```bash
 brew install ariki-tools/tap/ariki     # brings git and kimün too
-ariki setup --yes                      # the tools your repository can use (Homebrew or cargo, never sudo)
-cd your-repo && ariki init             # wires git and every agent CLI it finds, writes a justfile
+cd your-repo
+ariki setup                            # preview the tools for this repository
+git switch -c chore/ariki
+ariki init                             # register Git hooks and detected clients
+git status --short                     # review the generated files
 ariki doctor                           # what is installed, what is wired
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ```
@@ -165,8 +174,8 @@ It writes, when missing:
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
 | `.codex/hooks.json` | yes | same events; trust them once with `/hooks` in Codex |
-| `.agents/hooks.json` | yes | Antigravity CLI |
-| `.cursor/hooks.json` | yes | beforeShellExecution, afterFileEdit, stop |
+| `.agents/hooks.json` | yes | Antigravity CLI, including a SessionStart baseline |
+| `.cursor/hooks.json` | yes | sessionStart, beforeShellExecution, afterFileEdit, stop |
 | `AGENTS.md`, `CLAUDE.md` | yes | only if missing: one source of truth, `CLAUDE.md` imports it |
 | `.github/workflows/ariki.yml` | yes | with `--ci`: tier 2 on every pull request |
 
@@ -221,6 +230,52 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 
 ## Configuration
 
+### Keep instructions close to the change
+
+Enable `stale_docs = true` under `[gate]` to ask for a documentation update alongside
+a code change. Ariki uses this setting in its own repository. Other projects start
+with the check off. Upgrade the binary before adding this key.
+
+For example, put this at the top of a Markdown guide in a repository that has a
+calculator module.
+
+```yaml
+---
+covers:
+  - src/calculator.rs
+---
+```
+
+Edit the module and run `ariki check`. Review the named guide, update its example,
+stage both files and run `ariki check --stage`. Kimün also recognizes Markdown links
+and some path references. Historical correlations alone do not block a change.
+Use `km docs stale` to inspect older debt separately.
+
+Stop filters findings to files in the session. The commit check uses the staged
+diff and requires tracked Markdown and kimün configuration to have no unstaged
+edits because patch analysis reads documents from disk. A new local kimün
+configuration must be staged first. Push and local CI compare committed HEAD
+with the base. Run these checks from the branch you intend to push. The gate
+requires kimün with documentation impact support and a UTF-8 patch. It starts
+after the first commit. Missing reports block the check. A document changed
+anywhere in the range counts as updated, so reviewers must still verify the text.
+
+
+When installed and enabled, Gitleaks checks the commit range even on a CI cache hit. A nonzero exit from an invoked scan blocks the check. An absent optional scanner still needs a separate installation check in managed environments.
+
+To require a specific scanner, add `required_sast = "semgrep"` or `required_sast = "opengrep"`
+under `[checks]`. Commit the matching rules file at the root (`.semgrep.yml` or
+`.opengrep.yml`). Leave this option unset for automatic detection and incremental scanning.
+
+With a required scanner, `ariki push-check`, the ariki pre-push hook and `ariki ci` scan
+the project from a clean checkout, subject to the scanner's exclusions. Push the checked-out
+commit. Missing rules, missing tools, errors and findings block the check. CI runs fresh
+and completes the health checks before project commands. For centrally enforced rules,
+verify the tool and policy from a trusted CI configuration independent of the branch.
+
+New agent and Git events omit raw shell commands and Git failure messages from SQLite.
+Existing rows are unchanged. Repository paths, session IDs and rule identifiers remain local.
+
 `.ariki.toml` holds only what you change; everything else comes from the commented
 [defaults](templates/ariki.toml). Unknown keys are errors, so a typo never turns a gate off.
 
@@ -267,34 +322,32 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-Version 0.4: early, and in daily use on a few projects. Auto-format, stack profiles, security
-at push and the code graph are merged for the next release (see the
-[CHANGELOG](CHANGELOG.md)). Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
+[Version 0.5.0](CHANGELOG.md) adds guided checks, shared policies, formatting,
+stack profiles, security scans and code graph checks. Pushes now check changed
+files by default. Set `push_scope = "project"` under `[gate]` to keep comparing
+the project score. Tested end to end with Claude Code 2.1, git 2.56 and kimün 0.53; the
 Codex, Antigravity and Cursor adapters follow their published hook schemas and need reports
 from daily use.
 
-### ariki on ariki
+### How we used Ariki on Ariki
 
-ariki has been built under its own gates since its first Rust commit, and holds itself to them:
-code-health grade **A++** (98.3), 132 unit and 10 end-to-end tests, clippy with warnings as
-errors. The prototype before it, written without gates, scored 89.2 (A-). Since then the code
-doubled and its health went up:
+[Explore the first 49 commits](https://ariki.tools/#dogfood) or download the
+[measurements](site/assets/history.csv). The Python prototype scored 89.18.
+The first Rust commit scored 97.29 and v0.5.0 scored 98.48. Most of the difference
+came with the rewrite. The eight commits labeled `fix` include one security fix.
+These counts cannot establish a defect rate or isolate the effect of hooks.
 
-| Point in history | Lines of code | Files | Code health |
-|---|---|---|---|
-| Prototype in Python, no gates | 1,822 | 18 | 89.2 (A-) |
-| Rust rewrite, first commit under its own gates | 3,235 | 31 | 97.3 (A++) |
-| 0.3.0, first release | 5,140 | 58 | 97.9 (A++) |
-| 0.4.1 | 5,372 | 64 | 97.9 (A++) |
-| Today: auto-format, stack profiles, security and dependencies at push, code graph | 6,812 | 97 | 98.3 (A++) |
+In [PR #26](https://github.com/ariki-tools/ariki/pull/26), the first local draft
+scored 97.8580 against a base of 98.3084. After an initial refactor the score
+reached 98.3504. Running `ariki check --stage` by hand still caught four files
+below the rules for new or modified files. We split the code by responsibility
+and repeated the check. It passed at 98.4479 (commit `16e2ef3`).
 
-The stage gate refuses a new file that starts below the project's score, so features arrive as
-small modules (the code graph is eight files of 24 to 78 lines); the push gate stops any file it
-touches from losing ground; and the review, routed by risk, caught real bugs before merge, such
-as a guard against compromised Trivy releases that ran the very binary it was meant to vet.
-Measured with kimün 0.53 and today's `.kimun.toml` on every commit of main, December 2026.
+All these scores were A++. Compare the numbers with kimün 0.53.0 and the same
+configuration. The score describes structural properties of code. Tests and
+human review still matter.
 
- See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
+See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
 behind each decision and the tools ariki could add next and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
 Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·

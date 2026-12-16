@@ -1,7 +1,58 @@
 # Launch checklist
 
-What is ready, and the steps that need the maintainer's accounts. In order; each step says how
-to check it worked.
+## Release checklist
+
+1. Review changes since the latest tag. Include merged features only. Call out changes
+   to defaults and how to retain previous behavior. Update Cargo.toml, Cargo.lock,
+   CHANGELOG.md, README.md, LEEME.md and the English and Spanish pages in one release PR.
+2. Run `just lint`, `just test`, `just health` and `ariki check --stage`. Confirm the
+   score holds or improves and check all four pages. Merge after approval and green CI.
+3. From a clean checkout of the approved main commit, confirm the tag is unused.
+   Push an annotated version tag matching the crate version. Verify the four archives,
+   checksums, installer, Homebrew formula and crates.io version before announcing it.
+4. Run `just site` from that same commit. Check the version on /, /es/, /docs/ and
+   /es/docs/ at https://ariki.tools and the score chart at both #dogfood anchors.
+   Record the release link and deployment result. If a step fails, retry that step
+   without moving the tag or republishing an existing crate.
+
+
+## Website checks
+
+The history chart covers the first 49 commits through v0.5.0. Its CSV is a
+fixed snapshot, independent of the current release. The deployment bundles
+`site/assets/history.js`, `site/assets/history-data.js` and the CSV together.
+Check that moving the slider updates the link to the selected commit. If the
+CSV fails to load, the static SVG should remain visible with a short notice.
+
+To audit a point, count
+from 1 in `git rev-list --first-parent --reverse v0.5.0`. Unpack the corresponding
+`git archive` in a fresh directory. Run Kimün 0.53.0 with `km score --format json`
+(score and total_loc) and `km infra smells --format short` (files and total).
+Use the commit subject prefix `fix` with optional scope and breaking marker,
+including `fix(security)!` in both fix columns. Count tracked Rust lines matching
+`^[[:space:]]*#\[test\]` with `git grep` at that commit. The Python row has no Rust
+test count. Keep both SVGs, the CSV and the snapshot assertions in sync.
+
+Run `just site-check` with Python 3.9+ to test the exact files staged for Pages.
+Both `just test` and `just site` run this offline check. Keep canonical URLs,
+translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
+Use the assistant guides as short entry points. Keep the complete instructions
+in the human guides. Check both languages on mobile and desktop.
+
+1. In a preview, verify the name links from each page, the two charts and the
+   language switch. Fetch the sitemap, robots file and both plain-text guides.
+   Confirm an unknown URL returns HTTP 404.
+2. Use [Pages Web Analytics](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+   automatic injection. Avoid a second script tag. On an enabled hostname check
+   the injected module has integrity metadata and loads successfully. Check the
+   same-origin POST to `/cdn-cgi/rum` in the browser Network panel after navigation.
+   A GET does not test ingestion. Confirm traffic in the Web Analytics dashboard.
+3. Keep the [beacon CSP](https://developers.cloudflare.com/web-analytics/faq/)
+   restricted to the filename and versioned paths. Avoid `no-transform` on HTML.
+   If an extension reports a violation, compare a clean browser profile before
+   changing CSP. Respect visitor privacy settings and content blockers.
+
+The following sections record the original launch of version 0.3.0.
 
 ## Ready in the repository (0.3.0)
 - Rust binary, 78 tests, code health A++, clippy with warnings as errors; `just ci` passes.
@@ -41,9 +92,14 @@ to check it worked.
      the key is Ed25519 until it does.
    - `CARGO_REGISTRY_TOKEN`: crates.io → Account Settings → API Tokens, scopes publish-new and
      publish-update (log in to crates.io with GitHub first).
-5. **Site.** `bunx wrangler login`, then `sh site/deploy.sh` (creates the Pages project `ariki` on
-   the first run). Cloudflare → Workers & Pages → ariki → Custom domains → add `ariki.tools`.
-   *Check:* https://ariki.tools and https://ariki.tools/install.sh load.
+5. **Site.** Review the English and Spanish pages together. After merge, a maintainer
+   with access to the existing Cloudflare Pages project can run `just site` from a clean
+   checkout of main. This publishes both languages and the installer together.
+   Verify [home](https://ariki.tools/), [inicio](https://ariki.tools/es/),
+   [docs](https://ariki.tools/docs/) and [guía](https://ariki.tools/es/docs/).
+   Check the language switch in both directions, the first example on mobile, the chart
+   and the downloadable installer. Compare the visible text to the merged revision.
+   A successful HTTP response alone can still be an older build.
 6. **First release.**
    ```bash
    git tag -a v0.3.0 -m "ariki 0.3.0" && git push origin v0.3.0

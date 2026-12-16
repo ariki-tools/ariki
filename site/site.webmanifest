@@ -1,7 +1,7 @@
 {
-  "name": "ariki",
-  "short_name": "ariki",
-  "description": "Keep code quality at its best while AI agents write it",
+  "name": "Ariki",
+  "short_name": "Ariki",
+  "description": "Check changes locally with Git or a coding agent",
   "start_url": "/",
   "display": "browser",
   "background_color": "#0b3a5b",

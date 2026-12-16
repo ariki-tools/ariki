@@ -1,4 +1,13 @@
 {
+  "ariki-baseline": {
+    "SessionStart": [
+      {
+        "command": "ariki hook agy baseline",
+        "timeout": 10,
+        "type": "command"
+      }
+    ]
+  },
   "ariki-edit": {
     "PostToolUse": [
       {

@@ -1,7 +1,6 @@
-//! The commands of the way of working: worktrees and the local CI.
+//! Worktree commands.
 
 use super::{load, root};
-use ariki::ci;
 use ariki::config::Config;
 use ariki::util::git;
 use ariki::worktree::{self, Tree};
@@ -18,29 +17,6 @@ fn tree_line(tree: &Tree, base_ref: &str) -> String {
         &tree.branch
     };
     format!("{branch:30} {lag:5} {}", tree.path.display())
-}
-
-pub(crate) fn cmd_ci(base: Option<String>, signoff: bool, fresh: bool) -> Result<u8, String> {
-    let root = root()?;
-    let cfg = load(&root)?;
-    let base = base.unwrap_or_else(|| {
-        let branch = worktree::base_branch(&root, &cfg);
-        worktree::base_ref(&root, &branch)
-    });
-    let report = ci::run_ci(&root, &cfg, &base, fresh)?;
-    println!("{}", ci::render(&report));
-    if !report.ok() {
-        return Ok(1);
-    }
-    if signoff {
-        let steps: Vec<&str> = report.steps.iter().map(|s| s.name.as_str()).collect();
-        let description = format!("ariki ci: {}", steps.join(", "));
-        println!(
-            "{}",
-            ci::signoff(&root, &cfg.ci.status_context, &report.head, &description)?
-        );
-    }
-    Ok(0)
 }
 
 pub(crate) fn cmd_wt_new(name: &str, from: Option<&str>) -> Result<u8, String> {

@@ -13,6 +13,7 @@ max_dup_ratio = 5.0         # % of duplicated lines allowed on push
 infra_fail_on = ["hard-coded-secret", "empty-password", "ci-permissions"]
 context_max_tokens = 12000  # what an agent loads from AGENTS.md/CLAUDE.md/rules, per directory
 cognitive_max = 15          # per function, checked on every edit and in the stage
+stale_docs = false          # require updates to documents that cover or reference changed files
 dead_doc_refs = true        # push fails on links to files or headings that no longer exist
 
 [hooks]
@@ -43,6 +44,7 @@ agent_rules = true          # ast-grep rules for agent mistakes (focused/skipped
 profiles = true             # the stack tools the project chose (golangci-lint, squawk, zizmor,
                             # typos, buf), on touched files at edit and commit; mise-pinned run via
                             # mise x. `ariki doctor` lists them with their pinned versions
+# required_sast = "semgrep"  # or "opengrep". Require a full project scan on push and CI.
 security = true             # at push, when the project chose them: opengrep with its own rules
                             # (.opengrep.yml / .semgrep.yml), trivy (trivy.yaml, .trivyignore or
                             # pinned) on changed Dockerfiles, IaC and lockfiles; on a changed

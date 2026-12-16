@@ -88,7 +88,7 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
     let files: Vec<String> = ev.files.iter().filter_map(|f| relative(root, f)).collect();
     let res = gates::edit_checks(root, &files, cfg);
     if res.ok() {
-        return Outcome::new(None, "ok", &files.join(","));
+        return Outcome::new(None, "ok", "");
     }
     let text = cap(
         &format!(
@@ -97,12 +97,19 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
         ),
         cfg.hooks.max_feedback_lines,
     );
-    let rule = format!("edit.{}", files.first().map_or("", String::as_str));
     Outcome::new(
         adapters::answer_feedback(agent, Kind::PostEdit, &text),
         "fail",
-        &rule,
+        "edit.check",
     )
+}
+
+fn on_baseline(root: &Path, ev: &Event) -> Outcome {
+    if session::ensure_baseline(root, &ev.session) {
+        Outcome::new(None, "ok", "")
+    } else {
+        Outcome::skip("could not record session baseline")
+    }
 }
 
 pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &Config) -> Outcome {
@@ -113,6 +120,7 @@ pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &C
         return Outcome::skip("not a git repository");
     };
     match kind {
+        Kind::Baseline => on_baseline(root, ev),
         Kind::SessionStart => on_session_start(agent, ev, root, cfg),
         Kind::PostEdit => on_post_edit(agent, ev, root, cfg),
         _ => on_stop(agent, ev, root, cfg),
@@ -138,7 +146,6 @@ pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
     if let Some(answer) = &out.answer {
         println!("{answer}");
     }
-    let flagged = matches!(out.decision.as_str(), "deny" | "ask");
     let repo = root
         .as_deref()
         .map(|r| r.to_string_lossy().into_owned())
@@ -152,7 +159,7 @@ pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
         decision: &out.decision,
         rule: &out.rule,
         duration_ms: ((now() - started) * 1000.0) as u64,
-        detail: if flagged { &ev.command } else { "" },
+        detail: "",
     };
     telemetry::record(&record, cfg.telemetry.enabled);
     0

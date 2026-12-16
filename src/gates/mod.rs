@@ -1,11 +1,15 @@
 //! The gates: what must hold before an agent stops, before a commit, before a push.
 
 mod commit;
+mod docs;
 mod edit;
 mod files;
 mod graph;
 mod health;
+mod index_docs;
 mod push;
+mod render;
+pub use render::render;
 
 pub use commit::commit_msg;
 pub use edit::edit_checks;
@@ -43,11 +47,13 @@ pub fn working_changes(root: &Path, cfg: &Config) -> Findings {
 /// The uncommitted changes in `files` only: what one session did.
 pub fn session_changes(root: &Path, cfg: &Config, files: &[String]) -> Findings {
     let started = now();
-    let files = files.to_vec();
     if files.is_empty() {
         return Findings::default();
     }
-    let res = change_checks(root, &files, Source::Worktree, cfg);
+    let mut res = change_checks(root, files, Source::Worktree, cfg);
+    if cfg.gate.stale_docs && crate::util::has_head(root) {
+        docs::session(&mut res, root, files);
+    }
     save_status(root, "change", &res, started);
     res
 }
@@ -73,11 +79,19 @@ pub fn pre_commit(root: &Path, cfg: &Config) -> Findings {
         save_status(root, "stage", &res, started);
         return res;
     }
-    let files = staged_files(root);
-    if files.is_empty() {
-        return res;
+    if crate::util::has_head(root) {
+        docs::staged(&mut res, root, cfg.gate.stale_docs);
     }
-    res.extend(change_checks(root, &files, Source::Index, cfg));
+    let files = staged_files(root);
+    if !files.is_empty() {
+        res.extend(change_checks(root, &files, Source::Index, cfg));
+        note_partial(&mut res, root, &files);
+    }
+    save_status(root, "stage", &res, started);
+    res
+}
+
+fn note_partial(res: &mut Findings, root: &Path, files: &[String]) {
     let unstaged = git(&["diff", "--name-only"], root);
     let partial: Vec<&str> = unstaged
         .lines()
@@ -89,32 +103,4 @@ pub fn pre_commit(root: &Path, cfg: &Config) -> Findings {
             partial.join(", ")
         ));
     }
-    save_status(root, "stage", &res, started);
-    res
 }
-
-/// A report for people: the verdict, then problems and notes, at most `max_lines`.
-pub fn render(name: &str, res: &Findings, max_lines: usize) -> String {
-    let verdict = if res.ok() { "ok" } else { "FAILED" };
-    let problems = res.problems.iter().map(|p| format!("  ✗ {p}"));
-    let notes = res.notes.iter().map(|n| format!("  · {n}"));
-    let text: Vec<String> = std::iter::once(format!("ariki {name}: {verdict}"))
-        .chain(problems)
-        .chain(notes)
-        .collect();
-    let lines: Vec<&str> = text.iter().flat_map(|t| t.lines()).collect();
-    let mut out = lines
-        .iter()
-        .take(max_lines)
-        .copied()
-        .collect::<Vec<_>>()
-        .join("\n");
-    if lines.len() > max_lines {
-        out.push_str(&format!("\n  … {} more lines", lines.len() - max_lines));
-    }
-    out
-}
-
-#[cfg(test)]
-#[path = "render_test.rs"]
-mod tests;

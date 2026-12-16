@@ -24,3 +24,14 @@ fn defaults() {
     assert_eq!(cfg.review.model("unknown", false), "");
     assert_eq!(cfg.commit.types.len(), 12);
 }
+
+#[test]
+fn scanner_is_explicit_and_cannot_be_disabled_by_another_setting() {
+    assert!(Config::default().checks.required_sast.is_none());
+    for name in ["semgrep", "opengrep"] {
+        let cfg = parse(&format!("[checks]\nrequired_sast = '{name}'")).unwrap();
+        assert_eq!(cfg.checks.required_sast.unwrap().name(), name);
+    }
+    assert!(parse("[checks]\nrequired_sast = 'typo'").is_err());
+    assert!(parse("[checks]\nrequired_sast = 'semgrep'\nsecurity = false").is_err());
+}

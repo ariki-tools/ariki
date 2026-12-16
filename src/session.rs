@@ -47,14 +47,18 @@ fn hashes(root: &Path, files: &[String]) -> Map<String, Value> {
 
 /// Remember the uncommitted state when a session starts (kept if it already exists).
 pub fn record_baseline(root: &Path, session: &str) {
+    ensure_baseline(root, session);
+}
+
+pub(crate) fn ensure_baseline(root: &Path, session: &str) -> bool {
     let Some(file) = path(root, session) else {
-        return;
+        return false;
     };
     if file.exists() {
-        return;
+        return file.is_file();
     }
     let state = hashes(root, &changed_files(root));
-    let _ = std::fs::write(file, Value::Object(state).to_string());
+    std::fs::write(file, Value::Object(state).to_string()).is_ok()
 }
 
 /// Files this session changed, or None when it has no baseline (hooks installed mid-session).

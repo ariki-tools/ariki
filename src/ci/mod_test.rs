@@ -44,3 +44,19 @@ fn runs_caches_and_refuses_dirty_trees() {
     std::fs::write(root.join("b.txt"), "b").unwrap();
     assert!(run_ci(root, &cfg, "HEAD", false).is_err());
 }
+
+#[test]
+fn a_cached_pass_cannot_replace_a_required_scan() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
+    let mut cfg = config("true");
+    let tree = git(&["rev-parse", "HEAD^{tree}"], root);
+    cache::save(&cache::path(root, &tree, "HEAD"), &[]);
+    assert!(run_ci(root, &cfg, "HEAD", false).unwrap().cached);
+    cfg.checks.required_sast = Some(crate::config::Scanner::Semgrep);
+    let report = run_ci(root, &cfg, "HEAD", false).unwrap();
+    assert!(!report.cached && !report.ok());
+    assert!(render(&report).contains("needs project rules"));
+}

@@ -1,7 +1,7 @@
 //! `ariki git <event>`: what git's named hooks run (stage, commit message, push, and after a
 //! commit the indexes, in the background).
 
-use super::{code, load, root, stdin_text};
+use super::{code, load, root};
 use ariki::checks::Findings;
 use ariki::config::Config;
 use ariki::gates;
@@ -10,7 +10,7 @@ use ariki::telemetry::{self, Record};
 use std::path::{Path, PathBuf};
 
 /// The agentic review after the push gates pass, when the configuration asks for it.
-fn agentic_review(root: &Path, cfg: &Config, base: &str, res: &mut Findings) {
+pub(super) fn agentic_review(root: &Path, cfg: &Config, base: &str, res: &mut Findings) {
     if !res.ok() || cfg.review.mode == "never" {
         return;
     }
@@ -24,14 +24,6 @@ fn agentic_review(root: &Path, cfg: &Config, base: &str, res: &mut Findings) {
         );
         res.fail(why);
     }
-}
-
-pub(crate) fn git_pre_push(root: &Path, cfg: &Config) -> (Findings, String) {
-    let lines: Vec<String> = stdin_text().lines().map(String::from).collect();
-    let base = gates::push_base(root, &lines);
-    let mut res = gates::pre_push(root, cfg, &base);
-    agentic_review(root, cfg, &base, &mut res);
-    (res, format!("push (base {})", &base[..base.len().min(10)]))
 }
 
 fn commit_message(root: &Path, rest: &[String]) -> String {
@@ -48,7 +40,7 @@ fn git_gate(event: &str, root: &Path, cfg: &Config, rest: &[String]) -> Option<(
             gates::commit_msg(&commit_message(root, rest), cfg),
             "commit-msg".into(),
         ),
-        "pre-push" => git_pre_push(root, cfg),
+        "pre-push" => super::push::git_pre_push(root, cfg),
         "post-commit" => {
             ariki::index::in_background(root, cfg);
             return None;
@@ -60,14 +52,12 @@ fn git_gate(event: &str, root: &Path, cfg: &Config, rest: &[String]) -> Option<(
 fn record_git(root: &Path, cfg: &Config, event: &str, res: &Findings) {
     let repo = root.to_string_lossy();
     let rule = format!("git.{event}");
-    let detail = res.problems.join("\n");
     let record = Record {
         agent: "git",
         event,
         repo: &repo,
         decision: if res.ok() { "ok" } else { "fail" },
         rule: &rule,
-        detail: &detail,
         ..Record::default()
     };
     telemetry::record(&record, cfg.telemetry.enabled);

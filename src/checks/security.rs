@@ -21,13 +21,16 @@ fn changed(root: &Path, base: &str) -> Vec<String> {
     names.split('\0').filter(exist).map(String::from).collect()
 }
 
-/// When `enabled`, the scanners the project chose, over the files the push changes since `base`.
-pub fn security(root: &Path, base: &str, enabled: bool) -> Findings {
-    if !enabled {
+/// Required SAST scans the project. Other scanners use the changes since `base`.
+pub fn security(root: &Path, base: &str, checks: &crate::config::Checks) -> Findings {
+    if !checks.security {
         return Findings::default();
     }
     let files = changed(root, base);
-    let mut res = super::sast::opengrep(root, base, &files);
+    let mut res = match checks.required_sast {
+        Some(scanner) => super::sast::required(root, scanner),
+        None => super::sast::opengrep(root, base, &files),
+    };
     res.extend(super::trivy::trivy(root, &files));
     res.extend(super::osv::osv(root, base, &files));
     res.extend(super::deny::cargo_deny(root, &files));

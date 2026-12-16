@@ -1,17 +1,17 @@
-<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="logo de ariki: un moai con su pukao rojo"></p>
+<p align="center"><img src="https://ariki.tools/assets/logo.svg" width="112" alt="Logo de Ariki: un moai con su pukao rojo"></p>
 
-# ariki
+# Ariki
 
-**Mantén la calidad del código en su mejor nivel mientras la escriben agentes.** Una sola
-instalación configura Claude Code, Codex, Antigravity (`agy`) y Cursor, además del propio git, para
-que todo lo que escribe un agente se revise lo antes y lo más barato posible, y nada bajo tu
-estándar llegue a un push.
+[Versión 0.5.0](CHANGELOG.md) · Ejecuta `ariki guide` para saber por dónde empezar.
+Al hacer push se evalúan los archivos modificados. Para seguir comparando el
+puntaje global, usa `push_scope = "project"` en la sección `[gate]`.
 
-ariki no agrega otro analizador más. Es el director: usa herramientas probadas, linters, detección
-de secretos, un puntaje de salud del código, tus propios tests y otros modelos como revisores,
-cada una en el momento en que es más barata y más útil, y le dice al agente qué corregir. Lee la
-configuración que tu repositorio ya tiene y trabaja con ella. *Ariki* significa *jefe* en rapa
-nui: el que mantiene a todo el equipo trabajando bien ([el nombre](#el-nombre)).
+**Detecta problemas mientras el cambio aún es pequeño.** Ariki ejecuta revisiones
+de código en tu proyecto Git. Trabaja desde la terminal o conecta Claude Code,
+Codex, Cursor o Antigravity. Tú decides qué debe hacer el programa y cómo probarlo.
+
+[Prueba con un cambio pequeño](https://ariki.tools/es/docs/) · [Ver un caso real](https://ariki.tools/es/#dogfood)
+
 Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 
 ## Feedback escalonado: primero lo más acotado y rápido
@@ -19,20 +19,21 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 | Nivel | Cuándo | Qué corre | Tiempo típico |
 |---|---|---|---|
 | 0 · edición | el agente escribe un archivo | lo formatea con el formateador del proyecto (sin tokens) · linters de ese archivo · funciones con complejidad cognitiva sobre 15 · reglas para errores de agentes en las líneas que agregó | ~25 ms + linter |
-| 1 · cambio | el agente dice que terminó (hook Stop) | lo que cambió esta sesión, contra HEAD (nunca el trabajo de otra; en plan mode solo avisa): linters, secretos, salud del código por archivo y por función · una vez, las llamadas que dejó atrás (grafo de código) | < 1 s |
+| 1 · cambio | el agente dice que terminó (hook Stop) | lo que cambió esta sesión, contra HEAD (puede haber ediciones simultáneas): linters, secretos, salud del código por archivo y por función · una vez, las llamadas que dejó atrás (grafo de código) | < 1 s |
 | 1 · stage | `git commit` | **solo el stage**, exactamente lo que va a contener el commit, contra HEAD | < 1 s |
 | 2 · push | `git push` | el proyecto completo contra la base del push: tendencia y piso de la salud del código, duplicación, seguridad de infra, enlaces muertos en docs, presupuesto de contexto de agentes, impacto · tu lint y tus tests | segundos |
 | 3 · revisión | push, cuando el riesgo lo amerita | revisión agéntica: nada, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |
 | 4 · CI | `ariki ci`, en tu máquina | el nivel 2 y los tests en paralelo sobre HEAD, con caché por árbol; `--signoff` marca el commit en GitHub | segundos |
 
-El gate del stage extrae cada archivo en stage desde el índice y desde HEAD a directorios
-temporales y los compara archivo por archivo y función por función. Un archivo falla si empeora y
-queda bajo el puntaje del proyecto; una función falla si cruza el límite de complejidad o crece
-estando sobre él. El código no tocado, lo borrado y lo que no está en stage nunca lo hacen fallar.
+Ariki compara los archivos preparados para el próximo commit con HEAD. Un archivo
+nuevo debe alcanzar el puntaje del proyecto dentro de `commit_tolerance`. Uno
+existente puede fallar si empeora más de esa tolerancia y queda bajo el puntaje
+del proyecto. Las funciones también tienen un límite de complejidad. Algunos
+analizadores leen el archivo del disco. Si preparaste solo una parte, revisa
+`git diff` y `git diff --cached`.
 
-Cuando un gate falla dentro de un agente, los hallazgos vuelven al modelo (recortados, para ahorrar
-tokens) y sigue trabajando hasta corregirlos. Nunca queda atrapado: tras tres paradas bloqueadas
-seguidas, se le deja terminar.
+Los hooks pueden devolver hallazgos al asistente para que lo intente de nuevo.
+La sesión puede terminar con problemas pendientes. Mantén controles independientes en CI.
 
 ## Worktrees, nunca main
 
@@ -55,7 +56,7 @@ un commit que la base no tiene, o todavía sin commits.
 
 `ariki ci` (o `just ci`) es la CI en tu máquina: los gates de salud contra la base, los secretos de
 los commits que se suben, `just lint`, `just test` y cualquier `[ci] steps`, en paralelo, sobre
-HEAD. Un árbol que pasó no vuelve a correr. `ariki ci --signoff` marca el estado `ariki/ci` del
+HEAD. Se pueden reutilizar resultados con los mismos archivos y base. Usa `ariki ci --fresh` para repetir los controles. `ariki ci --signoff` marca el estado `ariki/ci` del
 commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
 con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
 
@@ -105,7 +106,7 @@ hallazgo de severidad `block_on` (por defecto `critical`) bloquea el push.
 ## Observabilidad
 
 Cada hook, gate y revisión queda en una base SQLite local (`~/.local/share/ariki/ariki.db`), y la
-statusline registra cuánto cuesta cada sesión de Claude Code. Nada sale de tu máquina.
+statusline registra cuánto cuesta cada sesión de Claude Code. Protege los registros locales, que pueden incluir comandos marcados. Los revisores externos y las herramientas del proyecto pueden enviar datos a otros servicios.
 `ariki stats` muestra qué reglas se disparan, cuánto tarda cada gate y cuánto cuesta cada modelo
 por cada 100 líneas. `ariki otel` imprime la configuración para enviar la telemetría propia de
 Claude Code y Codex a cualquier backend OTLP.
@@ -118,9 +119,11 @@ que verifica el checksum del binario.
 
 ```bash
 brew install ariki-tools/tap/ariki     # trae también git y kimün
-ariki setup --yes                      # las herramientas que tu repositorio puede usar (Homebrew o cargo, nunca sudo)
 cd tu-repo
-ariki init                             # configura git y cada CLI de agente que encuentre
+ariki setup                            # ver las herramientas propuestas para este proyecto
+git switch -c chore/ariki
+ariki init                             # registrar hooks de Git y de los asistentes detectados
+git status --short                     # revisar los archivos generados
 ariki doctor                           # qué está instalado y qué está configurado
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
 ```
@@ -171,32 +174,37 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 
 ## Comunidad
 
+En este repositorio usamos `stale_docs = true` en `[gate]`. Actualiza Ariki antes
+de configurar esta opción. Si modificas código que una guía cubre o enlaza,
+revisa el texto y prepara ambos archivos en el mismo commit. Prueba primero
+`ariki check` y luego `ariki check --stage`. El control detecta si se modificó
+la guía. Una persona debe confirmar que la explicación sea correcta.
+Consulta el [ejemplo completo](README.md#keep-instructions-close-to-the-change).
+
+
 Licencia MIT. Los aportes se firman con DCO (`git commit -s`), sin CLA; las decisiones se
 toman por consenso perezoso entre mantenedores y los cambios grandes pasan por un RFC:
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
 
-### ariki sobre ariki
+### Cómo usamos Ariki en el propio proyecto
 
-ariki se construye bajo sus propios gates desde su primer commit en Rust y se los exige: salud
-del código **A++** (98,3), 132 tests unitarios y 10 de punta a punta, y clippy sin advertencias.
-El prototipo anterior, escrito sin gates, tenía 89,2 (A-). Desde entonces el código se duplicó y
-su salud subió:
+[Explora los primeros 49 commits](https://ariki.tools/es/#dogfood) o descarga
+[las mediciones](site/assets/history.csv). El prototipo en Python obtuvo 89,18.
+El primer commit en Rust obtuvo 97,29 y la versión 0.5.0 alcanzó 98,48.
+La mayor parte de la diferencia coincide con la reescritura. Los ocho commits
+marcados como `fix` incluyen una corrección de seguridad. Estos datos no permiten
+calcular la tasa de errores ni aislar el efecto de los hooks.
 
-| Momento | Líneas de código | Archivos | Salud del código |
-|---|---|---|---|
-| Prototipo en Python, sin gates | 1.822 | 18 | 89,2 (A-) |
-| Reescritura en Rust, primer commit bajo sus propios gates | 3.235 | 31 | 97,3 (A++) |
-| 0.3.0, primera versión publicada | 5.140 | 58 | 97,9 (A++) |
-| 0.4.1 | 5.372 | 64 | 97,9 (A++) |
-| Hoy: formato automático, perfiles de stack, seguridad y dependencias en el push, grafo de código | 6.812 | 97 | 98,3 (A++) |
+En el [PR #26](https://github.com/ariki-tools/ariki/pull/26), el primer borrador
+local obtuvo 97,8580 frente a una base de 98,3084. Tras la primera refactorización
+llegamos a 98,3504. Al ejecutar `ariki check --stage` a mano, cuatro archivos
+todavía incumplían las reglas. Separamos responsabilidades y repetimos la revisión.
+Pasó con 98,4479 (commit `16e2ef3`).
 
-El gate de stage rechaza un archivo nuevo que parte bajo el puntaje del proyecto, así que las
-funcionalidades llegan como módulos pequeños (el grafo de código son ocho archivos de 24 a 78
-líneas); el gate de push impide que un archivo que toca pierda terreno; y la revisión, según el
-riesgo, encontró bugs reales antes del merge, como una protección contra versiones comprometidas
-de Trivy que ejecutaba justo el binario que debía verificar. Medido con kimün 0.53 y el
-`.kimun.toml` actual sobre cada commit de main, diciembre de 2026.
+Todas las mediciones dieron A++. Compara los números con kimün 0.53.0 y la misma
+configuración. El puntaje describe la estructura del código. Las pruebas y la
+revisión humana siguen siendo necesarias.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La
 investigación detrás de cada decisión: [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md).

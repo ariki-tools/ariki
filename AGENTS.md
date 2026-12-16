@@ -14,6 +14,18 @@ Tasks live in the justfile (`just --list`).
 - Health: `just health` (the project holds A++; the push gate enforces it)
 - The whole CI, locally: `just ci`
 
+## Website updates
+Use Ariki for the product and preserve lowercase executable names, paths and URLs.
+Update both languages together, including the assistant guides when commands change.
+Run `just site-check` (Python 3.9+) before review. Confirm the automatic Cloudflare
+beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
+
+## Releasing behavior changes
+Every user-visible behavior change needs a release. Update the changelog, both
+READMEs and both languages of the site and guide. Before tagging, follow the
+[release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
+installed binaries and the public site unchanged.
+
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
 - Unit tests live next to each module in `<name>_test.rs` (kimün's convention), wired with
@@ -28,6 +40,10 @@ Tasks live in the justfile (`just --list`).
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 
 ## Quality gates (ariki + kimün)
+- This repository enables `gate.stale_docs`. Include documentation that covers or links to
+  changed code. Run `ariki check` before staging and `ariki check --stage` before committing.
+  Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
+  fixture repositories from personal Git configuration.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

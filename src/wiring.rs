@@ -69,6 +69,18 @@ fn merge_events(data: &mut Value, ours: Value) {
     }
 }
 
+fn allow_claude_tools(allow: &mut Value) {
+    if !allow.is_array() {
+        *allow = json!([]);
+    }
+    let rules = allow.as_array_mut().expect("initialized permissions array");
+    for rule in [json!("Bash(km:*)"), json!("Bash(ariki:*)")] {
+        if !rules.contains(&rule) {
+            rules.push(rule);
+        }
+    }
+}
+
 fn install_claude(root: &Path) -> std::io::Result<String> {
     let path = root.join(".claude/settings.json");
     let mut data = load_json(&path);
@@ -81,21 +93,7 @@ fn install_claude(root: &Path) -> std::io::Result<String> {
             "startup|resume|clear|compact",
         ),
     );
-    let allow = &mut data["permissions"]["allow"];
-    for rule in ["Bash(km:*)", "Bash(ariki:*)"] {
-        if !allow
-            .as_array()
-            .is_some_and(|a| a.iter().any(|r| r == rule))
-        {
-            if !allow.is_array() {
-                *allow = json!([]);
-            }
-            allow
-                .as_array_mut()
-                .into_iter()
-                .for_each(|a| a.push(json!(rule)));
-        }
-    }
+    allow_claude_tools(&mut data["permissions"]["allow"]);
     write_json(&path, &data)?;
     Ok("claude: hooks in .claude/settings.json (session-start, pre-tool, post-edit, stop)".into())
 }
@@ -123,6 +121,7 @@ fn install_agy(root: &Path) -> std::io::Result<String> {
         map.retain(|name, _| !name.starts_with("ariki-"));
     }
     let edits = "write_file|edit_file|write_to_file|replace_file_content";
+    data["ariki-baseline"] = json!({"SessionStart": [cmd("agy", "baseline", 10)]});
     data["ariki-guard"] =
         json!({"PreToolUse": [{"matcher": "run_command", "hooks": [cmd("agy", "pre-tool", 10)]}]});
     data["ariki-edit"] =
@@ -139,6 +138,7 @@ fn install_cursor(root: &Path) -> std::io::Result<String> {
         data["version"] = json!(1);
     }
     for (event, ours) in [
+        ("sessionStart", "baseline"),
         ("beforeShellExecution", "pre-tool"),
         ("afterFileEdit", "post-edit"),
         ("stop", "stop"),

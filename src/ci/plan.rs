@@ -10,11 +10,14 @@ pub(super) enum Check {
     Command(String),
 }
 
-pub(super) fn plan(cfg: &Config, base: &str) -> Vec<(String, Check)> {
-    let mut steps = vec![("health".to_string(), Check::Health(base.into()))];
-    if cfg.checks.secrets && which("gitleaks") {
-        steps.push(("secrets".into(), Check::Secrets(base.into())));
-    }
+pub(super) fn secrets(cfg: &Config, base: &str, head: &str) -> Option<(String, Check)> {
+    (cfg.checks.secrets && which("gitleaks"))
+        .then(|| ("secrets".into(), Check::Secrets(format!("{base}..{head}"))))
+}
+
+pub(super) fn plan(cfg: &Config, base: &str, head: &str) -> Vec<(String, Check)> {
+    let mut steps = Vec::new();
+    steps.extend(secrets(cfg, base, head));
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
     for (name, cmd) in commands.into_iter().filter(|(_, c)| !c.is_empty()) {
         steps.push((name.into(), Check::Command(cmd.clone())));

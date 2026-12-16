@@ -10,6 +10,11 @@
         "command": "ariki hook cursor pre-tool"
       }
     ],
+    "sessionStart": [
+      {
+        "command": "ariki hook cursor baseline"
+      }
+    ],
     "stop": [
       {
         "command": "ariki hook cursor stop"
