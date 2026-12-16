@@ -81,6 +81,9 @@ ariki check</pre>
 <p>Usa <code>git add</code> para seleccionar un archivo para tu próximo commit. Revisa esa selección antes de guardarla.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
+<h2 id="v051">Novedades de Ariki 0.5.1</h2>
+<p>Después de eliminar un módulo, ejecuta <code>ariki graph impact</code>. Si Kimün detecta archivos que aún lo importan, Ariki muestra la ruta eliminada y los archivos que debes revisar. Actualiza esas importaciones y ejecuta las pruebas correspondientes.</p>
+<p>Ariki conserva la búsqueda por nombre en los archivos donde Kimün no pudo analizar las funciones. Si dos archivos definen <code>parse</code>, un resultado en uno ya no oculta una eliminación en el otro.</p>
 <h2 id="v050">Novedades de Ariki 0.5.0</h2>
 <p>Comprueba tu versión con <code>ariki --version</code>. Ejecuta <code>ariki guide</code> para ver el siguiente paso en tu proyecto. Los equipos pueden exigir controles comunes con <code>ariki ci --policy</code>.</p>
 <p>Al hacer push se revisan los archivos modificados. Para comparar el puntaje global como antes, configura <code>push_scope = "project"</code> en <code>[gate]</code> dentro de <code>.ariki.toml</code>.</p>

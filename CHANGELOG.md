@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+## 0.5.1 · more precise code graph notices
+
+### Fixed
+- `ariki graph impact` keeps name-based results for files where Kimün could not read
+  functions. An identically named function in another file can no longer hide a removal.
+- When Kimün reports that a deleted file is still imported, Ariki shows the deleted
+  path and the files that still depend on it. See [PR #24](https://github.com/ariki-tools/ariki/pull/24).
+
 ### Website
 - Explore code health, test declarations and fixes through v0.5.0 with a bilingual chart and a downloadable CSV.
 - Keep automatic Cloudflare analytics working with the versioned beacon path.
