@@ -53,7 +53,9 @@ ariki check</pre>
 <p>Use <code>git add</code> to select a file for your next commit. Review that selection before committing.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
-<p>This guide follows the main branch. Check <code>ariki --help</code> for commands in your installed version.</p>
+<h2 id="v050">What changed in Ariki 0.5.0</h2>
+<p>Check your version with <code>ariki --version</code>. Run <code>ariki guide</code> to see a next step for your project. Teams can require shared checks with <code>ariki ci --policy</code>.</p>
+<p>Pushes now check changed files. To keep comparing the whole project score, set <code>push_scope = "project"</code> under <code>[gate]</code> in <code>.ariki.toml</code>.</p>
 <h2 id="install">Install</h2>
 <p>ariki is one binary. It needs git 2.54 or newer (for named hooks) and the code-health analyzer kimün 0.53 or newer; everything else is optional and listed under <a href="#tools">Tools</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS and Linux; brings git and kimün too</pre>
@@ -287,7 +289,7 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <p>Kimün checks references and the context budget. It cannot verify the meaning of an example. Run the commands, compare their output and read both language versions.</p>
 <pre>km docs refs --fail-on-dead
 km docs context --max-tokens 12000</pre>
-<p>On builds that support <code>gate.stale_docs</code>, set <code>stale_docs = true</code> under <code>[gate]</code>. If a linked file changes, review the guide and stage it with the code. Run <code>ariki check --stage</code>. Leave no pending edits in tracked Markdown or the kimün configuration. Push and CI check the committed range. Use <code>km docs stale</code> to inspect older gaps.</p>
+<p>Starting with Ariki 0.5.0, you can set <code>stale_docs = true</code> under <code>[gate]</code>. If a linked file changes, review the guide and stage it with the code. Run <code>ariki check --stage</code>. Leave no pending edits in tracked Markdown or the kimün configuration. Push and CI check the committed range. Use <code>km docs stale</code> to inspect older gaps.</p>
 <h3>Only part of a file is staged</h3>
 <p>The health check measures exactly the staged content; linters read the working copy, and ariki says so.</p>
 <h3>A monorepo with many languages</h3>
