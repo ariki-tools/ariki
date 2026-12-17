@@ -1,0 +1,31 @@
+---
+title: Feedback tiers
+description: Narrowest and fastest checks run first so quality stays high without slowing down your workflow.
+---
+
+Ariki organizes checks into tiers so you get instant feedback while editing and thorough verification before sharing.
+
+| Tier | When | What runs | Typical time |
+|---|---|---|---|
+| **0 · edit** | Agent writes a file | Project formatter (no tokens spent), language linters, cognitive complexity > 15, ast-grep rules on added lines | ~25 ms + linter |
+| **1 · change** | Agent stops (Stop hook) | Session changes vs HEAD: linters, secrets, per-file/per-function health, and left-behind callers (code graph) | < 1 s |
+| **1 · stage** | `git commit` | **Only the stage**, vs HEAD | < 1 s |
+| **2 · push** | `git push` | Changed files vs push base, floor grade, duplication, infra smells, dead doc links, context budget, impact, and your lint/test commands | seconds |
+| **3 · review** | Push (when risk warrants) | Headless agentic review: none, one fast model, or a parallel panel of vendors | 0 – minutes |
+| **4 · CI** | `ariki ci` | Push checks and tests in parallel on HEAD, cached by tree; `--signoff` marks GitHub | seconds |
+
+## How the stage gate judges files
+
+At commit time, Ariki compares staged files against their previous version in `HEAD`:
+
+- A **modified file** fails if it regresses by more than `commit_tolerance` and ends below the project score.
+- A **new file** fails if it falls below the project score by more than `commit_tolerance`.
+- A **function** fails if it crosses `cognitive_max` (default `15`) or grows while already above it.
+
+:::caution[Partial staging]
+Health checks measure exact staged content, while some linters read the working file on disk. Review both `git diff` and `git diff --cached` when staging only part of a file.
+:::
+
+## Code graph notices
+
+When a function or module is removed or re-signed, `ariki graph impact` flags callers and imports that may need updating. Treat each match as a lead to confirm with a test.

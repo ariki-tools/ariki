@@ -1,5 +1,5 @@
 # ariki: quality gates for coding agents and git. Every key is optional; the values
-# shown are the defaults (this file is where ariki reads them). Docs: https://ariki.tools/docs/#config
+# shown are the defaults (this file is where ariki reads them). Docs: https://ariki.tools/docs/reference/configuration/
 
 [gate]
 commit_tolerance = 0.5      # score points a touched file may lose before the stage gate fails

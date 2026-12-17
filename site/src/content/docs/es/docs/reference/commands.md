@@ -1,0 +1,25 @@
+---
+title: Comandos CLI
+description: Referencia completa de todos los subcomandos de Ariki.
+---
+
+| Comando | Descripción |
+|---|---|
+| `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
+| `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
+| `ariki init [--agents …] [--ci]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
+| `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
+| `ariki check [--stage]` | Ejecuta el gate de cambio (árbol de trabajo) o de stage (diff preparado) |
+| `ariki push-check [--base REF]` | Ejecuta el gate de push contra una referencia base |
+| `ariki ci [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |
+| `ariki policy --file ARCHIVO [--explain] [--base REF]` | Verifica o ejecuta controles obligatorios de equipo desde una política fijada |
+| `ariki wt new\|list\|sync\|clean` | Crea, lista, sincroniza (incluso ramas apiladas) y limpia worktrees de Git |
+| `ariki review [--base] [--tier] [--agents]` | Ejecuta revisión agéntica headless enrutada por riesgo |
+| `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
+| `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas |
+| `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
+| `ariki guard "CMD"` | Prueba un comando de shell contra las reglas de guard |
+| `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |
+| `ariki stats [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local |
+| `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
+| `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |

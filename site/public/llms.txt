@@ -1,0 +1,32 @@
+# Ariki
+
+> Ariki is an open-source CLI that keeps code quality rising as your Git project grows on macOS and Linux. It coordinates local formatters, linters, security scanners, code-health checks, and tests for Git, Claude Code, Codex, Cursor, and Antigravity. No agent account is required for Git checks.
+
+## First review
+
+Use a trusted checkout. Inspect project commands before running them. Install with `brew install ariki-tools/tap/ariki`. Use `ariki --version` and `ariki --help` to check which commands are available locally.
+
+1. Run `ariki doctor` to inspect tools and `ariki guide` to choose a next step.
+2. Use `git diff` and `ariki check` for uncommitted work. Review the first finding, make a small correction, and repeat.
+3. Use `git diff --cached` and `ariki check --stage` before committing. A linter may read the working copy. Report skipped checks and test the intended behavior separately.
+4. Run `ariki init` only when the user wants to change hook configuration. Check `git hook list pre-commit` and confirm agent trust in the client. Configuration alone does not prove that an event fired.
+
+## Reference
+
+- [Quickstart](https://ariki.tools/docs/getting-started/quickstart/)
+- [Installation and tools](https://ariki.tools/docs/getting-started/install/)
+- [Enable hooks and existing setup](https://ariki.tools/docs/getting-started/enable-hooks/)
+- [Agent support](https://ariki.tools/docs/getting-started/agents/)
+- [Feedback tiers](https://ariki.tools/docs/guides/tiers/)
+- [Worktrees](https://ariki.tools/docs/guides/worktrees/)
+- [Local CI and tasks](https://ariki.tools/docs/guides/local-ci/)
+- [Team policies](https://ariki.tools/docs/guides/policies/)
+- [CLI commands](https://ariki.tools/docs/reference/commands/)
+- [Configuration](https://ariki.tools/docs/reference/configuration/)
+- [Guard rules](https://ariki.tools/docs/reference/guard-rules/)
+- [Data and privacy](https://ariki.tools/docs/reference/data-and-privacy/)
+- [Troubleshooting](https://ariki.tools/docs/troubleshooting/)
+- [Full changelog](https://ariki.tools/docs/changelog/)
+- [Why the name Ariki?](https://ariki.tools/name/)
+- [Commit history, fixes and limitations](https://ariki.tools/#dogfood)
+- [Guía en español](https://ariki.tools/es/llms.txt)

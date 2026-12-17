@@ -1,0 +1,43 @@
+---
+title: Ariki Documentation
+description: Keep your codebase getting better as it grows — tiered local quality checks for Git, Claude Code, Codex, Cursor, and Antigravity.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+AI makes it easy to generate a first version of software. Keeping that software clean, fast, and maintainable as it grows over hundreds of commits is the harder problem.
+
+Ariki orchestrates your project’s own formatter, linters, secret scanner, code-health analyzer, and tests in fast feedback tiers — whether you work alone in Git or alongside coding agents.
+
+## Start with your goal
+
+<CardGrid>
+  <LinkCard
+    title="Check your first change"
+    description="Install Ariki and run manual checks before enabling automatic hooks."
+    href="/docs/getting-started/quickstart/"
+  />
+  <LinkCard
+    title="Enable Git & agent hooks"
+    description="Wire named Git hooks and agent lifecycle hooks without breaking your existing setup."
+    href="/docs/getting-started/enable-hooks/"
+  />
+  <LinkCard
+    title="Understand the feedback tiers"
+    description="See what runs at edit, stop, commit, push, review, and local CI."
+    href="/docs/guides/tiers/"
+  />
+  <LinkCard
+    title="Enforce team policies"
+    description="Run pinned mandatory checks across repositories with Ariki team policies."
+    href="/docs/guides/policies/"
+  />
+</CardGrid>
+
+## Popular references
+
+- [CLI commands](/docs/reference/commands/) — every subcommand and flag
+- [Configuration](/docs/reference/configuration/) — `.ariki.toml` keys and commented defaults
+- [Guard rules](/docs/reference/guard-rules/) — shell commands blocked or confirmed before execution
+- [Full changelog](/docs/changelog/) — every release from v0.1.0 to the latest version
+- [Why the name Ariki?](/name/) — the Rapa Nui meaning behind the project

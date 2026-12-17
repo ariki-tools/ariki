@@ -30,7 +30,7 @@ installed binaries and the public site unchanged.
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
 - Unit tests live next to each module in `<name>_test.rs` (kimün's convention), wired with
   `#[cfg(test)] #[path = "..."] mod tests;`. End-to-end tests are in `tests/e2e.rs`.
-- Defaults live only in `templates/ariki.toml` (linking to `/docs/#config`); `config.rs` merges `.ariki.toml` over it.
+- Defaults live only in `templates/ariki.toml` (linking to `/docs/reference/configuration/`); `config.rs` merges `.ariki.toml` over it.
 - Hooks fail open on ariki's own errors and never trap an agent (stop budget in `stop.rs`).
 - Everything sent back to a model goes through `util::cap`.
 - Agent-specific JSON lives only in `adapters.rs` (input and answers) and `wiring.rs` (hook

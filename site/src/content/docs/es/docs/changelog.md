@@ -1,0 +1,67 @@
+---
+title: Historial de cambios
+description: Historial completo de versiones de Ariki desde el primer lanzamiento público hasta la versión actual.
+---
+
+Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
+
+## 0.5.2 · consultas de Git confiables en entornos aislados
+
+### Corregido
+- Los avisos de Git en stderr ya no se mezclan con rutas o listas de archivos en consultas de Git (`src/util/git.rs`), evitando que se ocultaran importaciones eliminadas en sandboxes de macOS.
+
+### Sitio web
+- Se agregaron páginas dedicadas en inglés y español explicando el origen rapa nui del nombre Ariki (`/name/` y `/es/name/`).
+
+## 0.5.1 · avisos más precisos del grafo de código
+
+### Corregido
+- `ariki graph impact` conserva resultados por nombre en archivos donde Kimün no pudo leer funciones, evitando que una función homónima en otro archivo oculte una eliminación.
+- Cuando Kimün detecta que un archivo eliminado sigue siendo importado, Ariki muestra la ruta eliminada y los archivos dependientes ([PR #24](https://github.com/ariki-tools/ariki/pull/24)).
+
+### Sitio web
+- Se publicó el gráfico bilingüe de salud del código de los primeros 49 commits con CSV descargable.
+- Se agregaron guías bilingües para asistentes (`llms.txt`) y validación offline antes del despliegue.
+
+## 0.5.0 · controles guiados y políticas compartidas
+
+### Primeros pasos
+- Nuevo `gate.stale_docs = true` opcional para detectar cambios de código sin actualizar guías vinculadas.
+- Nuevo `ariki guide` para sugerir el siguiente paso según el estado de Git sin instalar nada.
+- Nuevos `ariki policy` y `ariki ci --policy` para exigir controles obligatorios fijados fuera del checkout.
+
+### Actualización
+- El gate de push evalúa archivos modificados por defecto (`gate.push_scope = "changed"`). Usa `push_scope = "project"` bajo `[gate]` para comparar el puntaje global.
+- Tras cada edición de un agente, Ariki ejecuta el formateador del proyecto automáticamente (`hooks.format = false` lo desactiva).
+
+### Gates y herramientas
+- **Autoformateo en edición:** ruff/black, rustfmt, gofmt, prettier o biome sin gastar tokens del modelo.
+- **Perfiles de stack:** golangci-lint, squawk, zizmor, typos, buf y shfmt cuando están configurados o fijados en mise (vía `mise x`).
+- **Seguridad y dependencias en push:** opengrep/semgrep, trivy (rechazando 0.69.4–0.69.6), osv-scanner y cargo-deny.
+- **Grafo de código e índices SCIP:** consulta `km impact` primero y cae a ast-grep; se agregó `ariki index` para indexación SCIP anticipada.
+
+## 0.4.1 · CI más ligera y gestor JS según lockfile
+
+### Corregido
+- Los proyectos JavaScript ahora ejecutan scripts con el gestor definido por su lockfile (bun, pnpm, yarn o npm).
+- El workflow de CI generado por `ariki init --ci` se actualizó a `actions/checkout` v7 con pasos más ligeros.
+
+## 0.4.0 · reglas para errores de agentes
+
+### Gates
+- Reglas ast-grep sobre líneas agregadas para errores frecuentes de agentes: tests enfocados/omitidos (`.only`), catch vacíos / `except: pass`, `_ = err`, debuggers (`debugger`, `dbg!`, `breakpoint()`, `binding.pry`) y stubs `todo!()` en TypeScript, JavaScript, Rust, Python, Go y Ruby, además de `sgconfig.yml`.
+
+### Corregido
+- `ariki wt sync` ya no rechaza fast-forward por un archivo sin seguimiento.
+- Un linter ausente o un shim sin versión informa una nota en lugar de fallar el gate.
+
+## 0.3.0 · primer lanzamiento público
+
+### Gates y flujo de trabajo
+- Retroalimentación por niveles para agentes de código y Git: edición, cambio (Stop), stage (`git commit`), push (`git push`), revisión agéntica por riesgo y CI local (`ariki ci` con `--signoff`).
+- `ariki wt new|list|sync|clean` con protección de `main`, historial seguro y ramas apiladas.
+- Generación de `justfile` por ecosistema (`ariki init`, `ariki setup`, `ariki doctor`) y omisión automática de linters ya ejecutados por pre-commit, lefthook, husky, lint-staged o simple-git-hooks.
+
+### Seguridad y agentes
+- Hooks de Git trasladados al `.git/config` local de cada clon (las versiones internas 0.1–0.2 usaban un `include.path` versionado; `ariki init` lo migra y `ariki doctor` advierte sobre includes locales).
+- Adaptadores para Claude Code, Codex, Antigravity y Cursor, reglas de guard para shell, statusline y telemetría local en SQLite (`ariki stats`).

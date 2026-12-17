@@ -2,9 +2,10 @@
 
 # Ariki
 
-**Catch problems while a change is still small.** Ariki runs code checks in your
-Git project. Use the terminal on your own or connect Claude Code, Codex, Cursor
-or Antigravity. You decide what the software should do and how to test it.
+**Keep your code getting better as your project grows.** AI makes it easy to ship v1;
+Ariki keeps quality rising at commit 500 by running local code checks in your Git
+project. Use the terminal on your own or connect Claude Code, Codex, Cursor or
+Antigravity. You decide what the software should do and how to test it.
 
 [Start with a small edit](https://ariki.tools/docs/) · [See a real example](https://ariki.tools/#dogfood)
 
@@ -344,7 +345,7 @@ from daily use.
 ### How we used Ariki on Ariki
 
 [Explore the first 49 commits](https://ariki.tools/#dogfood) or download the
-[measurements](site/assets/history.csv). The Python prototype scored 89.18.
+[measurements](site/public/assets/history.csv). The Python prototype scored 89.18.
 The first Rust commit scored 97.29 and v0.5.0 scored 98.48. Most of the difference
 came with the rewrite. The eight commits labeled `fix` include one security fix.
 These counts cannot establish a defect rate or isolate the effect of hooks.
