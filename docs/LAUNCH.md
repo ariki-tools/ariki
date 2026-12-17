@@ -23,8 +23,9 @@ Open the name link from both home pages and both guides. It should load
 follow the link back to the guide. Check the sitemap and both assistant guides.
 
 The history chart covers the first 49 commits through v0.5.0. Its CSV is a
-fixed snapshot, independent of the current release. The deployment bundles
-`site/assets/history.js`, `site/assets/history-data.js` and the CSV together.
+fixed snapshot, independent of the current release. `site/deploy.sh` builds the
+Astro + Starlight site into `site/dist/` and bundles `site/public/assets/history.js`,
+`site/public/assets/history-data.js` and the CSV together.
 Check that moving the slider updates the link to the selected commit. If the
 CSV fails to load, the static SVG should remain visible with a short notice.
 

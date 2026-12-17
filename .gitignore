@@ -4,3 +4,12 @@
 
 # Cloudflare wrangler state (site deploys)
 .wrangler/
+
+# Astro / Starlight site build
+site/node_modules/
+site/dist/
+site/.astro/
+
+
+# Local environment files (secrets)
+.env

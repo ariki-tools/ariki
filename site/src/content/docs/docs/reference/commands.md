@@ -1,0 +1,25 @@
+---
+title: CLI commands
+description: Complete reference for every Ariki subcommand.
+---
+
+| Command | Description |
+|---|---|
+| `ariki guide` | Suggest one next step for this repository without installing anything or running tests |
+| `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
+| `ariki init [--agents …] [--ci]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` |
+| `ariki doctor` | Show installed tools, pinned stack versions, and repository hook wiring |
+| `ariki check [--stage]` | Run the change gate (working tree) or stage gate (staged diff) now |
+| `ariki push-check [--base REF]` | Run the push gate against a base ref |
+| `ariki ci [--signoff] [--fresh] [--policy FILE]` | Run local CI on `HEAD`; sign off `ariki/ci` on GitHub or enforce a team policy |
+| `ariki policy --file FILE [--explain] [--base REF]` | Verify or run mandatory team checks from a pinned policy |
+| `ariki wt new\|list\|sync\|clean` | Create, inspect, sync (including stacked branches), and clean Git worktrees |
+| `ariki review [--base] [--tier] [--agents]` | Run risk-routed headless agentic code review |
+| `ariki graph callers NAME` | Find every call of a function and its enclosing function |
+| `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols |
+| `ariki index [--background] [--status]` | Build or inspect ahead-of-time SCIP code indexes (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
+| `ariki guard "CMD"` | Test a shell command against guard rules |
+| `ariki statusline [--install [--replace]]` | Print or install the Claude Code status line |
+| `ariki stats [--days N] [--json]` | Inspect hook counts, latency, top firing rules, and session spend from local SQLite |
+| `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
+| `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |

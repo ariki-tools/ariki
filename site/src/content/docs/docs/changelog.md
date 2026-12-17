@@ -1,0 +1,69 @@
+---
+title: Changelog
+description: Complete release history of Ariki from the first public release to the latest version.
+---
+
+All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
+
+## 0.5.2 · reliable Git queries in restricted environments
+
+### Fixed
+- Git warnings on stderr no longer leak into repository paths or file lists in Git queries (`src/util/git.rs`). This previously could hide deleted imports inside macOS sandboxes.
+
+### Website
+- Added dedicated localized pages explaining the Rapa Nui origin of the name Ariki (`/name/` and `/es/name/`).
+
+## 0.5.1 · more precise code graph notices
+
+### Fixed
+- `ariki graph impact` keeps name-based results for files where Kimün could not parse functions. An identically named function in another file can no longer hide a removal.
+- When Kimün reports that a deleted file is still imported, Ariki lists the deleted path and the files that still depend on it ([PR #24](https://github.com/ariki-tools/ariki/pull/24)).
+
+### Website
+- Published the bilingual 49-commit code-health chart with downloadable CSV measurements.
+- Added bilingual assistant guides (`llms.txt`) and offline Pages validation before deployment.
+
+## 0.5.0 · guided checks and shared policies
+
+### Getting started
+- Added opt-in `gate.stale_docs = true` to flag code changes that leave linked guides untouched.
+- Added `ariki guide` to suggest one next step based on Git state without installing anything.
+- Added `ariki policy` and `ariki ci --policy` for pinned, mandatory team checks stored outside the checkout.
+
+### Upgrading
+- Push checks now evaluate changed files by default (`gate.push_scope = "changed"`). Set `push_scope = "project"` under `[gate]` to compare the whole project score.
+- After an agent edits a file, Ariki runs the project formatter automatically (`hooks.format = false` disables it).
+
+### Gates & tooling
+- **Auto-formatting on edit:** runs ruff/black, rustfmt, gofmt, prettier, or biome immediately after agent edits so no model tokens are spent on formatting.
+- **Stack profiles:** runs golangci-lint, squawk, zizmor, typos, buf, and shfmt on touched files when configured or pinned in mise (via `mise x`).
+- **Push-tier security & dependencies:** runs opengrep/semgrep, trivy (refusing compromised 0.69.4–0.69.6), osv-scanner, and cargo-deny when chosen by the repository.
+- **Code graph & SCIP indexes:** queries `km impact` first and falls back to ast-grep; added `ariki index` for ahead-of-time SCIP indexing (`scip-go`, `scip-dart`, `scip-typescript`, `scip-python`, `rust-analyzer`).
+- **Fixes:** fixed `gofmt -l` commit detection and changed-file push scoring so deleting high-scoring code never fails a push.
+
+## 0.4.1 · lean CI, JS runner from the lockfile
+
+### Fixed
+- JavaScript projects now run scripts with the package manager indicated by their lockfile (bun, pnpm, yarn, or npm).
+- Generated CI workflow (`ariki init --ci`) updated to `actions/checkout` v7 with leaner steps.
+
+## 0.4.0 · rules for agent mistakes
+
+### Gates
+- Added ast-grep rules for common agent mistakes missed by linters on added lines: focused/skipped tests (`.only`), empty catches / `except: pass`, `_ = err`, debugger calls (`debugger`, `dbg!`, `breakpoint()`, `binding.pry`), and `todo!()` / `"not implemented"` stubs across TypeScript, JavaScript, Rust, Python, Go, and Ruby. Project `sgconfig.yml` rules also run.
+
+### Fixed
+- `ariki wt sync` no longer refuses to fast-forward because of an untracked file.
+- Missing linters or unset version-manager shims report a note instead of failing a check.
+
+## 0.3.0 · first public release
+
+### Gates & workflow
+- Introduced tiered feedback for coding agents and Git: edit, change (Stop hook), stage (`git commit`), push (`git push`), risk-routed agentic review, and local CI (`ariki ci` with `--signoff`).
+- Added `ariki wt new|list|sync|clean` with protected `main`, safe history handling, and stacked branches.
+- Added `justfile` scaffolding and ecosystem task detection (`ariki init`, `ariki setup`, `ariki doctor`).
+- Skips duplicate linters already executed by pre-commit, lefthook, husky, lint-staged, or simple-git-hooks.
+
+### Security & agents
+- Moved Git hooks into each clone’s local `.git/config` (versions 0.1–0.2, never published, used a versioned `include.path`; `ariki init` migrates it away and `ariki doctor` warns on repo includes).
+- Shipped adapters for Claude Code, Codex, Antigravity, and Cursor, plus shell guard rules, Claude Code status line, and local SQLite telemetry (`ariki stats`).

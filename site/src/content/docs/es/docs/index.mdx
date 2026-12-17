@@ -1,0 +1,43 @@
+---
+title: Documentación de Ariki
+description: Haz que tu código mejore mientras tu proyecto crece — controles locales por niveles para Git, Claude Code, Codex, Cursor y Antigravity.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+La IA hace fácil generar la primera versión de un proyecto. Mantener ese código limpio, rápido y mantenible a lo largo de cientos de commits es el verdadero desafío.
+
+Ariki coordina el formateador, los linters, el escáner de secretos, el analizador de salud del código y las pruebas de tu propio proyecto en niveles rápidos de revisión — tanto si trabajas solo con Git como junto a agentes de código.
+
+## Empieza según tu objetivo
+
+<CardGrid>
+  <LinkCard
+    title="Revisa tu primer cambio"
+    description="Instala Ariki y ejecuta controles manuales antes de activar hooks automáticos."
+    href="/es/docs/getting-started/quickstart/"
+  />
+  <LinkCard
+    title="Activa hooks de Git y agentes"
+    description="Configura hooks con nombre en Git y hooks de agentes sin romper tu configuración actual."
+    href="/es/docs/getting-started/enable-hooks/"
+  />
+  <LinkCard
+    title="Entiende los niveles de revisión"
+    description="Qué se ejecuta al editar, detener una sesión, hacer commit, push, revisión o CI local."
+    href="/es/docs/guides/tiers/"
+  />
+  <LinkCard
+    title="Exige políticas de equipo"
+    description="Ejecuta controles obligatorios fijados en varios repositorios con políticas de Ariki."
+    href="/es/docs/guides/policies/"
+  />
+</CardGrid>
+
+## Referencias principales
+
+- [Comandos CLI](/es/docs/reference/commands/) — todos los subcomandos y opciones
+- [Configuración](/es/docs/reference/configuration/) — claves de `.ariki.toml` y valores por defecto
+- [Reglas de guard](/es/docs/reference/guard-rules/) — comandos bloqueados o confirmados antes de ejecutarse
+- [Historial de cambios](/es/docs/changelog/) — todas las versiones desde el inicio hasta hoy
+- [¿Por qué el nombre Ariki?](/es/name/) — el significado rapa nui detrás del proyecto

@@ -1,0 +1,23 @@
+---
+title: Worktrees
+description: Keep main clean and work on isolated or stacked branches with ariki wt.
+---
+
+A Git worktree is a separate folder for a branch. Working in worktrees keeps `main` clean and lets humans and agents run parallel tasks without mixing files.
+
+```bash
+ariki wt new feat/cart     # fetch, fast-forward main, new branch in ../repo.worktrees/feat-cart
+ariki wt new f1 --from f0  # stacked on f0: sync tracks f0 until f0 lands in main
+ariki wt list              # list every worktree and how far behind base (↓N)
+ariki wt sync              # fetch, fast-forward base, rebase (unpushed) or merge (pushed)
+ariki wt sync --all        # update every clean worktree (parents first)
+ariki wt clean             # remove worktrees whose work is already in main (--dry-run to preview)
+```
+
+## Safety guarantees
+
+- **`main` is protected:** Committing on a branch in `guard.protected_branches` fails with instructions to open a worktree (the very first commit of a new repo is allowed). Disable with `worktree.protect_base = false`.
+- **Shared history is never rewritten:** Unpushed branches rebase; pushed branches receive a signed-off merge (`worktree.update = "merge"` always merges; `"rebase"` always rebases). Conflicts abort cleanly.
+- **`clean` never loses work:** A worktree is removed only when its commits are in the base (merged, rebased, or squashed). Uncommitted changes, unlanded commits, or empty branches are kept.
+- **Stacked branches:** `ariki wt sync --all` updates parent branches first and automatically re-parents a branch to `main` once its parent lands.
+- **Local-only repos:** Without a remote, land a branch from the main checkout with `git merge --ff-only feat/cart`.

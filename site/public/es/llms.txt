@@ -1,0 +1,32 @@
+# Ariki
+
+> Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
+
+## Primera revisión
+
+Trabaja en una copia de confianza e inspecciona los comandos del proyecto antes de ejecutarlos. Instala con `brew install ariki-tools/tap/ariki`. Usa `ariki --version` y `ariki --help` para ver los comandos disponibles en tu máquina.
+
+1. Ejecuta `ariki doctor` para revisar las herramientas y `ariki guide` para elegir el siguiente paso.
+2. Usa `git diff` y `ariki check` para cambios sin guardar. Revisa el primer aviso, haz una corrección pequeña y repite.
+3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte.
+4. Ejecuta `ariki init` solo cuando el usuario quiera cambiar la configuración de hooks. Comprueba `git hook list pre-commit` y confirma la confianza de hooks en el agente.
+
+## Referencia
+
+- [Inicio rápido](https://ariki.tools/es/docs/getting-started/quickstart/)
+- [Instalación y herramientas](https://ariki.tools/es/docs/getting-started/install/)
+- [Activar hooks y configuración existente](https://ariki.tools/es/docs/getting-started/enable-hooks/)
+- [Agentes compatibles](https://ariki.tools/es/docs/getting-started/agents/)
+- [Niveles de revisión](https://ariki.tools/es/docs/guides/tiers/)
+- [Worktrees](https://ariki.tools/es/docs/guides/worktrees/)
+- [CI local y tareas](https://ariki.tools/es/docs/guides/local-ci/)
+- [Políticas de equipo](https://ariki.tools/es/docs/guides/policies/)
+- [Comandos CLI](https://ariki.tools/es/docs/reference/commands/)
+- [Configuración](https://ariki.tools/es/docs/reference/configuration/)
+- [Reglas de guard](https://ariki.tools/es/docs/reference/guard-rules/)
+- [Datos y privacidad](https://ariki.tools/es/docs/reference/data-and-privacy/)
+- [Solución de problemas](https://ariki.tools/es/docs/troubleshooting/)
+- [Historial completo de cambios](https://ariki.tools/es/docs/changelog/)
+- [¿Por qué el nombre Ariki?](https://ariki.tools/es/name/)
+- [Historial, correcciones y límites de las mediciones](https://ariki.tools/es/#dogfood)
+- [English guide](https://ariki.tools/llms.txt)

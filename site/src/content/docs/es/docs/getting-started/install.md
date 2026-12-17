@@ -1,0 +1,63 @@
+---
+title: Instalación y herramientas
+description: Instala Ariki en macOS o Linux y conoce los linters, escáneres de seguridad y analizadores que coordina.
+---
+
+Ariki es un único binario. Requiere **git 2.54+** (para hooks con nombre) y **kimün 0.53+** (`km`) para medir la salud del código; todo lo demás es opcional.
+
+## Instalar
+
+### Homebrew (recomendado)
+
+```bash
+brew install ariki-tools/tap/ariki     # macOS y Linux; incluye git y kimün
+```
+
+### Script de instalación
+
+Descarga el instalador, revísalo y ejecútalo. Elige el binario para tu máquina, verifica su suma SHA-256 e instala en `~/.local/bin`:
+
+```bash
+curl -fsSLO https://ariki.tools/install.sh
+less install.sh
+sh install.sh
+```
+
+### Desde el código fuente
+
+```bash
+cargo install --git https://github.com/ariki-tools/ariki
+```
+
+### Instalar herramientas para tu repositorio
+
+Deja que Ariki muestre o instale las herramientas útiles para los lenguajes de tu repositorio. Usa Homebrew o cargo, nunca `sudo`, y sin `--yes` solo muestra el plan:
+
+```bash
+ariki setup          # ver el plan
+ariki setup --yes    # instalar herramientas recomendadas
+ariki doctor         # ver versiones instaladas y configuración
+```
+
+## Herramientas
+
+Ariki no analiza código por sí mismo. Decide cuándo corre cada herramienta, sobre qué alcance y qué respuesta vuelve a ti o a tu agente. Solo corren las herramientas instaladas; si falta una opcional se omite con un aviso.
+
+| Herramienta | Para qué | Niveles | `ariki setup` |
+|---|---|---|---|
+| [git](https://git-scm.com) 2.54+ | Hooks con nombre junto a cualquier gestor de hooks (en versiones anteriores usa hooks clásicos) | stage, push | requerido |
+| [kimün](https://kimun.tools) 0.53+ (`km`) | Salud del código, complejidad cognitiva, duplicación, problemas de infraestructura, enlaces muertos, presupuesto de contexto e impacto | edición, stage, push, revisión | requerido |
+| [gitleaks](https://github.com/gitleaks/gitleaks) | Secretos en el stage y en los cambios del agente | cambio, stage | recomendado |
+| [ast-grep](https://ast-grep.github.io) | Errores típicos de agentes en líneas agregadas (tests enfocados/omitidos, catch vacíos, debuggers, stubs `todo!()`), reglas `sgconfig.yml` y grafo de llamadas | edición, cambio, stage, revisión | recomendado |
+| [golangci-lint](https://golangci-lint.run), [squawk](https://squawkhq.com), [zizmor](https://docs.zizmor.sh), [typos](https://github.com/crate-ci/typos), [buf](https://buf.build) | Perfiles de stack: Go, migraciones Postgres, seguridad de workflows, ortografía y Protobuf (`buf lint`), cuando el proyecto los configura o fija en mise | edición, stage | de tu proyecto |
+| [shfmt](https://github.com/mvdan/sh) | Formato de scripts shell cuando está configurado en `.editorconfig` o fijado en mise | edición, stage | de tu proyecto |
+| [opengrep](https://opengrep.dev), [trivy](https://trivy.dev) | Seguridad en push sobre lo modificado: opengrep (`.opengrep.yml`/`.semgrep.yml`), trivy para Dockerfiles, IaC y lockfiles (rechaza 0.69.4–0.69.6) | push, ci | de tu proyecto |
+| [osv-scanner](https://google.github.io/osv-scanner/), [cargo-deny](https://embarkstudios.github.io/cargo-deny/) | Dependencias al cambiar lockfiles: osv-scanner (vulnerabilidades nuevas vs base) y cargo-deny (avisos, licencias y fuentes por workspace) | push, ci | de tu proyecto |
+| [ruff](https://docs.astral.sh/ruff/) | Lint y formato de Python | edición, stage | si hay Python |
+| [biome](https://biomejs.dev) | JS, TS, JSON y CSS (salvo que uses eslint/prettier) | edición, stage | si hay JS/TS |
+| [shellcheck](https://www.shellcheck.net), [rubocop](https://rubocop.org), [hadolint](https://github.com/hadolint/hadolint), [actionlint](https://github.com/rhysd/actionlint) | Shell, Ruby, Dockerfiles y workflows de GitHub Actions | edición, stage | si aplica |
+| rustfmt, gofmt, dart format | Formato de Rust, Go y Dart | edición, stage | del toolchain |
+| eslint, prettier, black | Estilo propio de JS/TS o Python cuando está configurado | edición, stage | de tu proyecto |
+| [just](https://just.systems) | Tareas del proyecto (`just lint`, `just test`, `just ci`) | push, ci | recomendado |
+| [gh](https://cli.github.com) | Estado de commit en GitHub para `ariki ci --signoff` | ci | tuyo |
+| claude, codex, agy, cursor-agent | Agentes conectados y revisores en modo headless | todos, revisión | tuyos |
