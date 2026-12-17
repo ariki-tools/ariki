@@ -2,7 +2,7 @@
 //! disk, else a digest of that tree and of each changed or untracked file's content. Read
 //! only: `git hash-object` without `-w` writes nothing, and only what differs is hashed.
 
-use crate::util::{git, run_with};
+use crate::util::{git, git_with};
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -30,8 +30,10 @@ fn differing(root: &Path, head: &str) -> Vec<String> {
 /// many.
 fn hashes<'a>(root: &Path, present: &[&'a str]) -> HashMap<&'a str, String> {
     let stdin = present.join("\n");
-    let argv = ["git", "hash-object", "--stdin-paths"];
-    let out = run_with(&argv, Some(root), Some(&stdin), 60);
+    let out = git_with(&["hash-object", "--stdin-paths"], root, Some(&stdin), 60);
+    if !out.ok() {
+        return HashMap::new();
+    }
     let lines = out.text.lines().map(str::to_string);
     present.iter().copied().zip(lines).collect()
 }
@@ -59,12 +61,7 @@ pub fn state(root: &Path) -> Option<String> {
         return (!head.is_empty()).then_some(head);
     }
     let digest = format!("{head}\n{}", summary(root, &paths));
-    let out = run_with(
-        &["git", "hash-object", "--stdin"],
-        Some(root),
-        Some(&digest),
-        30,
-    );
+    let out = git_with(&["hash-object", "--stdin"], root, Some(&digest), 30);
     let id = out.text.trim().to_string();
     (out.ok() && !id.is_empty()).then_some(id)
 }

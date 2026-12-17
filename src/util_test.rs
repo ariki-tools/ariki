@@ -42,7 +42,14 @@ fn git_queries_keep_warnings_out_of_paths() {
     let cwd = Path::new(".");
     let alias = "alias.fixture=!echo 'my file.rs' && echo warning >&2";
     assert_eq!(git(&["-c", alias, "fixture"], cwd), "my file.rs");
+    let output = git_output(&["-c", alias, "fixture"], cwd, 5);
+    assert!(output.ok() && output.text == "my file.rs");
+    let piped = git_with(&["hash-object", "--stdin"], cwd, Some("hello\n"), 5);
+    assert!(piped.ok() && piped.text.len() == 40);
     let report = run(&["git", "-c", alias, "fixture"], cwd, 5);
     assert!(report.ok() && report.text.contains("warning"));
-    assert!(git(&["-c", "alias.fail=!echo partial && exit 1", "fail"], cwd).is_empty());
+    let fail_alias = "alias.fail=!echo partial && echo err >&2 && exit 1";
+    assert!(git(&["-c", fail_alias, "fail"], cwd).is_empty());
+    let failed = git_output(&["-c", fail_alias, "fail"], cwd, 5);
+    assert!(!failed.ok() && failed.text == "partial");
 }

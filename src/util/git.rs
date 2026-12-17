@@ -1,14 +1,24 @@
 //! Read Git data without mixing diagnostics into paths and refs.
-use super::{command, execute};
+use super::{Output, command, execute};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
+/// Run a Git query with optional stdin, reading stdout alone.
+pub fn git_with(args: &[&str], cwd: &Path, stdin: Option<&str>, secs: u64) -> Output {
+    // Git may warn even on success. Only stdout contains paths, refs and file contents.
+    let mut query = command(&["git"], Some(cwd), stdin.is_some());
+    query.args(args).stderr(Stdio::null());
+    execute(query, "git", stdin, secs)
+}
+
+/// Run a Git query reading stdout alone, keeping exit status separate from diagnostics.
+pub fn git_output(args: &[&str], cwd: &Path, secs: u64) -> Output {
+    git_with(args, cwd, None, secs)
+}
+
 /// git output, or "" when git fails: callers treat both as "nothing there".
 pub fn git(args: &[&str], cwd: &Path) -> String {
-    // Git may warn even on success. Only stdout contains paths, refs and file contents.
-    let mut query = command(&["git"], Some(cwd), false);
-    query.args(args).stderr(Stdio::null());
-    let out = execute(query, "git", None, 60);
+    let out = git_output(args, cwd, 60);
     if out.ok() { out.text } else { String::new() }
 }
 
