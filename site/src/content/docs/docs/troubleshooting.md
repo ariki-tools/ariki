@@ -7,6 +7,12 @@ description: Common issues with Git hooks, agent trust, partial staging, monorep
 
 Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files without overwriting existing ones. In Codex, trust project hooks with `/hooks`.
 
+## Git warns that it cannot access a temporary directory
+
+Run `git status --porcelain` in the same terminal or agent session. If Git succeeds and lists no paths, a warning alone should not block the check in Ariki 0.5.2 or later. Check `ariki --version`, then try `ariki guide` again.
+
+If Git fails, check the error and the session’s access to the repository and temporary directory. Retry the Git command before running Ariki again.
+
 ## A check failed — what next?
 
 Read the reported file name and rule, reproduce locally with `ariki check --stage`, fix the issue, stage the fix, and retry. If a tool is missing, check `ariki doctor` and `ariki setup`.

@@ -11,6 +11,8 @@ Trabaja en una copia de confianza e inspecciona los comandos del proyecto antes 
 3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte.
 4. Ejecuta `ariki init` solo cuando el usuario quiera cambiar la configuración de hooks. Comprueba `git hook list pre-commit` y confirma la confianza de hooks en el agente.
 
+Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecuta `git status --porcelain` en la misma sesión. Desde 0.5.2, un aviso por sí solo no indica cambios pendientes. Investiga cualquier código de salida distinto de cero antes de reintentar.
+
 ## Referencia
 
 - [Inicio rápido](https://ariki.tools/es/docs/getting-started/quickstart/)

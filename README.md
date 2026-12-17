@@ -283,8 +283,9 @@ Existing rows are unchanged. Repository paths, session IDs and rule identifiers 
 
 ### Example `.ariki.toml`
 
-`.ariki.toml` holds only what you change; everything else comes from the commented
-[defaults](templates/ariki.toml). Unknown keys are errors, so a typo never turns a gate off.
+Set only the keys you want to change in `.ariki.toml`. Ariki reads the remaining
+values from the [defaults](templates/ariki.toml) and rejects unknown keys.
+See the [configuration guide](https://ariki.tools/docs/reference/configuration/) for a worked example.
 
 ```toml
 [gate]
@@ -329,7 +330,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a deleted import. Ariki now reads paths from Git’s standard output alone.
+[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a broken import or make a clean checkout look dirty. Ariki now separates warnings from paths, status and hashes. If Git fails or returns an incomplete list of hashes, Ariki discards that result.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

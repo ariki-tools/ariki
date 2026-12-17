@@ -511,7 +511,7 @@ fn staged_docs_do_not_trust_worktree_settings_or_unreadable_patches() {
     repo.write("app.py", "def total():\n    return 42\n");
     repo.git(&["add", "app.py"]);
     let check = |msg: &str| {
-        let result = repo.run(&["ariki", "check", "--stage"], None);
+        let result = repo.run(&["env", "GIT_TRACE=1", "ariki", "check", "--stage"], None);
         assert!(
             !result.status.success() && String::from_utf8_lossy(&result.stdout).contains(msg),
             "{result:?}"

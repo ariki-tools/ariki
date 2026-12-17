@@ -8,10 +8,11 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 ## 0.5.2 · consultas de Git confiables en entornos aislados
 
 ### Corregido
-- Los avisos de Git en stderr ya no se mezclan con rutas o listas de archivos en consultas de Git (`src/util/git.rs`), evitando que se ocultaran importaciones eliminadas en sandboxes de macOS.
+- En un entorno aislado, los avisos de Git podían ocultar una importación rota o hacer que un repositorio limpio pareciera tener cambios. Ariki ahora separa los avisos de las rutas y el estado en `ariki guide`, la integración continua local, los análisis de seguridad obligatorios y la revisión de documentación antes del commit.
+- Si Git falla o devuelve una lista incompleta de hashes, Ariki descarta el resultado. Así evita marcar archivos como eliminados por error. [Cómo diagnosticar avisos de Git](/es/docs/troubleshooting/).
 
 ### Sitio web
-- Se agregaron páginas dedicadas en inglés y español explicando el origen rapa nui del nombre Ariki (`/name/` y `/es/name/`).
+- Explora las guías por tarea, consulta la [referencia de comandos](/es/docs/reference/commands/) y descubre [por qué el proyecto se llama Ariki](/es/name/).
 
 ## 0.5.1 · avisos más precisos del grafo de código
 

@@ -7,6 +7,12 @@ description: Problemas frecuentes con hooks de Git, confianza de agentes, stage 
 
 Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos sin sobrescribir los existentes. En Codex, confía en los hooks con `/hooks`.
 
+## Git avisa que no puede acceder a una carpeta temporal
+
+Ejecuta `git status --porcelain` en la misma terminal o sesión del agente. Si Git termina correctamente y no muestra rutas, el aviso por sí solo no debería bloquear la revisión desde Ariki 0.5.2. Comprueba la versión con `ariki --version` y vuelve a ejecutar `ariki guide`.
+
+Si Git falla, revisa el error y los permisos de la sesión para acceder al repositorio y a la carpeta temporal. Repite el comando de Git antes de volver a ejecutar Ariki.
+
 ## Falló una revisión — ¿qué hago ahora?
 
 Lee el archivo y la regla reportada, reproduce en local con `ariki check --stage`, corrige el problema, prepara el cambio y reintenta. Si falta una herramienta, consulta `ariki doctor` y `ariki setup`.

@@ -1,8 +1,10 @@
 //! Helpers every module shares: processes with a timeout, git, and output caps.
 
-use std::collections::HashMap;
 mod git;
-pub use git::*;
+pub(crate) use git::hash_objects;
+pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
+
+use std::collections::HashMap;
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -10,7 +12,7 @@ use std::process::{Command, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// Exit code and combined output of a process.
+/// Exit code and captured output of a process.
 pub struct Output {
     pub code: i32,
     pub text: String,

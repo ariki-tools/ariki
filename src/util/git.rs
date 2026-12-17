@@ -22,6 +22,18 @@ pub fn git(args: &[&str], cwd: &Path) -> String {
     if out.ok() { out.text } else { String::new() }
 }
 
+/// A failed or incomplete batch cannot identify the code on disk.
+pub(crate) fn hash_objects(
+    root: &Path,
+    mode: &str,
+    input: &str,
+    count: usize,
+    secs: u64,
+) -> Option<String> {
+    let out = git_with(&["hash-object", mode], root, Some(input), secs);
+    (out.ok() && out.text.lines().count() == count).then_some(out.text)
+}
+
 pub fn repo_root(cwd: &Path) -> Option<PathBuf> {
     let out = git(&["rev-parse", "--show-toplevel"], cwd);
     (!out.is_empty()).then(|| PathBuf::from(out))
