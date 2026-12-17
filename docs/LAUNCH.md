@@ -28,7 +28,9 @@ search index, both languages and SVG rendering before deploying the static outpu
 
 The site pins `css-what` to 8.1.0 because SVGO and css-select still request the
 affected 7.x line. Remove the override when both resolve a patched version on
-their own, then repeat the audit and verify that SVG selector styles still apply.
+their own, then repeat the audit. The [SVG test](../tests/svg-selector.mjs)
+runs before every site build through `site/deploy.sh`. It checks that the optimizer
+styles only the shape selected by a child and attribute selector.
 
 Open the name link from both home pages and both guides. It should load
 `/name/` or `/es/name/` directly. Switch languages on the new page and
