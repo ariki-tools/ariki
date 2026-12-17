@@ -45,7 +45,16 @@ fn git_queries_keep_warnings_out_of_paths() {
     let output = git_output(&["-c", alias, "fixture"], cwd, 5);
     assert!(output.ok() && output.text == "my file.rs");
     let piped = git_with(&["hash-object", "--stdin"], cwd, Some("hello\n"), 5);
-    assert!(piped.ok() && piped.text.len() == 40);
+    let expected = git(
+        &[
+            "-c",
+            "alias.hello=!echo hello | git hash-object --stdin",
+            "hello",
+        ],
+        cwd,
+    );
+    assert!(piped.ok() && !expected.is_empty());
+    assert_eq!(piped.text, expected);
     let report = run(&["git", "-c", alias, "fixture"], cwd, 5);
     assert!(report.ok() && report.text.contains("warning"));
     let fail_alias = "alias.fail=!echo partial && echo err >&2 && exit 1";
