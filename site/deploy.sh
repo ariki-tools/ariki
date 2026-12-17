@@ -13,6 +13,7 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || {
 here=$(cd "$(dirname "$0")" && pwd)
 out="$here/dist"
 bun install --cwd "$here" --frozen-lockfile --silent
+node "$here/../tests/svg-selector.mjs"
 bun run --cwd "$here" build
 cp "$here/../install.sh" "$out/install.sh"
 python3 "$here/../tests/site.py" "$out"

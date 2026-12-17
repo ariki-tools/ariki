@@ -21,6 +21,17 @@
 
 ## Website checks
 
+Build with Node.js 22.23.4 or newer and Bun. Keep the [site manifest](../site/package.json)
+and [frozen lockfile](../site/bun.lock) together. For a dependency update, run
+`bun audit` in `site/` and `just site-check` at the repository root. Verify the
+search index, both languages and SVG rendering before deploying the static output.
+
+The site pins `css-what` to 8.1.0 because SVGO and css-select still request the
+affected 7.x line. Remove the override when both resolve a patched version on
+their own, then repeat the audit. The [SVG test](../tests/svg-selector.mjs)
+runs before every site build through `site/deploy.sh`. It checks that the optimizer
+styles only the shape selected by a child and attribute selector.
+
 Open the name link from both home pages and both guides. It should load
 `/name/` or `/es/name/` directly. Switch languages on the new page and
 follow the link back to the guide. Check the sitemap and both assistant guides.
