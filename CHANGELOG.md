@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+### Website security
+- Updated the static documentation build to Astro 7.5.2 and Starlight 0.43.3.
+  Pinned the SVG selector parser to css-what 8.1.0. The CLI is unchanged.
+
 ## 0.5.2 · reliable Git queries in restricted environments
 
 ### Fixed
