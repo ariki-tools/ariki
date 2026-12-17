@@ -1,6 +1,9 @@
 //! Helpers every module shares: processes with a timeout, git, and output caps.
 
 use std::collections::HashMap;
+mod git;
+pub use git::*;
+
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -90,13 +93,18 @@ fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> 
         let input = input.to_string();
         thread::spawn(move || pipe.write_all(input.as_bytes()));
     }
+    collect(child, name, secs)
+}
+
+fn collect(mut child: std::process::Child, name: &str, secs: u64) -> Output {
     let out = reader(child.stdout.take().expect("piped stdout"));
-    let err = reader(child.stderr.take().expect("piped stderr"));
+    let err = child.stderr.take().map(reader);
     let code = wait(&mut child, Duration::from_secs(secs));
     let text = format!(
         "{}{}",
         out.join().unwrap_or_default(),
-        err.join().unwrap_or_default()
+        err.and_then(|reader| reader.join().ok())
+            .unwrap_or_default()
     );
     finish(code, text, name, secs)
 }
@@ -137,52 +145,6 @@ pub fn run(cmd: &[&str], cwd: &Path, secs: u64) -> Output {
     run_with(cmd, Some(cwd), None, secs)
 }
 
-/// git output, or "" when git fails: callers treat both as "nothing there".
-pub fn git(args: &[&str], cwd: &Path) -> String {
-    let mut cmd = vec!["git"];
-    cmd.extend_from_slice(args);
-    let out = run(&cmd, cwd, 60);
-    if out.ok() { out.text } else { String::new() }
-}
-
-pub fn repo_root(cwd: &Path) -> Option<PathBuf> {
-    let out = git(&["rev-parse", "--show-toplevel"], cwd);
-    (!out.is_empty()).then(|| PathBuf::from(out))
-}
-
-pub fn has_head(root: &Path) -> bool {
-    !git(&["rev-parse", "--verify", "-q", "HEAD"], root).is_empty()
-}
-
-fn lines(text: &str) -> Vec<String> {
-    text.lines()
-        .filter(|l| !l.is_empty())
-        .map(str::to_string)
-        .collect()
-}
-
-/// Files changed against HEAD, plus untracked ones, relative to the root.
-pub fn changed_files(root: &Path) -> Vec<String> {
-    let tracked = if has_head(root) {
-        git(&["diff", "--name-only", "HEAD"], root)
-    } else {
-        git(&["diff", "--name-only", "--cached"], root)
-    };
-    let untracked = git(&["ls-files", "--others", "--exclude-standard"], root);
-    let mut files = lines(&tracked);
-    files.extend(lines(&untracked));
-    files.sort();
-    files.dedup();
-    files
-}
-
-pub fn staged_files(root: &Path) -> Vec<String> {
-    lines(&git(
-        &["diff", "--cached", "--name-only", "--diff-filter=ACMR"],
-        root,
-    ))
-}
-
 /// The last `n` lines of a command's output: where errors usually are.
 pub fn tail(text: &str, n: usize) -> String {
     let lines: Vec<&str> = text.lines().collect();
@@ -192,12 +154,7 @@ pub fn tail(text: &str, n: usize) -> String {
 /// Trim what goes back to a model: every token costs the user money.
 pub fn cap(text: &str, max_lines: usize) -> String {
     let all: Vec<&str> = text.trim().lines().collect();
-    let mut out: String = all
-        .iter()
-        .take(max_lines)
-        .copied()
-        .collect::<Vec<_>>()
-        .join("\n");
+    let mut out = all[..all.len().min(max_lines)].join("\n");
     out.truncate(out.floor_char_boundary(4000));
     if all.len() > max_lines {
         let hidden = all.len() - max_lines;

@@ -18,6 +18,8 @@ Trabaja en un repositorio de confianza. Revisa los comandos del proyecto antes d
 - [Agentes compatibles](https://ariki.tools/es/docs/#agentes)
 - [Comandos](https://ariki.tools/es/docs/#comandos)
 - [Configuración](https://ariki.tools/es/docs/#config)
+- [¿Por qué el nombre Ariki?](https://ariki.tools/es/name/)
+- [Ariki 0.5.2](https://ariki.tools/es/docs/#v052)
 - [Grafo de código e importaciones de archivos eliminados](https://ariki.tools/es/docs/#v051)
 - [CI local](https://ariki.tools/es/docs/#ci)
 - [Solución de problemas](https://ariki.tools/es/docs/#problemas)

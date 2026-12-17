@@ -36,3 +36,13 @@ fn project_commands_leave_gits_hook_environment_behind() {
         assert!(removed.iter().any(|r| r == var), "{var} must be removed");
     }
 }
+
+#[test]
+fn git_queries_keep_warnings_out_of_paths() {
+    let cwd = Path::new(".");
+    let alias = "alias.fixture=!echo 'my file.rs' && echo warning >&2";
+    assert_eq!(git(&["-c", alias, "fixture"], cwd), "my file.rs");
+    let report = run(&["git", "-c", alias, "fixture"], cwd, 5);
+    assert!(report.ok() && report.text.contains("warning"));
+    assert!(git(&["-c", "alias.fail=!echo partial && exit 1", "fail"], cwd).is_empty());
+}

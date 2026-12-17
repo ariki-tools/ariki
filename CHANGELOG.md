@@ -5,6 +5,16 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+## 0.5.2 · reliable Git queries in restricted environments
+
+### Fixed
+- Git warnings on stderr no longer become part of repository paths or file lists
+  in [Git queries](src/util/git.rs). The [process runner](src/util.rs) still
+  collects diagnostics for tools reporting errors. This could hide deleted imports in macOS sandboxes.
+
+### Website
+- The story behind the name now has its own page in English and Spanish.
+
 ## 0.5.1 · more precise code graph notices
 
 ### Fixed
