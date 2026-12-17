@@ -17,7 +17,8 @@ Tasks live in the justfile (`just --list`).
 ## Website updates
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.
 Update both languages together, including the assistant guides when commands change.
-Run `just site-check` (Python 3.9+) before review. Confirm the automatic Cloudflare
+Edit the English and Spanish Starlight trees under `site/src/content/docs/` and the
+assistant guides under `site/public/`. Run `just site-check` (Bun, Node.js and Python 3.9+) before review. Confirm the automatic Cloudflare
 beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 
 ## Releasing behavior changes
@@ -43,7 +44,9 @@ installed binaries and the public site unchanged.
 - This repository enables `gate.stale_docs`. Include documentation that covers or links to
   changed code. Run `ariki check` before staging and `ariki check --stage` before committing.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
-  fixture repositories from personal Git configuration.
+  fixture repositories from personal Git configuration. Keep Git diagnostics enabled
+  in the staged documentation and progressive command tests. With `GIT_TRACE=1`,
+  status and hash queries must read stdout alone and still check the exit code.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

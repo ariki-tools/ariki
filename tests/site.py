@@ -73,6 +73,8 @@ class PublishedSite(unittest.TestCase):
     def check_metadata(self, route, page, title, desc):
         lang = "es" if route.startswith("/es/") else "en"
         page.one("html", lang=lang)
+        guide = "/es/llms.txt" if lang == "es" else "/llms.txt"
+        page.one("link", rel="alternate", type="text/plain", href=guide)
         page.one("link", rel="canonical", href=HOST + route)
         base = route.removeprefix("/es") if lang == "es" else route
         og_title = page.one("meta", property="og:title")["content"]
@@ -115,6 +117,19 @@ class PublishedSite(unittest.TestCase):
             for route in (base, base + "docs/"):
                 self.assertIn(target, self.pages[route].values("href"))
             self.assertIn(base + "docs/", self.pages[target].values("href"))
+
+    def test_translations_and_release(self):
+        english = {path for path in self.pages if not path.startswith("/es/")}
+        spanish = {path.removeprefix("/es") for path in self.pages if path.startswith("/es/")}
+        self.assertEqual(english, spanish)
+        manifest = Path(__file__).resolve().parents[1] / "Cargo.toml"
+        version = re.search(r'^version = "([^"]+)"', manifest.read_text(), re.M)[1]
+        for base in ("/", "/es/"):
+            self.pages[base + "docs/"].one("a", id="config", href=base + "docs/reference/configuration/")
+            history = base + "docs/changelog/"
+            self.assertIn(history, self.pages[base].values("href"))
+            self.assertIn("Ariki " + version, " ".join(self.pages[base].text[""]))
+            self.assertIn(version + " ·", " ".join(self.pages[history].text[""]))
 
     def test_discovery(self):
         sitemap = ElementTree.parse(ROOT / "sitemap.xml")

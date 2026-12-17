@@ -8,11 +8,16 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 ## 0.5.2 · reliable Git queries in restricted environments
 
 ### Fixed
-- Git warnings on stderr no longer become part of repository paths or file lists
-  in [Git queries](src/util/git.rs). The [process runner](src/util.rs) still
-  collects diagnostics for tools reporting errors. This could hide deleted imports in macOS sandboxes.
+- [Git queries](src/util/git.rs) read stdout separately from warnings. In macOS
+  sandboxes, warnings could hide a deleted import or make a clean checkout
+  look dirty to [local CI](src/ci/mod.rs) and [required scans](src/checks/sast.rs).
+- [Guide](src/commands/guide.rs) and [staged documentation checks](src/gates/index_docs.rs)
+  keep Git diagnostics out of status and file lists. The [index](src/index/state.rs)
+  discards incomplete hash batches. The [process runner](src/util.rs) still
+  captures diagnostics for other tools.
 
 ### Website
+- The landing pages introduce manual checks before automation. Both Starlight guides group instructions by task and provide separate command references, troubleshooting pages and release histories.
 - The story behind the name now has its own page in English and Spanish.
 
 ## 0.5.1 · more precise code graph notices

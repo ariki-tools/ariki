@@ -45,11 +45,33 @@ fn git_queries_keep_warnings_out_of_paths() {
     let output = git_output(&["-c", alias, "fixture"], cwd, 5);
     assert!(output.ok() && output.text == "my file.rs");
     let piped = git_with(&["hash-object", "--stdin"], cwd, Some("hello\n"), 5);
-    assert!(piped.ok() && piped.text.len() == 40);
+    let expected = git(
+        &[
+            "-c",
+            "alias.hello=!echo hello | git hash-object --stdin",
+            "hello",
+        ],
+        cwd,
+    );
+    assert!(piped.ok() && !expected.is_empty());
+    assert_eq!(piped.text, expected);
     let report = run(&["git", "-c", alias, "fixture"], cwd, 5);
     assert!(report.ok() && report.text.contains("warning"));
     let fail_alias = "alias.fail=!echo partial && echo err >&2 && exit 1";
     assert!(git(&["-c", fail_alias, "fail"], cwd).is_empty());
     let failed = git_output(&["-c", fail_alias, "fail"], cwd, 5);
     assert!(!failed.ok() && failed.text == "partial");
+}
+
+#[test]
+fn git_queries_accept_stdin_and_preserve_failure_status() {
+    let cwd = Path::new(".");
+    let echo = ["-c", "alias.fixture=!cat && echo warning >&2", "fixture"];
+    let out = git_with(&echo, cwd, Some("first\nsecond\n"), 5);
+    assert!(out.ok());
+    assert_eq!(out.text, "first\nsecond");
+    let fail = ["-c", "alias.fixture=!echo warning >&2 && exit 3", "fixture"];
+    let failed = git_with(&fail, cwd, None, 5);
+    assert_eq!(failed.code, 3);
+    assert!(failed.text.is_empty());
 }

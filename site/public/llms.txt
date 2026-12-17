@@ -11,6 +11,8 @@ Use a trusted checkout. Inspect project commands before running them. Install wi
 3. Use `git diff --cached` and `ariki check --stage` before committing. A linter may read the working copy. Report skipped checks and test the intended behavior separately.
 4. Run `ariki init` only when the user wants to change hook configuration. Check `git hook list pre-commit` and confirm agent trust in the client. Configuration alone does not prove that an event fired.
 
+For Git warnings in a sandbox, check `ariki --version` and run `git status --porcelain` in the same session. Since 0.5.2, diagnostics alone do not indicate a dirty checkout. Investigate a nonzero exit before retrying.
+
 ## Reference
 
 - [Quickstart](https://ariki.tools/docs/getting-started/quickstart/)

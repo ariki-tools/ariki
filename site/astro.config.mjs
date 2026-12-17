@@ -29,16 +29,8 @@ export default defineConfig({
         baseUrl: 'https://github.com/ariki-tools/ariki/edit/main/site/',
       },
       customCss: ['./src/styles/starlight.css'],
+      components: { Head: './src/components/Head.astro' },
       head: [
-        {
-          tag: 'link',
-          attrs: {
-            rel: 'alternate',
-            type: 'text/plain',
-            href: '/llms.txt',
-            title: 'Assistant guide',
-          },
-        },
         {
           tag: 'meta',
           attrs: {

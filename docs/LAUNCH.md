@@ -6,12 +6,15 @@
    to defaults and how to retain previous behavior. Update Cargo.toml, Cargo.lock,
    CHANGELOG.md, README.md, LEEME.md and the English and Spanish pages in one release PR.
 2. Run `just lint`, `just test`, `just health` and `ariki check --stage`. Confirm the
-   score holds or improves and check all four pages. Merge after approval and green CI.
+   score holds or improves and check every route in the generated sitemap. Merge after approval and green CI.
 3. From a clean checkout of the approved main commit, confirm the tag is unused.
    Push an annotated version tag matching the crate version. Verify the four archives,
    checksums, installer, Homebrew formula and crates.io version before announcing it.
-4. Run `just site` from that same commit. Check the version on /, /es/, /docs/ and
-   /es/docs/ at https://ariki.tools and the score chart at both #dogfood anchors.
+4. Run `just site` from that same commit. Check the version on /, /es/, /docs/changelog/ and
+   /es/docs/changelog/ at https://ariki.tools. Confirm the name links open /name/ and /es/name/.
+   Check the score chart at both #dogfood anchors. Keep the release notes in
+   `site/src/content/docs/docs/changelog.md` and `site/src/content/docs/es/docs/changelog.md`.
+   Update both command references when the CLI changes.
    Record the release link and deployment result. If a step fails, retry that step
    without moving the tag or republishing an existing crate.
 
@@ -38,8 +41,10 @@ including `fix(security)!` in both fix columns. Count tracked Rust lines matchin
 `^[[:space:]]*#\[test\]` with `git grep` at that commit. The Python row has no Rust
 test count. Keep both SVGs, the CSV and the snapshot assertions in sync.
 
-Run `just site-check` with Python 3.9+ to test the exact files staged for Pages.
-Both `just test` and `just site` run this offline check. Keep canonical URLs,
+Run `just site-check` with Bun, Node.js and Python 3.9+ to build and test the Pages payload.
+The build installs dependencies from the frozen lockfile. The tests in `tests/site.py`
+check translated routes, the legacy configuration anchor, and language-specific
+assistant links. Both home pages and release histories must match Cargo.toml. Both `just test` and `just site` run these checks. Keep canonical URLs,
 translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
 Use the assistant guides as short entry points. Keep the complete instructions
 in the human guides. Check both languages on mobile and desktop.

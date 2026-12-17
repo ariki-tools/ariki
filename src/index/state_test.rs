@@ -74,3 +74,9 @@ fn every_change_moves_the_state_deleted_files_and_the_first_one_included() {
     std::fs::write(root.join("b.go"), "package a\n\nfunc B() {}\n").unwrap();
     assert_ne!(state(root).unwrap(), two, "so does the first changed file");
 }
+
+#[test]
+fn a_failed_hash_batch_cannot_be_used_as_a_partial_index() {
+    let dir = repo();
+    assert!(hashes(dir.path(), &["a.go", "missing.go"]).is_none());
+}

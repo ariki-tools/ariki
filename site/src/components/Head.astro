@@ -1,0 +1,7 @@
+---
+import Head from '@astrojs/starlight/components/Head.astro';
+const spanish = Astro.url.pathname.startsWith('/es/');
+---
+<Head />
+<link rel="alternate" type="text/plain" href={spanish ? '/es/llms.txt' : '/llms.txt'}
+  title={spanish ? 'Guía para asistentes' : 'Assistant guide'} />

@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.5.2](CHANGELOG.md) · Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ahora Ariki lee las rutas solo de la salida estándar de Git.
+[Versión 0.5.2](CHANGELOG.md) · Los avisos de Git en un entorno aislado podían ocultar una importación rota o hacer que un repositorio limpio pareciera tener cambios. Ariki ahora separa los avisos de las rutas, el estado y los hashes. Si Git falla o devuelve una lista incompleta de hashes, Ariki descarta ese resultado.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
@@ -160,6 +160,10 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | claude · codex · agy · cursor-agent | los agentes que ariki conecta, y revisores de diffs riesgosos | todos, revisión | tuyos |
 
 ## Tu configuración existente
+
+En `.ariki.toml` define solo las opciones que quieras cambiar. Ariki toma las demás
+de los [valores predeterminados](templates/ariki.toml) y rechaza las claves desconocidas.
+Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/reference/configuration/).
 
 `ariki init` es idempotente: lee lo que el repositorio ya tiene, escribe solo lo que falta y te dice qué respetó.
 

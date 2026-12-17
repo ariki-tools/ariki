@@ -8,10 +8,11 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 ## 0.5.2 · reliable Git queries in restricted environments
 
 ### Fixed
-- Git warnings on stderr no longer leak into repository paths or file lists in Git queries (`src/util/git.rs`). This previously could hide deleted imports inside macOS sandboxes.
+- Git warnings could hide a broken import or make a clean checkout look dirty in a sandbox. Ariki now reads paths and status separately from diagnostics for `ariki guide`, local CI, required security scans and staged documentation checks.
+- Ariki discards a failed or incomplete batch of file hashes instead of treating files as deleted. [Diagnose Git warnings](/docs/troubleshooting/).
 
 ### Website
-- Added dedicated localized pages explaining the Rapa Nui origin of the name Ariki (`/name/` and `/es/name/`).
+- Browse the new documentation by task, look up [commands](/docs/reference/commands/) and read [why the project is called Ariki](/name/).
 
 ## 0.5.1 · more precise code graph notices
 
