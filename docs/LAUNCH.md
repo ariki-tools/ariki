@@ -43,8 +43,8 @@ test count. Keep both SVGs, the CSV and the snapshot assertions in sync.
 
 Run `just site-check` with Bun, Node.js and Python 3.9+ to build and test the Pages payload.
 The build installs dependencies from the frozen lockfile. The tests in `tests/site.py`
-check route parity and the version on both home pages and release histories against
-Cargo.toml. Both `just test` and `just site` run these checks. Keep canonical URLs,
+check translated routes, the legacy configuration anchor, and language-specific
+assistant links. Both home pages and release histories must match Cargo.toml. Both `just test` and `just site` run these checks. Keep canonical URLs,
 translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
 Use the assistant guides as short entry points. Keep the complete instructions
 in the human guides. Check both languages on mobile and desktop.
