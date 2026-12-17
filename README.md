@@ -322,7 +322,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a deleted import. Ariki now reads paths from Git’s standard output alone.
+[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a deleted import. Ariki now separates warnings from paths, repository status and index hashes. A warning alone no longer blocks checks on a clean checkout.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

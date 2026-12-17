@@ -1,5 +1,5 @@
 use super::{load, root};
-use ariki::util::{has_head, run, which};
+use ariki::util::{git_output, has_head, which};
 
 fn next_step(staged: bool, working: bool, committed: bool) -> &'static str {
     match (staged, working, committed) {
@@ -40,9 +40,10 @@ fn changes(text: &str) -> Result<(bool, bool), String> {
 }
 
 fn advice(root: &std::path::Path) -> Result<&'static str, String> {
-    let status = run(
-        &["git", "--no-optional-locks", "status", "--porcelain=v2"],
+    let status = git_output(
+        &["--no-optional-locks", "status", "--porcelain=v2"],
         root,
+        None,
         30,
     );
     if !status.ok() {

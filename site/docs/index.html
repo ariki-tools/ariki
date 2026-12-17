@@ -82,7 +82,7 @@ ariki check</pre>
 <pre>git diff --cached
 ariki check --stage</pre>
 <h2 id="v052">What changed in Ariki 0.5.2</h2>
-<p>Git warnings in a sandbox could hide a deleted import. Ariki now reads paths from Git’s standard output alone.</p>
+<p>Git warnings in a sandbox could hide a deleted import. Ariki now separates warnings from paths, repository status and index hashes. A warning alone no longer blocks checks on a clean checkout.</p>
 <h2 id="v051">What changed in Ariki 0.5.1</h2>
 <p>After deleting a module, run <code>ariki graph impact</code>. If Kimün reports imports that still point to the deleted file, Ariki lists its path and the files to review. Update those imports and run the relevant tests.</p>
 <p>Ariki keeps name matching for files where Kimün could not read functions. If two files define <code>parse</code>, a result for one no longer hides a removal in the other.</p>

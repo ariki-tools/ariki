@@ -1,5 +1,5 @@
 //! Inputs for kimün patch mode. A partial working copy must not relax the index.
-use crate::util::run;
+use crate::util::{git_output, run};
 use std::path::Path;
 
 pub(super) fn required(root: &Path, enabled: bool) -> Result<bool, &'static str> {
@@ -51,9 +51,10 @@ pub(super) fn patch(root: &Path) -> Result<String, &'static str> {
 fn require_staged_rules(root: &Path) -> Result<(), &'static str> {
     // Patch mode discovers document links on disk. Never let unstaged metadata
     // change which documents the staged patch appears to cover.
-    let untracked = run(
-        &["git", "ls-files", "--others", "--", ".kimun.toml"],
+    let untracked = git_output(
+        &["ls-files", "--others", "--", ".kimun.toml"],
         root,
+        None,
         10,
     );
     if !untracked.ok() || !untracked.text.is_empty() {

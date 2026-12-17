@@ -15,7 +15,7 @@ pub use signoff::signoff;
 use crate::checks::Findings;
 use crate::config::Config;
 use crate::gates;
-use crate::util::{git, now, run};
+use crate::util::{git, git_output, now};
 use std::path::Path;
 
 /// One check and how it went.
@@ -107,7 +107,7 @@ pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Repo
 mod tests;
 
 pub(crate) fn snapshot(root: &Path, base: &str) -> Result<(String, String), String> {
-    let status = run(&["git", "status", "--porcelain"], root, 60);
+    let status = git_output(&["status", "--porcelain"], root, None, 60);
     if !status.ok() || !status.text.is_empty() {
         return Err(DIRTY.into());
     }

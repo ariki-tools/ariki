@@ -46,3 +46,16 @@ fn git_queries_keep_warnings_out_of_paths() {
     assert!(report.ok() && report.text.contains("warning"));
     assert!(git(&["-c", "alias.fail=!echo partial && exit 1", "fail"], cwd).is_empty());
 }
+
+#[test]
+fn git_queries_accept_stdin_and_preserve_failure_status() {
+    let cwd = Path::new(".");
+    let echo = ["-c", "alias.fixture=!cat && echo warning >&2", "fixture"];
+    let out = git_output(&echo, cwd, Some("first\nsecond\n"), 5);
+    assert!(out.ok());
+    assert_eq!(out.text, "first\nsecond");
+    let fail = ["-c", "alias.fixture=!echo warning >&2 && exit 3", "fixture"];
+    let failed = git_output(&fail, cwd, None, 5);
+    assert_eq!(failed.code, 3);
+    assert!(failed.text.is_empty());
+}

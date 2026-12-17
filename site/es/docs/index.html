@@ -82,7 +82,7 @@ ariki check</pre>
 <pre>git diff --cached
 ariki check --stage</pre>
 <h2 id="v052">Novedades de Ariki 0.5.2</h2>
-<p>Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ahora Ariki lee las rutas solo de la salida estándar de Git.</p>
+<p>Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ariki ahora separa los avisos de las rutas, el estado del repositorio y los hashes del índice. Así, un aviso por sí solo ya no bloquea las revisiones de un repositorio limpio.</p>
 <h2 id="v051">Novedades de Ariki 0.5.1</h2>
 <p>Después de eliminar un módulo, ejecuta <code>ariki graph impact</code>. Si Kimün detecta archivos que aún lo importan, Ariki muestra la ruta eliminada y los archivos que debes revisar. Actualiza esas importaciones y ejecuta las pruebas correspondientes.</p>
 <p>Ariki conserva la búsqueda por nombre en los archivos donde Kimün no pudo analizar las funciones. Si dos archivos definen <code>parse</code>, un resultado en uno ya no oculta una eliminación en el otro.</p>

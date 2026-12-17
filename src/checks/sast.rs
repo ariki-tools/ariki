@@ -6,7 +6,7 @@ use super::Findings;
 use super::tool::{Linter, run_tool};
 use crate::config::Scanner;
 use crate::project::mise;
-use crate::util::{git, run, which};
+use crate::util::{git, git_output, run, which};
 use std::path::Path;
 
 pub(super) const RULES: [&str; 6] = [
@@ -66,9 +66,10 @@ pub fn opengrep(root: &Path, base: &str, files: &[String]) -> Findings {
 
 fn clean_head(root: &Path) -> Result<String, String> {
     let head = git(&["rev-parse", "--verify", "HEAD"], root);
-    let status = run(
-        &["git", "status", "--porcelain", "--untracked-files=all"],
+    let status = git_output(
+        &["status", "--porcelain", "--untracked-files=all"],
         root,
+        None,
         60,
     );
     if !status.ok() || !status.text.is_empty() || head.is_empty() {

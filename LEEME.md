@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.5.2](CHANGELOG.md) · Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ahora Ariki lee las rutas solo de la salida estándar de Git.
+[Versión 0.5.2](CHANGELOG.md) · Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ariki ahora separa los avisos de las rutas, el estado del repositorio y los hashes del índice. Así, un aviso por sí solo ya no bloquea las revisiones de un repositorio limpio.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo

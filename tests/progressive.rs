@@ -21,10 +21,17 @@ fn check(dir: &Path, args: &[&str], ok: bool, message: &str) {
     let out = Command::new(env!("CARGO_BIN_EXE_ariki"))
         .args(args)
         .current_dir(dir)
-        .envs([(
-            "PATH",
-            format!("{}:/usr/bin:/bin", dir.parent().unwrap().display()),
-        )])
+        .envs([
+            (
+                // Real Git diagnostics, independent of the host sandbox.
+                "GIT_TRACE",
+                "1".to_string(),
+            ),
+            (
+                "PATH",
+                format!("{}:/usr/bin:/bin", dir.parent().unwrap().display()),
+            ),
+        ])
         .output()
         .unwrap();
     let text = format!(

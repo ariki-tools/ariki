@@ -1,15 +1,31 @@
 //! Read Git data without mixing diagnostics into paths and refs.
-use super::{command, execute};
+use super::{Output, command, execute};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
-/// git output, or "" when git fails: callers treat both as "nothing there".
-pub fn git(args: &[&str], cwd: &Path) -> String {
-    // Git may warn even on success. Only stdout contains paths, refs and file contents.
-    let mut query = command(&["git"], Some(cwd), false);
+/// Git may warn on success. Preserve the exit code and parse only stdout.
+pub fn git_output(args: &[&str], cwd: &Path, stdin: Option<&str>, secs: u64) -> Output {
+    let mut query = command(&["git"], Some(cwd), stdin.is_some());
     query.args(args).stderr(Stdio::null());
-    let out = execute(query, "git", None, 60);
+    execute(query, "git", stdin, secs)
+}
+
+/// Git output, or "" when a caller can treat failure as missing data.
+pub fn git(args: &[&str], cwd: &Path) -> String {
+    let out = git_output(args, cwd, None, 60);
     if out.ok() { out.text } else { String::new() }
+}
+
+/// A failed or incomplete batch cannot identify the code on disk.
+pub(crate) fn hash_objects(
+    root: &Path,
+    mode: &str,
+    input: &str,
+    count: usize,
+    secs: u64,
+) -> Option<String> {
+    let out = git_output(&["hash-object", mode], root, Some(input), secs);
+    (out.ok() && out.text.lines().count() == count).then_some(out.text)
 }
 
 pub fn repo_root(cwd: &Path) -> Option<PathBuf> {
