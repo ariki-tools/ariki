@@ -261,6 +261,8 @@ after the first commit. Missing reports block the check. A document changed
 anywhere in the range counts as updated, so reviewers must still verify the text.
 
 
+### Gitleaks and required SAST
+
 When installed and enabled, Gitleaks checks the commit range even on a CI cache hit. A nonzero exit from an invoked scan blocks the check. An absent optional scanner still needs a separate installation check in managed environments.
 
 To require a specific scanner, add `required_sast = "semgrep"` or `required_sast = "opengrep"`
@@ -273,11 +275,16 @@ commit. Missing rules, missing tools, errors and findings block the check. CI ru
 and completes the health checks before project commands. For centrally enforced rules,
 verify the tool and policy from a trusted CI configuration independent of the branch.
 
+### Local SQLite privacy
+
 New agent and Git events omit raw shell commands and Git failure messages from SQLite.
 Existing rows are unchanged. Repository paths, session IDs and rule identifiers remain local.
 
-`.ariki.toml` holds only what you change; everything else comes from the commented
-[defaults](templates/ariki.toml). Unknown keys are errors, so a typo never turns a gate off.
+### Example `.ariki.toml`
+
+Set only the keys you want to change in `.ariki.toml`. Ariki reads the remaining
+values from the [defaults](templates/ariki.toml) and rejects unknown keys.
+See the [configuration guide](https://ariki.tools/docs/#config) for a worked example.
 
 ```toml
 [gate]
@@ -322,7 +329,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a deleted import. Ariki now separates warnings from paths, repository status and index hashes. A warning alone no longer blocks checks on a clean checkout.
+[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a broken import or make a clean checkout look dirty. Ariki now separates warnings from paths, status and hashes. If Git fails or returns an incomplete list of hashes, Ariki discards that result.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

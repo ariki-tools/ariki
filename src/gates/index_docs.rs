@@ -51,12 +51,7 @@ pub(super) fn patch(root: &Path) -> Result<String, &'static str> {
 fn require_staged_rules(root: &Path) -> Result<(), &'static str> {
     // Patch mode discovers document links on disk. Never let unstaged metadata
     // change which documents the staged patch appears to cover.
-    let untracked = git_output(
-        &["ls-files", "--others", "--", ".kimun.toml"],
-        root,
-        None,
-        10,
-    );
+    let untracked = git_output(&["ls-files", "--others", "--", ".kimun.toml"], root, 10);
     if !untracked.ok() || !untracked.text.is_empty() {
         return Err("Review untracked .kimun.toml before checking the index.");
     }

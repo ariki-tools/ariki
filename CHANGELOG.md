@@ -17,6 +17,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
   captures diagnostics for other tools.
 
 ### Website
+- The landing pages introduce manual checks before automation. Both guides list the CLI commands and put release notes after troubleshooting.
 - The story behind the name now has its own page in English and Spanish.
 
 ## 0.5.1 · more precise code graph notices

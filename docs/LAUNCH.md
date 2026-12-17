@@ -6,12 +6,14 @@
    to defaults and how to retain previous behavior. Update Cargo.toml, Cargo.lock,
    CHANGELOG.md, README.md, LEEME.md and the English and Spanish pages in one release PR.
 2. Run `just lint`, `just test`, `just health` and `ariki check --stage`. Confirm the
-   score holds or improves and check all four pages. Merge after approval and green CI.
+   score holds or improves and check all six pages. Merge after approval and green CI.
 3. From a clean checkout of the approved main commit, confirm the tag is unused.
    Push an annotated version tag matching the crate version. Verify the four archives,
    checksums, installer, Homebrew formula and crates.io version before announcing it.
 4. Run `just site` from that same commit. Check the version on /, /es/, /docs/ and
-   /es/docs/ at https://ariki.tools and the score chart at both #dogfood anchors.
+   /es/docs/ at https://ariki.tools. Confirm the name links open /name/ and /es/name/.
+   Check the score chart at both #dogfood anchors. Keep release notes after
+   troubleshooting in both guides and update the commands table when the CLI changes.
    Record the release link and deployment result. If a step fails, retry that step
    without moving the tag or republishing an existing crate.
 

@@ -81,14 +81,6 @@ ariki check</pre>
 <p>Use <code>git add</code> to select a file for your next commit. Review that selection before committing.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
-<h2 id="v052">What changed in Ariki 0.5.2</h2>
-<p>Git warnings in a sandbox could hide a deleted import. Ariki now separates warnings from paths, repository status and index hashes. A warning alone no longer blocks checks on a clean checkout.</p>
-<h2 id="v051">What changed in Ariki 0.5.1</h2>
-<p>After deleting a module, run <code>ariki graph impact</code>. If Kimün reports imports that still point to the deleted file, Ariki lists its path and the files to review. Update those imports and run the relevant tests.</p>
-<p>Ariki keeps name matching for files where Kimün could not read functions. If two files define <code>parse</code>, a result for one no longer hides a removal in the other.</p>
-<h2 id="v050">What changed in Ariki 0.5.0</h2>
-<p>Check your version with <code>ariki --version</code>. Run <code>ariki guide</code> to see a next step for your project. Teams can require shared checks with <code>ariki ci --policy</code>.</p>
-<p>Pushes now check changed files. To keep comparing the whole project score, set <code>push_scope = "project"</code> under <code>[gate]</code> in <code>.ariki.toml</code>.</p>
 <h2 id="install">Install</h2>
 <p>Ariki is one binary. It needs git 2.54 or newer (for named hooks) and the code-health analyzer kimün 0.53 or newer; everything else is optional and listed under <a href="#tools">Tools</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS and Linux; brings git and kimün too</pre>
@@ -298,9 +290,11 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <div class="scroll"><table class="stack">
 <thead><tr><th>Command</th><th>Does</th></tr></thead>
 <tbody>
+<tr><td><code>ariki guide</code></td><td>Suggest one next step for this repository without installing anything</td></tr>
 <tr><td><code>ariki setup [--yes]</code></td><td>Install what Ariki needs here</td></tr>
 <tr><td><code>ariki wt new|list|sync|clean</code></td><td>Worktrees: start, see, update, remove what landed</td></tr>
-<tr><td><code>ariki ci [--signoff] [--fresh]</code></td><td>The local CI on HEAD; sign it off on GitHub</td></tr>
+<tr><td><code>ariki ci [--signoff] [--fresh] [--policy FILE]</code></td><td>The local CI on HEAD; sign it off on GitHub or enforce a team policy</td></tr>
+<tr><td><code>ariki policy --file FILE [--explain] [--base REF]</code></td><td>Run mandatory team checks from a pinned policy (<a href="https://github.com/ariki-tools/ariki/blob/main/docs/policy.md">policy guide</a>)</td></tr>
 <tr><td><code>ariki init [--agents …] [--ci]</code></td><td>Wire the repository</td></tr>
 <tr><td><code>ariki doctor</code></td><td>Tools and wiring, and the stack tools the repository chose with their pinned versions</td></tr>
 <tr><td><code>ariki check [--stage]</code></td><td>Run the change or stage gate now</td></tr>
@@ -334,6 +328,15 @@ km docs context --max-tokens 12000</pre>
 <p><code>km loc</code> shows what the analyzer reads. Files it does not read cannot fail the health gates; their linters, secret scanning and your tests still run.</p>
 <h3>My project already lints in pre-commit</h3>
 <p>Nothing to do: at commit Ariki reads <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged and simple-git-hooks, skips the tools they already run and says so. To run them twice anyway, set <code>checks.skip_duplicates = false</code>.</p>
+
+<h2 id="v052">What changed in Ariki 0.5.2</h2>
+<p>Git warnings in a sandbox could hide a broken import or make a clean checkout look dirty. Ariki now separates warnings from paths, status and hashes. If Git fails or returns an incomplete list of hashes, Ariki discards that result.</p>
+<h2 id="v051">What changed in Ariki 0.5.1</h2>
+<p>After deleting a module, run <code>ariki graph impact</code>. If Kimün reports imports that still point to the deleted file, Ariki lists its path and the files to review. Update those imports and run the relevant tests.</p>
+<p>Ariki keeps name matching for files where Kimün could not read functions. If two files define <code>parse</code>, a result for one no longer hides a removal in the other.</p>
+<h2 id="v050">What changed in Ariki 0.5.0</h2>
+<p>Check your version with <code>ariki --version</code>. Run <code>ariki guide</code> to see a next step for your project. Teams can require shared checks with <code>ariki ci --policy</code>.</p>
+<p>Pushes now check changed files. To keep comparing the whole project score, set <code>push_scope = "project"</code> under <code>[gate]</code> in <code>.ariki.toml</code>.</p>
 </div>
 </main>
 <footer>

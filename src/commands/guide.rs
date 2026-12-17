@@ -43,7 +43,6 @@ fn advice(root: &std::path::Path) -> Result<&'static str, String> {
     let status = git_output(
         &["--no-optional-locks", "status", "--porcelain=v2"],
         root,
-        None,
         30,
     );
     if !status.ok() {

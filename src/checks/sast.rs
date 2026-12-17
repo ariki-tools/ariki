@@ -69,7 +69,6 @@ fn clean_head(root: &Path) -> Result<String, String> {
     let status = git_output(
         &["status", "--porcelain", "--untracked-files=all"],
         root,
-        None,
         60,
     );
     if !status.ok() || !status.text.is_empty() || head.is_empty() {

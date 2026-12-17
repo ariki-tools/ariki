@@ -107,7 +107,7 @@ pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Repo
 mod tests;
 
 pub(crate) fn snapshot(root: &Path, base: &str) -> Result<(String, String), String> {
-    let status = git_output(&["status", "--porcelain"], root, None, 60);
+    let status = git_output(&["status", "--porcelain"], root, 60);
     if !status.ok() || !status.text.is_empty() {
         return Err(DIRTY.into());
     }

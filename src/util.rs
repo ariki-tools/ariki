@@ -2,7 +2,7 @@
 
 mod git;
 pub(crate) use git::hash_objects;
-pub use git::{changed_files, git, git_output, has_head, repo_root, staged_files};
+pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
 
 use std::collections::HashMap;
 

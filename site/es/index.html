@@ -75,7 +75,13 @@
   </div>
 </header>
 <main id="software">
-<section class="band" id="dogfood"><div class="wrap case">
+<section class="band"><div class="wrap"><h2>Elige cuándo revisar</h2>
+<p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Primero puedes probar los comandos a mano. Abre cada paso para ver qué revisa.</p>
+<details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes de commit. Si cuesta seguir una función, separa una tarea y repite la revisión. Un asistente puede recibir los resultados cuando su aplicación ejecuta el hook configurado.</p></details>
+<details class="event" ><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa lo que seleccionaste con git add. Si preparaste parte de un archivo, compara git diff con git diff --cached. Algunos analizadores leen el archivo completo del disco.</p></details>
+<details class="event" ><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero el cambio en un commit de tu rama. Compara esa versión con la base y ejecuta las pruebas configuradas. Mantén controles independientes en el servidor.</p></details>
+</div></section>
+<section class="band alt" id="dogfood"><div class="wrap case">
 <div>
 <p class="era">13–16 de diciembre de 2026 · 49 commits</p>
 <h2>Del prototipo en Python a Ariki v0.5.0</h2>
@@ -119,12 +125,6 @@
 <p class="legend">Los puntos indican correcciones. El rombo indica una corrección de seguridad.</p>
 <a href="/assets/history.csv" download>Descargar las 49 mediciones (CSV)</a>
 </figure>
-</div></section>
-<section class="band alt"><div class="wrap"><h2>Elige cuándo revisar</h2>
-<p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Primero puedes probar los comandos a mano. Abre cada paso para ver qué revisa.</p>
-<details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes de commit. Si cuesta seguir una función, separa una tarea y repite la revisión. Un asistente puede recibir los resultados cuando su aplicación ejecuta el hook configurado.</p></details>
-<details class="event" ><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa lo que seleccionaste con git add. Si preparaste parte de un archivo, compara git diff con git diff --cached. Algunos analizadores leen el archivo completo del disco.</p></details>
-<details class="event" ><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero el cambio en un commit de tu rama. Compara esa versión con la base y ejecuta las pruebas configuradas. Mantén controles independientes en el servidor.</p></details>
 </div></section>
 <section class="band"><div class="wrap two">
 <div><h2 id="herramientas">Qué herramientas coordina</h2>
