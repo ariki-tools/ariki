@@ -60,7 +60,7 @@
   <a href="/es/docs/">Documentación</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
   <a href="/docs/" lang="en" hreflang="en">English</a>
-  <a href="/es/#nombre">¿Por qué Ariki?</a>
+  <a href="/es/name/">¿Por qué el nombre Ariki?</a>
 </nav>
 <details class="contents"><summary>En esta página</summary>
 <div class="toc">
@@ -81,12 +81,6 @@ ariki check</pre>
 <p>Usa <code>git add</code> para seleccionar un archivo para tu próximo commit. Revisa esa selección antes de guardarla.</p>
 <pre>git diff --cached
 ariki check --stage</pre>
-<h2 id="v051">Novedades de Ariki 0.5.1</h2>
-<p>Después de eliminar un módulo, ejecuta <code>ariki graph impact</code>. Si Kimün detecta archivos que aún lo importan, Ariki muestra la ruta eliminada y los archivos que debes revisar. Actualiza esas importaciones y ejecuta las pruebas correspondientes.</p>
-<p>Ariki conserva la búsqueda por nombre en los archivos donde Kimün no pudo analizar las funciones. Si dos archivos definen <code>parse</code>, un resultado en uno ya no oculta una eliminación en el otro.</p>
-<h2 id="v050">Novedades de Ariki 0.5.0</h2>
-<p>Comprueba tu versión con <code>ariki --version</code>. Ejecuta <code>ariki guide</code> para ver el siguiente paso en tu proyecto. Los equipos pueden exigir controles comunes con <code>ariki ci --policy</code>.</p>
-<p>Al hacer push se revisan los archivos modificados. Para comparar el puntaje global como antes, configura <code>push_scope = "project"</code> en <code>[gate]</code> dentro de <code>.ariki.toml</code>.</p>
 <h2 id="instalar">Instalar</h2>
 <p>Ariki es un solo binario. Necesita git 2.54 o superior (para los hooks con nombre) y el analizador de salud del código kimün 0.53 o superior; todo lo demás es opcional y está en <a href="#herramientas">Herramientas</a>.</p>
 <pre>brew install ariki-tools/tap/ariki     # macOS y Linux; trae también git y kimün</pre>
@@ -296,9 +290,11 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 <div class="scroll"><table class="stack">
 <thead><tr><th>Comando</th><th>Hace</th></tr></thead>
 <tbody>
+<tr><td><code>ariki guide</code></td><td>Sugiere un siguiente paso para este repositorio sin instalar nada</td></tr>
 <tr><td><code>ariki setup [--yes]</code></td><td>Instala lo que Ariki necesita aquí</td></tr>
 <tr><td><code>ariki wt new|list|sync|clean</code></td><td>Worktrees: crear, ver, actualizar, borrar lo integrado</td></tr>
-<tr><td><code>ariki ci [--signoff] [--fresh]</code></td><td>La CI local sobre HEAD; firmarla en GitHub</td></tr>
+<tr><td><code>ariki ci [--signoff] [--fresh] [--policy ARCHIVO]</code></td><td>La CI local sobre HEAD; firmarla en GitHub o exigir una política de equipo</td></tr>
+<tr><td><code>ariki policy --file ARCHIVO [--explain] [--base REF]</code></td><td>Ejecuta controles obligatorios de equipo desde una política fijada (<a href="https://github.com/ariki-tools/ariki/blob/main/docs/policy.md">guía de políticas</a>)</td></tr>
 <tr><td><code>ariki init [--agents …] [--ci]</code></td><td>Configura el repositorio</td></tr>
 <tr><td><code>ariki doctor</code></td><td>Herramientas y configuración, y las herramientas de stack que eligió el repositorio con sus versiones fijadas</td></tr>
 <tr><td><code>ariki check [--stage]</code></td><td>Ejecuta ahora el gate de cambio o de stage</td></tr>
@@ -332,6 +328,15 @@ km docs context --max-tokens 12000</pre>
 <p><code>km loc</code> muestra lo que lee el analizador. Los archivos que no lee no pueden hacer fallar los gates de salud; sus linters, la detección de secretos y tus tests igual corren.</p>
 <h3>Mi proyecto ya hace lint en pre-commit</h3>
 <p>No hay que hacer nada: al hacer commit Ariki lee <code>.pre-commit-config.yaml</code>, lefthook, husky, lint-staged y simple-git-hooks, se salta las herramientas que ya corren y lo avisa. Para correrlas dos veces de todos modos, pon <code>checks.skip_duplicates = false</code>.</p>
+
+<h2 id="v052">Novedades de Ariki 0.5.2</h2>
+<p>Los avisos de Git en un entorno aislado podían ocultar una importación rota. Ahora Ariki lee las rutas solo de la salida estándar de Git.</p>
+<h2 id="v051">Novedades de Ariki 0.5.1</h2>
+<p>Después de eliminar un módulo, ejecuta <code>ariki graph impact</code>. Si Kimün detecta archivos que aún lo importan, Ariki muestra la ruta eliminada y los archivos que debes revisar. Actualiza esas importaciones y ejecuta las pruebas correspondientes.</p>
+<p>Ariki conserva la búsqueda por nombre en los archivos donde Kimün no pudo analizar las funciones. Si dos archivos definen <code>parse</code>, un resultado en uno ya no oculta una eliminación en el otro.</p>
+<h2 id="v050">Novedades de Ariki 0.5.0</h2>
+<p>Comprueba tu versión con <code>ariki --version</code>. Ejecuta <code>ariki guide</code> para ver el siguiente paso en tu proyecto. Los equipos pueden exigir controles comunes con <code>ariki ci --policy</code>.</p>
+<p>Al hacer push se revisan los archivos modificados. Para comparar el puntaje global como antes, configura <code>push_scope = "project"</code> en <code>[gate]</code> dentro de <code>.ariki.toml</code>.</p>
 </div>
 </main>
 <footer>

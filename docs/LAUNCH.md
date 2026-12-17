@@ -18,6 +18,10 @@
 
 ## Website checks
 
+Open the name link from both home pages and both guides. It should load
+`/name/` or `/es/name/` directly. Switch languages on the new page and
+follow the link back to the guide. Check the sitemap and both assistant guides.
+
 The history chart covers the first 49 commits through v0.5.0. Its CSV is a
 fixed snapshot, independent of the current release. The deployment bundles
 `site/assets/history.js`, `site/assets/history-data.js` and the CSV together.

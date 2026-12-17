@@ -105,6 +105,14 @@ class PublishedSite(unittest.TestCase):
         if url.fragment:
             self.assertIn(url.fragment, self.pages[url.path].values("id"), link)
 
+    def test_name_pages(self):
+        for base in ("/", "/es/"):
+            target = base + "name/"
+            self.assertIn(target, self.pages)
+            for route in (base, base + "docs/"):
+                self.assertIn(target, self.pages[route].values("href"))
+            self.assertIn(base + "docs/", self.pages[target].values("href"))
+
     def test_discovery(self):
         sitemap = ElementTree.parse(ROOT / "sitemap.xml")
         urls = [node.text for node in sitemap.findall(".//{*}loc")]

@@ -18,6 +18,8 @@ Use a trusted checkout. Inspect project commands before running them. Install wi
 - [Agent support](https://ariki.tools/docs/#agents)
 - [Commands](https://ariki.tools/docs/#commands)
 - [Configuration](https://ariki.tools/docs/#config)
+- [Why the name Ariki?](https://ariki.tools/name/)
+- [Ariki 0.5.2](https://ariki.tools/docs/#v052)
 - [Code graph and deleted imports](https://ariki.tools/docs/#v051)
 - [Local CI](https://ariki.tools/docs/#ci)
 - [Troubleshooting](https://ariki.tools/docs/#faq)

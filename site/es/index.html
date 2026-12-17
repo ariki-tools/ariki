@@ -60,7 +60,7 @@
   <a href="/es/docs/">Documentación</a>
   <a href="https://github.com/ariki-tools/ariki">GitHub</a>
   <a href="/" lang="en" hreflang="en">English</a>
-  <a href="#nombre">¿Por qué Ariki?</a>
+  <a href="/es/name/">¿Por qué el nombre Ariki?</a>
 </nav>
 
 <header class="band hero" id="top">
@@ -69,13 +69,19 @@
       <h1>Detecta problemas mientras el cambio aún es pequeño</h1>
       <p>Ariki ejecuta los controles de tu proyecto mientras trabajas. Te indica qué archivo revisar para que puedas corregirlo y volver a probar. Puedes usar Git por sí solo o conectar Claude Code, Codex, Cursor o Antigravity.</p>
       <p class="actions"><a href="/es/docs/#inicio">Revisa tu primer cambio</a> <a href="#dogfood">Ver la evolución de Ariki ↓</a></p>
-      <p class="small"><a href="/es/docs/#v051">Ariki 0.5.1</a> · macOS · Linux · MIT</p>
+      <p class="small"><a href="/es/docs/#v052">Ariki 0.5.2</a> · macOS · Linux · MIT</p>
     </div>
     <img src="../assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
   </div>
 </header>
 <main id="software">
-<section class="band" id="dogfood"><div class="wrap case">
+<section class="band"><div class="wrap"><h2>Elige cuándo revisar</h2>
+<p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Primero puedes probar los comandos a mano. Abre cada paso para ver qué revisa.</p>
+<details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes de commit. Si cuesta seguir una función, separa una tarea y repite la revisión. Un asistente puede recibir los resultados cuando su aplicación ejecuta el hook configurado.</p></details>
+<details class="event" ><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa lo que seleccionaste con git add. Si preparaste parte de un archivo, compara git diff con git diff --cached. Algunos analizadores leen el archivo completo del disco.</p></details>
+<details class="event" ><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero el cambio en un commit de tu rama. Compara esa versión con la base y ejecuta las pruebas configuradas. Mantén controles independientes en el servidor.</p></details>
+</div></section>
+<section class="band alt" id="dogfood"><div class="wrap case">
 <div>
 <p class="era">13–16 de diciembre de 2026 · 49 commits</p>
 <h2>Del prototipo en Python a Ariki v0.5.0</h2>
@@ -120,12 +126,6 @@
 <a href="/assets/history.csv" download>Descargar las 49 mediciones (CSV)</a>
 </figure>
 </div></section>
-<section class="band alt"><div class="wrap"><h2>Elige cuándo revisar</h2>
-<p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Primero puedes probar los comandos a mano. Abre cada paso para ver qué revisa.</p>
-<details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes de commit. Si cuesta seguir una función, separa una tarea y repite la revisión. Un asistente puede recibir los resultados cuando su aplicación ejecuta el hook configurado.</p></details>
-<details class="event" ><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa lo que seleccionaste con git add. Si preparaste parte de un archivo, compara git diff con git diff --cached. Algunos analizadores leen el archivo completo del disco.</p></details>
-<details class="event" ><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero el cambio en un commit de tu rama. Compara esa versión con la base y ejecuta las pruebas configuradas. Mantén controles independientes en el servidor.</p></details>
-</div></section>
 <section class="band"><div class="wrap two">
 <div><h2 id="herramientas">Qué herramientas coordina</h2>
 <p>Kimün mide la salud del código. Gitleaks puede detectar credenciales expuestas. Los analizadores comprueban las convenciones del proyecto y tus pruebas verifican el comportamiento. La cobertura depende de lo que instales y configures.</p>
@@ -134,7 +134,7 @@
 <p>Tú decides qué necesitan tus usuarios y escribes la solución. Ariki no garantiza la seguridad. Un precio mal calculado o un permiso ausente pueden pasar los controles. Prueba esos casos y pide que alguien revise el cambio.</p>
 <a href="/es/docs/#datos">Datos y privacidad →</a></div>
 </div></section>
-<section class="band alt" tabindex="-1" id="nombre"><div class="wrap"><h2>¿Por qué Ariki?</h2><p>Ariki significa jefe en rapa nui. El nombre alude a la labor de coordinar herramientas. Los moái de la ilustración están sobre un ahu, una plataforma ceremonial.</p><a href="#top">Volver arriba ↑</a></div></section>
+
 </main>
 
 
@@ -142,7 +142,7 @@
   <div class="wrap">
     <a href="/es/llms.txt">Guía para asistentes de IA</a>
     <a href="/es/docs/#datos">Datos y privacidad</a>
-    <span><a href="#nombre">Ariki significa jefe en rapa nui</a>. Licencia MIT · aportes firmados (DCO) · construido sobre herramientas open source, <a href="/es/docs/#herramientas">listadas aquí</a>.</span>
+    <span><a id="nombre" href="/es/name/">Ariki significa jefe en rapa nui</a>. Licencia MIT · aportes firmados (DCO) · construido sobre herramientas open source, <a href="/es/docs/#herramientas">listadas aquí</a>.</span>
     <span><a href="/es/docs/">Documentación</a> · <a href="https://github.com/ariki-tools/ariki">GitHub</a> · <a href="https://github.com/ariki-tools/ariki/blob/main/docs/STATE_OF_THE_ART.md">Investigación</a> · <a href="/">English</a></span>
   </div>
 </footer>
