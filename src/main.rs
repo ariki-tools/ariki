@@ -17,7 +17,7 @@ use std::process::ExitCode;
     name = "ariki",
     version,
     about,
-    after_help = "ariki is Rapa Nui for \"chief\": the one who keeps the whole crew working well. https://ariki.tools/#name"
+    after_help = "ariki is Rapa Nui for \"chief\": the one who keeps the whole crew working well. https://ariki.tools/name/"
 )]
 struct Cli {
     #[command(subcommand)]
