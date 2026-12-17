@@ -10,3 +10,6 @@ site/node_modules/
 site/dist/
 site/.astro/
 
+
+# Local environment files (secrets)
+.env
