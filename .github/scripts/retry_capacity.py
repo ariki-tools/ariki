@@ -64,7 +64,12 @@ def diagnose(run, request=api):
 
 if __name__ == "__main__":
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
-    message = diagnose(event["workflow_run"])
+    try:
+        message = diagnose(event["workflow_run"])
+    except (subprocess.SubprocessError, json.JSONDecodeError) as error:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            print("GitHub API request failed. Check the run before retrying manually.", file=summary)
+        raise SystemExit("Could not confirm retry status.") from error
     print(message)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
         print(message, file=summary)

@@ -27,11 +27,12 @@ class RetryTest(unittest.TestCase):
                 return post(path)
             return get[path]
 
-        diagnose(self.run_info, request)
+        message = diagnose(self.run_info, request)
         if retry:
             post.assert_called_once_with("actions/runs/12/rerun-failed-jobs")
         else:
             post.assert_not_called()
+        return message
 
     def test_queue_failure_retries_only_failed_jobs(self):
         self.check(True)
@@ -58,7 +59,7 @@ class RetryTest(unittest.TestCase):
 
     def test_incomplete_response_is_not_retried(self):
         self.extra_jobs = 1
-        self.check()
+        self.assertIn("not confirmed", self.check())
 
     def test_ref_qualified_path(self):
         self.run_info.update(path=".github/workflows/ci.yml@refs/heads/main")
@@ -66,6 +67,6 @@ class RetryTest(unittest.TestCase):
 
     def test_stale_and_exhausted_attempts(self):
         self.current.update(run_attempt=3)
-        self.check()
+        self.assertIn("already started", self.check())
         self.run_info.update(run_attempt=3)
-        self.check()
+        self.assertIn("limit reached", self.check())

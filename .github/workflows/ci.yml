@@ -32,6 +32,7 @@ jobs:
           path: |
             ~/.cargo/registry/cache
             ~/.cargo/git/db
+            target/debug/.fingerprint
             target/debug/deps
             target/debug/build
           key: rust-test-${{ matrix.os }}-${{ runner.arch }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
