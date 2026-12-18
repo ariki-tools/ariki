@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 LIMIT = 3
+BUILD_JOBS = ("test (", "build (")
 WORKFLOWS = {
     ".github/workflows/ci.yml": "pull_request",
     ".github/workflows/release.yml": "push",
@@ -20,7 +21,7 @@ def api(path, method="GET"):
 
 
 def unassigned(job, request):
-    if not job["name"].startswith(("test (", "build (")):
+    if not job["name"].startswith(BUILD_JOBS):
         return False
     if job["steps"] or job["runner_id"]:
         return False
@@ -50,7 +51,7 @@ def retry(base, attempt, request):
 
 
 def diagnose(run, request=api):
-    if WORKFLOWS.get(run["path"]) != run["event"] or run["conclusion"] != "failure":
+    if WORKFLOWS.get(run["path"].partition("@")[0]) != run["event"] or run["conclusion"] != "failure":
         return "Unrelated workflow or conclusion."
     base = f"actions/runs/{int(run['id'])}"
     if not current_attempt(base, run["run_attempt"], request):

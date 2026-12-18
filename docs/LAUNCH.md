@@ -136,9 +136,9 @@ The following sections record the original launch of version 0.3.0.
 PR tests use Ubuntu and Apple Silicon on `macos-15`. The required status remains
 `test (macos-latest)` so existing branch protection keeps enforcing macOS tests.
 The release matrix builds natively on each architecture, including Intel on
-`macos-26-intel`. Each build verifies the Rust host before packaging. Cache keys
-separate PR tests from releases and include image, architecture, Rust version
-and Cargo.lock. A cache hit still runs the checks and builds.
+`macos-26-intel`. Each build verifies the Rust host before packaging. Repeat runs on the same PR reuse Rust dependencies keyed by image,
+architecture, Rust version and Cargo.lock. A cache hit still runs all checks.
+Release builds use a clean target directory and never restore PR artifacts.
 
 The default branch's Runner capacity workflow reads job metadata after a failed
 CI or release run. It checks out only trusted maintenance code and never reads
