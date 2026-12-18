@@ -7,6 +7,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 Choose whether Homebrew upgrades Ariki and Kimün on every session start, once a day or never. Updates are opt-in. Setup discovers languages after installing Kimün and can leave existing Git hooks alone.
 
+- Development builds leave the Homebrew update schedule untouched.
 - Doctor flags failed version probes. Setup verifies installed tools.
 - Guard allows exact read-only Git hooksPath queries and continues to reject changes.
 

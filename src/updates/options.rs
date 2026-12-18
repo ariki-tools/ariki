@@ -1,5 +1,5 @@
 //! Command-line preferences and status.
-use super::{Mode, Policy, RESULT, Tool, brew, directory, read, save, update};
+use super::{Mode, Policy, RESULT, Tool, brew, directory, read, save};
 use clap::Args;
 use std::{fs, io};
 
@@ -18,7 +18,7 @@ pub struct Options {
 impl Options {
     fn policy(self, mode: Mode) -> Policy {
         let tools = match self.tools.as_slice() {
-            [] => vec![Tool::Ariki, Tool::Kimun],
+            [] => super::default_tools(),
             _ => self.tools,
         };
         Policy { mode, tools }
@@ -27,7 +27,7 @@ impl Options {
     pub fn apply(self) -> io::Result<()> {
         let dir = directory()?;
         if self.due {
-            return update(&dir, brew::upgrade);
+            return brew::upgrade(&dir);
         }
         if let Some(mode) = self.mode {
             save(&dir, &self.policy(mode))?;

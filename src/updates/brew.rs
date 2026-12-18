@@ -16,7 +16,7 @@ impl Tool {
     }
 }
 
-fn bin_dir() -> io::Result<PathBuf> {
+pub(super) fn bin_dir() -> io::Result<PathBuf> {
     let exe = std::env::current_exe()?.canonicalize()?;
     ["/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew"]
         .map(Path::new)
@@ -38,8 +38,9 @@ fn packages(tools: &[Tool]) -> io::Result<std::collections::BTreeSet<&'static st
     Ok(tools.iter().map(|tool| tool.package().0).collect())
 }
 
-pub(super) fn upgrade(tools: &[Tool]) -> io::Result<()> {
-    run_in(&bin_dir()?, tools)
+pub(super) fn upgrade(dir: &Path) -> io::Result<()> {
+    let Ok(bin) = bin_dir() else { return Ok(()) };
+    super::update(dir, |tools| run_in(&bin, tools))
 }
 
 fn run_in(bin: &Path, tools: &[Tool]) -> io::Result<()> {

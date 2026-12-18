@@ -61,3 +61,16 @@ fn session_runs_again_and_respects_opt_out() {
     enabled(dir, Mode::Off);
     update(dir, |_| panic!()).unwrap();
 }
+
+#[test]
+fn daily_policy_accepts_just_a_mode_and_handles_clock_skew() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    fs::write(dir.join(POLICY), "mode='daily'").unwrap();
+    assert_eq!(read(dir).unwrap().tools, [Tool::Ariki, Tool::Kimun]);
+    File::create(dir.join(RESULT))
+        .unwrap()
+        .set_modified(SystemTime::now() + Duration::from_secs(3600))
+        .unwrap();
+    update(dir, |_| panic!("clock moved backwards")).unwrap();
+}

@@ -35,7 +35,12 @@ enum Tool {
 #[serde(deny_unknown_fields)]
 struct Policy {
     mode: Mode,
+    #[serde(default = "default_tools")]
     tools: Vec<Tool>,
+}
+
+fn default_tools() -> Vec<Tool> {
+    vec![Tool::Ariki, Tool::Kimun]
 }
 
 const POLICY: &str = "updates.toml";
@@ -79,14 +84,14 @@ fn due(mode: Mode, dir: &Path) -> bool {
         Mode::Daily => fs::metadata(dir.join(RESULT))
             .and_then(|m| m.modified())
             .ok()
-            .and_then(|time| time.elapsed().ok())
+            .map(|time| time.elapsed().unwrap_or_default())
             .is_none_or(|age| age >= Duration::from_secs(86400)),
     }
 }
 
 pub(crate) fn schedule() {
     let Ok(dir) = directory() else { return };
-    if read(&dir).is_ok_and(|policy| due(policy.mode, &dir)) {
+    if read(&dir).is_ok_and(|policy| due(policy.mode, &dir)) && brew::bin_dir().is_ok() {
         spawn_background(&["updates", "--due"], &dir);
     }
 }

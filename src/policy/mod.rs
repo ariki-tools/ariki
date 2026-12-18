@@ -1,5 +1,6 @@
 //! Explicit, operator-provisioned checks against a committed range.
 mod process;
+pub(crate) use process::wait as wait_group;
 mod runner;
 
 use serde::{Deserialize, Serialize};

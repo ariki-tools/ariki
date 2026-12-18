@@ -94,6 +94,7 @@ impl Repo {
         let mut child = Command::new(cmd[0])
             .args(&cmd[1..])
             .current_dir(self.dir.path())
+            .envs([("HOME", self.data.path())])
             .env("PATH", path)
             .env("ARIKI_DATA_DIR", self.data.path())
             .envs([

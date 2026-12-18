@@ -4,7 +4,7 @@ use std::io::Read;
 use std::process::Child;
 use std::time::{Duration, Instant};
 
-pub(super) fn wait(child: &mut Child, limit: Duration) -> Result<i32, Failure> {
+pub(crate) fn wait(child: &mut Child, limit: Duration) -> Result<i32, Failure> {
     let deadline = Instant::now() + limit;
     while Instant::now() < deadline {
         match child.try_wait() {

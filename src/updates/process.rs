@@ -1,6 +1,7 @@
 //! Package maintenance runs away from the checkout with a minimal environment.
-use crate::util::{home, wait};
+use crate::util::home;
 use std::io;
+use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -13,7 +14,8 @@ fn command(bin: &Path, program: &str) -> Command {
     Command::env(&mut cmd, "PATH", path);
     Command::env(&mut cmd, "GIT_TERMINAL_PROMPT", "0");
     Command::env(&mut cmd, "HOMEBREW_NO_INSTALL_CLEANUP", "1");
-    cmd.current_dir(home())
+    cmd.process_group(0)
+        .current_dir(home())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -22,8 +24,8 @@ fn command(bin: &Path, program: &str) -> Command {
 
 pub(super) fn execute(bin: &Path, program: &str, args: &[&str], seconds: u64) -> io::Result<()> {
     let mut child = command(bin, program).args(args).spawn()?;
-    match wait(&mut child, Duration::from_secs(seconds)) {
-        Some(0) => Ok(()),
+    match crate::policy::wait_group(&mut child, Duration::from_secs(seconds)) {
+        Ok(0) => Ok(()),
         _ => Err(io::Error::other(format!(
             "{program} {} failed or timed out",
             args[0]

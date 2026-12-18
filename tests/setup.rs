@@ -87,6 +87,8 @@ fn preferences_are_personal_and_opt_in() {
             .status
             .success()
     );
+    assert!(cli(dir, &["updates", "--due"]).status.success());
+    assert!(!dir.join(".config/ariki/last-update").exists());
     let config = dir.join(".config/ariki/updates.toml");
     let saved = fs::read_to_string(&config).unwrap();
     assert!(saved.contains("daily") && saved.contains("ast-grep"));
