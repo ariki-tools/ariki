@@ -3,11 +3,16 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
-## Unreleased
+## 0.6.0 · Optional updates and project setup
+
+Choose whether Homebrew upgrades Ariki and Kimün on every session start, once a day or never. Updates are opt-in. Setup discovers languages after installing Kimün and can leave existing Git hooks alone.
+
+- Doctor flags failed version probes. Setup verifies installed tools.
+- Guard allows exact read-only Git hooksPath queries and continues to reject changes.
 
 ### Website security
 - Updated the static documentation build to Astro 7.5.2 and Starlight 0.43.3.
-  Pinned the SVG selector parser to css-what 8.1.0. The CLI is unchanged.
+  Pinned the SVG selector parser to css-what 8.1.0.
 
 ## 0.5.2 · reliable Git queries in restricted environments
 

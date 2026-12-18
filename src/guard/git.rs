@@ -40,6 +40,14 @@ pub(super) fn subcommand(seg: &str) -> Sub {
 }
 
 pub(super) fn no_verify(command: &str, seg: &str, sub: &Sub) -> Option<Verdict> {
+    if matches!(
+        command.trim(),
+        "git config --get core.hooksPath"
+            | "git config --global --get core.hooksPath"
+            | "git config --local --get core.hooksPath"
+    ) {
+        return None;
+    }
     if TAMPER.is_match(command) {
         return Verdict::deny(
             "guard.hooks-tamper",

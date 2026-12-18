@@ -15,6 +15,8 @@ fn allows_ordinary_work() {
     all(
         &[
             "git status",
+            "git config --get core.hooksPath",
+            "git config --global --get core.hooksPath",
             "git commit -m 'feat: add parser'",
             "cargo test",
             "git push origin feature/x",
@@ -42,6 +44,8 @@ fn blocks_skipping_hooks() {
             "git commit -m x -n",
             "git push --no-verify",
             "git -c core.hooksPath=/dev/null commit -m x",
+            "git config --global core.hooksPath other",
+            "git config --get core.hooksPath && git config core.hooksPath other",
             "HUSKY=0 git commit -m x",
             "git add . && git commit --no-verify -m x",
             "ARIKI_SKIP=1 git commit -m x",

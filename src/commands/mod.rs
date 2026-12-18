@@ -65,7 +65,7 @@ pub(crate) fn code(ok: bool) -> u8 {
     u8::from(!ok)
 }
 
-pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool) -> Result<u8, String> {
+pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool, no_git_hooks: bool) -> Result<u8, String> {
     let root = root()?;
     let mut agents = agents;
     if agents.is_empty() {
@@ -77,7 +77,7 @@ pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool) -> Result<u8, String> {
     if agents.is_empty() {
         agents.push(Agent::Claude);
     }
-    for line in install::init(&root, &agents, ci).map_err(|e| e.to_string())? {
+    for line in install::configure(&root, &agents, ci, !no_git_hooks).map_err(|e| e.to_string())? {
         println!("  {line}");
     }
     let cfg = load(&root)?;

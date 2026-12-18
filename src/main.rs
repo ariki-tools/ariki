@@ -36,6 +36,9 @@ enum Cmd {
         /// Also write .github/workflows/ariki.yml
         #[arg(long)]
         ci: bool,
+        /// Leave Git hooks alone when another manager runs the gates
+        #[arg(long)]
+        no_git_hooks: bool,
     },
     /// Entry point for agent CLI hooks (reads the CLI's JSON on stdin)
     Hook { agent: Agent, event: Kind },
@@ -135,6 +138,8 @@ enum Cmd {
         #[arg(long, short)]
         yes: bool,
     },
+    /// Configure per-user Homebrew upgrades at session start
+    Updates(ariki::updates::Options),
     /// Print OpenTelemetry settings for Claude Code and Codex
     Otel,
     /// Build the precise indexes the project chose (scip-go, scip-dart, ...), kept by state
@@ -184,7 +189,11 @@ enum WtAction {
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
         Cmd::Guide => cmd_guide(),
-        Cmd::Init { agents, ci } => cmd_init(agents, ci),
+        Cmd::Init {
+            agents,
+            ci,
+            no_git_hooks,
+        } => cmd_init(agents, ci, no_git_hooks),
         Cmd::Hook { agent, event } => Ok(hooks::main(agent, event, &stdin_text()) as u8),
         Cmd::Git { event, rest } => cmd_git(&event, &rest),
         Cmd::Check { stage } => cmd_check(stage),
@@ -236,6 +245,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             println!("{}", install::doctor(repo_root(&cwd()).as_deref()));
             Ok(0)
         }
+        Cmd::Updates(options) => options.apply().map(|()| 0).map_err(|e| e.to_string()),
         Cmd::Setup { yes } => cmd_setup(yes),
         Cmd::Otel => {
             print!("{OTEL}");

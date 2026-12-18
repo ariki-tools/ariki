@@ -186,6 +186,8 @@ a versioned file. A versioned config pulled in with `include.path` would let any
 any such include, and `ariki init` removes the one versions before 0.3 used.
 Without ariki installed, the hooks print a note and let the commit through; CI still checks.
 
+Updates are optional. Use `ariki updates daily` to upgrade Ariki and Kimün at session start at most once every 24 hours, `ariki updates session` for every start or `ariki updates off` to opt out. If the project already manages Git hooks, try `ariki init --no-git-hooks`. [Homebrew options](https://ariki.tools/docs/getting-started/install/).
+
 ## Tools
 
 ariki decides when each tool runs, on what, and what the agent hears back. Only installed tools
@@ -330,7 +332,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.5.2](CHANGELOG.md) · Git warnings in a sandbox could hide a broken import or make a clean checkout look dirty. Ariki now separates warnings from paths, status and hashes. If Git fails or returns an incomplete list of hashes, Ariki discards that result.
+[Version 0.6.0](CHANGELOG.md) · Choose whether Homebrew upgrades Ariki and Kimün on every session start, once a day or never. Updates are opt-in. Setup discovers languages after installing Kimün and can leave existing Git hooks alone.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

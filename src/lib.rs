@@ -31,6 +31,7 @@ pub mod setup;
 pub mod statusline;
 mod stop;
 pub mod telemetry;
+pub mod updates;
 pub mod util;
 pub mod wiring;
 pub mod worktree;

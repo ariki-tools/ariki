@@ -2,6 +2,8 @@
 
 > Ariki is an open-source CLI that keeps code quality rising as your Git project grows on macOS and Linux. It coordinates local formatters, linters, security scanners, code-health checks, and tests for Git, Claude Code, Codex, Cursor, and Antigravity. No agent account is required for Git checks.
 
+From Ariki 0.6.0, inspect `ariki updates` first. Only with permission use `ariki updates daily`, `ariki updates session` or `ariki updates off`. Use `ariki init --no-git-hooks` to preserve Git hooks.
+
 ## First review
 
 Use a trusted checkout. Inspect project commands before running them. Install with `brew install ariki-tools/tap/ariki`. Use `ariki --version` and `ariki --help` to check which commands are available locally.

@@ -1,3 +1,4 @@
+use super::catalog::linter_for;
 use super::*;
 
 #[test]

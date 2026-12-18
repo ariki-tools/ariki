@@ -39,6 +39,27 @@ ariki setup --yes    # instalar herramientas recomendadas
 ariki doctor         # ver versiones instaladas y configuración
 ```
 
+## Actualizaciones automáticas con Homebrew
+
+Ariki 0.6.0 deja las actualizaciones automáticas desactivadas. Para mantener Ariki y Kimün al día en tu equipo, ejecuta `ariki updates daily`. Al iniciar la primera sesión de un asistente después de 24 horas, Ariki consulta las actualizaciones en segundo plano. La primera sesión tras configurar esta opción puede hacerlo de inmediato. Todas las sesiones comparten un bloqueo y la fecha del último intento, incluso si falló.
+
+```bash
+ariki updates                              # consultar preferencias y último resultado
+ariki updates daily                        # Ariki y Kimün
+ariki updates session --tools ariki,kimun,gitleaks,ast-grep,just
+ariki updates off                          # dejar de programar actualizaciones
+```
+
+Elige herramientas que ya hayas instalado con Homebrew. Cada comando con un modo reemplaza la selección. Homebrew también puede actualizar dependencias. Si una terminal sigue usando una versión anterior, revisa `ariki doctor` y `which -a ariki km`. La siguiente invocación mediante un enlace de Homebrew usará la versión nueva. Los procesos en curso conservan la versión con la que arrancaron.
+
+La configuración se guarda en `~/.config/ariki/updates.toml` y vale para todos tus proyectos. El modo por sesión comprueba cada evento de inicio, incluso al reanudar si el cliente envía otro inicio. El modo diario necesita una sesión que lo active. Si solo usas Git, actualiza manualmente con tu gestor de paquetes. Esta versión admite las rutas estándar de Homebrew en macOS y Linux.
+
+## Proyectos con un gestor de hooks de Git
+
+Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos del proyecto sin tocar los hooks de Git. Se conservan también los hooks de Ariki registrados previamente. Revisa `git hook list pre-commit` y elige un único lugar para ejecutar la comprobación del commit.
+
+`ariki setup --yes` ahora verifica Git y Kimün antes de detectar las herramientas de cada lenguaje. Revisa el plan con `ariki setup`. Si Homebrew pide confianza, revisa la fórmula antes de autorizarla. Ariki nunca concede confianza a un tap automáticamente.
+
 ## Herramientas
 
 Ariki no analiza código por sí mismo. Decide cuándo corre cada herramienta, sobre qué alcance y qué respuesta vuelve a ti o a tu agente. Solo corren las herramientas instaladas; si falta una opcional se omite con un aviso.

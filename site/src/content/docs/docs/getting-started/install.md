@@ -39,6 +39,27 @@ ariki setup --yes    # install recommended tools
 ariki doctor         # check installed versions and wiring
 ```
 
+## Automatic updates with Homebrew
+
+Ariki 0.6.0 leaves automatic updates off. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts.
+
+```bash
+ariki updates                              # show preferences and last result
+ariki updates daily                        # Ariki and Kimün
+ariki updates session --tools ariki,kimun,gitleaks,ast-grep,just
+ariki updates off                          # stop scheduling new upgrades
+```
+
+Choose only tools already installed through Homebrew. Each command with a mode replaces the selection. Homebrew may also upgrade dependencies. Check `ariki doctor` and `which -a ariki km` if a shell still uses an older copy. The next call through a Homebrew link uses the upgraded binary. Running processes keep their current version.
+
+Settings live in `~/.config/ariki/updates.toml` and apply across projects. Session mode checks at each start event, including a resume if the client sends another start. Daily mode needs a session to trigger it. With Git alone, use your package manager manually. This release supports the standard Homebrew locations on macOS and Linux.
+
+## Projects with an existing Git hook manager
+
+Use `ariki init --no-git-hooks` to configure agent hooks and project files while leaving Git hooks untouched. It keeps any previously registered Ariki hooks too. Inspect `git hook list pre-commit` and choose one place to run the stage check.
+
+`ariki setup --yes` now verifies Git and Kimün before discovering language tools. Review the plan with `ariki setup`. If Homebrew requires trust, review the formula before granting access. Ariki never grants tap trust automatically.
+
 ## Tools
 
 Ariki does not analyze code itself. It decides when each tool runs, on what scope, and what feedback returns to you or your agent. Only installed tools run; missing optional tools are skipped with a note.

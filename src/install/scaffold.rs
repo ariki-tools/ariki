@@ -75,7 +75,7 @@ fn existing(root: &Path) -> Vec<String> {
     };
     let hooks = (!managers.is_empty()).then(|| {
         format!(
-            "git: {} kept; ariki's named hooks run next to it{skipped}",
+            "git: {} kept{skipped}. Check for duplicate checks with ariki doctor. Use --no-git-hooks on new installs to keep Git wiring unchanged.",
             managers.join(", ")
         )
     });

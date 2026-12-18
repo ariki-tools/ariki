@@ -530,3 +530,26 @@ fn staged_docs_do_not_trust_worktree_settings_or_unreadable_patches() {
     repo.write(".ariki.toml", "[gate]\nstale_docs=false\n");
     check("Invalid staged .ariki.toml");
 }
+
+#[test]
+fn agent_setup_keeps_the_existing_git_manager() {
+    let repo = Repo {
+        dir: tempfile::tempdir().unwrap(),
+        data: tempfile::tempdir().unwrap(),
+    };
+    repo.git(&["init", "-q", "-b", "work"]);
+    repo.git(&["config", "--local", "core.hooksPath", "custom-hooks"]);
+    let before = std::fs::read(repo.path(".git/config")).unwrap();
+    repo.write(".kimun.toml", "# local calibration\n");
+    let out = repo.run(
+        &["ariki", "init", "--no-git-hooks", "--agents", "codex"],
+        None,
+    );
+    assert!(out.status.success(), "{out:?}");
+    assert!(repo.path(".codex/hooks.json").exists());
+    assert_eq!(std::fs::read(repo.path(".git/config")).unwrap(), before);
+    assert_eq!(
+        std::fs::read_to_string(repo.path(".kimun.toml")).unwrap(),
+        "# local calibration\n"
+    );
+}

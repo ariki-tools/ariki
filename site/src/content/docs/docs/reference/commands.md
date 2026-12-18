@@ -7,7 +7,8 @@ description: Complete reference for every Ariki subcommand.
 |---|---|
 | `ariki guide` | Suggest one next step for this repository without installing anything or running tests |
 | `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
-| `ariki init [--agents …] [--ci]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` |
+| `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
+| `ariki init [--agents …] [--ci] [--no-git-hooks]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` |
 | `ariki doctor` | Show installed tools, pinned stack versions, and repository hook wiring |
 | `ariki check [--stage]` | Run the change gate (working tree) or stage gate (staged diff) now |
 | `ariki push-check [--base REF]` | Run the push gate against a base ref |

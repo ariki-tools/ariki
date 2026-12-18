@@ -20,9 +20,23 @@ use std::io;
 use std::path::Path;
 
 pub fn init(root: &Path, agents: &[Agent], ci: bool) -> io::Result<Vec<String>> {
+    configure(root, agents, ci, true)
+}
+
+/// Keep agent integration independent of the repository's Git hook manager.
+pub fn configure(
+    root: &Path,
+    agents: &[Agent],
+    ci: bool,
+    git_hooks: bool,
+) -> io::Result<Vec<String>> {
     let mut log = vec![];
     scaffold::config(root, &mut log)?;
-    githooks::install(root, &mut log)?;
+    if git_hooks {
+        githooks::install(root, &mut log)?;
+    } else {
+        log.push("Git hooks left unchanged, including previously installed Ariki hooks.".into());
+    }
     for agent in agents {
         log.push(wiring::install(*agent, root)?);
     }
