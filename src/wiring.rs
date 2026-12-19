@@ -3,6 +3,7 @@
 //! Each installer replaces only entries that already call `ariki hook`, so running it
 //! twice changes nothing and nothing the user or other tools wrote is lost.
 
+pub mod health;
 use crate::adapters::Agent;
 use serde_json::{Value, json};
 use std::path::Path;
@@ -81,42 +82,42 @@ fn allow_claude_tools(allow: &mut Value) {
     }
 }
 
+fn claude_events() -> Value {
+    claude_style(
+        "claude",
+        "Bash",
+        "Edit|Write|MultiEdit|NotebookEdit",
+        "startup|resume|clear|compact",
+    )
+}
+
 fn install_claude(root: &Path) -> std::io::Result<String> {
     let path = root.join(".claude/settings.json");
     let mut data = load_json(&path);
-    merge_events(
-        &mut data,
-        claude_style(
-            "claude",
-            "Bash",
-            "Edit|Write|MultiEdit|NotebookEdit",
-            "startup|resume|clear|compact",
-        ),
-    );
+    merge_events(&mut data, claude_events());
     allow_claude_tools(&mut data["permissions"]["allow"]);
     write_json(&path, &data)?;
     Ok("claude: hooks in .claude/settings.json (session-start, pre-tool, post-edit, stop)".into())
 }
 
+fn codex_events() -> Value {
+    claude_style(
+        "codex",
+        "^(Bash|exec_command|shell)$",
+        "^(apply_patch|Edit|Write)$",
+        "startup|resume",
+    )
+}
+
 fn install_codex(root: &Path) -> std::io::Result<String> {
     let path = root.join(".codex/hooks.json");
     let mut data = load_json(&path);
-    merge_events(
-        &mut data,
-        claude_style(
-            "codex",
-            "^(Bash|exec_command|shell)$",
-            "^(apply_patch|Edit|Write)$",
-            "startup|resume",
-        ),
-    );
+    merge_events(&mut data, codex_events());
     write_json(&path, &data)?;
     Ok("codex: hooks in .codex/hooks.json (trust them once with /hooks in codex)".into())
 }
 
-fn install_agy(root: &Path) -> std::io::Result<String> {
-    let path = root.join(".agents/hooks.json");
-    let mut data = load_json(&path);
+fn wire_agy(data: &mut Value) {
     if let Some(map) = data.as_object_mut() {
         map.retain(|name, _| !name.starts_with("ariki-"));
     }
@@ -127,13 +128,17 @@ fn install_agy(root: &Path) -> std::io::Result<String> {
     data["ariki-edit"] =
         json!({"PostToolUse": [{"matcher": edits, "hooks": [cmd("agy", "post-edit", 60)]}]});
     data["ariki-stop"] = json!({"Stop": [cmd("agy", "stop", 180)]});
+}
+
+fn install_agy(root: &Path) -> std::io::Result<String> {
+    let path = root.join(".agents/hooks.json");
+    let mut data = load_json(&path);
+    wire_agy(&mut data);
     write_json(&path, &data)?;
     Ok("agy: hooks in .agents/hooks.json (check with /hooks in agy)".into())
 }
 
-fn install_cursor(root: &Path) -> std::io::Result<String> {
-    let path = root.join(".cursor/hooks.json");
-    let mut data = load_json(&path);
+fn wire_cursor(data: &mut Value) {
     if data["version"].is_null() {
         data["version"] = json!(1);
     }
@@ -146,6 +151,12 @@ fn install_cursor(root: &Path) -> std::io::Result<String> {
         let entry = json!([{"command": format!("ariki hook cursor {ours}")}]);
         data["hooks"][event] = merge(&data["hooks"][event], entry);
     }
+}
+
+fn install_cursor(root: &Path) -> std::io::Result<String> {
+    let path = root.join(".cursor/hooks.json");
+    let mut data = load_json(&path);
+    wire_cursor(&mut data);
     write_json(&path, &data)?;
     Ok(
         "cursor: hooks in .cursor/hooks.json (project level; user level is unreliable in the CLI)"

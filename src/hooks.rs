@@ -165,8 +165,16 @@ pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
         decision: &out.decision,
         rule: &out.rule,
         duration_ms: ((now() - started) * 1000.0) as u64,
-        detail: "",
+        detail: input_diagnostic(&data),
     };
     telemetry::record(&record, cfg.telemetry.enabled);
     0
+}
+
+fn input_diagnostic(data: &Value) -> &'static str {
+    if data.is_object() {
+        ""
+    } else {
+        "invalid-hook-input"
+    }
 }

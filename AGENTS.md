@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## What this is
-ariki keeps code quality at its best while agents write it: tiered quality gates, guardrails
+Ariki keeps code quality at its best while agents write it: tiered quality gates, guardrails
 and observability for coding agents (Claude Code, Codex, Antigravity, Cursor) and git. It
 orchestrates existing tools (kimün for code health, linters, gitleaks, the project's tests) and
 respects each repository's own setup (`src/project/`). Rust, one binary.
@@ -23,7 +23,9 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 
 ## Testing installation and updates
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
-aligned with `ariki updates --help`. Test setup in an isolated home with a simulated
+aligned with `ariki updates --help` and `ariki doctor --help`.
+Use `ariki doctor --hooks` to separate adapter self-tests from observed dispatches.
+Exercise `--fix` only in disposable repositories with isolated profiles. Test setup in an isolated home with a simulated
 package manager. The repository helper in `tests/e2e.rs` gives each fixture its own
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.

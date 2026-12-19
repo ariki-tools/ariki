@@ -554,3 +554,136 @@ fn agent_setup_keeps_the_existing_git_manager() {
         "# local calibration\n"
     );
 }
+
+#[test]
+fn doctor_distinguishes_registration_from_local_dispatches() {
+    let repo = Repo::new();
+    let check = || repo.run(&["ariki", "doctor", "--hooks"], None);
+    let first = check();
+    let text = String::from_utf8_lossy(&first.stdout);
+    assert!(first.status.success(), "{text}");
+    assert_eq!(text.matches("simulated pre-tool passed").count(), 4);
+    assert_eq!(text.matches("registered · not observed").count(), 16);
+    repo.hook(
+        "claude",
+        "pre-tool",
+        json!({"tool_name":"Bash","tool_input":{"command":"git push -f"}}),
+    );
+    repo.run(&["ariki", "hook", "codex", "pre-tool"], Some("broken"));
+    let out = check();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("1 calls, 0 invalid inputs"), "{text}");
+    assert!(text.contains("1 calls, 1 invalid inputs"), "{text}");
+    assert!(!text.contains("push -f"));
+    let badge = || {
+        let out = repo.run(&["ariki", "statusline"], Some("{}"));
+        String::from_utf8_lossy(&out.stdout).contains("ariki doctor --hooks")
+    };
+    assert!(!badge());
+    repo.run(&["ariki", "hook", "codex", "pre-tool"], Some("[]"));
+    assert!(badge());
+    repo.write(".ariki.toml", "[telemetry]\nenabled=false\n");
+    let out = check();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(!badge());
+    assert!(text.contains("Telemetry disabled") && !text.contains("invalid inputs"));
+}
+
+#[test]
+fn doctor_repairs_only_exact_project_duplicates_with_consent() {
+    let repo = Repo::new();
+    let path = ".codex/hooks.json";
+    let mut settings = repo.json(path);
+    let groups = settings["hooks"]["Stop"].as_array_mut().unwrap();
+    groups.push(groups[0].clone());
+    groups.push(json!({"hooks":[{"command":"touch never-run"}]}));
+    let bytes = settings.to_string();
+    repo.write(path, &bytes);
+    let repair = |answer| repo.run(&["ariki", "doctor", "--hooks", "--fix"], Some(answer));
+    assert!(!repair("no\n").status.success());
+    assert_eq!(repo.json(path), settings);
+    assert!(repair("yes\n").status.success());
+    assert_eq!(
+        std::fs::read_to_string(repo.path(".codex/hooks.json.ariki.bak")).unwrap(),
+        bytes
+    );
+    settings["hooks"]["Stop"].as_array_mut().unwrap().remove(0);
+    assert_eq!(repo.json(path), settings);
+    assert!(!repo.path("never-run").exists());
+    repo.write(path, &bytes);
+    assert!(!repair("yes\n").status.success());
+    assert_eq!(std::fs::read_to_string(repo.path(path)).unwrap(), bytes);
+}
+
+#[test]
+fn doctor_checks_command_locations_and_retired_user_paths_without_echoing_commands() {
+    let repo = Repo::new();
+    let path = ".cursor/hooks.json";
+    let mut data = repo.json(path);
+    data["hooks"]["stop"][0] = json!({"command":"echo ignored","note":"ariki hook cursor stop"});
+    repo.write(path, &data.to_string());
+    let home = repo.data.path();
+    std::fs::create_dir_all(home.join(".codex")).unwrap();
+    let user = home.join(".codex/hooks.json");
+    let old = home.join("private-name");
+    let cmd = format!("'{}'", old.display());
+    let profile = json!({"hooks":{"Stop":[{"hooks":[{"command":cmd}]}]}}).to_string();
+    std::fs::write(&user, &profile).unwrap();
+    let out = repo.run(
+        &[
+            "ariki",
+            "doctor",
+            "--hooks",
+            "--retired-hook",
+            old.to_str().unwrap(),
+        ],
+        None,
+    );
+    assert!(!out.status.success());
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        text.contains("stop: missing") && text.contains("retired user hook"),
+        "{text}"
+    );
+    assert!(!text.contains("private-name"));
+    assert_eq!(std::fs::read_to_string(user).unwrap(), profile);
+    repo.write(path, "{");
+    let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(String::from_utf8_lossy(&out.stdout).contains("invalid JSON"));
+    assert!(!repo.path(".cursor/hooks.json.ariki.bak").exists());
+}
+
+#[test]
+fn doctor_limits_plugin_checks_to_enabled_user_installs() {
+    let repo = Repo::new();
+    let home = repo.data.path().canonicalize().unwrap();
+    let root = home.join(".claude/plugins/cache/example");
+    std::fs::create_dir_all(root.join(".claude-plugin")).unwrap();
+    let manifest = root.join(".claude-plugin/plugin.json");
+    let config = home.join(".claude/settings.json");
+    let registry = json!({"plugins":{"example":[{"scope":"user","installPath":root}]}});
+    std::fs::write(
+        home.join(".claude/plugins/installed_plugins.json"),
+        registry.to_string(),
+    )
+    .unwrap();
+    let write = |command: &str| {
+        let data = json!({"hooks":{"SessionStart":[{"hooks":[{"command":command}]}]}});
+        std::fs::write(&manifest, data.to_string()).unwrap();
+    };
+    let check = |enabled: bool| {
+        std::fs::write(
+            &config,
+            json!({"enabledPlugins":{"example":enabled}}).to_string(),
+        )
+        .unwrap();
+        repo.run(&["ariki", "doctor", "--hooks"], None)
+    };
+    write("bash '${CLAUDE_PLUGIN_ROOT}/script.sh'");
+    assert!(check(false).status.success());
+    let bad = check(true);
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stdout).contains("CLAUDE_PLUGIN_ROOT"));
+    write(r#"bash "${CLAUDE_PLUGIN_ROOT}/script.sh""#);
+    assert!(check(true).status.success());
+}

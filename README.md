@@ -157,6 +157,7 @@ git switch -c chore/ariki
 ariki init                             # register Git hooks and detected clients
 git status --short                     # review the generated files
 ariki doctor                           # what is installed, what is wired
+ariki doctor --hooks                   # Diagnose agent hooks
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ```
 
@@ -332,7 +333,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.6.0](CHANGELOG.md) · Choose whether Homebrew upgrades Ariki and Kimün on every session start, once a day or never. Updates are opt-in. Setup discovers languages after installing Kimün and can leave existing Git hooks alone.
+[Version 0.7.0](CHANGELOG.md) · Run `ariki doctor --hooks` to check registrations, simulate a policy decision for four clients and see which hooks actually reached Ariki in this checkout.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

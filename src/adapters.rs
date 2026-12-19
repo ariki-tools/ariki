@@ -248,3 +248,30 @@ pub fn answer_feedback(agent: Agent, kind: Kind, text: &str) -> Option<Value> {
 #[cfg(test)]
 #[path = "adapters_test.rs"]
 mod tests;
+
+/// A fixed input exercises the parser, default policy and response without executing a shell.
+pub fn probe(agent: Agent) -> bool {
+    use serde_json::json;
+    let command = "git push -f";
+    let input = match agent {
+        Agent::Claude => json!({"tool_name":"Bash","tool_input":{"command":command}}),
+        Agent::Codex => json!({"tool_name":"exec_command","tool_input":{"cmd":command}}),
+        Agent::Cursor => json!({"command":command}),
+        Agent::Agy => json!({"toolCall":{"name":"run_command","args":{"CommandLine":command}}}),
+    };
+    let ev = parse(agent, &input);
+    let out = crate::hooks::decide(
+        agent,
+        Kind::PreTool,
+        &ev,
+        None,
+        &crate::config::Config::default(),
+    );
+    let answer = out.answer.unwrap_or_default();
+    let verdict = match agent {
+        Agent::Claude | Agent::Codex => &answer["hookSpecificOutput"]["permissionDecision"],
+        Agent::Cursor => &answer["permission"],
+        Agent::Agy => &answer["decision"],
+    };
+    verdict == "deny"
+}

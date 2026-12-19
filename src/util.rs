@@ -195,15 +195,19 @@ pub fn spawn_background(args: &[&str], cwd: &Path) {
         .spawn();
 }
 
-pub fn data_dir() -> PathBuf {
-    let dir = std::env::var_os("ARIKI_DATA_DIR")
+pub(crate) fn data_path() -> PathBuf {
+    std::env::var_os("ARIKI_DATA_DIR")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             let base = std::env::var_os("XDG_DATA_HOME")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| home().join(".local/share"));
             base.join("ariki")
-        });
+        })
+}
+
+pub fn data_dir() -> PathBuf {
+    let dir = data_path();
     let _ = std::fs::create_dir_all(&dir);
     dir
 }

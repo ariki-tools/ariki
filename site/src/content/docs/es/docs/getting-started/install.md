@@ -41,7 +41,7 @@ ariki doctor         # ver versiones instaladas y configuración
 
 ## Actualizaciones automáticas con Homebrew
 
-Ariki 0.6.0 deja las actualizaciones automáticas desactivadas. Para mantener Ariki y Kimün al día en tu equipo, ejecuta `ariki updates daily`. Al iniciar la primera sesión de un asistente después de 24 horas, Ariki consulta las actualizaciones en segundo plano. La primera sesión tras configurar esta opción puede hacerlo de inmediato. Todas las sesiones comparten un bloqueo y la fecha del último intento, incluso si falló.
+Ariki 0.7.0 deja las actualizaciones automáticas desactivadas. Para mantener Ariki y Kimün al día en tu equipo, ejecuta `ariki updates daily`. Al iniciar la primera sesión de un asistente después de 24 horas, Ariki consulta las actualizaciones en segundo plano. La primera sesión tras configurar esta opción puede hacerlo de inmediato. Todas las sesiones comparten un bloqueo y la fecha del último intento, incluso si falló.
 
 ```bash
 ariki updates                              # consultar preferencias y último resultado
