@@ -130,3 +130,24 @@ The following sections record the original launch of version 0.3.0.
    Then, on a machine without ariki: `brew install ariki-tools/tap/ariki && ariki --version`.
 7. **Tell people.** kimün's author (ariki builds on kimün and recommends lonko), the agent CLI
    communities, and a short post with the numbers from docs/WHY.md.
+
+## Hosted runner capacity
+
+PR tests use Ubuntu and Apple Silicon on `macos-15`. The required status remains
+`test (macos-latest)` so existing branch protection keeps enforcing macOS tests.
+The release matrix builds natively on each architecture, including Intel on
+`macos-26-intel`. Each build verifies the Rust host before packaging. Repeat runs on the same PR reuse Rust dependencies keyed by image,
+architecture, Rust version and Cargo.lock. A cache hit still runs all checks.
+Release builds use a clean target directory and never restore PR artifacts.
+
+The default branch's Runner capacity workflow reads job metadata after a failed
+CI or release run. It checks out only trusted maintenance code and never reads
+PR artifacts. It requests up to two retries when every failed job is a test or
+build that received no runner, ran no steps and has GitHub's allocation error.
+It leaves test failures, mixed failures and publication errors for review.
+A retry of the failed jobs can also start dependent jobs that were skipped.
+If capacity stays unavailable, inspect the annotations and retry only when a
+runner is available. Never move a tag or repeat a successful publication.
+
+Run `python3 -m unittest discover -s .github/scripts` to exercise the retry
+decision without a GitHub token or network requests.

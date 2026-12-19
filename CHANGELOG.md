@@ -11,6 +11,10 @@ Choose whether Homebrew upgrades Ariki and Kimün on every session start, once a
 - Doctor flags failed version probes. Setup verifies installed tools.
 - Guard allows exact read-only Git hooksPath queries and continues to reject changes.
 
+### CI and releases
+- Keep the required macOS check on Apple Silicon, build each macOS archive
+  natively, cache Rust builds and retry confirmed runner allocation failures.
+
 ### Website security
 - Updated the static documentation build to Astro 7.5.2 and Starlight 0.43.3.
   Pinned the SVG selector parser to css-what 8.1.0.
