@@ -7,15 +7,35 @@ permissions:
 
 jobs:
   test:
+    # Keep the required status context stable when changing the image.
+    name: test (${{ matrix.context }})
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - { context: ubuntu-latest, os: ubuntu-latest }
+          - { context: macos-latest, os: macos-15 }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: rustup toolchain install stable --profile minimal -c clippy,rustfmt && rustup default stable
+      - name: Set up Rust
+        id: rust
+        run: |
+          rustup toolchain install stable --profile minimal -c clippy,rustfmt
+          rustup default stable
+          echo "version=$(rustc --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Cache Rust dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target/debug/.fingerprint
+            target/debug/deps
+            target/debug/build
+          key: rust-test-${{ matrix.os }}-${{ runner.arch }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
       - name: kimün and ast-grep
         run: |
           case "$RUNNER_OS-$RUNNER_ARCH" in
@@ -27,6 +47,8 @@ jobs:
           gh release download 0.51.3 -R ast-grep/ast-grep -p "app-$km.zip" -O sg.zip
           echo "$sg  sg.zip" | shasum -a 256 -c - && unzip -q sg.zip ast-grep
           sudo install km ast-grep /usr/local/bin
+      - name: Check capacity retry policy
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: git config --global user.name ci && git config --global user.email ci@example.com && cargo test
