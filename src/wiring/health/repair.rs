@@ -33,10 +33,10 @@ fn save(path: &Path, original: &Value, updated: &Value) -> io::Result<()> {
     writeln!(temp)?;
     temp.as_file()
         .set_permissions(path.metadata()?.permissions())?;
-    backup(path, &bytes)?;
     if fs::read(path)? != bytes {
         return Err(io::Error::other("file changed"));
     }
+    backup(path, &bytes)?;
     temp.persist(path)?;
     Ok(())
 }
@@ -45,7 +45,12 @@ fn backup(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let backup = path.with_extension("json.ariki.bak");
     let mut copy = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
     copy.write_all(bytes)?;
-    copy.persist_noclobber(backup)?;
+    copy.persist_noclobber(backup).map_err(|err| {
+        io::Error::new(
+            err.error.kind(),
+            format!("check the .ariki.bak backup before retrying: {err}"),
+        )
+    })?;
     Ok(())
 }
 

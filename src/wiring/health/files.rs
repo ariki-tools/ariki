@@ -3,7 +3,7 @@ use super::{Agent, Path, Value, events, hook_file, registration};
 use std::fs;
 
 pub(super) fn read(path: &Path) -> Result<Option<Value>, String> {
-    let info = match fs::symlink_metadata(path) {
+    let info = match fs::metadata(path) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         other => other.map_err(|_| "cannot inspect file")?,
     };
@@ -25,7 +25,7 @@ pub(crate) fn wired(agent: Agent, root: &Path) -> bool {
     let Ok(Some(data)) = read(&root.join(hook_file(agent))) else {
         return false;
     };
-    events(agent)
-        .iter()
-        .all(|(pointer, _, group)| registration(&data, pointer, group) == "registered")
+    events(agent).iter().all(|(pointer, _, group)| {
+        !matches!(registration(&data, pointer, group), "missing" | "duplicate")
+    })
 }

@@ -167,7 +167,7 @@ pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
         duration_ms: ((now() - started) * 1000.0) as u64,
         detail: input_diagnostic(&data),
     };
-    telemetry::record(&record, cfg.telemetry.enabled);
+    telemetry::activity::record_hook(&record, cfg.telemetry.enabled);
     0
 }
 

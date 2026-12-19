@@ -25,7 +25,8 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help` and `ariki doctor --help`.
 Use `ariki doctor --hooks` to separate adapter self-tests from observed dispatches.
-Exercise `--fix` only in disposable repositories with isolated profiles. Test setup in an isolated home with a simulated
+Exercise `--fix` only in disposable repositories with isolated profiles. Verify that
+linked profiles are readable and repair leaves their targets untouched. Test setup in an isolated home with a simulated
 package manager. The repository helper in `tests/e2e.rs` gives each fixture its own
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.

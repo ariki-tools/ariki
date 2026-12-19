@@ -687,3 +687,26 @@ fn doctor_limits_plugin_checks_to_enabled_user_installs() {
     write(r#"bash "${CLAUDE_PLUGIN_ROOT}/script.sh""#);
     assert!(check(true).status.success());
 }
+
+#[test]
+fn doctor_reads_linked_settings_but_never_repairs_them() {
+    let repo = Repo::new();
+    let name = ".codex/hooks.json";
+    let profile = repo.path(name);
+    let target = repo.data.path().join("linked.json");
+    let mut data = repo.json(name);
+    std::fs::rename(&profile, &target).unwrap();
+    std::os::unix::fs::symlink(&target, &profile).unwrap();
+    data["hooks"]["Stop"][0]["hooks"][0]["timeout"] = json!(25);
+    std::fs::write(&target, data.to_string()).unwrap();
+    let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("custom settings"));
+    let list = data["hooks"]["PreToolUse"].as_array_mut().unwrap();
+    list.push(list[0].clone());
+    std::fs::write(&target, data.to_string()).unwrap();
+    let out = repo.run(&["ariki", "doctor", "--hooks", "--fix"], Some("yes\n"));
+    assert!(!out.status.success());
+    assert!(profile.is_symlink());
+    assert_eq!(repo.json(name), data);
+}

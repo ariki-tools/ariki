@@ -64,9 +64,10 @@ fn branch_badge(root: &Path) -> String {
 
 pub(super) fn line(root: &Path) -> String {
     let head = git(&["rev-parse", "HEAD"], root);
-    let status = read_json(&state_dir(root).join("status.json"));
+    let state = state_dir(root);
+    let status = read_json(&state.join("status.json"));
     let mut parts = vec![branch_badge(root), kimun_badge(root, &head)];
-    if crate::telemetry::activity::repeated_invalid_input(root) {
+    if crate::telemetry::activity::recent_warning(&state, root) {
         parts.push(format!("{YELLOW}hooks ⚠ ariki doctor --hooks{RESET}"));
     }
     parts.extend(
