@@ -21,6 +21,13 @@ Edit the English and Spanish Starlight trees under `site/src/content/docs/` and 
 assistant guides under `site/public/`. Run `just site-check` (Bun, Node.js and Python 3.9+) before review. Confirm the automatic Cloudflare
 beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 
+## Testing installation and updates
+Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
+aligned with `ariki updates --help`. Test setup in an isolated home with a simulated
+package manager. The repository helper in `tests/e2e.rs` gives each fixture its own
+HOME so session hooks cannot touch personal update settings. Never run real
+package upgrades as part of the test suite.
+
 ## Releasing behavior changes
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the

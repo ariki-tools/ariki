@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.5.2](CHANGELOG.md) · Los avisos de Git en un entorno aislado podían ocultar una importación rota o hacer que un repositorio limpio pareciera tener cambios. Ariki ahora separa los avisos de las rutas, el estado y los hashes. Si Git falla o devuelve una lista incompleta de hashes, Ariki descarta ese resultado.
+[Versión 0.6.0](CHANGELOG.md) · Elige si Ariki y Kimün se actualizan al iniciar cada sesión, una vez al día o nunca. Las actualizaciones son opcionales y usan Homebrew. El instalador detecta los lenguajes después de instalar Kimün y permite conservar el gestor de hooks de Git del proyecto.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
@@ -133,6 +133,8 @@ git status --short                     # revisar los archivos generados
 ariki doctor                           # qué está instalado y qué está configurado
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
 ```
+
+Las actualizaciones son opcionales. Usa `ariki updates daily` para actualizar Ariki y Kimün al iniciar una sesión como máximo cada 24 horas, `ariki updates session` para cada inicio o `ariki updates off` para desactivarlas. Si tu proyecto ya gestiona los hooks de Git, prueba `ariki init --no-git-hooks`. [Opciones de Homebrew](https://ariki.tools/es/docs/getting-started/install/).
 
 ## Herramientas
 

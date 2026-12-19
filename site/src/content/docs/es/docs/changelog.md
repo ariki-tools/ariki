@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.6.0 · Actualizaciones opcionales y configuración del proyecto
+
+Elige si Ariki y Kimün se actualizan al iniciar cada sesión, una vez al día o nunca. Las actualizaciones son opcionales y usan Homebrew. El instalador detecta los lenguajes después de instalar Kimün y permite conservar el gestor de hooks de Git del proyecto.
+
 ## 0.5.2 · consultas de Git confiables en entornos aislados
 
 ### Corregido

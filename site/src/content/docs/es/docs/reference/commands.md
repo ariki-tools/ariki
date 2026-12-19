@@ -7,7 +7,8 @@ description: Referencia completa de todos los subcomandos de Ariki.
 |---|---|
 | `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
-| `ariki init [--agents …] [--ci]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
+| `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
+| `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
 | `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
 | `ariki check [--stage]` | Ejecuta el gate de cambio (árbol de trabajo) o de stage (diff preparado) |
 | `ariki push-check [--base REF]` | Ejecuta el gate de push contra una referencia base |

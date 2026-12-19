@@ -54,20 +54,20 @@ const TOOLS: [(&str, &str, &str); 19] = [
     ),
 ];
 
-fn version(name: &str, flag: &str) -> String {
+fn version(name: &str, flag: &str) -> Option<String> {
     let out = run(&[name, flag], Path::new("."), 10);
+    out.ok().then_some(())?;
     let line = out
         .text
         .lines()
-        .find(|l| l.chars().any(|c| c.is_ascii_digit()))
-        .unwrap_or("?");
-    line.chars().take(40).collect()
+        .find(|l| l.chars().any(|c| c.is_ascii_digit()))?;
+    Some(line.chars().take(40).collect())
 }
 
 fn tool_line((name, flag, note): (&str, &str, &str)) -> String {
     let (mark, version) = match which(name).then(|| version(name, flag)) {
-        Some(v) if v.contains("No version is set") => ("·", "mise shim, no version here".into()),
-        Some(v) => ("✓", v),
+        Some(Some(v)) => ("✓", v),
+        Some(None) => ("✗", "version probe failed".into()),
         None => ("✗", "missing".into()),
     };
     format!("  {mark} {name:13} {version:42} {note}")

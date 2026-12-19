@@ -127,21 +127,27 @@ pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &C
     }
 }
 
+fn event_root(ev: &Event) -> Option<PathBuf> {
+    let cwd = match ev.cwd.as_str() {
+        "" => std::env::current_dir().ok()?,
+        path => PathBuf::from(path),
+    };
+    repo_root(&cwd)
+}
+
 /// Entry point: read the CLI's JSON, decide, answer. Fails open on ariki's own errors.
 pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
     let started = now();
     let data: Value = serde_json::from_str(input).unwrap_or(Value::Null);
     let ev = adapters::parse(agent, &data);
-    let cwd = if ev.cwd.is_empty() {
-        std::env::current_dir().unwrap_or_default()
-    } else {
-        PathBuf::from(&ev.cwd)
-    };
-    let root = repo_root(&cwd);
+    let root = event_root(&ev);
     let cfg = config::load(root.as_deref()).unwrap_or_else(|err| {
         eprintln!("ariki: {err} (using defaults)");
         Config::default()
     });
+    if matches!(kind, Kind::SessionStart | Kind::Baseline) && data.is_object() {
+        crate::updates::schedule();
+    }
     let out = decide(agent, kind, &ev, root.as_deref(), &cfg);
     if let Some(answer) = &out.answer {
         println!("{answer}");
