@@ -85,6 +85,25 @@ fn kimuns_answer_stands_for_the_files_whose_language_it_tells() {
     );
 }
 
+const CAUSES: &str = r#"{"structural": {
+"narrowing": [
+  {"file": "shop/prices.py", "functions": ["tax"], "reason": null},
+  {"file": "shop/x.rs", "functions": null, "reason": "reworded", "cause": "language"},
+  {"file": "shop/y.py", "functions": null, "reason": "reworded", "cause": "outside"},
+  {"file": "shop/new.py", "functions": null, "reason": "reworded", "cause": "new_file"},
+  {"file": "shop/old.py", "functions": null, "reason": "reworded", "cause": "deleted"}
+],
+"removed": []}}"#;
+
+#[test]
+fn kimuns_cause_decides_over_the_words_of_its_reason() {
+    assert_eq!(
+        parse(CAUSES).covered,
+        ["shop/prices.py", "shop/y.py", "shop/old.py"],
+        "the code holds when kimün rewords the reason"
+    );
+}
+
 #[test]
 fn a_deleted_file_still_imported_is_a_notice_named_by_its_path() {
     let deleted = parse(REPORT)

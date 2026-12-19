@@ -420,6 +420,9 @@ fn first_turn_reports_only_the_new_change() {
 
 #[test]
 fn stale_docs_reach_stop_and_the_actual_git_hook() {
+    if !has_km() {
+        return;
+    }
     let repo = Repo::new();
     let guide = "---\ncovers:\n  - app.py\n---\nInitial behavior\n";
     repo.write("guide.md", guide);
@@ -456,6 +459,9 @@ fn stale_docs_reach_stop_and_the_actual_git_hook() {
 
 #[test]
 fn stale_docs_at_ci_use_the_committed_range() {
+    if !has_km() {
+        return;
+    }
     let repo = Repo::new();
     repo.write("guide.md", "Read [app](app.py) for the behavior.\n");
     repo.git(&["add", "guide.md"]);
@@ -499,6 +505,9 @@ fn stale_docs_at_ci_use_the_committed_range() {
 
 #[test]
 fn staged_docs_do_not_trust_worktree_settings_or_unreadable_patches() {
+    if !has_km() {
+        return;
+    }
     let repo = Repo::new();
     repo.write(".ariki.toml", "[gate]\nstale_docs=true\n");
     repo.write("guide.md", "---\ncovers:\n  - app.py\n---\nBehavior\n");
