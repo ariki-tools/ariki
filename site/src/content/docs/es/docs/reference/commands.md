@@ -22,6 +22,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
 | `ariki guard "CMD"` | Prueba un comando de shell contra las reglas de guard |
 | `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |
+| `ariki statusline --config CLIENT` | Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos. |
 | `ariki stats [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |

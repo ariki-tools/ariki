@@ -1,11 +1,14 @@
-//! Claude Code status line: what the session costs, and whether the code is ready to ship.
+//! Command-based status line: what the session costs, and whether the code is ready to ship.
 //!
 //! Line 1, the session: model · context used · cost · prompt cache hits · rate limits.
 //! Line 2, the code: branch and changes · health grade (kimün) · last result of each gate.
 //! It only reads caches; a stale score is refreshed in the background. With `--with`, the
 //! user's own status line is shown first.
 
+mod clients;
 mod code;
+use crate::adapters::Agent;
+pub use clients::snippet;
 mod session;
 
 use crate::telemetry;
@@ -36,19 +39,31 @@ pub(crate) fn join(parts: &[String]) -> String {
     parts.join(&format!(" {DIM}·{RESET} "))
 }
 
-/// Record the session's spend at most every 30 seconds.
-fn throttled_snapshot(d: &Value, root: Option<&Path>) {
-    let mark = data_dir().join("statusline.last");
-    let recent = std::fs::metadata(&mark)
+fn snapshot_due(mark: &Path, root: Option<&Path>) -> bool {
+    let recent = std::fs::metadata(mark)
         .and_then(|m| m.modified())
         .is_ok_and(|t| t.elapsed().is_ok_and(|e| e.as_secs() < 30));
-    if recent || std::fs::write(&mark, "").is_err() {
+    !recent
+        && crate::config::load(root).is_ok_and(|cfg| cfg.telemetry.enabled)
+        && std::fs::write(mark, "").is_ok()
+}
+
+/// Record the session's spend at most every 30 seconds.
+fn throttled_snapshot(mut d: Value, root: Option<&Path>, agent: Agent) {
+    let Some(id) = d["session_id"].as_str() else {
+        return;
+    };
+    let mark = data_dir().join(format!("statusline-{}.last", agent.name()));
+    if !snapshot_due(&mark, root) {
         return;
     }
     let repo = root
         .map(|r| r.to_string_lossy().into_owned())
         .unwrap_or_default();
-    telemetry::snapshot_session(d, "claude", &repo);
+    if agent != Agent::Claude {
+        d["session_id"] = Value::String(format!("{}:{id}", agent.name()));
+    }
+    telemetry::snapshot_session(&d, agent.name(), &repo);
 }
 
 /// The user's own status line, given the same input; nothing if it fails or is slow.
@@ -58,6 +73,10 @@ fn theirs(command: &str, input: &str) -> Option<String> {
 }
 
 pub fn main(input: &str, with: Option<&str>) -> i32 {
+    render(input, with, Agent::Claude)
+}
+
+pub fn render(input: &str, with: Option<&str>, agent: Agent) -> i32 {
     let d: Value = serde_json::from_str(input).unwrap_or(Value::Null);
     let cwd = d["workspace"]["current_dir"]
         .as_str()
@@ -72,7 +91,7 @@ pub fn main(input: &str, with: Option<&str>) -> i32 {
         lines.push(code::line(root));
     }
     println!("{}", lines.join("\n"));
-    throttled_snapshot(&d, root.as_deref());
+    throttled_snapshot(d, root.as_deref(), agent);
     0
 }
 

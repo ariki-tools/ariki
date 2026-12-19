@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.7.1 · Choose a status line for your CLI
+
+Run `ariki statusline --config` with `claude`, `cursor`, `agy` or `codex` to print settings without editing your profile. Codex uses native fields.
+
 ## 0.7.0 · Diagnose agent hooks
 
 Run `ariki doctor --hooks` to check registrations, simulate a policy decision for four clients and see which hooks actually reached Ariki in this checkout.

@@ -159,6 +159,7 @@ git status --short                     # review the generated files
 ariki doctor                           # what is installed, what is wired
 ariki doctor --hooks                   # Diagnose agent hooks
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
+ariki statusline --config cursor       # also claude, agy, codex
 ```
 
 Without Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh` downloads the
@@ -333,7 +334,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.7.0](CHANGELOG.md) · Run `ariki doctor --hooks` to check registrations, simulate a policy decision for four clients and see which hooks actually reached Ariki in this checkout.
+[Version 0.7.1](CHANGELOG.md) · Run `ariki statusline --config` with `claude`, `cursor`, `agy` or `codex` to print settings without editing your profile. Codex uses native fields.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

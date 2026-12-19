@@ -1,7 +1,24 @@
 ---
 title: Statusline
-description: Muestra gasto del modelo, contexto usado, nota de salud del código y estado de los gates en Claude Code.
+description: Elige una barra de estado para tu terminal · Claude Code, Cursor, Antigravity, Codex.
 ---
+
+Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.
+
+Guarda una copia del perfil. Integra solo la clave que imprime el comando y reinicia el cliente. Conserva tu comando actual si lo personalizaste. Para deshacer el cambio, restaura la clave anterior.
+
+| Cliente | Vista previa | Perfil |
+| --- | --- | --- |
+| Claude Code | `ariki statusline --config claude` | `~/.claude/settings.json` |
+| Cursor CLI | `ariki statusline --config cursor` | `~/.cursor/cli-config.json` |
+| Antigravity CLI | `ariki statusline --config agy` | `~/.gemini/antigravity-cli/settings.json` |
+| Codex CLI | `ariki statusline --config codex` | `~/.codex/config.toml` |
+
+En Codex usa `/statusline` o integra `status_line` en la tabla `[tui]` existente. La barra nativa muestra rama, modelo, contexto y límites. Para el diagnóstico ejecuta `ariki doctor --hooks` aparte.
+
+Cursor actualiza cada cinco segundos. Antigravity conserva su barra nativa. Ambos envían JSON a `ariki statusline --agent CLIENT`. Los datos disponibles dependen del cliente. Para registrar estadísticas se requiere un identificador de sesión y telemetría habilitada.
+
+## Instalación en Claude Code
 
 Instala la barra de dos líneas de Ariki en `~/.claude/settings.json` (crea un respaldo automáticamente):
 
