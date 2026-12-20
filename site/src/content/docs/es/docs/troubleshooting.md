@@ -5,6 +5,13 @@ description: Problemas frecuentes con hooks de Git, confianza de agentes, stage 
 
 ## Los hooks no corren
 
+Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Codex muestra `pre-tool: registered · not observed`, revisa la confianza con `/hooks`, pídele ejecutar `git status` y vuelve a comprobarlo.
+
+- **Registered** indica que el evento coincide con el instalador. Revisa entradas personalizadas, ausentes o duplicadas. La prueba de cada adaptador simula una solicitud denegada en memoria sin ejecutarla.
+- **Calls** cuenta las ejecuciones completadas por Ariki en este directorio durante siete días. Un rechazo es una respuesta válida. Las entradas inválidas son datos JSON mal formados o que no son objetos. El informe muestra el tiempo desde la última llamada y la duración máxima. Si la telemetría está desactivada o es ilegible, el historial no está disponible. Un proceso que no arrancó o agotó su tiempo antes de registrar el evento puede no dejar rastro. Tras dos entradas inválidas en una hora, la barra de Ariki sugiere `ariki doctor --hooks`.
+- **Hooks externos** nunca se ejecutan. Ariki revisa rutas absolutas simples y ciertas comillas en plugins activos de Claude. En la configuración de usuario de Claude y Codex, repite `--retired-hook /ruta/absoluta` por cada script retirado por tu instalador. Consulta los registros del cliente ante fallos de ejecución.
+- **Reparación** con `ariki doctor --hooks --fix` después de revisar el informe. Responde `yes` para quitar grupos idénticos de Ariki en el proyecto. La copia contigua `.ariki.bak` conserva el original. Mantenla privada y fuera de Git. Para restaurarla, cópiala sobre el archivo editado. Una copia existente detiene la reparación. La configuración de usuario queda intacta.
+
 Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos sin sobrescribir los existentes. En Codex, confía en los hooks con `/hooks`.
 
 ## Git avisa que no puede acceder a una carpeta temporal

@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.6.0](CHANGELOG.md) · Elige si Ariki y Kimün se actualizan al iniciar cada sesión, una vez al día o nunca. Las actualizaciones son opcionales y usan Homebrew. El instalador detecta los lenguajes después de instalar Kimün y permite conservar el gestor de hooks de Git del proyecto.
+[Versión 0.7.0](CHANGELOG.md) · Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
@@ -131,6 +131,7 @@ git switch -c chore/ariki
 ariki init                             # registrar hooks de Git y de los asistentes detectados
 git status --short                     # revisar los archivos generados
 ariki doctor                           # qué está instalado y qué está configurado
+ariki doctor --hooks                   # Diagnóstico de hooks de agentes
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
 ```
 

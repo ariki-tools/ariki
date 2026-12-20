@@ -5,6 +5,13 @@ description: Common issues with Git hooks, agent trust, partial staging, monorep
 
 ## The hooks do not run
 
+If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.
+
+- **Registered** means the event matches the installer. Review custom entries and missing or duplicate events. The simulated pre-tool test checks how each adapter handles a denied request in memory. It never runs the request.
+- **Calls** count completed Ariki dispatches in this checkout over seven days. A denial is a valid response. Invalid inputs count malformed or non-object JSON. The report shows time since the last call and the longest duration. With telemetry off or unreadable, history is unavailable. A process that never started or timed out before recording can leave no trace. After two invalid inputs within an hour, the Ariki status line suggests `ariki doctor --hooks`.
+- **External hooks** are never executed. Ariki checks simple absolute executable paths and certain quoted paths in enabled Claude plugins. For Claude or Codex user settings, repeat `--retired-hook /absolute/path` for each script your installer retired. Check the client logs for runtime failures.
+- **Repair** with `ariki doctor --hooks --fix` only after reviewing the report. Answer `yes` to remove identical Ariki project groups. A sibling `.ariki.bak` preserves the original. Keep it private and out of Git. Restore by copying it over the edited file. An existing backup stops the repair. User settings stay unchanged.
+
 Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files without overwriting existing ones. In Codex, trust project hooks with `/hooks`.
 
 ## Git warns that it cannot access a temporary directory

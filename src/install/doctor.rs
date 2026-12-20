@@ -75,11 +75,14 @@ fn tool_line((name, flag, note): (&str, &str, &str)) -> String {
 
 fn wired(root: &Path) -> Vec<(String, bool)> {
     let included = installed(root);
-    let has =
-        |rel: &str| std::fs::read_to_string(root.join(rel)).is_ok_and(|t| t.contains("ariki hook"));
     let files =
         [".ariki.toml", ".kimun.toml", "AGENTS.md"].map(|f| (f.to_string(), root.join(f).exists()));
-    let agents = Agent::ALL.map(|a| (format!("{} hooks", a.name()), has(wiring::hook_file(a))));
+    let agents = Agent::ALL.map(|a| {
+        (
+            format!("{} hooks", a.name()),
+            wiring::health::wired(a, root),
+        )
+    });
     std::iter::once(("named git hooks in .git/config".to_string(), included))
         .chain(files)
         .chain(agents)

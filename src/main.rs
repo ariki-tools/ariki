@@ -131,7 +131,17 @@ enum Cmd {
         json: bool,
     },
     /// Which tools are installed and what this repository has wired
-    Doctor,
+    Doctor {
+        /// Inspect hook registrations, test adapters and show seven days of local evidence
+        #[arg(long)]
+        hooks: bool,
+        /// Back up and remove exact duplicate Ariki project entries after confirmation
+        #[arg(long, requires = "hooks")]
+        fix: bool,
+        /// Flag a retired absolute user hook path (repeatable)
+        #[arg(long, requires = "hooks", value_name = "PATH")]
+        retired_hook: Vec<PathBuf>,
+    },
     /// Install the tools ariki uses here (git, kimün, gitleaks, your languages' linters)
     Setup {
         /// Run the installs (Homebrew or cargo; never sudo). Without it, only show the plan
@@ -241,7 +251,12 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
         }
         Cmd::Statusline { with, .. } => Ok(statusline::main(&stdin_text(), with.as_deref()) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
-        Cmd::Doctor => {
+        Cmd::Doctor {
+            hooks: true,
+            fix,
+            retired_hook,
+        } => ariki::wiring::health::report(&root()?, fix, &retired_hook),
+        Cmd::Doctor { .. } => {
             println!("{}", install::doctor(repo_root(&cwd()).as_deref()));
             Ok(0)
         }

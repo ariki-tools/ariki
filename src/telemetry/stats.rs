@@ -148,17 +148,19 @@ pub fn render(s: &Stats) -> String {
             "  {:8} {:22} {:18} {:>3} {:>8} {:>11}",
             "agent", "model", "repo", "n", "USD", "$/100 lines"
         ));
-        for x in &s.sessions {
-            let per = x
-                .usd_per_100_lines
-                .map_or("-".to_string(), |p| format!("{p:.2}"));
-            out.push(format!(
-                "  {:8} {:22.22} {:18.18} {:>3} {:>8.2} {per:>11}",
-                x.agent, x.model, x.repo, x.sessions, x.cost_usd
-            ));
-        }
+        out.extend(s.sessions.iter().map(session_line));
     }
     out.join("\n")
+}
+
+fn session_line(x: &SessionStats) -> String {
+    let per = x
+        .usd_per_100_lines
+        .map_or("-".to_string(), |p| format!("{p:.2}"));
+    format!(
+        "  {:8} {:22.22} {:18.18} {:>3} {:>8.2} {per:>11}",
+        x.agent, x.model, x.repo, x.sessions, x.cost_usd
+    )
 }
 
 #[cfg(test)]

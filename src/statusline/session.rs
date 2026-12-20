@@ -14,7 +14,7 @@ fn rate_limits(d: &Value) -> Vec<String> {
         .collect()
 }
 
-pub(super) fn line(d: &Value) -> String {
+fn model_name(d: &Value) -> String {
     let mut model = format!(
         "{CYAN}{}{RESET}",
         d["model"]["display_name"].as_str().unwrap_or("?")
@@ -22,7 +22,16 @@ pub(super) fn line(d: &Value) -> String {
     if let Some(effort) = d["effort"]["level"].as_str() {
         model.push_str(&format!("{DIM}/{effort}{RESET}"));
     }
-    let mut parts = vec![model];
+    model
+}
+
+fn cache_usage(hit: f64) -> String {
+    let pct = if hit <= 1.0 { hit * 100.0 } else { hit };
+    paint(100.0 - pct, 30.0, 60.0, &format!("cache {pct:.0}%"))
+}
+
+pub(super) fn line(d: &Value) -> String {
+    let mut parts = vec![model_name(d)];
     if let Some(ctx) = d["context_window"]["used_percentage"].as_f64() {
         parts.push(paint(ctx, 60.0, 80.0, &format!("ctx {ctx:.0}%")));
     }
@@ -30,8 +39,7 @@ pub(super) fn line(d: &Value) -> String {
         parts.push(format!("${cost:.2}"));
     }
     if let Some(hit) = d["prompt_cache"]["hit_ratio"].as_f64() {
-        let pct = if hit <= 1.0 { hit * 100.0 } else { hit };
-        parts.push(paint(100.0 - pct, 30.0, 60.0, &format!("cache {pct:.0}%")));
+        parts.push(cache_usage(hit));
     }
     parts.extend(rate_limits(d));
     join(&parts)

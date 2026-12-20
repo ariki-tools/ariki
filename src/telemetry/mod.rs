@@ -5,6 +5,7 @@ use crate::util::{data_dir, now};
 use rusqlite::{Connection, params};
 use serde_json::Value;
 
+pub(crate) mod activity;
 mod stats;
 
 pub use stats::{EventStats, SessionStats, Stats, render, stats};

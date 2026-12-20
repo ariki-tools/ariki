@@ -24,13 +24,17 @@ fn refresh_in_background(root: &Path) {
     spawn_background(&["refresh", &root.to_string_lossy()], root);
 }
 
+fn waiting_for_score(root: &Path, head: &str) -> String {
+    if !head.is_empty() {
+        refresh_in_background(root)
+    }
+    format!("{DIM}health …{RESET}")
+}
+
 fn kimun_badge(root: &Path, head: &str) -> String {
     let cached = read_json(&state_dir(root).join("project-score.json"));
     let Some(score) = cached["score"].as_f64() else {
-        if !head.is_empty() {
-            refresh_in_background(root);
-        }
-        return format!("{DIM}health …{RESET}");
+        return waiting_for_score(root, head);
     };
     let stale = cached["head"].as_str() != Some(head);
     if stale {
@@ -44,7 +48,7 @@ fn kimun_badge(root: &Path, head: &str) -> String {
     paint(100.0 - score, 13.0, 27.0, &text)
 }
 
-pub(super) fn line(root: &Path) -> String {
+fn branch_badge(root: &Path) -> String {
     let branch = git(&["rev-parse", "--abbrev-ref", "HEAD"], root);
     let dirty = git(&["status", "--porcelain"], root).lines().count();
     let mut first = format!("⎇ {}", if branch.is_empty() { "∅" } else { &branch });
@@ -55,9 +59,17 @@ pub(super) fn line(root: &Path) -> String {
     if !matches!(behind.as_str(), "" | "0") {
         first.push_str(&format!(" {YELLOW}↓{behind}{RESET}"));
     }
+    first
+}
+
+pub(super) fn line(root: &Path) -> String {
     let head = git(&["rev-parse", "HEAD"], root);
-    let status = read_json(&state_dir(root).join("status.json"));
-    let mut parts = vec![first, kimun_badge(root, &head)];
+    let state = state_dir(root);
+    let status = read_json(&state.join("status.json"));
+    let mut parts = vec![branch_badge(root), kimun_badge(root, &head)];
+    if crate::telemetry::activity::recent_warning(&state, root) {
+        parts.push(format!("{YELLOW}hooks ⚠ ariki doctor --hooks{RESET}"));
+    }
     parts.extend(
         ["change", "stage", "push", "ci"]
             .iter()
