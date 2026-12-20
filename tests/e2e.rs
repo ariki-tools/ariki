@@ -710,3 +710,80 @@ fn doctor_reads_linked_settings_but_never_repairs_them() {
     assert!(profile.is_symlink());
     assert_eq!(repo.json(name), data);
 }
+
+#[test]
+fn client_snippets_are_read_only_and_codex_stays_native() {
+    let repo = Repo::new();
+    for client in ["claude", "cursor", "agy"] {
+        let out = repo.run(&["ariki", "statusline", "--config", client], None);
+        assert!(out.status.success(), "{}", stderr(&out));
+        let config: Value = serde_json::from_slice(&out.stdout).unwrap();
+        let status = &config["statusLine"];
+        assert_eq!(status["type"], "command");
+        assert!(
+            status["command"]
+                .as_str()
+                .unwrap()
+                .ends_with(&format!(" statusline --agent {client}"))
+        );
+        match client {
+            "cursor" => assert_eq!(status["updateIntervalMs"], 5000),
+            "agy" => assert_eq!(status["stack_with_default"], true),
+            _ => assert_eq!(status["padding"], 0),
+        }
+    }
+    let native = repo.run(&["ariki", "statusline", "--config", "codex"], None);
+    let config: toml::Value = toml::from_str(std::str::from_utf8(&native.stdout).unwrap()).unwrap();
+    let items = config["tui"]["status_line"].as_array().unwrap();
+    assert!(items.iter().any(|item| item.as_str() == Some("git-branch")));
+    assert!(
+        !repo
+            .run(
+                &["ariki", "statusline", "--install", "--config", "cursor"],
+                None
+            )
+            .status
+            .success()
+    );
+    assert!(!repo.data.path().join(".claude/settings.json").exists());
+}
+
+#[test]
+fn statusline_keeps_clients_separate() {
+    let repo = Repo::new();
+    for client in ["cursor", "agy"] {
+        let payload = json!({"session_id":"shared","model":{"display_name":"test"},"context_window":{"used_percentage":32}});
+        let result = repo.run(
+            &["ariki", "statusline", "--agent", client],
+            Some(&payload.to_string()),
+        );
+        assert!(result.status.success());
+        let text = String::from_utf8_lossy(&result.stdout);
+        assert!(text.contains("ctx 32%") && text.contains("work"), "{text}");
+    }
+    let db = rusqlite::Connection::open(repo.data.path().join("ariki.db")).unwrap();
+    let count: i64 = db
+        .query_row(
+            "SELECT count(*) FROM sessions WHERE session=agent || ':shared' AND agent IN ('cursor','agy')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 2);
+}
+
+#[test]
+fn statusline_respects_disabled_telemetry() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[telemetry]\nenabled=false\n");
+    let out = repo.run(
+        &["ariki", "statusline", "--agent", "cursor"],
+        Some(r#"{"session_id":"disabled"}"#),
+    );
+    assert!(out.status.success());
+    let db = rusqlite::Connection::open(repo.data.path().join("ariki.db")).unwrap();
+    let count: i64 = db
+        .query_row("SELECT count(*) FROM sessions", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(count, 0);
+}

@@ -41,7 +41,7 @@ ariki doctor         # check installed versions and wiring
 
 ## Automatic updates with Homebrew
 
-Ariki 0.7.0 leaves automatic updates off. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts.
+Ariki 0.7.1 leaves automatic updates off. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts.
 
 ```bash
 ariki updates                              # show preferences and last result

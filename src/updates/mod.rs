@@ -1,5 +1,6 @@
 //! A user opts in once per machine. Repository files never select packages or commands.
 mod brew;
+
 mod process;
 
 use crate::util::{home, spawn_background};
@@ -124,6 +125,13 @@ fn run_locked(dir: &Path, upgrade: impl FnOnce(&[Tool]) -> io::Result<()>) -> io
     };
     atomic(dir, RESULT, &message)?;
     result
+}
+
+/// Keep Homebrew profiles valid when the Cellar version changes.
+pub(crate) fn executable() -> io::Result<PathBuf> {
+    brew::bin_dir()
+        .map(|dir| dir.join("ariki"))
+        .or_else(|_| std::env::current_exe())
 }
 
 #[cfg(test)]

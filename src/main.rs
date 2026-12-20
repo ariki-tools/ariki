@@ -109,8 +109,14 @@ enum Cmd {
     },
     /// Test a shell command against the guard rules
     Guard { command: String },
-    /// Claude Code status line (reads JSON on stdin)
+    /// Render client status or print a configuration snippet
     Statusline {
+        /// Print client settings without changing any files
+        #[arg(long,conflicts_with_all=["install","settings","replace","with","agent"])]
+        config: Option<Agent>,
+        /// Attribute the JSON payload to a command-based client (default claude)
+        #[arg(long,conflicts_with_all=["install","settings","replace"])]
+        agent: Option<Agent>,
         /// Set it in your Claude Code settings (a status line you already have stays on top)
         #[arg(long)]
         install: bool,
@@ -249,7 +255,22 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             );
             Ok(0)
         }
-        Cmd::Statusline { with, .. } => Ok(statusline::main(&stdin_text(), with.as_deref()) as u8),
+        Cmd::Statusline {
+            config: Some(agent),
+            ..
+        } => {
+            println!("{}", statusline::snippet(agent)?);
+            Ok(0)
+        }
+        Cmd::Statusline {
+            agent: Some(Agent::Codex),
+            ..
+        } => Err("Codex uses native fields. Run ariki statusline --config codex.".into()),
+        Cmd::Statusline { agent, with, .. } => Ok(statusline::render(
+            &stdin_text(),
+            with.as_deref(),
+            agent.unwrap_or(Agent::Claude),
+        ) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
         Cmd::Doctor {
             hooks: true,

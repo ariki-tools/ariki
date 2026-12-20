@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.7.0](CHANGELOG.md) · Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo.
+[Versión 0.7.1](CHANGELOG.md) · Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
@@ -133,6 +133,7 @@ git status --short                     # revisar los archivos generados
 ariki doctor                           # qué está instalado y qué está configurado
 ariki doctor --hooks                   # Diagnóstico de hooks de agentes
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
+ariki statusline --config cursor       # también claude, agy, codex
 ```
 
 Las actualizaciones son opcionales. Usa `ariki updates daily` para actualizar Ariki y Kimün al iniciar una sesión como máximo cada 24 horas, `ariki updates session` para cada inicio o `ariki updates off` para desactivarlas. Si tu proyecto ya gestiona los hooks de Git, prueba `ariki init --no-git-hooks`. [Opciones de Homebrew](https://ariki.tools/es/docs/getting-started/install/).
