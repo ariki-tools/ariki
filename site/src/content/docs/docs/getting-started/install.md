@@ -41,7 +41,7 @@ ariki doctor         # check installed versions and wiring
 
 ## Automatic updates with Homebrew
 
-Ariki leaves automatic updates off by default. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts. A session that starts in a repository where the Git hook review reports a warning does not schedule updates; see [Review Git hooks before installation](../../troubleshooting/#review-git-hooks-before-installation).
+Ariki leaves automatic updates off by default. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts. A session that starts in a repository where the Git hook review reports a warning does not schedule updates; see [Review Git hooks before installation](/docs/troubleshooting/#review-git-hooks-before-installation).
 
 ```bash
 ariki updates                              # show preferences and last result
