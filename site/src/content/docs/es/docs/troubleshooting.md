@@ -9,13 +9,15 @@ Si recibes un proyecto desconocido, ábrelo en un entorno aislado, sin credencia
 
 `ariki doctor --hooks` revisa los comandos de hooks configurados y los archivos ejecutables de eventos conocidos, como `post-checkout` y `pre-commit`, en el directorio de hooks que Git resuelve. Avisa si encuentra carpetas de automatización como `.husky`, `.githooks` o un archivo `.vscode/tasks.json`. Su presencia no demuestra que estén activos.
 
-Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
+Ariki repite la revisión estática al iniciar una sesión del agente y, si el control de cierre está activo, antes de él. Una alerta, o una revisión que no puede completarse, pausa las tareas de inicio, incluidas las actualizaciones programadas. Al cierre bloquea la sesión hasta tres veces seguidas y después la deja terminar. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
-Las referencias a herramientas de descarga como curl o wget, incluso en comentarios, requieren revisión. También se señalan enlaces, archivos que no se pueden inspeccionar o superan 256 KiB y registros de Ariki modificados o duplicados. Ante una alerta, la instalación de hooks de Git y la reparación automática se detienen. Comprueba el contenido con el responsable del proyecto. El análisis es estático y puede pasar por alto comandos indirectos. No certifica la seguridad del proyecto.
+Ariki también avisa si el repositorio o el directorio de trabajo configura monitores externos, comandos SSH, filtros o programas de comparación. Ante una alerta, el control de cierre avisa que no pudo evaluar los cambios y conserva los reintentos. Reinicia tras la revisión y ejecuta `ariki check` sobre los cambios pendientes.
 
-Con Git anterior a 2.54, Ariki solo crea archivos nuevos en el directorio de hooks predeterminado de Git. Si hay otro gestor, usa Git 2.54 o posterior para conservarlo y registrar los hooks por nombre.
-Si Git interrumpe la escritura entre el comando y el evento, revisa el registro incompleto con el responsable del repositorio y restaura la configuración local desde una copia de confianza antes de volver a instalar.
+Las referencias a herramientas de descarga como curl o wget, incluso en comentarios, requieren revisión. También se señalan enlaces, archivos que no se pueden inspeccionar o superan 256 KiB, y registros de Ariki modificados, deshabilitados, duplicados o incompletos. Mientras haya una alerta, `ariki init` se detiene con un error antes de escribir archivos del proyecto o hooks de agentes (`ariki init --no-git-hooks` omite esta revisión) y `ariki doctor --hooks --fix` no repara. `ariki doctor --hooks` termina con un código distinto de cero cuando informa una alerta. Comprueba el contenido con el responsable del proyecto. El análisis es estático y puede pasar por alto comandos indirectos. No certifica la seguridad del proyecto.
 
+Con Git anterior a 2.54, Ariki escribe hooks clásicos solo en el directorio de hooks predeterminado de Git y nunca sobrescribe un archivo o enlace existente. Si `core.hooksPath` apunta a otro lugar o el directorio de hooks es un enlace, `ariki init` se detiene con un error. Usa Git 2.54 o posterior para conservar otro gestor y registrar los hooks por nombre. Un archivo de hook existente queda sin cambios y no ejecuta la comprobación de Ariki para ese evento. Para añadirla, llama a `ariki git <evento> "$@"` desde ese archivo.
+
+Ariki escribe el comando de cada hook antes que su evento. Si Git se interrumpe entre ambos, el registro queda incompleto y la revisión lo señala. Revísalo con el responsable del repositorio y restaura la configuración local desde una copia de confianza antes de volver a instalar.
 
 ## Los hooks no corren
 
@@ -30,7 +32,7 @@ Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros d
 - **Hooks externos** nunca se ejecutan. Ariki revisa rutas absolutas simples y ciertas comillas en plugins activos de Claude. En la configuración de usuario de Claude y Codex, repite `--retired-hook /ruta/absoluta` por cada script retirado por tu instalador. Consulta los registros del cliente ante fallos de ejecución.
 - **Reparación** con `ariki doctor --hooks --fix` después de revisar el informe. Responde `yes` para quitar grupos idénticos de Ariki en el proyecto. La copia contigua `.ariki.bak` conserva el original. Mantenla privada y fuera de Git. Para restaurarla, cópiala sobre el archivo editado. Una copia existente detiene la reparación. La configuración de usuario queda intacta.
 
-Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos sin sobrescribir los existentes. En Codex, confía en los hooks con `/hooks`.
+Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos en el directorio de hooks predeterminado de Git sin sobrescribir los existentes. En Codex, confía en los hooks con `/hooks`.
 
 ## Git avisa que no puede acceder a una carpeta temporal
 

@@ -48,8 +48,7 @@ pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String>
         return Err("Use an absolute retired hook path".into());
     }
     let history = history(root)?;
-    let audit = crate::install::hook_review::inspect(root).map_err(|e| e.to_string())?;
-    let mut problem = audit.report();
+    let mut problem = crate::install::hook_review::report(root);
     if problem && fix {
         return Err("Review Git hook warnings before repairing agent settings.".into());
     }

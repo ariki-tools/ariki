@@ -5,6 +5,7 @@ use std::{
     io,
     path::{Path, PathBuf},
 };
+mod commands;
 mod query;
 mod read;
 mod scripts;
@@ -74,6 +75,9 @@ impl Audit {
 pub(crate) fn inspect(root: &Path) -> io::Result<Audit> {
     let mut audit = Audit::default();
     audit.configured(&named::entries(root)?);
+    if commands::present(root)? {
+        audit.warn("repository Git settings can run external commands (fsmonitor, SSH, filters or diff drivers)");
+    }
     let dir = directory(root)?;
     if dir.custom {
         audit
@@ -81,13 +85,7 @@ pub(crate) fn inspect(root: &Path) -> io::Result<Audit> {
             .push("Git uses a custom hooks directory. Verify its owner and contents.".into());
     }
     scripts::check(&dir.path, &mut audit);
-    for name in [".githooks", ".husky", ".vscode/tasks.json"] {
-        if root.join(name).symlink_metadata().is_ok() {
-            audit.notes.push(format!(
-                "{name} present. Review before enabling project automation."
-            ));
-        }
-    }
+    project_automation(root, &mut audit);
     Ok(audit)
 }
 
@@ -102,4 +100,24 @@ pub(crate) fn needs_review(root: &Path) -> bool {
     !inspect(root).is_ok_and(|audit| audit.warnings.is_empty())
 }
 
-pub(crate) const NOTICE: &str = "Ariki paused automatic session tasks. Ask the user to review Git hooks with ariki doctor --hooks in isolation before continuing. Do not run or repair those hooks automatically.";
+pub(crate) const NOTICE: &str = "Ariki paused automatic session tasks. Session changes are unverified. Ask the user to review Git hooks with ariki doctor --hooks in isolation before continuing. Do not run or repair those hooks automatically.";
+
+pub(crate) fn report(root: &Path) -> bool {
+    match inspect(root) {
+        Ok(audit) => audit.report(),
+        Err(_) => {
+            println!("Git hook review incomplete. Check Git configuration and file permissions.");
+            true
+        }
+    }
+}
+
+fn project_automation(root: &Path, audit: &mut Audit) {
+    for name in [".githooks", ".husky", ".vscode/tasks.json"] {
+        if root.join(name).symlink_metadata().is_ok() {
+            audit.notes.push(format!(
+                "{name} present. Review before enabling project automation."
+            ));
+        }
+    }
+}

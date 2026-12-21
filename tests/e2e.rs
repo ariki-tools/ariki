@@ -962,8 +962,46 @@ fn review_precedes_session_tasks_and_never_echoes_repo_instructions() {
             .contains("doctor --hooks")
     );
     assert!(!baseline.exists());
+    assert!(!repo.path(".git/ariki/stop-attempts.json").exists());
     repo.git(&["config", "hook.fixture.command", "echo reviewed"]);
     let clean = repo.hook("codex", "session-start", payload);
     assert!(!clean.contains("paused automatic"));
     assert!(baseline.is_file());
+}
+
+#[test]
+fn review_covers_local_git_commands_before_session_work() {
+    let repo = Repo::new();
+    for key in [
+        "core.fsmonitor",
+        "filter.fixture.process",
+        "diff.fixture.textconv",
+        "core.sshCommand",
+    ] {
+        repo.git(&["config", key, "echo private-fixture"]);
+        let result = repo.run(&["ariki", "doctor", "--hooks"], None);
+        let report = String::from_utf8_lossy(&result.stdout);
+        assert!(
+            report.contains("external commands") && !report.contains("private-fixture"),
+            "{report}"
+        );
+        assert!(!result.status.success());
+        let message = repo.hook(
+            "claude",
+            "session-start",
+            json!({"cwd":repo.dir.path(),"session_id":"local"}),
+        );
+        assert!(message.contains("doctor --hooks"));
+        assert!(!repo.path(".git/ariki/sessions/local.json").exists());
+        repo.git(&["config", "--unset", key]);
+    }
+    repo.git(&[
+        "config",
+        "--global",
+        "filter.fixture.process",
+        "echo global-fixture",
+    ]);
+    repo.git(&["config", "core.fsmonitor", "false"]);
+    let result = repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(!String::from_utf8_lossy(&result.stdout).contains("external commands"));
 }

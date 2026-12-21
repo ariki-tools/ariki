@@ -59,13 +59,13 @@ pub(crate) fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Ou
     if crate::install::hook_review::needs_review(root) {
         return bounded_stop(
             agent,
-            ev,
-            root,
             cfg,
             crate::install::hook_review::NOTICE,
             "git.hook-review",
+            budget::review_attempt(root, &ev.session),
         );
     }
+    budget::reset_review(root, &ev.session);
     let files = match stop_scope(ev, root) {
         Ok(files) => files,
         Err(why) => return Outcome::skip(why),
@@ -78,18 +78,17 @@ pub(crate) fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Ou
         "ariki gate: your changes are not ready to commit. Fix these, then finish:\n{}",
         res.problems.join("\n")
     );
-    bounded_stop(agent, ev, root, cfg, &text, "stop.gate")
+    bounded_stop(
+        agent,
+        cfg,
+        &text,
+        "stop.gate",
+        within_stop_budget(root, &ev.session),
+    )
 }
 
-fn bounded_stop(
-    agent: Agent,
-    ev: &Event,
-    root: &Path,
-    cfg: &Config,
-    text: &str,
-    rule: &str,
-) -> Outcome {
-    if !within_stop_budget(root, &ev.session) {
+fn bounded_stop(agent: Agent, cfg: &Config, text: &str, rule: &str, allowed: bool) -> Outcome {
+    if !allowed {
         return Outcome::new(None, "gave-up", "stop.budget");
     }
     block_stop(agent, cfg, text, rule)

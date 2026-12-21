@@ -41,7 +41,7 @@ ariki doctor         # ver versiones instaladas y configuración
 
 ## Actualizaciones automáticas con Homebrew
 
-Ariki 0.7.3 deja las actualizaciones automáticas desactivadas. Para mantener Ariki y Kimün al día en tu equipo, ejecuta `ariki updates daily`. Al iniciar la primera sesión de un asistente después de 24 horas, Ariki consulta las actualizaciones en segundo plano. La primera sesión tras configurar esta opción puede hacerlo de inmediato. Todas las sesiones comparten un bloqueo y la fecha del último intento, incluso si falló.
+Ariki deja las actualizaciones automáticas desactivadas por defecto. Para mantener Ariki y Kimün al día en tu equipo, ejecuta `ariki updates daily`. Al iniciar la primera sesión de un asistente después de 24 horas, Ariki consulta las actualizaciones en segundo plano. La primera sesión tras configurar esta opción puede hacerlo de inmediato. Todas las sesiones comparten un bloqueo y la fecha del último intento, incluso si falló. Una sesión que empieza en un repositorio donde la revisión de hooks de Git muestra una alerta no programa actualizaciones; consulta [Revisa los hooks de Git antes de instalar](../../troubleshooting/#revisa-los-hooks-de-git-antes-de-instalar).
 
 ```bash
 ariki updates                              # consultar preferencias y último resultado
@@ -56,7 +56,7 @@ La configuración se guarda en `~/.config/ariki/updates.toml` y vale para todos 
 
 ## Proyectos con un gestor de hooks de Git
 
-Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos del proyecto sin tocar los hooks de Git. Se conservan también los hooks de Ariki registrados previamente. Revisa `git hook list pre-commit` y elige un único lugar para ejecutar la comprobación del commit.
+Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos del proyecto sin tocar los hooks de Git. Se conservan también los hooks de Ariki registrados previamente. Revisa `git hook list pre-commit` y elige un único lugar para ejecutar la comprobación del commit. Sin `--no-git-hooks`, `ariki init` se detiene con un error mientras `ariki doctor --hooks` informe una alerta sobre hooks de Git.
 
 `ariki setup --yes` ahora verifica Git y Kimün antes de detectar las herramientas de cada lenguaje. Revisa el plan con `ariki setup`. Si Homebrew pide confianza, revisa la fórmula antes de autorizarla. Ariki nunca concede confianza a un tap automáticamente.
 

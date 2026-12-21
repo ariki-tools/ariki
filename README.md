@@ -157,19 +157,19 @@ git switch -c chore/ariki
 ariki init                             # register Git hooks and detected clients
 git status --short                     # review the generated files
 ariki doctor                           # what is installed, what is wired
-ariki doctor --hooks                   # Diagnose agent hooks
-
-Ariki repeats the static check at agent session start and before the Stop gate. A warning pauses startup tasks, including scheduled updates. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
+ariki doctor --hooks                   # review Git hooks, diagnose agent hooks
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ariki statusline --config cursor       # also claude, agy, codex
 ```
+
+`ariki doctor --hooks` reads Git hook configuration and hook files without running them. Ariki repeats this static check at agent session start and, when the Stop gate is enabled, before it. A warning (or a review that cannot complete) pauses startup tasks, including scheduled updates. At Stop it blocks the session up to three times in a row, then lets it end. `ariki init` stops with an error before writing anything until the warning is resolved; `ariki init --no-git-hooks` skips the review. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
 
 Without Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh` downloads the
 binary for your machine and refuses it if its checksum does not match. From source:
 `cargo install --git https://github.com/ariki-tools/ariki`.
 
 `ariki init` is idempotent and never clobbers (see [Your existing setup](#your-existing-setup)).
-It writes, when missing:
+It stops with an error while the Git hook review has warnings. It writes, when missing:
 
 | File | Commit it? | What |
 |---|---|---|
@@ -199,7 +199,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 
 | Tool | Used for | Tiers | `ariki setup` |
 |---|---|---|---|
-| [git](https://git-scm.com) 2.54+ | named hooks, next to any other hook manager (older git: classic hook files) | stage, push | required |
+| [git](https://git-scm.com) 2.54+ | named hooks, next to any other hook manager (older git: classic hook files, only in Git's default hooks directory) | stage, push | required |
 | [kimün](https://kimun.tools) 0.53+ | code-health score per file and project, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact; the languages of the repo | edit, stage, push, review | required |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | secrets in the stage and in agent changes | change, stage | recommended |
 | [ast-grep](https://ast-grep.github.io) | mistakes agents make and linters miss: focused or skipped tests, swallowed errors, debugger calls, stubs left behind; only on added lines; plus your `sgconfig.yml` · the code graph: callers of what a change removes or re-signs | edit, change, stage, review | recommended |
@@ -328,7 +328,7 @@ git ──named hook (.git/config)──▶ ariki git <event> ──▶ gates �
 | `gates/` | tier 1 (change, stage), `commit` messages, `push` (tier 2) |
 | `review/` | `risk` score and routing, the `panel` of headless agents |
 | `statusline/`, `telemetry/` | the status line; local SQLite events and `ariki stats` |
-| `install/`, `wiring` | `init`, named git hooks, scaffolding, `doctor`; agent hook files |
+| `install/`, `wiring` | `init`, named git hooks, the static Git hook review (`install/hook_review`), scaffolding, `doctor`; agent hook files |
 | `project`, `setup` | what the repository already has; the tools this machine needs |
 
 Adding a CLI means a parser and its answers in `adapters.rs` plus an installer in `wiring.rs`.
