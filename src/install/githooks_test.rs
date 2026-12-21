@@ -160,3 +160,27 @@ fn review_preserves_trailing_spaces_and_checks_linked_directories() {
             .is_err()
     );
 }
+
+#[test]
+fn directory_link_is_never_a_classic_install_target() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    let outside = tempfile::tempdir().unwrap();
+    let hooks = root.join(".git/hooks");
+    if hooks.exists() {
+        std::fs::rename(&hooks, root.join(".git/samples")).unwrap();
+    }
+    std::os::unix::fs::symlink(outside.path(), &hooks).unwrap();
+    for path in [".git/hooks/", ".git/hooks/.", ".git/hooks//./"] {
+        git_in(root, &["config", "core.hooksPath", path]);
+        assert!(
+            super::super::hook_review::inspect(root)
+                .unwrap()
+                .require_reviewed()
+                .is_err()
+        );
+        assert!(classic::install(root, &mut Vec::new()).is_err());
+        assert_eq!(std::fs::read_dir(outside.path()).unwrap().count(), 0);
+    }
+}

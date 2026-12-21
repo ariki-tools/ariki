@@ -76,7 +76,7 @@ pub(crate) fn inspect(root: &Path) -> io::Result<Audit> {
     let mut audit = Audit::default();
     audit.configured(&named::entries(root)?);
     if commands::present(root)? {
-        audit.warn("repository Git settings can run external commands (fsmonitor, SSH, filters or diff drivers)");
+        audit.warn("repository Git settings can run external commands");
     }
     let dir = directory(root)?;
     if dir.custom {

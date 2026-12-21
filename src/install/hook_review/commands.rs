@@ -3,7 +3,7 @@
 use super::query::{failed, read};
 use std::{io, path::Path};
 
-const PATTERN: &str = r"^(core\.(fsmonitor|sshcommand)|filter\..*\.(clean|smudge|process)|diff\.(external|.*\.(command|textconv)))$";
+const PATTERN: &str = r"^(core\.(fsmonitor|sshcommand)|merge\..*\.driver|gpg(\..*)?\.program|credential(\..*)?\.helper|filter\..*\.(clean|smudge|process)|diff\.(external|.*\.(command|textconv)))$";
 
 fn external(entry: &str) -> bool {
     let (key, value) = entry.split_once('\n').unwrap_or((entry, "true"));

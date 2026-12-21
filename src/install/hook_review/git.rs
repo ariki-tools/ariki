@@ -24,7 +24,9 @@ pub(super) fn hooks(root: &Path, default: &Path) -> io::Result<PathBuf> {
     let Some(bytes) = read(root, &args)? else {
         return Ok(default.to_owned());
     };
-    Ok(root.canonicalize()?.join(os_path(&bytes, 0)?))
+    let path = root.canonicalize()?.join(os_path(&bytes, 0)?);
+    // A trailing separator makes lstat follow a final directory link.
+    Ok(path.components().collect())
 }
 
 fn os_path(bytes: &[u8], separator: u8) -> io::Result<&Path> {

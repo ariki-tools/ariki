@@ -977,6 +977,11 @@ fn review_covers_local_git_commands_before_session_work() {
         "filter.fixture.process",
         "diff.fixture.textconv",
         "core.sshCommand",
+        "merge.fixture.driver",
+        "gpg.program",
+        "gpg.ssh.program",
+        "credential.helper",
+        "credential.https://example.invalid.helper",
     ] {
         repo.git(&["config", key, "echo private-fixture"]);
         let result = repo.run(&["ariki", "doctor", "--hooks"], None);
