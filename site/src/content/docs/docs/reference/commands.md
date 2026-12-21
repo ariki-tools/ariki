@@ -10,7 +10,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` |
 | `ariki doctor` | Show installed tools, pinned stack versions, and repository hook wiring |
-| `ariki doctor --hooks` | Diagnose agent hooks. Repeat `--retired-hook PATH` for absolute user paths. `--fix` prompts before removing exact project duplicates. |
+| `ariki doctor --hooks` | Compare user and project profiles for Claude Code and Codex. Show recent calls. Repeat `--retired-hook PATH` for absolute user paths. `--fix` prompts before removing exact project duplicates. |
 | `ariki check [--stage]` | Run the change gate (working tree) or stage gate (staged diff) now |
 | `ariki push-check [--base REF]` | Run the push gate against a base ref |
 | `ariki ci [--signoff] [--fresh] [--policy FILE]` | Run local CI on `HEAD`; sign off `ariki/ci` on GitHub or enforce a team policy |

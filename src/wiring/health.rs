@@ -10,6 +10,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+mod executable;
 mod external;
 mod plugins;
 mod repair;
@@ -18,26 +19,10 @@ mod files;
 use files::read;
 pub(crate) use files::wired;
 
-fn inspect(agent: Agent, data: &Value, history: Option<&History>) -> bool {
-    let mut problem = false;
-    for (pointer, event, group) in events(agent) {
-        let state = registration(data, &pointer, &group);
-        let activity = evidence(history, agent, &event);
-        println!("  {event}: {state} · {activity}");
-        problem |= matches!(state, "missing" | "duplicate");
-    }
-    problem
-}
-
-fn project(
-    root: &Path,
-    agent: Agent,
-    history: Option<&History>,
-    fix: bool,
-) -> Result<bool, String> {
+fn project(root: &Path, agent: Agent, fix: bool, data: &mut Value) -> Result<bool, String> {
     let path = root.join(hook_file(agent));
-    let mut data = match read(&path) {
-        Ok(Some(data)) => data,
+    match read(&path) {
+        Ok(Some(profile)) => *data = profile,
         Ok(None) => {
             println!("  no project file");
             return Ok(false);
@@ -46,17 +31,17 @@ fn project(
             println!("  {}: {reason}", hook_file(agent));
             return Ok(true);
         }
-    };
-    let external = external::check(agent, &data, "project");
-    if !external::has_ariki(&data) {
-        println!("  no Ariki registration");
-        return Ok(external);
     }
-    if fix {
-        repair::duplicates(&path, agent, &mut data)?
+    let problem = external::check(agent, data, "project");
+    if !external::has_ariki(data) {
+        println!("  no direct Ariki project registration");
+    } else if fix {
+        repair::duplicates(&path, agent, data)?
     }
-    Ok(inspect(agent, &data, history) || external)
+    Ok(problem)
 }
+
+mod scopes;
 
 pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String> {
     if retired.iter().any(|path| !path.is_absolute()) {
@@ -67,8 +52,10 @@ pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String>
     for agent in Agent::ALL {
         let probe = probe_agent(agent);
         problem |= !probe;
-        problem |= external::user(&home(), agent, retired);
-        problem |= project(root, agent, history.as_ref(), fix)?;
+        let (mut user, mut local) = (Value::Null, Value::Null);
+        problem |= external::user(&home(), agent, retired, &mut user);
+        problem |= project(root, agent, fix, &mut local)?;
+        problem |= scopes::inspect(agent, &local, &user, history.as_ref());
     }
     println!("Check client trust and restart after edits. Third-party execution is unknown.");
     Ok(u8::from(problem))

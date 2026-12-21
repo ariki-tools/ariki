@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.7.2 · Identifica qué hooks se ejecutaron
+
+Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyecto en Claude Code y Codex. El informe muestra llamadas recientes incluso cuando falta el archivo del proyecto.
+
 ## 0.7.1 · Elige una barra de estado para tu terminal
 
 Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.

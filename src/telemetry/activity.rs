@@ -7,6 +7,8 @@ use std::{collections::HashMap, path::Path};
 pub(crate) struct Activity {
     pub calls: i64,
     pub errors: i64,
+    pub blocked: i64,
+    pub findings: i64,
     pub age: u64,
     pub longest: i64,
 }
@@ -16,7 +18,9 @@ fn query(db: &Connection, root: &Path) -> rusqlite::Result<History> {
     let mut stmt = db.prepare(
         "SELECT agent,event,count(*),
         sum(CASE WHEN detail='invalid-hook-input' THEN 1 ELSE 0 END),
-        max(ts),coalesce(max(duration_ms),0) FROM events WHERE repo=?1 AND ts>=?2 AND agent IS NOT NULL AND event IS NOT NULL
+        max(ts),coalesce(max(duration_ms),0),
+        count(CASE WHEN decision IN ('deny','block') THEN 1 END),
+        count(CASE WHEN decision='fail' AND rule='edit.check' THEN 1 END) FROM events WHERE repo=?1 AND ts>=?2 AND agent IS NOT NULL AND event IS NOT NULL
         GROUP BY agent,event",
     )?;
     let end = now();
@@ -27,6 +31,8 @@ fn query(db: &Connection, root: &Path) -> rusqlite::Result<History> {
             Activity {
                 calls: row.get(2)?,
                 errors: row.get(3)?,
+                blocked: row.get(6)?,
+                findings: row.get(7)?,
                 age: (end - last) as u64,
                 longest: row.get(5)?,
             },

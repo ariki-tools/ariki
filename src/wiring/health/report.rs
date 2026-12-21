@@ -1,17 +1,20 @@
 //! Keep local evidence and the synthetic adapter result separate.
 use super::{Agent, History, Path};
 use crate::{adapters, config, telemetry::activity};
-pub(super) fn evidence(history: Option<&History>, agent: Agent, event: &str) -> String {
+pub(super) fn evidence(history: Option<&History>, agent: Agent, event: &str) -> (String, bool) {
     let Some(history) = history else {
-        return "history unavailable".into();
+        return ("history unavailable".into(), false);
     };
     let key = (agent.name().to_owned(), event.to_owned());
     let Some(hit) = history.get(&key) else {
-        return "not observed".into();
+        return ("not observed".into(), false);
     };
-    format!(
-        "{} calls, {} invalid inputs, last {}s ago, max {}ms",
-        hit.calls, hit.errors, hit.age, hit.longest
+    (
+        format!(
+            "{} calls, {} invalid inputs, {} policy blocks, {} edit check failures, last {}s ago, max {}ms",
+            hit.calls, hit.errors, hit.blocked, hit.findings, hit.age, hit.longest
+        ),
+        true,
     )
 }
 

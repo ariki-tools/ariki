@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.7.2 · See which hooks ran
+
+Run `ariki doctor --hooks` to compare user and project hooks for Claude Code and Codex. Recent calls stay visible even when the project file is missing.
+
 ## 0.7.1 · Choose a status line for your CLI
 
 Run `ariki statusline --config` with `claude`, `cursor`, `agy` or `codex` to print settings without editing your profile. Codex uses native fields.

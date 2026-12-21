@@ -7,6 +7,10 @@ description: Common issues with Git hooks, agent trust, partial staging, monorep
 
 If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.
 
+Run `ariki doctor --hooks` to compare user and project hooks for Claude Code and Codex. Recent calls stay visible even when the project file is missing.
+
+A match in both profiles indicates possible overlap. Client filters determine whether both run. Calls without a direct registration may come from a wrapper, a test or an earlier setup. History separates invalid inputs, policy blocks and failed edit checks. Ariki checks simple absolute executable paths, including commands with arguments, without running them. A process that crashes before reporting a call can leave no evidence.
+
 - **Registered** means the event matches the installer. Review custom entries and missing or duplicate events. The simulated pre-tool test checks how each adapter handles a denied request in memory. It never runs the request.
 - **Calls** count completed Ariki dispatches in this checkout over seven days. A denial is a valid response. Invalid inputs count malformed or non-object JSON. The report shows time since the last call and the longest duration. With telemetry off or unreadable, history is unavailable. A process that never started or timed out before recording can leave no trace. After two invalid inputs within an hour, the Ariki status line suggests `ariki doctor --hooks`.
 - **External hooks** are never executed. Ariki checks simple absolute executable paths and certain quoted paths in enabled Claude plugins. For Claude or Codex user settings, repeat `--retired-hook /absolute/path` for each script your installer retired. Check the client logs for runtime failures.

@@ -56,7 +56,7 @@ pub(super) fn registration(data: &Value, pointer: &str, group: &Value) -> &'stat
     let hits = entries
         .clone()
         .flat_map(commands)
-        .filter(|c| *c == target)
+        .filter(|c| super::executable::direct(c) == target)
         .count();
     match hits {
         0 => "missing",
