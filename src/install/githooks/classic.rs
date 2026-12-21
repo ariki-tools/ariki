@@ -23,7 +23,7 @@ fn create(dir: &Path, event: &str) -> io::Result<&'static str> {
 
 pub(super) fn install(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     let dir = super::super::hook_review::directory(root)?;
-    if dir.custom || dir.path.is_symlink() {
+    if dir.custom || !super::super::hook_review::git::unlinked(&dir.path) {
         return Err(io::Error::other(
             "Existing Git hooks directory left unchanged. Review it and use Git 2.54+ for named hooks.",
         ));

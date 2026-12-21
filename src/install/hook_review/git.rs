@@ -46,3 +46,15 @@ pub(super) fn default_dir(root: &Path) -> io::Result<PathBuf> {
     }
     Ok(path.join("hooks"))
 }
+
+// Check each prefix before looking through it. A new hooks directory may not exist yet.
+pub(crate) fn unlinked(path: &Path) -> bool {
+    let mut prefix = PathBuf::new();
+    path.components().all(|part| {
+        prefix.push(part);
+        match prefix.symlink_metadata() {
+            Ok(meta) => meta.is_dir(),
+            Err(e) => e.kind() == io::ErrorKind::NotFound,
+        }
+    })
+}

@@ -9,6 +9,8 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
 
+Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`.
+
 Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
 Con Git anterior a 2.54, Ariki solo crea archivos nuevos en el directorio de hooks predeterminado de Git. Si hay otro gestor, usa Git 2.54 o posterior para conservarlo y registrar los hooks por nombre.

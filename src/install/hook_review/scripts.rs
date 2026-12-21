@@ -29,19 +29,9 @@ fn event(path: &Path, name: &str, audit: &mut Audit) {
     }
 }
 
-fn accessible(dir: &Path, audit: &mut Audit) -> bool {
-    match dir.symlink_metadata() {
-        Err(e) if e.kind() == io::ErrorKind::NotFound => false,
-        Ok(meta) if meta.is_dir() => true,
-        _ => {
-            audit.warn("Git hook directory is linked or inaccessible");
-            false
-        }
-    }
-}
-
 pub(super) fn check(dir: &Path, audit: &mut Audit) {
-    if !accessible(dir, audit) {
+    if !super::git::unlinked(dir) {
+        audit.warn("Git hook directory is linked or inaccessible");
         return;
     }
     for name in EVENTS.split_whitespace() {

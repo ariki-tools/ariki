@@ -19,6 +19,15 @@ Con Git anterior a 2.54, Ariki escribe hooks clásicos solo en el directorio de 
 
 Ariki escribe el comando de cada hook antes que su evento. Si Git se interrumpe entre ambos, el registro queda incompleto y la revisión lo señala. Revísalo con el responsable del repositorio y restaura la configuración local desde una copia de confianza antes de volver a instalar.
 
+## Cómo revisar una alerta de Git LFS
+
+1. Ejecuta `ariki doctor --hooks` en un entorno aislado. Si hay comandos externos locales, verás un ID. Ese ID identifica la configuración y por sí solo no demuestra que sea segura.
+2. Revisa en privado los valores locales, los del directorio de trabajo y los archivos incluidos con un editor de confianza. Comprueba también los programas y scripts a los que apuntan. Si tienes dudas, detente y consulta al responsable. No pegues valores sensibles en un chat.
+3. Sustituye ID por el identificador actual en `ariki doctor --hooks --approve-commands ID`. Escribe `approve` en la terminal. Repite el diagnóstico y abre una sesión nueva si se resolvieron todas las alertas.
+4. Para retirar el permiso ejecuta `ariki doctor --hooks --forget-commands`.
+
+Ariki guarda una huella SHA-256 en una carpeta privada de tu usuario, fuera del proyecto. Cambiar los comandos detectados o usar otro checkout exige otra aprobación. Si restauras la configuración exacta, vuelve a coincidir hasta que la revoques. Los cambios en los ejecutables externos quedan fuera de la huella. Las alertas por descargas en hooks, registros alterados o enlaces simbólicos en cualquier directorio de la ruta siguen activas.
+
 ## Los hooks no corren
 
 Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Codex muestra `pre-tool: registered · not observed`, revisa la confianza con `/hooks`, pídele ejecutar `git status` y vuelve a comprobarlo.

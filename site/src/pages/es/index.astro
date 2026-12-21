@@ -84,6 +84,7 @@ const schema = JSON.stringify({
 <div>
 <h2>Elige cuándo revisar</h2>
 <p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Prueba los comandos a mano primero y después conéctalos con Git y tus agentes.</p>
+<p>Antes de conectar Git, <a href="/es/docs/troubleshooting/#cómo-revisar-una-alerta-de-git-lfs">revisa los hooks y los comandos locales</a> con <code>ariki doctor --hooks</code>.</p>
 <details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes al instante. Si una función empieza a enredarse, separa una tarea y repite la revisión. Los agentes conectados reciben el aviso dentro del propio ciclo.</p></details>
 <details class="event"><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa exactamente lo que seleccionaste con <code>git add</code>. Si preparaste parte de un archivo, compara <code>git diff</code> con <code>git diff --cached</code>, ya que algunos linters leen el archivo del disco.</p></details>
 <details class="event"><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero tu cambio en una rama. Compara HEAD contra la base y ejecuta tus pruebas en local, manteniendo la CI independiente en el servidor.</p></details>

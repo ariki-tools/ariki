@@ -11,6 +11,7 @@ mod tasks;
 mod template;
 
 pub use doctor::doctor;
+pub use hook_review::approval::manage_commands;
 pub use scaffold::detect_test_command;
 
 use crate::adapters::Agent;

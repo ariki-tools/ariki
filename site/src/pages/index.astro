@@ -84,6 +84,7 @@ const schema = JSON.stringify({
 <div>
 <h2>Choose when to check</h2>
 <p>A hook is a command that runs automatically when something happens, such as making a commit. Try the commands by hand first, then wire them into Git and your coding agents.</p>
+<p>Before connecting Git, <a href="/docs/troubleshooting/#reviewing-a-git-lfs-warning">review hooks and local commands</a> with <code>ariki doctor --hooks</code>.</p>
 <details class="event" open><summary>While editing <code>ariki check</code></summary><p>Review uncommitted changes right away. If a function grows hard to follow, extract one decision and check again. Connected agents receive findings directly inside the loop.</p></details>
 <details class="event"><summary>Before a commit <code>ariki check --stage</code></summary><p>Check exactly what you selected with <code>git add</code>. If you staged part of a file, compare <code>git diff</code> with <code>git diff --cached</code>, since some linters read the working file.</p></details>
 <details class="event"><summary>Before sharing <code>ariki ci --fresh</code></summary><p>In a trusted project, commit your work on a branch first. Check HEAD against your base branch and run configured tests locally, while keeping independent CI on the server.</p></details>

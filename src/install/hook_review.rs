@@ -5,10 +5,12 @@ use std::{
     io,
     path::{Path, PathBuf},
 };
+pub(super) mod approval;
 mod commands;
 mod query;
 mod read;
 mod scripts;
+mod store;
 
 pub(super) struct Directory {
     pub path: PathBuf,
@@ -75,9 +77,7 @@ impl Audit {
 pub(crate) fn inspect(root: &Path) -> io::Result<Audit> {
     let mut audit = Audit::default();
     audit.configured(&named::entries(root)?);
-    if commands::present(root)? {
-        audit.warn("repository Git settings can run external commands");
-    }
+    approval::check(root, &mut audit)?;
     let dir = directory(root)?;
     if dir.custom {
         audit

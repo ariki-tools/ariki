@@ -19,6 +19,15 @@ On Git older than 2.54, Ariki writes classic hook files only in Git's default ho
 
 Ariki writes each hook's command before its event. If Git stops between the two, the registration is incomplete and the review reports it. Review it with the repository owner and restore the local configuration from a trusted backup before reinstalling.
 
+## Reviewing a Git LFS warning
+
+1. Run `ariki doctor --hooks` in isolation. If local external commands are present, the report shows an ID. The ID identifies settings and cannot establish their safety.
+2. Privately inspect local and worktree values and included files with a trusted editor. Check the programs and scripts they reference too. If unsure, stop and ask the maintainer. Keep sensitive values out of chat.
+3. Replace ID in `ariki doctor --hooks --approve-commands ID` with the current ID. Type `approve` at the terminal. Run the diagnostic again and start a new session once all warnings are resolved.
+4. Run `ariki doctor --hooks --forget-commands` to revoke approval.
+
+Ariki stores a SHA-256 fingerprint in a private user directory outside the project. Changed command settings and other checkouts require separate approval. Restoring the exact settings matches again until revoked. The fingerprint cannot detect changes inside external programs. Warnings for hook downloads, altered registrations and symbolic links anywhere in the hook directory path remain active.
+
 ## The hooks do not run
 
 If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.

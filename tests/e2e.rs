@@ -1010,3 +1010,26 @@ fn review_covers_local_git_commands_before_session_work() {
     let result = repo.run(&["ariki", "doctor", "--hooks"], None);
     assert!(!String::from_utf8_lossy(&result.stdout).contains("external commands"));
 }
+
+#[test]
+fn review_rejects_an_intermediate_link_even_when_the_target_is_missing() {
+    let repo = Repo::new();
+    let outside = tempfile::tempdir().unwrap();
+    std::os::unix::fs::symlink(outside.path(), repo.path("shared")).unwrap();
+    repo.git(&["config", "core.hooksPath", "shared/missing/hooks"]);
+    let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("linked or inaccessible"));
+    assert!(!repo.run(&["ariki", "init"], None).status.success());
+    assert!(!outside.path().join("missing").exists());
+}
+
+#[test]
+fn approvals_are_interactive_checkout_specific_and_revocable() {
+    let repo = Repo::new();
+    let out = repo.run(
+        &["python3", "-c", include_str!("command_approval.py")],
+        None,
+    );
+    assert!(out.status.success(), "{}", stderr(&out));
+}
