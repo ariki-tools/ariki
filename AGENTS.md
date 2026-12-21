@@ -26,6 +26,7 @@ Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
+Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
 Test history with the project file absent. Never infer the launcher from a recorded call
 or count an intentional policy block as a broken hook.
 Exercise `--fix` only in disposable repositories with isolated profiles. Verify that

@@ -158,6 +158,8 @@ ariki init                             # register Git hooks and detected clients
 git status --short                     # review the generated files
 ariki doctor                           # what is installed, what is wired
 ariki doctor --hooks                   # Diagnose agent hooks
+
+Ariki repeats the static check at agent session start and before the Stop gate. A warning pauses startup tasks, including scheduled updates. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
 ariki statusline --install             # optional: the status line in ~/.claude/settings.json
 ariki statusline --config cursor       # also claude, agy, codex
 ```
@@ -334,7 +336,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.7.2](CHANGELOG.md) · Run `ariki doctor --hooks` to compare user and project hooks for Claude Code and Codex. Recent calls stay visible even when the project file is missing.
+[Version 0.7.3](CHANGELOG.md) · Run `ariki doctor --hooks` to review Git hook commands and files without executing them. If you see a warning, check the source before installing. Ariki preserves existing hook files.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
 module that other files still import, Ariki can show the missing path and the

@@ -70,3 +70,93 @@ fn hooks_live_in_git_config_and_the_old_include_goes() {
     );
     assert_eq!(commands.lines().count(), 1, "idempotent");
 }
+
+#[test]
+fn classic_install_preserves_existing_files_and_links() {
+    use std::os::unix::fs::symlink;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    // Use the private directory explicitly even when the developer has a global manager.
+    git_in(root, &["config", "core.hooksPath", ".git/hooks"]);
+    let hooks = root.join(".git/hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let original = b"# ariki is one of several checks\n";
+    std::fs::write(hooks.join("pre-commit"), original).unwrap();
+    let target = root.join("personal");
+    std::fs::write(&target, [0xff]).unwrap();
+    symlink(&target, hooks.join("post-commit")).unwrap();
+    classic::install(root, &mut Vec::new()).unwrap();
+    assert_eq!(std::fs::read(&target).unwrap(), [0xff]);
+    assert!(hooks.join("post-commit").is_symlink());
+    assert_eq!(std::fs::read(hooks.join("pre-commit")).unwrap(), original);
+    assert!(hooks.join("pre-push").is_file());
+}
+
+#[test]
+fn classic_install_never_writes_to_shared_hook_directories() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    git_in(root, &["config", "core.hooksPath", "shared"]);
+    assert!(classic::install(root, &mut Vec::new()).is_err());
+    assert!(!root.join("shared").exists());
+}
+
+#[test]
+fn named_write_failure_is_not_reported_as_success() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    std::fs::write(root.join(".git/config.lock"), "locked").unwrap();
+    assert!(named::install(root).is_err());
+    assert!(!installed(root));
+}
+
+#[test]
+fn migration_leaves_linked_directories_untouched() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    let outside = tempfile::tempdir().unwrap();
+    let file = outside.path().join("git-hook");
+    std::fs::write(&file, LEGACY_MARK).unwrap();
+    std::os::unix::fs::symlink(outside.path(), root.join(".ariki")).unwrap();
+    migrate(root, &mut Vec::new()).unwrap();
+    assert!(file.exists());
+}
+
+#[test]
+fn named_fields_reject_incomplete_entries_and_accept_git_booleans() {
+    let data = "hook.ariki-stage.command\0";
+    assert!(named::conflict(data));
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    git_in(dir, &["init", "-q"]);
+    named::install(dir).unwrap();
+    git_in(dir, &["config", "hook.ariki-stage.enabled", "yes"]);
+    assert!(installed(dir));
+    git_in(
+        dir,
+        &["config", "--add", "hook.ariki-stage.event", "pre-commit"],
+    );
+    assert!(!installed(dir));
+}
+
+#[test]
+fn review_preserves_trailing_spaces_and_checks_linked_directories() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    git_in(root, &["init", "-q"]);
+    git_in(root, &["config", "core.hooksPath", "hooks "]);
+    let dir = super::super::hook_review::directory(root).unwrap();
+    assert_eq!(dir.path.file_name().unwrap(), "hooks ");
+    let outside = tempfile::tempdir().unwrap();
+    std::os::unix::fs::symlink(outside.path(), root.join("hooks ")).unwrap();
+    assert!(
+        super::super::hook_review::inspect(root)
+            .unwrap()
+            .require_reviewed()
+            .is_err()
+    );
+}

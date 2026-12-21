@@ -4,6 +4,7 @@
 mod doctor;
 mod exposure;
 mod githooks;
+pub(crate) mod hook_review;
 mod scaffold;
 mod stack_lines;
 mod tasks;
@@ -31,6 +32,7 @@ pub fn configure(
     git_hooks: bool,
 ) -> io::Result<Vec<String>> {
     let mut log = vec![];
+    hook_review::before_install(root, git_hooks)?;
     scaffold::config(root, &mut log)?;
     if git_hooks {
         githooks::install(root, &mut log)?;

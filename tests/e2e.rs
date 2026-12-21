@@ -827,3 +827,143 @@ fn statusline_respects_disabled_telemetry() {
         .unwrap();
     assert_eq!(count, 0);
 }
+
+#[test]
+fn hook_review_never_runs_or_prints_git_commands() {
+    let repo = Repo::new();
+    repo.git(&["config", "hook.fixture.event", "post-checkout"]);
+    repo.git(&[
+        "config",
+        "hook.fixture.command",
+        "echo curl private-fixture",
+    ]);
+    let before = std::fs::read(repo.path(".git/config")).unwrap();
+    let result = repo.run(&["ariki", "doctor", "--hooks"], None);
+    let report = String::from_utf8_lossy(&result.stdout);
+    assert!(
+        !result.status.success() && report.contains("download tool"),
+        "{report}"
+    );
+    assert!(!report.contains("private-fixture"));
+    for args in [
+        vec!["ariki", "init"],
+        vec!["ariki", "doctor", "--hooks", "--fix"],
+    ] {
+        assert!(!repo.run(&args, Some("yes\n")).status.success());
+    }
+    assert_eq!(std::fs::read(repo.path(".git/config")).unwrap(), before);
+}
+
+#[test]
+fn hook_review_covers_post_checkout_and_preserves_external_hooks() {
+    use std::os::unix::fs::PermissionsExt;
+    let repo = Repo::new();
+    let name = ".githooks/post-checkout";
+    std::fs::create_dir(repo.path(".githooks")).unwrap();
+    repo.git(&["config", "core.hooksPath", ".githooks"]);
+    let script = "#!/bin/sh\ntouch unexpected-execution\n# wget private-fixture\n";
+    repo.write(name, script);
+    let check = || repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(check().status.success(), "inactive file");
+    std::fs::set_permissions(repo.path(name), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let out = check();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        !out.status.success() && text.contains("Git post-checkout"),
+        "{text}"
+    );
+    assert!(!text.contains("private-fixture"));
+    assert!(!repo.run(&["ariki", "init"], None).status.success());
+    assert!(!repo.path("unexpected-execution").exists());
+    assert_eq!(std::fs::read_to_string(repo.path(name)).unwrap(), script);
+    repo.write(name, "#!/bin/sh\nexit 0\n");
+    assert!(check().status.success());
+}
+
+#[test]
+fn hook_review_reports_a_conflict_without_replacing_it() {
+    let repo = Repo::new();
+    repo.git(&["config", "hook.ariki-stage.command", "echo custom"]);
+    let before = std::fs::read(repo.path(".git/config")).unwrap();
+    let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("modified, duplicate"));
+    assert!(!repo.run(&["ariki", "init"], None).status.success());
+    assert_eq!(std::fs::read(repo.path(".git/config")).unwrap(), before);
+}
+
+#[test]
+fn hook_review_refuses_linked_and_oversized_hooks() {
+    use std::os::unix::fs::symlink;
+    let repo = Repo::new();
+    let external = repo.data.path().join("outside");
+    std::fs::write(&external, "private-fixture").unwrap();
+    let dir = repo.path("review-hooks");
+    std::fs::create_dir(&dir).unwrap();
+    repo.git(&["config", "core.hooksPath", "review-hooks"]);
+    let hook = dir.join("pre-commit");
+    let check = || {
+        let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+        assert!(!out.status.success());
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            text.contains("cannot safely inspect Git pre-commit"),
+            "{text}"
+        );
+        assert!(!text.contains("private-fixture"));
+    };
+    symlink(&external, &hook).unwrap();
+    check();
+    std::fs::remove_file(&hook).unwrap();
+    std::fs::hard_link(&external, &hook).unwrap();
+    check();
+    std::fs::remove_file(&hook).unwrap();
+    std::fs::File::create(&hook)
+        .unwrap()
+        .set_len(256 * 1024 + 1)
+        .unwrap();
+    check();
+    assert_eq!(
+        std::fs::read_to_string(external).unwrap(),
+        "private-fixture"
+    );
+}
+
+#[test]
+fn review_precedes_session_tasks_and_never_echoes_repo_instructions() {
+    let repo = Repo::new();
+    let payload = json!({"cwd":repo.dir.path(),"session_id":"review","conversationId":"review","conversation_id":"review"});
+    let baseline = repo.path(".git/ariki/sessions/review.json");
+    repo.git(&[
+        "config",
+        "hook.fixture.command",
+        "echo curl private-fixture",
+    ]);
+    for (agent, kind) in [
+        ("claude", "session-start"),
+        ("codex", "session-start"),
+        ("cursor", "baseline"),
+        ("agy", "baseline"),
+    ] {
+        let out = repo.run(&["ariki", "hook", agent, kind], Some(&payload.to_string()));
+        assert!(out.status.success());
+        assert!(stderr(&out).contains("doctor --hooks"));
+        let message = String::from_utf8_lossy(&out.stdout);
+        assert!(!message.contains("private-fixture") && !stderr(&out).contains("private-fixture"));
+        if kind == "session-start" {
+            assert!(message.contains("doctor --hooks"));
+        } else {
+            assert!(message.is_empty());
+        }
+        assert!(!baseline.exists());
+    }
+    assert!(
+        repo.hook("codex", "stop", payload.clone())
+            .contains("doctor --hooks")
+    );
+    assert!(!baseline.exists());
+    repo.git(&["config", "hook.fixture.command", "echo reviewed"]);
+    let clean = repo.hook("codex", "session-start", payload);
+    assert!(!clean.contains("paused automatic"));
+    assert!(baseline.is_file());
+}

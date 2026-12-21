@@ -3,6 +3,20 @@ title: Troubleshooting
 description: Common issues with Git hooks, agent trust, partial staging, monorepos, and duplicate linters.
 ---
 
+## Review Git hooks before installation
+
+For an unfamiliar project, use an isolated environment without credentials or personal profiles. Use trusted copies of Git and Ariki. Review the files before the first checkout and before enabling editor tasks or installing dependencies. Git can run a hook before Ariki starts.
+
+`ariki doctor --hooks` reviews configured Git hook commands and executable files for known events such as `post-checkout` and `pre-commit` in the directory resolved by Git. It also notes automation locations such as `.husky`, `.githooks` and `.vscode/tasks.json`. Their presence alone does not establish that they are active.
+
+Ariki repeats the static check at agent session start and before the Stop gate. A warning pauses startup tasks, including scheduled updates. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
+
+References to download tools such as curl or wget require review, even in comments. Other warnings include linked or unreadable hook files, files over 256 KiB and changed or duplicate Ariki registrations. Warnings stop Git hook installation and automatic repair. Check the source with the project owner. Static checks can miss indirect commands. A clean report cannot establish that a project is safe.
+
+On Git older than 2.54, Ariki only creates new files in Git's default hooks directory. If another manager uses a custom directory, use Git 2.54 or newer to keep it and register hooks by name.
+If Git stops between writing a command and its event, review the incomplete registration with the repository owner and restore the local configuration from a trusted backup before reinstalling.
+
+
 ## The hooks do not run
 
 If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.

@@ -3,6 +3,20 @@ title: Solución de problemas
 description: Problemas frecuentes con hooks de Git, confianza de agentes, stage parcial, monorepos y linters duplicados.
 ---
 
+## Revisa los hooks de Git antes de instalar
+
+Si recibes un proyecto desconocido, ábrelo en un entorno aislado, sin credenciales ni perfiles personales. Usa una copia confiable de Git y Ariki. Revisa los archivos antes del primer checkout y antes de habilitar tareas del editor o instalar dependencias. Un hook de Git puede ejecutarse antes de que Ariki se inicie.
+
+`ariki doctor --hooks` revisa los comandos de hooks configurados y los archivos ejecutables de eventos conocidos, como `post-checkout` y `pre-commit`, en el directorio de hooks que Git resuelve. Avisa si encuentra carpetas de automatización como `.husky`, `.githooks` o un archivo `.vscode/tasks.json`. Su presencia no demuestra que estén activos.
+
+Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
+
+Las referencias a herramientas de descarga como curl o wget, incluso en comentarios, requieren revisión. También se señalan enlaces, archivos que no se pueden inspeccionar o superan 256 KiB y registros de Ariki modificados o duplicados. Ante una alerta, la instalación de hooks de Git y la reparación automática se detienen. Comprueba el contenido con el responsable del proyecto. El análisis es estático y puede pasar por alto comandos indirectos. No certifica la seguridad del proyecto.
+
+Con Git anterior a 2.54, Ariki solo crea archivos nuevos en el directorio de hooks predeterminado de Git. Si hay otro gestor, usa Git 2.54 o posterior para conservarlo y registrar los hooks por nombre.
+Si Git interrumpe la escritura entre el comando y el evento, revisa el registro incompleto con el responsable del repositorio y restaura la configuración local desde una copia de confianza antes de volver a instalar.
+
+
 ## Los hooks no corren
 
 Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Codex muestra `pre-tool: registered · not observed`, revisa la confianza con `/hooks`, pídele ejecutar `git status` y vuelve a comprobarlo.

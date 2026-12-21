@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.7.2](CHANGELOG.md) · Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyecto en Claude Code y Codex. El informe muestra llamadas recientes incluso cuando falta el archivo del proyecto.
+[Versión 0.7.3](CHANGELOG.md) · Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
+
+Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
