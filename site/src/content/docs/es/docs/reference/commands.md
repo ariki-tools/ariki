@@ -10,7 +10,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
 | `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
-| `ariki doctor --hooks` | Diagnóstico de hooks de agentes. Repite `--retired-hook PATH` para rutas absolutas de usuario. `--fix` pide confirmación antes de quitar duplicados exactos del proyecto. |
+| `ariki doctor --hooks` | Compara perfiles de usuario y proyecto en Claude Code y Codex. Muestra llamadas recientes. Repite `--retired-hook PATH` para rutas absolutas de usuario. `--fix` pide confirmación antes de quitar duplicados exactos del proyecto. |
 | `ariki check [--stage]` | Ejecuta el gate de cambio (árbol de trabajo) o de stage (diff preparado) |
 | `ariki push-check [--base REF]` | Ejecuta el gate de push contra una referencia base |
 | `ariki ci [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |

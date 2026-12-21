@@ -1,9 +1,5 @@
 //! Inspect enabled Claude user plugins with inline hooks only.
-use super::{
-    Agent, Path, Value, commands,
-    external::{groups, has_ariki},
-    read,
-};
+use super::{Agent, Path, Value, commands, external::groups, read};
 fn manifest(cache: &Path, install: &Value) -> Option<Value> {
     if install["scope"] != "user" {
         return None;
@@ -57,9 +53,6 @@ pub(super) fn warning(home: &Path, agent: Agent, data: &Value) -> bool {
             "  user plugin: single quotes prevent CLAUDE_PLUGIN_ROOT expansion. Check the plugin version."
         );
         bad = true;
-    }
-    if has_ariki(data) {
-        println!("  user Ariki hooks present. Check for overlap with project hooks.")
     }
     bad
 }

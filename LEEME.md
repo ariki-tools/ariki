@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.7.1](CHANGELOG.md) · Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.
+[Versión 0.7.2](CHANGELOG.md) · Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyecto en Claude Code y Codex. El informe muestra llamadas recientes incluso cuando falta el archivo del proyecto.
 
 [Versión 0.5.1](CHANGELOG.md) · Al borrar un módulo, `ariki graph impact` puede
 mostrar su ruta y los archivos que aún lo importan. Una función con el mismo

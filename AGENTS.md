@@ -25,7 +25,9 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
-Use `ariki doctor --hooks` to separate adapter self-tests from observed dispatches.
+Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
+Test history with the project file absent. Never infer the launcher from a recorded call
+or count an intentional policy block as a broken hook.
 Exercise `--fix` only in disposable repositories with isolated profiles. Verify that
 linked profiles are readable and repair leaves their targets untouched. Test setup in an isolated home with a simulated
 package manager. The repository helper in `tests/e2e.rs` gives each fixture its own

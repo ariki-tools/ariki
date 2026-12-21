@@ -7,6 +7,10 @@ description: Problemas frecuentes con hooks de Git, confianza de agentes, stage 
 
 Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Codex muestra `pre-tool: registered · not observed`, revisa la confianza con `/hooks`, pídele ejecutar `git status` y vuelve a comprobarlo.
 
+Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyecto en Claude Code y Codex. El informe muestra llamadas recientes incluso cuando falta el archivo del proyecto.
+
+Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.
+
 - **Registered** indica que el evento coincide con el instalador. Revisa entradas personalizadas, ausentes o duplicadas. La prueba de cada adaptador simula una solicitud denegada en memoria sin ejecutarla.
 - **Calls** cuenta las ejecuciones completadas por Ariki en este directorio durante siete días. Un rechazo es una respuesta válida. Las entradas inválidas son datos JSON mal formados o que no son objetos. El informe muestra el tiempo desde la última llamada y la duración máxima. Si la telemetría está desactivada o es ilegible, el historial no está disponible. Un proceso que no arrancó o agotó su tiempo antes de registrar el evento puede no dejar rastro. Tras dos entradas inválidas en una hora, la barra de Ariki sugiere `ariki doctor --hooks`.
 - **Hooks externos** nunca se ejecutan. Ariki revisa rutas absolutas simples y ciertas comillas en plugins activos de Claude. En la configuración de usuario de Claude y Codex, repite `--retired-hook /ruta/absoluta` por cada script retirado por tu instalador. Consulta los registros del cliente ante fallos de ejecución.

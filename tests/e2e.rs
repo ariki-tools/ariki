@@ -689,6 +689,46 @@ fn doctor_limits_plugin_checks_to_enabled_user_installs() {
 }
 
 #[test]
+fn doctor_reports_user_routes_overlap_and_unattributed_calls() {
+    let repo = Repo::new();
+    let path = ".codex/hooks.json";
+    let home = repo.data.path();
+    let file = home.join(path);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::copy(repo.path(path), &file).unwrap();
+    let report = || {
+        let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+        (out.status.success(), String::from_utf8(out.stdout).unwrap())
+    };
+    assert!(report().1.contains("stop: possible overlap"));
+    std::fs::remove_file(repo.path(path)).unwrap();
+    let (ok, text) = report();
+    assert!(ok && text.contains("stop: user registered"), "{text}");
+    repo.hook(
+        "codex",
+        "pre-tool",
+        json!({"tool_name":"Bash","tool_input":{"command":"git push -f"}}),
+    );
+    std::fs::remove_file(&file).unwrap();
+    let (ok, text) = report();
+    assert!(
+        ok && text.contains("pre-tool: observed without a direct registration"),
+        "{text}"
+    );
+    assert!(text.contains("1 policy blocks"), "{text}");
+    let missing = format!("{}/private-tool/ariki hook codex stop", home.display());
+    let profile = json!({"hooks":{"Stop":[{"hooks":[{"command":missing}]}]}});
+    std::fs::write(file, profile.to_string()).unwrap();
+    let (ok, text) = report();
+    assert!(
+        !ok && text.contains("absolute hook paths missing"),
+        "{text}"
+    );
+    assert!(text.contains("stop: user custom settings"), "{text}");
+    assert!(!text.contains("private-tool"));
+}
+
+#[test]
 fn doctor_reads_linked_settings_but_never_repairs_them() {
     let repo = Repo::new();
     let name = ".codex/hooks.json";
