@@ -35,6 +35,9 @@ directory. The website tests use Python 3.9+ (standard library only).
 Use `just site-check` for the offline [website checks](docs/LAUNCH.md#website-checks).
 Installing the Ariki binary does not require Python.
 
+For the offline [hook outcome experiment](docs/rfcs/0006-hook-outcomes.md),
+run `python3 -B tests/test_hook_outcomes.py`. The tests use synthetic events.
+
 ```bash
 cargo test                                     # the end-to-end tests need km installed
 cargo clippy --all-targets -- -D warnings
