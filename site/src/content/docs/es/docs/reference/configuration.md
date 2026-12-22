@@ -34,6 +34,16 @@ models.codex = { deep = "gpt-6" }
 
 Agrega `required_sast = "opengrep"` o `required_sast = "semgrep"` en `[checks]` y versiona `.opengrep.yml` o `.semgrep.yml` en la raíz del repositorio. Con un escáner obligatorio, `ariki push-check`, el hook `pre-push` y `ariki ci` analizan desde un checkout limpio y bloquean si falta la herramienta, las reglas o hay hallazgos.
 
+## Lint progresivo para Ruby
+
+Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`.
+
+Por ejemplo, si reduces la complejidad de un método de 15 a 12 y el límite es 10, Ariki reconoce la mejora. Subir a 16 o introducir otro método con complejidad 12 sigue bloqueando el cambio. Corregir una infracción no permite añadir otra distinta.
+
+Instala RuboCop y actualiza Ariki en todos los clientes antes de activar esta opción. Con los linters activos, Ariki compara archivos `.rb` con las mismas reglas actuales y respeta las exclusiones de RuboCop. Al editar y terminar una sesión compara el archivo local con HEAD. `ariki check --stage` compara el contenido preparado en Git con HEAD. El push y `ariki ci` comparan HEAD con la base indicada. Los comandos de lint del proyecto siguen ejecutándose completos.
+
+Cada aviso heredado solo se puede usar una vez. Deben coincidir la ruta, la regla, la gravedad, la columna, el texto de la línea y el mensaje. Ariki reconoce mejoras de métricas numéricas y desplazamientos de referencias en la sangría de llamadas multilínea. Los archivos nuevos o renombrados empiezan sin historial. Los errores de sintaxis, la ausencia de RuboCop y los informes inválidos bloquean el control.
+
 ## Duplicación progresiva
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.

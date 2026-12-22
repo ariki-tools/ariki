@@ -34,6 +34,16 @@ models.codex = { deep = "gpt-6" }
 
 Set `required_sast = "opengrep"` or `required_sast = "semgrep"` under `[checks]` and commit `.opengrep.yml` or `.semgrep.yml` at the repository root. With a required scanner configured, `ariki push-check`, the pre-push hook, and `ariki ci` scan from a clean checkout and block on missing tools, missing rules, errors, or findings.
 
+## Progressive lint for Ruby
+
+Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`.
+
+For example, reducing a method's complexity from 15 to 12 with a limit of 10 counts as progress. Increasing it to 16 or adding a second method with complexity 12 still fails. Removing one violation cannot offset a different one.
+
+Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the supplied base. Project lint commands still run in full.
+
+Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes improvements in numeric metrics and shifted line references in multiline call indentation. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
+
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.

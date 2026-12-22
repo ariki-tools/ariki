@@ -43,8 +43,8 @@ pub fn has_head(root: &Path) -> bool {
     !git(&["rev-parse", "--verify", "-q", "HEAD"], root).is_empty()
 }
 
-fn lines(text: &str) -> Vec<String> {
-    text.lines()
+fn paths(text: &str) -> Vec<String> {
+    text.split('\0')
         .filter(|l| !l.is_empty())
         .map(str::to_string)
         .collect()
@@ -53,21 +53,27 @@ fn lines(text: &str) -> Vec<String> {
 /// Files changed against HEAD, plus untracked ones, relative to the root.
 pub fn changed_files(root: &Path) -> Vec<String> {
     let tracked = if has_head(root) {
-        git(&["diff", "--name-only", "HEAD"], root)
+        git(&["diff", "--name-only", "-z", "HEAD"], root)
     } else {
-        git(&["diff", "--name-only", "--cached"], root)
+        git(&["diff", "--name-only", "-z", "--cached"], root)
     };
-    let untracked = git(&["ls-files", "--others", "--exclude-standard"], root);
-    let mut files = lines(&tracked);
-    files.extend(lines(&untracked));
+    let untracked = git(&["ls-files", "--others", "-z", "--exclude-standard"], root);
+    let mut files = paths(&tracked);
+    files.extend(paths(&untracked));
     files.sort();
     files.dedup();
     files
 }
 
 pub fn staged_files(root: &Path) -> Vec<String> {
-    lines(&git(
-        &["diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+    paths(&git(
+        &[
+            "diff",
+            "--cached",
+            "--name-only",
+            "-z",
+            "--diff-filter=ACMR",
+        ],
         root,
     ))
 }

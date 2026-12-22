@@ -64,6 +64,9 @@ installed binaries and the public site unchanged.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
+  For progressive lint, compare the index with HEAD even on a partial stage.
+  In both assistant guides distinguish RuboCop on changed Ruby files from
+  the full project lint command. Test a distinct base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
   test an independent Kimün limit separately. Cover forced Git color and

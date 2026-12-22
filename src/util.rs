@@ -89,7 +89,7 @@ fn finish(code: Option<i32>, text: String, name: &str, secs: u64) -> Output {
 
 /// Spawn, feed, collect, never panic: a missing program is exit 127, a timeout is exit 124,
 /// as a shell would say.
-fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> Output {
+pub(crate) fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> Output {
     let Ok(mut child) = command.spawn() else {
         return Output {
             code: 127,

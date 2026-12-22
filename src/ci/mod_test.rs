@@ -60,3 +60,9 @@ fn a_cached_pass_cannot_replace_a_required_scan() {
     assert!(!report.cached && !report.ok());
     assert!(render(&report).contains("needs project rules"));
 }
+
+#[test]
+fn progressive_lint_cannot_reuse_an_earlier_tool_result() {
+    let cfg = crate::config::parse("[gate]\nprogressive_lint = [\"rubocop\"]").unwrap();
+    assert!(!cache::reusable(&cfg));
+}

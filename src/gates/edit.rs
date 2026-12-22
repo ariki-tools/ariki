@@ -9,7 +9,13 @@ use std::path::Path;
 pub fn edit_checks(root: &Path, files: &[String], cfg: &Config) -> Findings {
     let mut res = Findings::default();
     let formatted = checks::format(root, files, cfg.hooks.format);
-    res.extend(checks::tools(root, files, &formatted, &cfg.checks));
+    res.extend(checks::change_tools(
+        root,
+        files,
+        Source::Worktree,
+        &formatted,
+        cfg,
+    ));
     if cfg.checks.agent_rules {
         res.extend(checks::agent_rules(root, files, Source::Worktree));
     }

@@ -52,6 +52,7 @@ fn impact(res: &mut Findings, root: &Path, base: &str) {
 /// then the security scanners the project chose.
 pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
     let mut res = checks::security(root, base, &cfg.checks);
+    checks::committed(&mut res, root, cfg, base);
     if cfg.gate.stale_docs {
         super::docs::committed(&mut res, root, base);
     }
