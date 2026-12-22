@@ -65,6 +65,7 @@ installed binaries and the public site unchanged.
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
   For progressive lint, compare the index with HEAD even on a partial stage.
+  Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
   In both assistant guides distinguish RuboCop on changed Ruby files from
   the full project lint command. Test a distinct base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing

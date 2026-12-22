@@ -1164,6 +1164,10 @@ fn partial_stage(repo: &Repo, run: &impl Fn(&[&str]) -> (bool, String)) {
     repo.write(" déjà.rb", "new\n");
     let (ok, detail) = stage();
     assert!(ok && detail.contains("inherited"), "{detail}");
+    assert!(
+        detail.contains("progressive lint reads the index"),
+        "{detail}"
+    );
     assert!(repo.git(&["add", " déjà.rb"]).status.success());
     repo.write(" déjà.rb", "old\n");
     let (ok, detail) = stage();
