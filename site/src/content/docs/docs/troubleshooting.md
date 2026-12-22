@@ -21,7 +21,7 @@ Ariki writes each hook's command before its event. If Git stops between the two,
 
 ## Reviewing a Git LFS warning
 
-Only simple settings using ASCII letters and digits, spaces and the characters _ - % + are eligible. Paths and shell expressions require review each time. The shell guard denies direct approval requests when the client forwards them to Ariki. Keep the approval directory outside the agent’s writable sandbox. An interactive terminal alone cannot prove who is typing.
+Only standard Git LFS filters (clean, smudge and filter-process, including skip mode), plain ssh for core.sshCommand and plain gpg for gpg.program or gpg.openpgp.program are eligible. Other values require review each time. Use a trusted PATH and check the programs separately. The shell guard denies direct approval requests when the client forwards them to Ariki. Keep the approval directory outside the agent’s writable sandbox. An interactive terminal alone cannot prove who is typing.
 
 1. Run `ariki doctor --hooks` in isolation. If all detected commands are eligible and not yet approved, the report shows an ID. The ID identifies settings and cannot establish their safety.
 2. Privately inspect local and worktree values and included files with a trusted editor. Check the programs and scripts they reference too. If unsure, stop and ask the maintainer. Keep sensitive values out of chat.

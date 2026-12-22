@@ -17,12 +17,12 @@ def run(*args, cwd=None):
 
 
 def configure(value, cwd=None):
-    run("git", "config", "filter.fixture.process", value, cwd=cwd).check_returncode()
+    run("git", "config", "filter.lfs.process", value, cwd=cwd).check_returncode()
 
 
 def review_id(cwd=None):
     report = run(*doctor, cwd=cwd).stdout
-    assert "private-fixture" not in report
+    assert "git-lfs filter-process" not in report
     return re.search(r"--approve-commands ([a-f0-9]{16})", report)[1]
 
 
@@ -37,9 +37,11 @@ def approve(token, answer):
         os.close(slave)
 
 
-configure("./tools/fixture")
-report = run(*doctor).stdout
-assert "require review every time" in report and "--approve-commands" not in report
+for command in ["./tools/fixture", "sh filter", "make clean", "npm run smudge"]:
+    configure(command)
+    report = run(*doctor).stdout
+    assert command not in report
+    assert "require review every time" in report and "--approve-commands" not in report
 configure("git-lfs filter-process")
 token = review_id()
 assert run(*doctor, "--approve-commands", token).returncode
@@ -61,7 +63,7 @@ run("git", "config", "hook.fixture.command", "echo curl").check_returncode()
 assert "download tool" in run(*doctor).stdout
 assert run("ariki", "init").returncode
 run("git", "config", "--unset", "hook.fixture.command").check_returncode()
-configure("changed")
+configure("git-lfs filter-process --skip")
 assert review_id() != token
 assert approve(token, "approve")
 run(*doctor, "--forget-commands").check_returncode()

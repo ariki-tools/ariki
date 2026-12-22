@@ -9,7 +9,7 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 Run `ariki doctor --hooks` to review Git hook commands and files without executing them. If you see a warning, check the source before installing. Ariki preserves existing hook files.
 
-Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`.
+Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct agent approval requests.
 
 Ariki repeats the static check at agent session start and before the Stop gate. A warning pauses startup tasks, including scheduled updates. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
 

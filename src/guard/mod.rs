@@ -89,6 +89,9 @@ pub fn check_command(command: &str, cfg: &Config) -> Verdict {
     if let Some(own) = extra_rule(command, cfg) {
         return own;
     }
+    // Shell continuations join words before the command is split into segments.
+    let joined = command.replace("\\\n", "");
+    let command = joined.as_str();
     let segments = SEGMENTS
         .split(command)
         .map(str::trim)

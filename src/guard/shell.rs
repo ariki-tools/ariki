@@ -18,7 +18,9 @@ static DESTRUCTIVE: LazyLock<Vec<Rule>> = LazyLock::new(|| {
     let system = r"\b(chmod\s+(-R\s+)?777|mkfs\.|dd\s+if=.*\s+of=/dev/)";
     vec![
         (
-            re(r"(?i)(\bariki\b.*--(approve|forget)-commands\b|\.ariki-command-approvals\b)"),
+            re(
+                r"(?i)(\bariki\b.*--(approve|forget)-commands\b|/\.ariki-command-approvals\b|\.ariki-command-approvals/)",
+            ),
             Decision::Deny,
             "guard.command-approval",
             "Leave Git command approvals to the user in a separate terminal.",

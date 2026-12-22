@@ -9,7 +9,7 @@ pub(super) fn check(root: &Path, audit: &mut Audit) -> io::Result<()> {
     let id = match commands::settings(root)? {
         commands::Settings::None => return Ok(()),
         commands::Settings::ReviewOnly => {
-            audit.warn("repository Git settings can run external commands. Complex commands and paths require review every time.");
+            audit.warn("repository Git settings can run external commands. Unrecognized settings require review every time.");
             return Ok(());
         }
         commands::Settings::Eligible(id) => id,

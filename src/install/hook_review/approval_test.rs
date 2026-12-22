@@ -4,7 +4,7 @@ use std::process::Command;
 fn setting(root: &Path, value: &str) {
     assert!(
         Command::new("git")
-            .args(["config", "filter.example.process", value])
+            .args(["config", "filter.lfs.process", value])
             .current_dir(root)
             .status()
             .unwrap()
@@ -24,7 +24,7 @@ fn approval_checks_the_id_before_prompting_and_again_before_writing() {
             .unwrap()
             .success()
     );
-    setting(root, "fixture");
+    setting(root, "git-lfs filter-process");
     let id = commands::fingerprint(root).unwrap().unwrap();
     assert!(approve(root, "", || panic!("unexpected prompt")).is_err());
     let result = approve(root, &id[..16], || {

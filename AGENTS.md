@@ -28,10 +28,9 @@ Test status line snippets with isolated homes. Keep Codex on native fields.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
 Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
 Exercise Git command approvals with `cargo test --test e2e approvals_are_interactive`, which runs
-`tests/command_approval.py` in a disposable repository and HOME with the built binary. Never run
-that script directly: it changes Git settings and runs `ariki init` in the current directory.
+`tests/command_approval.py` in a disposable repository and HOME with the built binary. The script refuses direct execution to protect your checkout.
 Never approve commands on a user’s behalf. Test that the shell guard denies approval changes but allows diagnostics.
-Test directory links with trailing separators. Use inert fixture values for repository Git commands. Check startup pauses before the baseline and keeps the Stop quality retry budget intact.
+Cover approved Git LFS settings and rejection of checkout interpreters. Test directory links with trailing separators. Use inert fixture values for repository Git commands. Check startup pauses before the baseline and keeps the Stop quality retry budget intact.
 Test history with the project file absent. Never infer the launcher from a recorded call
 or count an intentional policy block as a broken hook.
 Exercise `--fix` only in disposable repositories with isolated profiles. Verify that

@@ -112,6 +112,11 @@ fn extra_rules_from_config() {
 
 #[test]
 fn only_people_should_manage_git_command_approvals() {
+    assert_eq!(
+        decision("rg -F '.ariki-command-approvals' docs"),
+        Decision::Allow
+    );
+
     all(
         &["ariki doctor --hooks", "ariki doctor --help", "git status"],
         Decision::Allow,
@@ -119,6 +124,8 @@ fn only_people_should_manage_git_command_approvals() {
     all(
         &[
             "ariki doctor --hooks --approve-commands abc",
+            "ariki doctor --hooks \\\n --approve-commands abc",
+            "ariki doctor --hooks --appro\\\nve-commands abc",
             "/opt/bin/ariki doctor --forget-commands --hooks",
             "echo text > ~/.ariki-command-approvals/fixture",
         ],

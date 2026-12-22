@@ -21,7 +21,7 @@ Ariki escribe el comando de cada hook antes que su evento. Si Git se interrumpe 
 
 ## Revisar una alerta de Git LFS
 
-Solo se pueden aprobar configuraciones simples con letras y números ASCII, espacios y los caracteres _ - % +. Las rutas y expresiones de shell requieren revisión cada vez. El guard de shell bloquea solicitudes directas de aprobación del agente cuando el cliente las envía a Ariki. Mantén el directorio de aprobaciones fuera del alcance de escritura del agente. Una terminal interactiva por sí sola no demuestra quién escribe.
+Solo se pueden aprobar los filtros estándar de Git LFS (clean, smudge y filter-process, incluido el modo skip), ssh sin argumentos para core.sshCommand y gpg sin argumentos para gpg.program o gpg.openpgp.program. Los demás valores requieren revisión cada vez. Usa un PATH de confianza y revisa los programas por separado. El guard de shell bloquea solicitudes directas de aprobación del agente cuando el cliente las envía a Ariki. Mantén el directorio de aprobaciones fuera del alcance de escritura del agente. Una terminal interactiva por sí sola no demuestra quién escribe.
 
 1. Ejecuta `ariki doctor --hooks` en un entorno aislado. Si todos los comandos detectados se pueden aprobar y aún no tienen aprobación, verás un ID. Ese ID identifica la configuración y por sí solo no demuestra que sea segura.
 2. Revisa en privado los valores locales, los del directorio de trabajo y los archivos incluidos con un editor de confianza. Comprueba también los programas y scripts a los que apuntan. Si tienes dudas, detente y consulta al responsable. No pegues valores sensibles en un chat.

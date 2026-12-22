@@ -1,15 +1,21 @@
 //! Bind an approval to a single checkout and the ordered, scoped Git records.
 use sha2::{Digest, Sha256};
 use std::{io, path::Path};
-// An unchanged setting can point to different code after checkout. Keep path
-// references and shell expressions out of persistent approvals.
-fn simple(entry: &str) -> bool {
-    let Some((_, value)) = entry.split_once('\n') else {
-        return false;
-    };
-    value
-        .bytes()
-        .all(|b| b.is_ascii_alphanumeric() || b" _-%+".contains(&b))
+
+// Syntax alone cannot tell whether an interpreter will read a checkout script.
+// These are eligible for human review, never automatically approved.
+fn eligible(entry: &str) -> bool {
+    matches!(
+        entry,
+        "filter.lfs.process\ngit-lfs filter-process"
+            | "filter.lfs.process\ngit-lfs filter-process --skip"
+            | "filter.lfs.clean\ngit-lfs clean -- %f"
+            | "filter.lfs.smudge\ngit-lfs smudge -- %f"
+            | "filter.lfs.smudge\ngit-lfs smudge --skip -- %f"
+            | "core.sshcommand\nssh"
+            | "gpg.program\ngpg"
+            | "gpg.openpgp.program\ngpg"
+    )
 }
 
 pub(super) enum Settings {
@@ -22,7 +28,7 @@ pub(super) fn identify(root: &Path, entries: Vec<(&str, &str)>) -> io::Result<Se
     if entries.is_empty() {
         return Ok(Settings::None);
     }
-    if entries.iter().any(|(_, value)| !simple(value)) {
+    if entries.iter().any(|(_, value)| !eligible(value)) {
         return Ok(Settings::ReviewOnly);
     }
     let mut digest = Sha256::new();
