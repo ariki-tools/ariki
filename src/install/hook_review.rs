@@ -7,6 +7,7 @@ use std::{
 };
 pub(super) mod approval;
 mod commands;
+mod identity;
 mod query;
 mod read;
 mod scripts;

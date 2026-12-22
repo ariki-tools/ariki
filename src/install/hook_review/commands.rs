@@ -1,7 +1,8 @@
 //! Only repository and worktree settings, including their includes. A user's
 //! global Git LFS filter should not raise a warning in every checkout.
+pub(super) use super::identity::Settings;
+use super::identity::identify;
 use super::query::{failed, read};
-use sha2::{Digest, Sha256};
 use std::{io, path::Path};
 
 const PATTERN: &str = r"^(core\.(fsmonitor|sshcommand)|merge\..*\.driver|gpg(\..*)?\.program|credential(\..*)?\.helper|filter\..*\.(clean|smudge|process)|diff\.(external|.*\.(command|textconv)))$";
@@ -17,32 +18,30 @@ fn external(entry: &str) -> bool {
     )
 }
 
-fn local_commands(data: &str) -> io::Result<Option<String>> {
-    let mut digest = Sha256::new();
-    let mut found = false;
+fn local_commands(data: &str) -> io::Result<Vec<(&str, &str)>> {
+    let mut entries = Vec::new();
     let mut fields = data.split_terminator('\0');
     while let Some(scope) = fields.next() {
         let entry = fields.next().ok_or_else(failed)?;
         if matches!(scope, "local" | "worktree") && external(entry) {
-            found = true;
-            digest.update(scope);
-            digest.update([0]);
-            digest.update(entry);
-            digest.update([0]);
+            entries.push((scope, entry));
         }
     }
-    Ok(found.then(|| format!("{:x}", digest.finalize())))
+    Ok(entries)
+}
+
+pub(super) fn settings(root: &Path) -> io::Result<Settings> {
+    let args = ["config", "--null", "--show-scope", "--get-regexp", PATTERN];
+    let Some(bytes) = read(root, &args)? else {
+        return Ok(Settings::None);
+    };
+    let data = std::str::from_utf8(&bytes).map_err(|_| failed())?;
+    identify(root, local_commands(data)?)
 }
 
 pub(super) fn fingerprint(root: &Path) -> io::Result<Option<String>> {
-    let args = ["config", "--null", "--show-scope", "--get-regexp", PATTERN];
-    let Some(bytes) = read(root, &args)? else {
-        return Ok(None);
-    };
-    let data = std::str::from_utf8(&bytes).map_err(|_| failed())?;
-    let Some(id) = local_commands(data)? else {
-        return Ok(None);
-    };
-    let key = super::store::key(root)?;
-    Ok(Some(format!("{:x}", Sha256::digest(format!("{key}{id}")))))
+    match settings(root)? {
+        Settings::Eligible(id) => Ok(Some(id)),
+        _ => Ok(None),
+    }
 }

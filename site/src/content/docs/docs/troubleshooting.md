@@ -11,7 +11,7 @@ For an unfamiliar project, use an isolated environment without credentials or pe
 
 Ariki repeats the static check at agent session start and, when the Stop gate is enabled, before it. A warning, or a review that cannot complete, pauses startup tasks, including scheduled updates. At Stop it blocks the session up to three times in a row, then lets it end. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
 
-Ariki also flags repository and worktree settings for external file monitors, SSH commands, filters, diff and merge drivers, signing programs and credential helpers. On a warning, the Stop check reports that it could not assess the edits. Those blocks are counted separately from the Stop gate's own retries, so a warning never uses up the retries meant for code defects. Restart after review and run `ariki check` on outstanding changes.
+Ariki also flags repository and worktree settings for external file monitors, SSH commands, filters, diff and merge drivers, signing programs and credential helpers, unless you have [approved that exact combination](#reviewing-a-git-lfs-warning) for this checkout. On a warning, the Stop check reports that it could not assess the edits. Those blocks are counted separately from the Stop gate's own retries, so a warning never uses up the retries meant for code defects. Restart after review and run `ariki check` on outstanding changes.
 
 References to download tools such as curl or wget require review, even in comments. Other warnings include linked or unreadable hook files, files over 256 KiB, and Ariki registrations that are changed, disabled, duplicated or incomplete. While a warning is active, `ariki init` stops with an error before it writes project files or agent hooks (`ariki init --no-git-hooks` skips this review), and `ariki doctor --hooks --fix` does not repair. `ariki doctor --hooks` exits with a non-zero status when it reports a warning. Check the source with the project owner. Static checks can miss indirect commands. A clean report cannot establish that a project is safe.
 
@@ -21,12 +21,14 @@ Ariki writes each hook's command before its event. If Git stops between the two,
 
 ## Reviewing a Git LFS warning
 
-1. Run `ariki doctor --hooks` in isolation. If local external commands are present, the report shows an ID. The ID identifies settings and cannot establish their safety.
+Only simple settings using ASCII letters and digits, spaces and the characters _ - % + are eligible. Paths and shell expressions require review each time. The shell guard denies direct approval requests when the client forwards them to Ariki. Keep the approval directory outside the agent’s writable sandbox. An interactive terminal alone cannot prove who is typing.
+
+1. Run `ariki doctor --hooks` in isolation. If all detected commands are eligible and not yet approved, the report shows an ID. The ID identifies settings and cannot establish their safety.
 2. Privately inspect local and worktree values and included files with a trusted editor. Check the programs and scripts they reference too. If unsure, stop and ask the maintainer. Keep sensitive values out of chat.
 3. Replace ID in `ariki doctor --hooks --approve-commands ID` with the current ID. Type `approve` at the terminal. Run the diagnostic again and start a new session once all warnings are resolved.
 4. Run `ariki doctor --hooks --forget-commands` to revoke approval.
 
-Ariki stores a SHA-256 fingerprint in a private user directory outside the project. Changed command settings and other checkouts require separate approval. Restoring the exact settings matches again until revoked. The fingerprint cannot detect changes inside external programs. Warnings for hook downloads, altered registrations and symbolic links anywhere in the hook directory path remain active.
+Ariki stores a SHA-256 fingerprint in a private user directory outside the project. Changed command settings and other checkouts require separate approval. Each checkout keeps one approval, so approving new settings replaces the previous one. Restoring the exact settings you last approved matches again until revoked. The fingerprint cannot detect changes inside external programs. Warnings for hook downloads, altered registrations and symbolic links anywhere in the hook directory path remain active.
 
 ## The hooks do not run
 

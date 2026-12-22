@@ -72,6 +72,13 @@ pub(super) fn save(root: &Path, id: &str) -> io::Result<()> {
 }
 
 pub(super) fn forget(root: &Path) -> io::Result<()> {
+    match remove(root) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        result => result,
+    }
+}
+
+fn remove(root: &Path) -> io::Result<()> {
     let dir = directory(root)?;
     private(&dir)?;
     fs::remove_file(dir.join(key(root)?))

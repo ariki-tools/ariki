@@ -11,7 +11,7 @@ Si recibes un proyecto desconocido, ábrelo en un entorno aislado, sin credencia
 
 Ariki repite la revisión estática al iniciar una sesión del agente y, si el control de cierre está activo, antes de él. Una alerta, o una revisión que no puede completarse, pausa las tareas de inicio, incluidas las actualizaciones programadas. Al cierre bloquea la sesión hasta tres veces seguidas y después la deja terminar. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
-Ariki también avisa si el repositorio o el directorio de trabajo configura monitores externos, comandos SSH, filtros, programas de comparación, fusión o firma y asistentes de credenciales. Ante una alerta, el control de cierre avisa que no pudo evaluar los cambios. Esos bloqueos se cuentan aparte de los reintentos del propio control de cierre, así que una alerta nunca gasta los reintentos pensados para defectos de código. Reinicia tras la revisión y ejecuta `ariki check` sobre los cambios pendientes.
+Ariki también avisa si el repositorio o el directorio de trabajo configura monitores externos, comandos SSH, filtros, programas de comparación, fusión o firma y asistentes de credenciales, salvo que hayas [aprobado esa combinación exacta](#revisar-una-alerta-de-git-lfs) en este directorio de trabajo. Ante una alerta, el control de cierre avisa que no pudo evaluar los cambios. Esos bloqueos se cuentan aparte de los reintentos del propio control de cierre, así que una alerta nunca gasta los reintentos pensados para defectos de código. Reinicia tras la revisión y ejecuta `ariki check` sobre los cambios pendientes.
 
 Las referencias a herramientas de descarga como curl o wget, incluso en comentarios, requieren revisión. También se señalan enlaces, archivos que no se pueden inspeccionar o superan 256 KiB, y registros de Ariki modificados, deshabilitados, duplicados o incompletos. Mientras haya una alerta, `ariki init` se detiene con un error antes de escribir archivos del proyecto o hooks de agentes (`ariki init --no-git-hooks` omite esta revisión) y `ariki doctor --hooks --fix` no repara. `ariki doctor --hooks` termina con un código distinto de cero cuando informa una alerta. Comprueba el contenido con el responsable del proyecto. El análisis es estático y puede pasar por alto comandos indirectos. No certifica la seguridad del proyecto.
 
@@ -19,14 +19,16 @@ Con Git anterior a 2.54, Ariki escribe hooks clásicos solo en el directorio de 
 
 Ariki escribe el comando de cada hook antes que su evento. Si Git se interrumpe entre ambos, el registro queda incompleto y la revisión lo señala. Revísalo con el responsable del repositorio y restaura la configuración local desde una copia de confianza antes de volver a instalar.
 
-## Cómo revisar una alerta de Git LFS
+## Revisar una alerta de Git LFS
 
-1. Ejecuta `ariki doctor --hooks` en un entorno aislado. Si hay comandos externos locales, verás un ID. Ese ID identifica la configuración y por sí solo no demuestra que sea segura.
+Solo se pueden aprobar configuraciones simples con letras y números ASCII, espacios y los caracteres _ - % +. Las rutas y expresiones de shell requieren revisión cada vez. El guard de shell bloquea solicitudes directas de aprobación del agente cuando el cliente las envía a Ariki. Mantén el directorio de aprobaciones fuera del alcance de escritura del agente. Una terminal interactiva por sí sola no demuestra quién escribe.
+
+1. Ejecuta `ariki doctor --hooks` en un entorno aislado. Si todos los comandos detectados se pueden aprobar y aún no tienen aprobación, verás un ID. Ese ID identifica la configuración y por sí solo no demuestra que sea segura.
 2. Revisa en privado los valores locales, los del directorio de trabajo y los archivos incluidos con un editor de confianza. Comprueba también los programas y scripts a los que apuntan. Si tienes dudas, detente y consulta al responsable. No pegues valores sensibles en un chat.
 3. Sustituye ID por el identificador actual en `ariki doctor --hooks --approve-commands ID`. Escribe `approve` en la terminal. Repite el diagnóstico y abre una sesión nueva si se resolvieron todas las alertas.
 4. Para retirar el permiso ejecuta `ariki doctor --hooks --forget-commands`.
 
-Ariki guarda una huella SHA-256 en una carpeta privada de tu usuario, fuera del proyecto. Cambiar los comandos detectados o usar otro checkout exige otra aprobación. Si restauras la configuración exacta, vuelve a coincidir hasta que la revoques. Los cambios en los ejecutables externos quedan fuera de la huella. Las alertas por descargas en hooks, registros alterados o enlaces simbólicos en cualquier directorio de la ruta siguen activas.
+Ariki guarda una huella SHA-256 en una carpeta privada de tu usuario, fuera del proyecto. Cambiar los comandos detectados o usar otro checkout exige otra aprobación. Cada checkout conserva una sola aprobación, así que aprobar una configuración nueva reemplaza la anterior. Si restauras exactamente la última configuración aprobada, vuelve a coincidir hasta que la revoques. Los cambios en los ejecutables externos quedan fuera de la huella. Las alertas por descargas en hooks, registros alterados o enlaces simbólicos en cualquier directorio de la ruta siguen activas.
 
 ## Los hooks no corren
 

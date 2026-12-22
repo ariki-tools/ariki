@@ -6,6 +6,9 @@ import re
 import subprocess
 import tempfile
 
+if "__file__" in globals() or os.environ.get("ARIKI_DATA_DIR") != str(Path.home()):
+    raise SystemExit("Run through cargo test --test e2e approvals_are_interactive")
+
 doctor = ["ariki", "doctor", "--hooks"]
 
 
@@ -34,7 +37,10 @@ def approve(token, answer):
         os.close(slave)
 
 
-configure("private-fixture")
+configure("./tools/fixture")
+report = run(*doctor).stdout
+assert "require review every time" in report and "--approve-commands" not in report
+configure("git-lfs filter-process")
 token = review_id()
 assert run(*doctor, "--approve-commands", token).returncode
 assert approve(token, "no")
@@ -48,7 +54,7 @@ assert "match your approval" in run(*doctor).stdout
 assert run("ariki", "init").returncode == 0
 with tempfile.TemporaryDirectory() as other:
     run("git", "init", "-q", cwd=other).check_returncode()
-    configure("private-fixture", other)
+    configure("git-lfs filter-process", other)
     assert review_id(other) != token
 
 run("git", "config", "hook.fixture.command", "echo curl").check_returncode()
@@ -60,7 +66,8 @@ assert review_id() != token
 assert approve(token, "approve")
 run(*doctor, "--forget-commands").check_returncode()
 assert not record.exists()
-configure("private-fixture")
+run(*doctor, "--forget-commands").check_returncode()
+configure("git-lfs filter-process")
 assert review_id() == token
 with tempfile.TemporaryDirectory() as outside:
     directory.rmdir()

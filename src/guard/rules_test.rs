@@ -109,3 +109,19 @@ fn extra_rules_from_config() {
         Decision::Deny
     );
 }
+
+#[test]
+fn only_people_should_manage_git_command_approvals() {
+    all(
+        &["ariki doctor --hooks", "ariki doctor --help", "git status"],
+        Decision::Allow,
+    );
+    all(
+        &[
+            "ariki doctor --hooks --approve-commands abc",
+            "/opt/bin/ariki doctor --forget-commands --hooks",
+            "echo text > ~/.ariki-command-approvals/fixture",
+        ],
+        Decision::Deny,
+    );
+}

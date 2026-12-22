@@ -6,8 +6,13 @@ use std::{
 };
 
 pub(super) fn check(root: &Path, audit: &mut Audit) -> io::Result<()> {
-    let Some(id) = commands::fingerprint(root)? else {
-        return Ok(());
+    let id = match commands::settings(root)? {
+        commands::Settings::None => return Ok(()),
+        commands::Settings::ReviewOnly => {
+            audit.warn("repository Git settings can run external commands. Complex commands and paths require review every time.");
+            return Ok(());
+        }
+        commands::Settings::Eligible(id) => id,
     };
     if store::approved(root, &id).unwrap_or(false) {
         audit
