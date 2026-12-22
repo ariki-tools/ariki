@@ -83,7 +83,11 @@ pub(super) fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String
     ];
     let all = [
         (true, "score", strings(&score)),
-        (true, "dups", strings(&["dups", "--max-dup-ratio", &ratio])),
+        (
+            !g.progressive_duplication,
+            "dups",
+            strings(&["dups", "--max-dup-ratio", &ratio]),
+        ),
         (
             !g.infra_fail_on.is_empty(),
             "infra",

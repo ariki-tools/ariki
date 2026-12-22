@@ -46,12 +46,19 @@ fn has_km() -> bool {
 
 impl Repo {
     fn new() -> Repo {
+        Self::with_sources(&[])
+    }
+
+    fn with_sources(sources: &[(&str, &str)]) -> Repo {
         let repo = Repo {
             dir: tempfile::tempdir().unwrap(),
             data: tempfile::tempdir().unwrap(),
         };
         repo.git(&["init", "-q", "-b", "main"]);
         repo.write("app.py", SIMPLE);
+        for (path, text) in sources {
+            repo.write(path, text);
+        }
         repo.git(&["add", "."]);
         repo.git(&["commit", "-qm", "feat: start"]);
         repo.git(&["checkout", "-q", "-b", "work"]);
@@ -1032,4 +1039,75 @@ fn approvals_are_interactive_checkout_specific_and_revocable() {
         None,
     );
     assert!(out.status.success(), "{}", stderr(&out));
+}
+
+#[test]
+fn progressive_duplication_checks_the_push_and_ci_range() {
+    if !has_km() {
+        return;
+    }
+    let block = "def process(items):\n    total = 0\n    for item in items:\n        amount = item.price * item.quantity\n        tax = amount * item.rate\n        fee = item.shipping\n        total += amount + tax + fee\n    return total\n";
+    // Let km init calibrate the project with inherited debt. Both later
+    // regressions stay within that independent budget.
+    let repo = Repo::with_sources(&[("a.py", block), ("b.py", block), ("old.py", block)]);
+    let commit = |message: &str| {
+        repo.git(&["add", "."]);
+        let result = repo.git(&["commit", "-qm", message]);
+        assert!(result.status.success(), "{result:?}");
+    };
+    std::fs::remove_file(repo.path("old.py")).unwrap();
+    commit("feat: baseline");
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    commit("chore: compare against baseline");
+    let same = repo.run(&["ariki", "ci", "--base", "HEAD"], None);
+    assert!(
+        !same.status.success() && format!("{same:?}").contains("distinct base"),
+        "{same:?}"
+    );
+    let ci = || repo.run(&["ariki", "ci", "--base", "HEAD~1"], None);
+    let equal = ci();
+    assert!(equal.status.success(), "{equal:?}");
+    assert!(
+        repo.hook("claude", "stop", json!({"cwd": repo.dir.path()}))
+            .is_empty()
+    );
+    let push = repo.run(&["ariki", "git", "pre-push"], None);
+    assert!(push.status.success(), "{push:?}");
+    std::fs::remove_file(repo.path("app.py")).unwrap();
+    commit("refactor: delete unique code");
+    let rising = ci();
+    assert!(
+        !rising.status.success() && format!("{rising:?}").contains("--fail-on-increase"),
+        "{rising:?}"
+    );
+    repo.write("app.py", SIMPLE);
+    repo.write(" copy.py", block);
+    repo.write(
+        ".ariki.toml",
+        "[gate]\nprogressive_duplication = true\nmax_dup_ratio = 100.0\n",
+    );
+    commit("feat: add duplicate below ceiling");
+    let copied = ci();
+    assert!(
+        !copied.status.success() && format!("{copied:?}").contains("Added lines overlap"),
+        "{copied:?}"
+    );
+}
+
+#[test]
+fn progressive_duplication_respects_an_independent_kimun_limit() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    repo.write(".kimun.toml", "[dups]\nmax_dup_ratio = 2.0\n");
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    let block = "def read_rows(rows):\n    result = []\n    for row in rows:\n        name = row.name\n        value = row.value\n        unit = row.unit\n        result.append((name, value, unit))\n    return result\n";
+    repo.write("one.py", block);
+    repo.write("two.py", block);
+    let out = repo.run(&["ariki", "git", "pre-push"], None);
+    assert!(
+        !out.status.success() && format!("{out:?}").contains("Check .kimun.toml"),
+        "{out:?}"
+    );
 }
