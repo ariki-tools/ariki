@@ -132,3 +132,14 @@ fn only_people_should_manage_git_command_approvals() {
         Decision::Deny,
     );
 }
+
+#[test]
+fn continuation_inside_comment_preserves_raw_denials() {
+    all(
+        &[
+            "echo ok # comment \\\ngit push --force origin main",
+            "echo ok # comment \\\nrm -rf ~",
+        ],
+        Decision::Deny,
+    );
+}

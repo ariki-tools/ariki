@@ -9,7 +9,7 @@ Before any shell command an agent runs (~15 ms), Ariki checks it against these r
 |---|---|---|
 | `guard.no-verify` | **deny** | `--no-verify`, `git commit -n` |
 | `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS` |
-| `guard.command-approval` | **deny** | Agent requests to change Git command approvals and direct references to the approval directory |
+| `guard.command-approval` | **deny** | `ariki` with `--approve-commands` or `--forget-commands`, and paths naming the approval directory next to a `/`. A bare directory name without a slash is not matched |
 | `guard.force-push` | **deny** | `push --force`, `-f`, `+branch` without `--force-with-lease` |
 | `guard.force-push-protected` | **deny** | Any force push to `guard.protected_branches` |
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` and similar remote-script pipes |

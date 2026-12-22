@@ -54,7 +54,7 @@ installed binaries and the public site unchanged.
 - Everything sent back to a model goes through `util::cap`.
 - Agent-specific JSON lives only in `adapters.rs` (input and answers) and `wiring.rs` (hook
   files). Policy (`hooks.rs`, `guard/`, `gates/`) must not know any CLI's dialect.
-- A guard rule ships with tests of what it blocks and of what it must let through.
+- A guard rule ships with tests of what it blocks and of what it must let through. Preserve raw command denials when joining shell continuations. Both assistant guides must state that guards depend on the client forwarding the command.
 - Nothing leaves the machine: telemetry is local SQLite unless the user configures OTel.
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 
