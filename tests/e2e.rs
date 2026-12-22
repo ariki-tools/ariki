@@ -829,6 +829,66 @@ fn statusline_respects_disabled_telemetry() {
 }
 
 #[test]
+fn missing_ci_tools_cannot_earn_a_pass_or_signoff() {
+    let repo = Repo::new();
+    let bin = repo.data.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|p| p.join("git"))
+        .find(|p| p.is_file())
+        .unwrap();
+    std::os::unix::fs::symlink(git, bin.join("git")).unwrap();
+    let path = format!("PATH={}", bin.display());
+    let run = |options: &[&str]| {
+        let mut command = vec![
+            "env",
+            path.as_str(),
+            env!("CARGO_BIN_EXE_ariki"),
+            "ci",
+            "--base",
+            "HEAD",
+        ];
+        command.extend_from_slice(options);
+        repo.run(&command, None)
+    };
+    let status = ".git/ariki/status.json";
+    repo.write(status, r#"{"ci":{"ok":true},"change":{"ok":false}}"#);
+    let out = run(&["--fresh"]);
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{text} {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        text.contains("incomplete") && text.contains("unavailable (km"),
+        "{text}"
+    );
+    assert!(text.contains("unavailable (gitleaks"), "{text}");
+    assert!(!text.contains("✓ health"));
+    assert_eq!(repo.json(status), json!({"change":{"ok":false}}));
+    let strict = run(&["--strict"]);
+    assert_eq!(strict.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&strict.stdout).contains("incomplete"));
+    let out = run(&["--json"]);
+    assert!(out.status.success());
+    let value: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(value["schema_version"], 1);
+    assert_eq!(value["status"], "incomplete");
+    assert_eq!(value["steps"][0]["status"], "unavailable");
+    assert_eq!(value["steps"][1]["tool"], "gitleaks");
+    for flags in [&["--signoff"][..], &["--strict", "--json", "--signoff"]] {
+        let signed = run(flags);
+        assert_eq!(signed.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&signed.stderr).contains("cannot sign off incomplete CI"));
+        if flags.contains(&"--json") {
+            let report: Value = serde_json::from_slice(&signed.stdout).unwrap();
+            assert_eq!(report["status"], "incomplete");
+        }
+    }
+}
+
+#[test]
 fn hook_review_never_runs_or_prints_git_commands() {
     let repo = Repo::new();
     repo.git(&["config", "hook.fixture.event", "post-checkout"]);

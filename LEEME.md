@@ -70,6 +70,12 @@ HEAD. Se pueden reutilizar resultados con los mismos archivos y base. Usa `ariki
 commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
 con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
 
+Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün
+o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como
+`unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local
+conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre
+rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
+
 Cada proyecto define qué significan sus tareas en un `justfile`: `just test` es `bin/rails test`
 en Rails, `cargo test` en Rust, `npm run test` en Node. `ariki init` escribe uno según el ecosistema
 (si ya existe, solo lo lee), los checks de ariki llaman a `just lint` y `just test`, y el resumen de

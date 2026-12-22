@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Sin publicar
+
+Usa `ariki ci --strict --json` para exigir resultados completos en automatizaciones.
+
 ## 0.7.3 · Revisa los hooks de Git antes de instalar
 
 Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.

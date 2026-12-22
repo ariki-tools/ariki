@@ -1,66 +1,69 @@
 //! Local CI and explicit policy checks.
 
 use super::{load, root};
-use ariki::util::git;
 use ariki::{ci, policy, worktree};
 use std::path::{Path, PathBuf};
 
-use super::policy_cmd::print_policy;
-
-pub(crate) fn cmd_ci(
-    mut base: Option<String>,
-    signoff: bool,
-    fresh: bool,
-    file: Option<PathBuf>,
-    pin: Option<String>,
-) -> Result<u8, String> {
-    let root = root()?;
-    let mut expected = None;
-    if let Some(path) = file {
-        let reference = base.as_deref().ok_or("policy requires --base")?;
-        let required = policy::evaluate(&root, &path, pin.as_deref(), Some(reference))?;
-        print_policy(&required);
-        if !required.ok() {
-            return Ok(1);
-        }
-        base = required.base;
-        expected = required.head;
-    }
-    run_project_ci(&root, base, expected, signoff, fresh)
-}
-
-fn run_project_ci(
-    root: &Path,
+#[derive(clap::Args)]
+pub(crate) struct CiArgs {
+    /// Require checks from an absolute policy path outside the repository
+    #[arg(long, requires = "base")]
+    policy: Option<PathBuf>,
+    #[arg(long, requires = "policy")]
+    policy_sha256: Option<String>,
+    /// Git ref to compare against (default: the base branch)
+    #[arg(long)]
     base: Option<String>,
-    expected: Option<String>,
+    /// When it passes, set the `ariki/ci` commit status on GitHub (needs gh, a pushed HEAD)
+    #[arg(long)]
     signoff: bool,
+    /// Run even if this tree already passed
+    #[arg(long)]
     fresh: bool,
-) -> Result<u8, String> {
-    let cfg = load(root)?;
-    let base = base.unwrap_or_else(|| {
-        let branch = worktree::base_branch(root, &cfg);
-        worktree::base_ref(root, &branch)
-    });
-    let report = ci::run_ci(root, &cfg, &base, fresh || expected.is_some())?;
-    if expected.is_some_and(|head| head != report.head || git(&["rev-parse", "HEAD"], root) != head)
-    {
-        return Err("HEAD changed during CI".into());
-    }
-    finish(root, &cfg.ci.status_context, report, signoff)
+
+    /// Exit with failure when a CI step is unavailable
+    #[arg(long)]
+    strict: bool,
+    /// Emit a versioned report without project command strings or logs
+    #[arg(long)]
+    json: bool,
 }
 
-fn finish(root: &Path, context: &str, report: ci::Report, signoff: bool) -> Result<u8, String> {
-    println!("{}", ci::render(&report));
-    if !report.ok() {
+mod output;
+
+impl CiArgs {
+    fn required(&self, root: &Path) -> Result<Option<policy::Report>, String> {
+        let reference = self.base.as_deref();
+        self.policy
+            .as_deref()
+            .map(|path| policy::evaluate(root, path, self.policy_sha256.as_deref(), reference))
+            .transpose()
+    }
+}
+
+pub(crate) fn cmd_ci(mut args: CiArgs) -> Result<u8, String> {
+    let root = root()?;
+    let policy = args.required(&root)?;
+    if !output::policy(policy.as_ref(), args.json) {
         return Ok(1);
     }
-    if signoff {
-        let steps: Vec<&str> = report.steps.iter().map(|s| s.name.as_str()).collect();
-        let description = format!("ariki ci: {}", steps.join(", "));
-        println!(
-            "{}",
-            ci::signoff(root, context, &report.head, &description)?
-        );
-    }
-    Ok(0)
+    let cfg = load(&root)?;
+    let report = if let Some(checked) = &policy {
+        let base = checked
+            .base
+            .as_deref()
+            .ok_or("policy did not resolve the CI base")?;
+        let head = checked
+            .head
+            .as_deref()
+            .ok_or("policy did not resolve HEAD")?;
+        ci::run_ci_at(&root, &cfg, base, head)?
+    } else {
+        let base = args.base.take().unwrap_or_else(|| {
+            let branch = worktree::base_branch(&root, &cfg);
+            worktree::base_ref(&root, &branch)
+        });
+        ci::run_ci(&root, &cfg, &base, args.fresh)?
+    };
+    output::finish(&root, &cfg, report, policy, args)
 }

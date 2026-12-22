@@ -10,6 +10,8 @@ Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbó
 
 Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
+Comprueba primero que la versión instalada anuncia estas opciones en `ariki ci --help`. Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como `unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
+
 Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
 
 Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.

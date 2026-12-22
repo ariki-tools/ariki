@@ -15,7 +15,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki doctor --hooks --forget-commands` | Borra la aprobación de este directorio de trabajo. |
 | `ariki check [--stage]` | Ejecuta el gate de cambio (árbol de trabajo) o de stage (diff preparado) |
 | `ariki push-check [--base REF]` | Ejecuta el gate de push contra una referencia base |
-| `ariki ci [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |
+| `ariki ci [--strict] [--json] [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |
 | `ariki policy --file ARCHIVO [--explain] [--base REF]` | Verifica o ejecuta controles obligatorios de equipo desde una política fijada |
 | `ariki wt new\|list\|sync\|clean` | Crea, lista, sincroniza (incluso ramas apiladas) y limpia worktrees de Git |
 | `ariki review [--base] [--tier] [--agents]` | Ejecuta revisión agéntica headless enrutada por riesgo |

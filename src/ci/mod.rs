@@ -5,99 +5,118 @@
 mod cache;
 mod execute;
 mod plan;
+mod range;
+pub(crate) use range::snapshot;
 mod report;
+mod reuse;
 mod signoff;
 mod steps;
 
-pub use report::render;
+pub use report::{json_report, render};
 pub use signoff::signoff;
 
 use crate::checks::Findings;
 use crate::config::Config;
 use crate::gates;
-use crate::util::{git, git_output, now};
+use crate::util::{git, now};
 use std::path::Path;
+
+/// Missing optional tooling prevents signoff without blocking local development.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    Passed,
+    Failed(String),
+    Unavailable(&'static str),
+}
 
 /// One check and how it went.
 #[derive(Debug, Clone)]
 pub struct Step {
     pub name: String,
-    pub ok: bool,
+    pub outcome: Outcome,
     pub seconds: f64,
-    pub detail: String,
+}
+
+impl Step {
+    fn passed(&self) -> bool {
+        self.outcome == Outcome::Passed
+    }
+
+    fn failed(&self) -> bool {
+        matches!(self.outcome, Outcome::Failed(_))
+    }
 }
 
 pub struct Report {
+    pub base: String,
     pub head: String,
     pub cached: bool,
     pub steps: Vec<Step>,
 }
 
 impl Report {
+    /// Every step ran and passed, so the commit is eligible for signoff.
     pub fn ok(&self) -> bool {
-        self.steps.iter().all(|s| s.ok)
+        self.steps.iter().all(Step::passed)
+    }
+
+    /// A real failure takes priority over missing optional tools.
+    pub fn failed(&self) -> bool {
+        self.steps.iter().any(Step::failed)
     }
 }
 
 fn remember(root: &Path, steps: &[Step], started: f64) {
     let mut summary = Findings::default();
-    for step in steps.iter().filter(|s| !s.ok) {
+    for step in steps.iter().filter(|s| s.failed()) {
         summary.fail(step.name.clone());
     }
-    gates::save_status(root, "ci", &summary, started);
-}
-
-const DIRTY: &str =
-    "uncommitted changes: commit them first (ariki ci checks HEAD, and what it signs off is HEAD)";
-
-fn resolve_commit(root: &Path, reference: &str) -> Result<String, String> {
-    let sha = git(
-        &[
-            "rev-parse",
-            "--verify",
-            "--end-of-options",
-            &format!("{reference}^{{commit}}"),
-        ],
-        root,
-    );
-    if matches!(sha.len(), 40 | 64) && sha.bytes().all(|b| b.is_ascii_hexdigit()) {
-        Ok(sha)
+    let incomplete = steps
+        .iter()
+        .any(|s| matches!(s.outcome, Outcome::Unavailable(_)));
+    if summary.ok() && incomplete {
+        gates::clear_status(root, "ci");
     } else {
-        Err("Cannot resolve the CI range. Commit your work and use ariki ci --base <existing-branch>.".into())
+        gates::save_status(root, "ci", &summary, started);
     }
 }
 
 /// Run the local CI on HEAD. Uncommitted changes are refused: they would not be in it.
 pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Report, String> {
-    let (resolved, head) = snapshot(root, base)?;
-    let base = resolved.as_str();
-    let tree = git(&["rev-parse", &format!("{head}^{{tree}}")], root);
-    if tree.is_empty() {
-        return Err("Cannot read the commit tree.".into());
-    }
+    run(root, cfg, snapshot(root, base)?, fresh)
+}
+
+/// Run fresh checks only on the commit that passed the external policy.
+pub fn run_ci_at(root: &Path, cfg: &Config, base: &str, expected: &str) -> Result<Report, String> {
+    let range = snapshot(root, base)?;
+    range::check_head(root, expected, &range.1)?;
+    run(root, cfg, range, true)
+}
+
+fn run(
+    root: &Path,
+    cfg: &Config,
+    (base, head): (String, String),
+    fresh: bool,
+) -> Result<Report, String> {
+    let tree = range::tree(root, &head)?;
     let started = now();
-    let path = cache::path(root, &tree, base);
-    let reusable = cache::reusable(cfg);
-    if reusable
-        && !fresh
-        && let Some(mut steps) = cache::passed(&path)
-    {
-        steps::refresh_secrets(root, cfg, base, &head, &mut steps);
-        remember(root, &steps, started);
-        return Ok(Report {
-            head,
-            cached: true,
-            steps,
-        });
-    }
-    let steps = steps::run_all(root, cfg, base, &head);
-    if reusable {
+    let path = cache::path(root, &tree, &base);
+    let hit = reuse::can_read(cfg, fresh)
+        .then(|| reuse::load(root, cfg, &base, &head, &path))
+        .flatten();
+    let cached = hit.is_some();
+    let steps = hit.unwrap_or_else(|| steps::run_all(root, cfg, &base, &head));
+    // Even a cache hit can run the scanner against a changing checkout.
+    range::check_head(root, &head, &git(&["rev-parse", "HEAD"], root))?;
+    if reuse::can_save(cfg) && !cached {
         cache::save(&path, &steps);
     }
     remember(root, &steps, started);
     Ok(Report {
+        base,
         head,
-        cached: false,
+        cached,
         steps,
     })
 }
@@ -105,11 +124,3 @@ pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Repo
 #[cfg(test)]
 #[path = "mod_test.rs"]
 mod tests;
-
-pub(crate) fn snapshot(root: &Path, base: &str) -> Result<(String, String), String> {
-    let status = git_output(&["status", "--porcelain"], root, 60);
-    if !status.ok() || !status.text.is_empty() {
-        return Err(DIRTY.into());
-    }
-    Ok((resolve_commit(root, base)?, resolve_commit(root, "HEAD")?))
-}

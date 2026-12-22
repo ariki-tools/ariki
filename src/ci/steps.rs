@@ -1,8 +1,8 @@
 //! The steps of the local CI and how each one runs: in parallel, one thread per step.
 
-use super::Step;
 use super::execute::execute;
 use super::plan::{Check, plan};
+use super::{Outcome, Step};
 use crate::config::Config;
 use std::path::Path;
 
@@ -22,9 +22,10 @@ pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<
 fn worker_failed(_: Box<dyn std::any::Any + Send>) -> Step {
     Step {
         name: "worker".into(),
-        ok: false,
+        outcome: Outcome::Failed(
+            "A CI check stopped unexpectedly. Run ariki ci --fresh to retry.".into(),
+        ),
         seconds: 0.0,
-        detail: "A CI check stopped unexpectedly. Run ariki ci --fresh to retry.".into(),
     }
 }
 
@@ -39,18 +40,4 @@ fn parallel(root: &Path, cfg: &Config, checks: Vec<(String, Check)>) -> Vec<Step
             .map(|h| h.join().unwrap_or_else(worker_failed))
             .collect()
     })
-}
-
-// A tree hash cannot attest to the history being pushed or the current scanner.
-pub(super) fn refresh_secrets(
-    root: &Path,
-    cfg: &Config,
-    base: &str,
-    head: &str,
-    steps: &mut Vec<Step>,
-) {
-    steps.retain(|s| s.name != "secrets");
-    if let Some((name, check)) = super::plan::secrets(cfg, base, head) {
-        steps.push(execute(root, cfg, name, &check));
-    }
 }
