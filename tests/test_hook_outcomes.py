@@ -5,7 +5,7 @@ import json
 import unittest
 from contextlib import redirect_stdout
 
-from hook_outcomes import MAX_LINE, read_stream, summarize
+from hook_outcomes import MAX_LINE, candidate, read_stream, summarize
 
 
 def notification(status, **fields):
@@ -58,6 +58,34 @@ class Outcomes(unittest.TestCase):
             read_stream(io.BytesIO(data))
         results = [json.loads(line) for line in output.getvalue().splitlines()]
         self.assertEqual([r["status"] for r in results], ["blocked", "failed"])
+
+    def test_snapshot_reports_only_manifest_coordinates(self):
+        run = notification("failed")["params"]["run"]
+        h = dict(run, enabled=True, trustStatus="trusted",
+                 key="/private/hooks.json:post_tool_use:2:1")
+        self.assertEqual(candidate(run, [h]), {"group": 2, "handler": 1})
+        self.assertIsNone(candidate(run, [h, h]))
+        for change in [dict(enabled=False), dict(trustStatus="modified"),
+                       dict(trustStatus="untrusted"), dict(sourcePath="/other/hooks.json"),
+                       dict(displayOrder=True), dict(source="plugin"), dict(handlerType="agent"),
+                       dict(eventName="preToolUse"), dict(key="/private/hooks.json:stop:0:1"),
+                       dict(key="/private/hooks.json:post_tool_use:2:1\nprivate")]:
+            with self.subTest(change=change):
+                self.assertIsNone(candidate(run, [dict(h, **change)]))
+
+    def test_inventory_stream_excludes_private_fields_and_rejects_diagnostics(self):
+        event = notification("failed")
+        hook = dict(event["params"]["run"], enabled=True, trustStatus="trusted",
+                    key="/private/hooks.json:post_tool_use:2:0")
+        row = dict(hooks=[hook], errors=[], warnings=[], cwd="/private")
+        data = (json.dumps(row) + "\n" + json.dumps(event)).encode()
+        with redirect_stdout(io.StringIO()) as output:
+            read_stream(io.BytesIO(data), with_inventory=True)
+        self.assertNotIn("private", output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())["candidate"], {"group": 2, "handler": 0})
+        row["errors"].append("private")
+        with self.assertRaises(ValueError):
+            read_stream(io.BytesIO(json.dumps(row).encode()), with_inventory=True)
 
     def test_reject_bad_input(self):
         for data in (b"private", b"x" * (MAX_LINE + 1), b'{"method":"hook/completed"}'):

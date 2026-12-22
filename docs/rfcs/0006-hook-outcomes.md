@@ -73,6 +73,32 @@ A localized message, extra text or conflicting errors leave the code null.
 Unknown categories stay unknown. A malformed or oversized line stops the
 probe without echoing the input. Unrelated notifications are ignored.
 
+### Locate a candidate in a single inventory snapshot
+
+Run `python3 -B tests/codex_hook_inventory.py` on macOS or Linux with Codex
+on PATH. It starts a disposable app server and lists two untrusted user
+handlers. It never starts a turn, approves a handler or runs its commands.
+With Codex CLI 0.179.0 the two handlers occupied separate positions in the
+same group. Neither was eligible for attribution in a synthetic failure.
+The inventory is real. The completion events in this test are simulated.
+
+For a controlled replay, pass `--inventory` to `tests/hook_outcomes.py`.
+Prepend one JSON line containing the single checkout entry from the
+`hooks/list` result's `data` array, including empty `errors` and `warnings`.
+Keep the stream in memory and use only events from that same configuration.
+Discard the snapshot on reload. Never infer historical identity from a
+fresh inventory.
+
+For a unique enabled, trusted or managed command with matching event,
+origin, source path and display order, the reader recognizes Codex's
+observed JSON key shape. It emits only zero-based group and handler
+indices. For example, a PostToolUse candidate with group 2 and handler 0
+points to `hooks.PostToolUse[2].hooks[0]` within that source. Ambiguity,
+unknown key formats and untrusted entries yield a null candidate.
+The key format is version-specific. The notification lacks a registration
+hash, so reordered or replaced hooks can make an old snapshot misleading.
+Never use this hint for policy decisions.
+
 ### First product trial
 
 Use a disposable profile with reviewed handlers. Have one return a valid
