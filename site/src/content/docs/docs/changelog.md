@@ -7,7 +7,7 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 ## 0.8.0 · Progressive duplication
 
-Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`. Duplication limits in `.kimun.toml` still apply.
 
 ## 0.7.3 · Review Git hooks before installation
 

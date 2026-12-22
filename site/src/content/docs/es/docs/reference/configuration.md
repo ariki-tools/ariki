@@ -39,3 +39,5 @@ Agrega `required_sast = "opengrep"` o `required_sast = "semgrep"` en `[checks]` 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
 
 El límite predeterminado sigue en 5 %. Por encima de `max_dup_ratio`, el porcentaje debe mantenerse o bajar frente a una base distinta de HEAD. Incluso por debajo del límite, Kimün bloquea líneas añadidas dentro de duplicados, incluidos cambios en bloques existentes y archivos renombrados. Usa `ariki ci --base origin/main` con una base disponible y confiable. Actualiza todos los clientes antes de activar esta opción. Una medición incompleta bloquea la operación.
+
+Los límites de duplicación definidos en `.kimun.toml` siguen vigentes. Si Kimün rechaza la medición, ejecuta `km dups --show-all --format json` para revisar el motivo. Por ejemplo, una deuda estable del 8 % puede pasar el control progresivo de Ariki y superar un límite independiente del 2 % de Kimün.

@@ -52,7 +52,7 @@ fn invalid_group(group: &Group) -> bool {
 fn report(root: &Path) -> Result<Report, String> {
     let out = run(&["km", "dups", "--show-all", "--format", "json"], root, 300);
     if !out.ok() {
-        return Err("Cannot measure duplication. Run km dups --show-all --format json.".into());
+        return Err("Kimün failed or rejected the project budget. Check .kimun.toml and run km dups --show-all --format json.".into());
     }
     parse(&out.text)
 }

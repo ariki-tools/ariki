@@ -65,7 +65,9 @@ installed binaries and the public site unchanged.
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
   Test both strict and progressive duplication with a distinct Git base when editing
-  `src/gates/duplication.rs`. Keep the two assistant guides aligned on the default ceiling.
+  `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
+  test an independent Kimün limit separately. Preserve whitespace in NUL-delimited
+  Git paths in `src/util.rs` and cover it in `src/util_test.rs`. Keep the two assistant guides aligned on the default ceiling.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and

@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## 0.8.0 · Progressive duplication
 
-Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`. Duplication limits in `.kimun.toml` still apply.
 
 ## 0.7.3 · Review Git hooks before installation
 

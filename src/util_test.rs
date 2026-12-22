@@ -75,3 +75,10 @@ fn git_queries_accept_stdin_and_preserve_failure_status() {
     assert_eq!(failed.code, 3);
     assert!(failed.text.is_empty());
 }
+
+#[test]
+fn nul_records_preserve_the_first_path_verbatim() {
+    let files = " copy.py\0end \0";
+    assert_eq!(finish(Some(0), files.into(), "git", 10).text, files);
+    assert_eq!(finish(Some(0), " rev\n".into(), "git", 10).text, "rev");
+}

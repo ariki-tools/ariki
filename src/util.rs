@@ -73,7 +73,12 @@ fn finish(code: Option<i32>, text: String, name: &str, secs: u64) -> Output {
     match code {
         Some(code) => Output {
             code,
-            text: text.trim().to_string(),
+            // NUL-delimited Git records can start with whitespace that belongs to the path.
+            text: if text.ends_with('\0') {
+                text
+            } else {
+                text.trim().to_string()
+            },
         },
         None => Output {
             code: 124,
