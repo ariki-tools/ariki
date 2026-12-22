@@ -23,6 +23,8 @@ fn additions(root: &Path, base: &str, file: &str) -> Result<Vec<(usize, usize)>,
     let options = [
         "--literal-pathspecs",
         "diff",
+        "--no-color",
+        "--merge-base",
         "--no-ext-diff",
         "--no-textconv",
         "--no-renames",
@@ -52,7 +54,15 @@ fn check_file(file: &str, locations: &[Location], ranges: &[(usize, usize)]) -> 
 pub(super) fn changed_blocks(root: &Path, base: &str, report: Report) -> Result<(), String> {
     let tracked = paths(
         root,
-        &["diff", "--name-only", "-z", "--no-renames", base, "--"],
+        &[
+            "diff",
+            "--merge-base",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            base,
+            "--",
+        ],
     )?;
     let untracked = paths(root, &["ls-files", "--others", "--exclude-standard", "-z"])?;
     let files = report.by_file();
