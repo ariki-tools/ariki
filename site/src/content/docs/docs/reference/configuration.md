@@ -42,9 +42,9 @@ For example, reducing a method's complexity from 15 to 12 with a limit of 10 cou
 
 Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the common ancestor of HEAD and the supplied base. Project lint commands still run in full.
 
-Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes lower numeric metrics, shorter parameter lists on the same method and shifted line references in alignment and duplicate method findings. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
+Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes lower numeric metrics, shorter parameter lists on a unique method header and shifted line references in alignment and duplicate method findings. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
 
-Ariki runs up to four RuboCop processes at once. The time budget is 120 seconds for local changes and 600 seconds for push and CI. An incomplete check fails.
+Ariki runs up to four RuboCop processes at once. The time budget is 40 seconds at edit time, 120 seconds at stop and commit and 600 seconds for push and CI. An incomplete check fails.
 
 ## Progressive duplication
 

@@ -23,6 +23,7 @@ pub(crate) fn change_tools(
     source: Source,
     skip: &BTreeSet<&str>,
     cfg: &Config,
+    deadline: Instant,
 ) -> Findings {
     if !enabled(cfg) || skip.contains("rubocop") {
         return super::tools(root, files, skip, &cfg.checks);
@@ -34,7 +35,7 @@ pub(crate) fn change_tools(
         .iter()
         .map(String::as_str)
         .filter(|name| ruby_file(root, name, source));
-    check(&mut res, root, files, source, "HEAD");
+    check(&mut res, root, files, source, "HEAD", deadline);
     res
 }
 
@@ -76,6 +77,7 @@ fn committed_files(res: &mut Findings, root: &Path, base: &str) {
         diff.text.split_terminator('\0'),
         Source::Rev("HEAD"),
         base,
+        Instant::now() + Duration::from_secs(600),
     );
 }
 
@@ -85,13 +87,8 @@ fn check<'a>(
     files: impl Iterator<Item = &'a str>,
     source: Source,
     base: &str,
+    deadline: Instant,
 ) {
-    let seconds = if matches!(source, Source::Rev(_)) {
-        600
-    } else {
-        120
-    };
-    let deadline = Instant::now() + Duration::from_secs(seconds);
     let names: Vec<_> = files.collect();
     batch::check(res, &names, deadline, |file| {
         let text = content(root, file, source).ok_or("Cannot read source.")?;

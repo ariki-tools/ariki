@@ -24,3 +24,10 @@ pub(super) fn normalized(key: &Key, message: &str) -> String {
     })
     .into_owned()
 }
+
+pub(super) fn header(code: &[u8]) -> Option<&[u8]> {
+    let line = code.trim_ascii_start();
+    line.strip_prefix(b"def ")?;
+    let open = line.iter().position(|b| *b == b'(')?;
+    Some(&line[..=open])
+}

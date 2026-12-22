@@ -42,9 +42,9 @@ Por ejemplo, si reduces la complejidad de un método de 15 a 12 y el límite es 
 
 Instala RuboCop y actualiza Ariki en todos los clientes antes de activar esta opción. Con los linters activos, Ariki compara archivos `.rb` con las mismas reglas actuales y respeta las exclusiones de RuboCop. Al editar y terminar una sesión compara el archivo local con HEAD. `ariki check --stage` compara el contenido preparado en Git con HEAD. El push y `ariki ci` comparan HEAD con el ancestro común de HEAD y la base indicada. Los comandos de lint del proyecto siguen ejecutándose completos.
 
-Cada aviso heredado solo se puede usar una vez. Deben coincidir la ruta, la regla, la gravedad, la columna, el texto de la línea y el mensaje. Ariki reconoce mejoras de métricas numéricas, listas de parámetros más cortas en el mismo método y desplazamientos de referencias en avisos de alineación y métodos duplicados. Los archivos nuevos o renombrados empiezan sin historial. Los errores de sintaxis, la ausencia de RuboCop y los informes inválidos bloquean el control.
+Cada aviso heredado solo se puede usar una vez. Deben coincidir la ruta, la regla, la gravedad, la columna, el texto de la línea y el mensaje. Ariki reconoce mejoras de métricas numéricas, listas de parámetros más cortas en métodos con encabezado único y desplazamientos de referencias en avisos de alineación y métodos duplicados. Los archivos nuevos o renombrados empiezan sin historial. Los errores de sintaxis, la ausencia de RuboCop y los informes inválidos bloquean el control.
 
-Ariki ejecuta hasta cuatro procesos de RuboCop en paralelo. El tiempo disponible es de 120 segundos para cambios locales y 600 segundos para push y CI. Si no termina, el control falla.
+Ariki ejecuta hasta cuatro procesos de RuboCop en paralelo. El tiempo disponible es de 40 segundos al editar, 120 segundos al finalizar la sesión o hacer commit y 600 segundos para push y CI. Si no termina, el control falla.
 
 ## Duplicación progresiva
 

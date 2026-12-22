@@ -2,15 +2,14 @@
 //! fixing one violation cannot pay for a different one.
 mod matching;
 mod references;
+mod runner;
 mod signature;
 
 use super::Findings;
-use crate::project::mise;
-use crate::util::{command, execute};
 use matching::delta;
+use runner::scan;
 use serde::Deserialize;
 use std::path::Path;
-use std::process::Stdio;
 
 #[derive(Deserialize)]
 struct Report {
@@ -101,49 +100,16 @@ impl Offense {
         let code = lines
             .get(line.wrapping_sub(1))
             .ok_or("Invalid RuboCop line.")?;
-        let key = Key {
+        let code = signature::anchor(&self.cop_name, code, lines);
+        Ok(Key {
             line,
             rule: self.cop_name,
             severity: self.severity,
             message: self.message,
             column: self.location.start_column,
             code: code.to_vec(),
-        };
-        Ok(key)
+        })
     }
-}
-
-fn scan(
-    root: &Path,
-    file: &str,
-    text: &[u8],
-    deadline: std::time::Instant,
-) -> Result<Issues, &'static str> {
-    let path = format!("./{file}");
-    let args = [
-        "rubocop",
-        "--format",
-        "json",
-        "--force-exclusion",
-        "--stdin",
-        &path,
-    ];
-    let argv = mise::command(root, "rubocop", &args);
-    let cmd: Vec<_> = argv.iter().map(String::as_str).collect();
-    let mut child = command(&cmd, Some(root), true);
-    // RuboCop prints configuration notices to stderr even on success.
-    child.stderr(Stdio::null());
-    let remaining = deadline
-        .saturating_duration_since(std::time::Instant::now())
-        .as_secs();
-    if remaining == 0 {
-        return Err("Progressive lint timed out.");
-    }
-    let out = execute(child, "rubocop", Some(text), remaining.min(120));
-    if !matches!(out.code, 0 | 1) {
-        return Err("Cannot run RuboCop. Check installation and configuration.");
-    }
-    parse(&out.text, file, text, out.code)
 }
 
 pub(super) fn compare(

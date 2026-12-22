@@ -1,15 +1,7 @@
 //! A diagnostic identity omits absolute line numbers but preserves relative
 //! locations and the configured limit of a numeric metric.
 use super::Key;
-
-use super::references::normalized;
-
-fn anchor(key: &Key) -> &[u8] {
-    if key.rule == "Metrics/ParameterLists" && key.code.trim_ascii_start().starts_with(b"def ") {
-        return key.code.split(|b| *b == b'(').next().unwrap_or_default();
-    }
-    &key.code
-}
+use super::references::{header, normalized};
 
 #[derive(Eq, PartialEq, Hash)]
 pub(super) struct Signature<'a> {
@@ -44,10 +36,22 @@ pub(super) fn signature(key: &Key) -> (Signature<'_>, f64) {
             rule: &key.rule,
             severity: &key.severity,
             column: key.column,
-            code: anchor(key),
+            code: &key.code,
             message: normalized(key, message),
             limit,
         },
         value,
     )
+}
+pub(super) fn anchor<'a>(rule: &str, code: &'a [u8], lines: &[&[u8]]) -> &'a [u8] {
+    if rule != "Metrics/ParameterLists" {
+        return code;
+    }
+    // Ambiguous headers (e.g. two constructors) keep their full source identity.
+    let Some(name) = header(code) else {
+        return code;
+    };
+    let headers = lines.iter().filter_map(|line| header(line));
+    let count = headers.filter(|h| *h == name).take(2).count();
+    if count == 1 { name } else { code }
 }

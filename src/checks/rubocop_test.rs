@@ -119,3 +119,13 @@ fn excluded_content_need_not_be_utf8() {
             .is_empty()
     );
 }
+
+#[test]
+fn constructors_in_different_classes_cannot_swap_parameter_debt() {
+    let first = b"  def initialize(a,b,c,d,e,f,g,h)".as_slice();
+    let second = b"    def initialize(a,b,c,d,e,f,g)".as_slice();
+    let lines = [first, second];
+    let rule = "Metrics/ParameterLists";
+    assert_eq!(signature::anchor(rule, first, &lines), first);
+    assert_eq!(signature::anchor(rule, second, &lines), second);
+}
