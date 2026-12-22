@@ -83,7 +83,7 @@ fn wired(root: &Path) -> Vec<(String, bool)> {
             wiring::health::wired(a, root),
         )
     });
-    std::iter::once(("named git hooks in .git/config".to_string(), included))
+    std::iter::once(("complete Ariki named Git hooks".to_string(), included))
         .chain(files)
         .chain(agents)
         .collect()

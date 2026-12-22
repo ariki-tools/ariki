@@ -3,6 +3,33 @@ title: Troubleshooting
 description: Common issues with Git hooks, agent trust, partial staging, monorepos, and duplicate linters.
 ---
 
+## Review Git hooks before installation
+
+For an unfamiliar project, use an isolated environment without credentials or personal profiles. Use trusted copies of Git and Ariki. Review the files before the first checkout and before enabling editor tasks or installing dependencies. Git can run a hook before Ariki starts.
+
+`ariki doctor --hooks` reviews configured Git hook commands and executable files for known events such as `post-checkout` and `pre-commit` in the directory resolved by Git. It also notes automation locations such as `.husky`, `.githooks` and `.vscode/tasks.json`. Their presence alone does not establish that they are active.
+
+Ariki repeats the static check at agent session start and, when the Stop gate is enabled, before it. A warning, or a review that cannot complete, pauses startup tasks, including scheduled updates. At Stop it blocks the session up to three times in a row, then lets it end. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
+
+Ariki also flags repository and worktree settings for external file monitors, SSH commands, filters, diff and merge drivers, signing programs and credential helpers, unless you have [approved that exact combination](#reviewing-a-git-lfs-warning) for this checkout. On a warning, the Stop check reports that it could not assess the edits. Those blocks are counted separately from the Stop gate's own retries, so a warning never uses up the retries meant for code defects. Restart after review and run `ariki check` on outstanding changes.
+
+References to download tools such as curl or wget require review, even in comments. Other warnings include linked or unreadable hook files, files over 256 KiB, and Ariki registrations that are changed, disabled, duplicated or incomplete. While a warning is active, `ariki init` stops with an error before it writes project files or agent hooks (`ariki init --no-git-hooks` skips this review), and `ariki doctor --hooks --fix` does not repair. `ariki doctor --hooks` exits with a non-zero status when it reports a warning. Check the source with the project owner. Static checks can miss indirect commands. A clean report cannot establish that a project is safe.
+
+On Git older than 2.54, Ariki writes classic hook files only in Git's default hooks directory and never overwrites an existing file or link. Linked directories trigger an earlier review warning. If the configured path points to another regular directory, `ariki init` stops with an error. This is not a review warning, so the project configuration files that `ariki init` writes first stay in place and no agent hooks are installed. Use Git 2.54 or newer to keep another manager and register hooks by name. An existing hook file stays unchanged and does not run Ariki's check for that event. To add it, call `ariki git <event> "$@"` from that file.
+
+Ariki writes each hook's command before its event. If Git stops between the two, the registration is incomplete and the review reports it. Review it with the repository owner and restore the local configuration from a trusted backup before reinstalling.
+
+## Reviewing a Git LFS warning
+
+Only standard Git LFS filters (clean, smudge and filter-process, including skip mode), plain ssh for core.sshCommand and plain gpg for gpg.program or gpg.openpgp.program are eligible. Other values require review each time. Use a trusted PATH and check the programs separately. The shell guard denies direct approval requests when the client forwards them to Ariki. Keep the approval directory outside the agent’s writable sandbox. An interactive terminal alone cannot prove who is typing.
+
+1. Run `ariki doctor --hooks` in isolation. If all detected commands are eligible and not yet approved, the report shows an ID. The ID identifies settings and cannot establish their safety.
+2. Privately inspect local and worktree values and included files with a trusted editor. Check the programs and scripts they reference too. If unsure, stop and ask the maintainer. Keep sensitive values out of chat.
+3. Replace ID in `ariki doctor --hooks --approve-commands ID` with the current ID. Type `approve` at the terminal. Run the diagnostic again and start a new session once all warnings are resolved.
+4. Run `ariki doctor --hooks --forget-commands` to revoke approval.
+
+Ariki stores a SHA-256 fingerprint in a private user directory outside the project. Changed command settings and other checkouts require separate approval. Each checkout keeps one approval, so approving new settings replaces the previous one. Restoring the exact settings you last approved matches again until revoked. The fingerprint cannot detect changes inside external programs. Warnings for hook downloads, altered registrations and symbolic links anywhere in the hook directory path remain active.
+
 ## The hooks do not run
 
 If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.
@@ -16,7 +43,7 @@ A match in both profiles indicates possible overlap. Client filters determine wh
 - **External hooks** are never executed. Ariki checks simple absolute executable paths and certain quoted paths in enabled Claude plugins. For Claude or Codex user settings, repeat `--retired-hook /absolute/path` for each script your installer retired. Check the client logs for runtime failures.
 - **Repair** with `ariki doctor --hooks --fix` only after reviewing the report. Answer `yes` to remove identical Ariki project groups. A sibling `.ariki.bak` preserves the original. Keep it private and out of Git. Restore by copying it over the edited file. An existing backup stops the repair. User settings stay unchanged.
 
-Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files without overwriting existing ones. In Codex, trust project hooks with `/hooks`.
+Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files in Git's default hooks directory without overwriting existing ones. In Codex, trust project hooks with `/hooks`.
 
 ## Git warns that it cannot access a temporary directory
 

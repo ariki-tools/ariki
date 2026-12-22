@@ -1,6 +1,6 @@
 ---
 title: Data & privacy
-description: What Ariki stores locally in SQLite, how OpenTelemetry works, and what this website collects.
+description: What Ariki stores locally, how OpenTelemetry works, and what this website collects.
 ---
 
 ## Local CLI telemetry
@@ -18,6 +18,10 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 ```
 
 To export agent telemetry to an OpenTelemetry backend (Langfuse, Grafana, Honeycomb, etc.), run `ariki otel` to print the configuration for Claude Code and Codex.
+
+## Git command approvals
+
+[Approving local Git commands](/docs/troubleshooting/#reviewing-a-git-lfs-warning) writes one file per checkout in `~/.ariki-command-approvals/`. The file holds a SHA-256 fingerprint, with no command text, URLs or project paths. Ariki ignores approvals if that directory is a link, belongs to another user or is accessible to group or others. `ariki doctor --hooks --forget-commands` removes the current checkout's file.
 
 ## Website analytics
 

@@ -26,6 +26,11 @@ Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
+Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
+Exercise Git command approvals with `cargo test --test e2e approvals_are_interactive`, which runs
+`tests/command_approval.py` in a disposable repository and HOME with the built binary. The script refuses direct execution to protect your checkout.
+Never approve commands on a user’s behalf. Test that the shell guard denies approval changes but allows diagnostics.
+Cover approved Git LFS settings and rejection of checkout interpreters. Test directory links with trailing separators. Use inert fixture values for repository Git commands. Check startup pauses before the baseline and keeps the Stop quality retry budget intact.
 Test history with the project file absent. Never infer the launcher from a recorded call
 or count an intentional policy block as a broken hook.
 Exercise `--fix` only in disposable repositories with isolated profiles. Verify that
@@ -49,7 +54,7 @@ installed binaries and the public site unchanged.
 - Everything sent back to a model goes through `util::cap`.
 - Agent-specific JSON lives only in `adapters.rs` (input and answers) and `wiring.rs` (hook
   files). Policy (`hooks.rs`, `guard/`, `gates/`) must not know any CLI's dialect.
-- A guard rule ships with tests of what it blocks and of what it must let through.
+- A guard rule ships with tests of what it blocks and of what it must let through. Preserve raw command denials when joining shell continuations. Both assistant guides must state that guards depend on the client forwarding the command.
 - Nothing leaves the machine: telemetry is local SQLite unless the user configures OTel.
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 

@@ -41,7 +41,7 @@ ariki doctor         # check installed versions and wiring
 
 ## Automatic updates with Homebrew
 
-Ariki 0.7.2 leaves automatic updates off. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts.
+Ariki leaves automatic updates off by default. To keep Ariki and Kimün current on your machine, run `ariki updates daily`. At the first agent session start after 24 hours, Ariki asks Homebrew for updates in the background. The first session after setup can run immediately. Sessions share a lock and the last attempt, including failed attempts. A session that starts in a repository where the Git hook review reports a warning does not schedule updates; see [Review Git hooks before installation](/docs/troubleshooting/#review-git-hooks-before-installation).
 
 ```bash
 ariki updates                              # show preferences and last result
@@ -56,7 +56,7 @@ Settings live in `~/.config/ariki/updates.toml` and apply across projects. Sessi
 
 ## Projects with an existing Git hook manager
 
-Use `ariki init --no-git-hooks` to configure agent hooks and project files while leaving Git hooks untouched. It keeps any previously registered Ariki hooks too. Inspect `git hook list pre-commit` and choose one place to run the stage check.
+Use `ariki init --no-git-hooks` to configure agent hooks and project files while leaving Git hooks untouched. It keeps any previously registered Ariki hooks too. Inspect `git hook list pre-commit` and choose one place to run the stage check. Without `--no-git-hooks`, `ariki init` stops with an error while `ariki doctor --hooks` reports a Git hook warning.
 
 `ariki setup --yes` now verifies Git and Kimün before discovering language tools. Review the plan with `ariki setup`. If Homebrew requires trust, review the formula before granting access. Ariki never grants tap trust automatically.
 
