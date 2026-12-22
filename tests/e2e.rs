@@ -1196,6 +1196,9 @@ fn progressive_lint_compares_the_pushed_commit_with_its_base() {
     assert!(repo.git(&["checkout", "-qb", "feature"]).status.success());
     let run = rubocop_fixture(&repo);
     commit("old\n\n");
+    assert!(repo.git(&["checkout", "-q", "main"]).status.success());
+    commit("fixed on main\n");
+    assert!(repo.git(&["checkout", "-q", "feature"]).status.success());
     let (_, report) = run(&["push-check", "--base", "main"]);
     assert!(report.contains("inherited"), "{report}");
     commit("changed\n");

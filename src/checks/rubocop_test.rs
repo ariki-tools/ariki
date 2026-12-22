@@ -2,8 +2,8 @@ use super::*;
 use serde_json::json;
 
 fn issue(rule: &str, message: &str, line: usize, code: &str) -> Key {
-    let mut lines = vec![""; line];
-    lines[line - 1] = code;
+    let mut lines = vec!["".as_bytes(); line];
+    lines[line - 1] = code.as_bytes();
     Offense {
         cop_name: rule.into(),
         severity: "convention".into(),
@@ -69,14 +69,53 @@ fn syntax_errors_are_never_inherited() {
 fn distinguish_excluded_files_from_broken_reports() {
     let report = json!({"files": [], "summary": {"target_file_count":0,"inspected_file_count":0,"offense_count":0}});
     assert!(
-        parse(&report.to_string(), "x.rb", "", 0)
+        parse(&report.to_string(), "x.rb", b"", 0)
             .unwrap()
             .is_empty()
     );
-    assert!(parse(&report.to_string(), "x.rb", "", 1).is_err());
-    assert!(parse("{}", "x.rb", "", 0).is_err());
+    assert!(parse(&report.to_string(), "x.rb", b"", 1).is_err());
+    assert!(parse("{}", "x.rb", b"", 0).is_err());
     let clean = json!({"files":[{"path":"x.rb","offenses":[]}],"summary":{"target_file_count":1,"inspected_file_count":1,"offense_count":0}});
-    assert!(parse(&clean.to_string(), "x.rb", "", 0).is_ok());
-    assert!(parse(&clean.to_string(), "y.rb", "", 0).is_err());
-    assert!(parse(&clean.to_string(), "x.rb", "", 1).is_err());
+    assert!(parse(&clean.to_string(), "x.rb", b"", 0).is_ok());
+    assert!(parse(&clean.to_string(), "y.rb", b"", 0).is_err());
+    assert!(parse(&clean.to_string(), "x.rb", b"", 1).is_err());
+}
+
+#[test]
+fn alignment_and_duplicate_locations_follow_the_source() {
+    for rule in ["Layout/EndAlignment", "Layout/BlockAlignment"] {
+        let shifted = vec![issue(rule, "end at 10, 6 vs if at 8, 4", 10, "end")];
+        let old = || vec![issue(rule, "end at 9, 6 vs if at 7, 4", 9, "end")];
+        assert!(delta("a.rb", shifted, old()).ok());
+        let changed = vec![issue(rule, "end at 10, 8 vs if at 8, 4", 10, "end")];
+        assert!(!delta("a.rb", changed, old()).ok());
+    }
+    let duplicate = |line, msg| vec![issue("Lint/DuplicateMethods", msg, line, "def f")];
+    assert!(
+        delta(
+            "a.rb",
+            duplicate(7, "a.rb:3 and a.rb:7"),
+            duplicate(6, "a.rb:2 and a.rb:6")
+        )
+        .ok()
+    );
+}
+
+#[test]
+fn shortening_a_parameter_list_keeps_the_method_identity() {
+    let params = |code, message| vec![issue("Metrics/ParameterLists", message, 1, code)];
+    let old = || params("def f(a,b,c,d,e,f,g)", "Too many. [7/5]");
+    let fixed = |name| params(name, "Too many. [6/5]");
+    assert!(delta("a.rb", fixed("def f(a,b,c,d,e,f)"), old()).ok());
+    assert!(!delta("a.rb", fixed("def g(a,b,c,d,e,f)"), old()).ok());
+}
+
+#[test]
+fn excluded_content_need_not_be_utf8() {
+    let report = json!({"files":[],"summary":{"target_file_count":0,"inspected_file_count":0,"offense_count":0}});
+    assert!(
+        parse(&report.to_string(), "legacy.rb", b"\xff", 0)
+            .unwrap()
+            .is_empty()
+    );
 }

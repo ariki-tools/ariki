@@ -8,7 +8,7 @@ pub fn git_with(args: &[&str], cwd: &Path, stdin: Option<&str>, secs: u64) -> Ou
     // Git may warn even on success. Only stdout contains paths, refs and file contents.
     let mut query = command(&["git"], Some(cwd), stdin.is_some());
     query.args(args).stderr(Stdio::null());
-    execute(query, "git", stdin, secs)
+    execute(query, "git", stdin.map(str::as_bytes), secs)
 }
 
 /// Run a Git query reading stdout alone, keeping exit status separate from diagnostics.

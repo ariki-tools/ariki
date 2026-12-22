@@ -49,7 +49,7 @@ Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecu
 
 ## Duplicación progresiva
 
-Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y actualiza Ariki en todos los clientes antes de activar esta opción. Con los linters activos, Ariki compara archivos `.rb` con las mismas reglas actuales y respeta las exclusiones de RuboCop. Al editar y terminar una sesión compara el archivo local con HEAD. `ariki check --stage` compara el contenido preparado en Git con HEAD. El push y `ariki ci` comparan HEAD con la base indicada. Los comandos de lint del proyecto siguen ejecutándose completos.
+Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y actualiza Ariki en todos los clientes antes de activar esta opción. Con los linters activos, Ariki compara archivos `.rb` con las mismas reglas actuales y respeta las exclusiones de RuboCop. Al editar y terminar una sesión compara el archivo local con HEAD. `ariki check --stage` compara el contenido preparado en Git con HEAD. El push y `ariki ci` comparan HEAD con el ancestro común de HEAD y la base indicada. Los comandos de lint del proyecto siguen ejecutándose completos.
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
 

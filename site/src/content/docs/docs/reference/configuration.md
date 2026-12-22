@@ -40,9 +40,11 @@ Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without
 
 For example, reducing a method's complexity from 15 to 12 with a limit of 10 counts as progress. Increasing it to 16 or adding a second method with complexity 12 still fails. Removing one violation cannot offset a different one.
 
-Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the supplied base. Project lint commands still run in full.
+Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the common ancestor of HEAD and the supplied base. Project lint commands still run in full.
 
-Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes improvements in numeric metrics and shifted line references in multiline call indentation. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
+Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes lower numeric metrics, shorter parameter lists on the same method and shifted line references in alignment and duplicate method findings. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
+
+Ariki runs up to four RuboCop processes at once. The time budget is 120 seconds for local changes and 600 seconds for push and CI. An incomplete check fails.
 
 ## Progressive duplication
 

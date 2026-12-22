@@ -49,7 +49,7 @@ For Git warnings in a sandbox, check `ariki --version` and run `git status --por
 
 ## Progressive duplication
 
-Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`. Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the supplied base. Project lint commands still run in full.
+Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`. Install RuboCop and update every Ariki client before opting in. With linters enabled, Ariki checks changed `.rb` files under the same current rules and respects RuboCop exclusions. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the common ancestor of HEAD and the supplied base. Project lint commands still run in full.
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
 

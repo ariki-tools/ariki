@@ -2,19 +2,13 @@
 //! locations and the configured limit of a numeric metric.
 use super::Key;
 
-fn relative_reference(message: &str, line: usize) -> Option<String> {
-    let (label, number) = message.strip_suffix('.')?.rsplit_once(" on line ")?;
-    let offset = number.parse::<isize>().ok()?.checked_sub(line as isize)?;
-    Some(format!("{label} at relative line {offset:+}"))
-}
+use super::references::normalized;
 
-fn normalized(key: &Key, message: &str) -> String {
-    if key.rule == "Layout/MultilineMethodCallIndentation"
-        && let Some(relative) = relative_reference(message, key.line)
-    {
-        return relative;
+fn anchor(key: &Key) -> &[u8] {
+    if key.rule == "Metrics/ParameterLists" && key.code.trim_ascii_start().starts_with(b"def ") {
+        return key.code.split(|b| *b == b'(').next().unwrap_or_default();
     }
-    message.to_string()
+    &key.code
 }
 
 #[derive(Eq, PartialEq, Hash)]
@@ -22,7 +16,7 @@ pub(super) struct Signature<'a> {
     rule: &'a str,
     severity: &'a str,
     column: usize,
-    code: &'a str,
+    code: &'a [u8],
     message: String,
     limit: &'a str,
 }
@@ -50,7 +44,7 @@ pub(super) fn signature(key: &Key) -> (Signature<'_>, f64) {
             rule: &key.rule,
             severity: &key.severity,
             column: key.column,
-            code: &key.code,
+            code: anchor(key),
             message: normalized(key, message),
             limit,
         },

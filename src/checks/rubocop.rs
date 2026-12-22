@@ -1,6 +1,7 @@
 //! Match repeated diagnostics one for one. Moving unchanged code is fine,
 //! fixing one violation cannot pay for a different one.
 mod matching;
+mod references;
 mod signature;
 
 use super::Findings;
@@ -50,7 +51,7 @@ struct Key {
     severity: String,
     message: String,
     column: usize,
-    code: String,
+    code: Vec<u8>,
 }
 
 type Issues = Vec<Key>;
@@ -80,13 +81,13 @@ fn checked_file(report: Report, file: &str, status: i32) -> Result<File, &'stati
     Ok(entry)
 }
 
-fn parse(json: &str, file: &str, text: &str, status: i32) -> Result<Issues, &'static str> {
+fn parse(json: &str, file: &str, text: &[u8], status: i32) -> Result<Issues, &'static str> {
     let report: Report = serde_json::from_str(json).map_err(|_| "Invalid RuboCop JSON.")?;
     if excluded(&report, status) {
         return Ok(vec![]);
     }
     let entry = checked_file(report, file, status)?;
-    let lines: Vec<_> = text.split('\n').collect();
+    let lines: Vec<_> = text.split(|b| *b == b'\n').collect();
     entry
         .offenses
         .into_iter()
@@ -95,7 +96,7 @@ fn parse(json: &str, file: &str, text: &str, status: i32) -> Result<Issues, &'st
 }
 
 impl Offense {
-    fn key(self, lines: &[&str]) -> Result<Key, &'static str> {
+    fn key(self, lines: &[&[u8]]) -> Result<Key, &'static str> {
         let line = self.location.start_line;
         let code = lines
             .get(line.wrapping_sub(1))
@@ -106,13 +107,18 @@ impl Offense {
             severity: self.severity,
             message: self.message,
             column: self.location.start_column,
-            code: code.to_string(),
+            code: code.to_vec(),
         };
         Ok(key)
     }
 }
 
-fn scan(root: &Path, file: &str, text: &str) -> Result<Issues, &'static str> {
+fn scan(
+    root: &Path,
+    file: &str,
+    text: &[u8],
+    deadline: std::time::Instant,
+) -> Result<Issues, &'static str> {
     let path = format!("./{file}");
     let args = [
         "rubocop",
@@ -127,7 +133,13 @@ fn scan(root: &Path, file: &str, text: &str) -> Result<Issues, &'static str> {
     let mut child = command(&cmd, Some(root), true);
     // RuboCop prints configuration notices to stderr even on success.
     child.stderr(Stdio::null());
-    let out = execute(child, "rubocop", Some(text), 120);
+    let remaining = deadline
+        .saturating_duration_since(std::time::Instant::now())
+        .as_secs();
+    if remaining == 0 {
+        return Err("Progressive lint timed out.");
+    }
+    let out = execute(child, "rubocop", Some(text), remaining.min(120));
     if !matches!(out.code, 0 | 1) {
         return Err("Cannot run RuboCop. Check installation and configuration.");
     }
@@ -137,15 +149,16 @@ fn scan(root: &Path, file: &str, text: &str) -> Result<Issues, &'static str> {
 pub(super) fn compare(
     root: &Path,
     file: &str,
-    text: &str,
-    previous: impl FnOnce() -> Option<String>,
+    text: &[u8],
+    deadline: std::time::Instant,
+    previous: impl FnOnce() -> Option<Vec<u8>>,
 ) -> Result<Findings, &'static str> {
-    let current = scan(root, file, text)?;
+    let current = scan(root, file, text, deadline)?;
     if current.is_empty() {
         return Ok(Findings::default());
     }
     let old = previous()
-        .map(|s| scan(root, file, &s))
+        .map(|s| scan(root, file, &s, deadline))
         .transpose()?
         .unwrap_or_default();
     Ok(delta(file, current, old))

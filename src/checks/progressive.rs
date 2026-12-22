@@ -1,10 +1,12 @@
 //! Compare each file under one policy. Only the source comes from Git, never an
 //! executable or a linter configuration from an older revision.
-use super::{Findings, Source, rubocop};
+mod batch;
+use super::{Findings, Source, rubocop, snapshot::content};
 use crate::config::Config;
 use crate::util::git_output;
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 fn enabled(cfg: &Config) -> bool {
     cfg.checks.linters && !cfg.gate.progressive_lint.is_empty()
@@ -28,9 +30,11 @@ pub(crate) fn change_tools(
     let mut rest = skip.clone();
     rest.insert("rubocop");
     let mut res = super::tools(root, files, &rest, &cfg.checks);
-    for file in files.iter().filter(|name| ruby_file(root, name, source)) {
-        compare(&mut res, root, file, source, "HEAD");
-    }
+    let files = files
+        .iter()
+        .map(String::as_str)
+        .filter(|name| ruby_file(root, name, source));
+    check(&mut res, root, files, source, "HEAD");
     res
 }
 
@@ -38,6 +42,15 @@ pub(crate) fn committed(res: &mut Findings, root: &Path, cfg: &Config, base: &st
     if !enabled(cfg) {
         return;
     }
+    let ancestor = git_output(&["merge-base", base, "HEAD"], root, 60);
+    if !ancestor.ok() || ancestor.text.is_empty() {
+        res.fail("[rubocop] Cannot resolve a common Git base.".into());
+        return;
+    }
+    committed_files(res, root, &ancestor.text);
+}
+
+fn committed_files(res: &mut Findings, root: &Path, base: &str) {
     let diff = git_output(
         &[
             "diff",
@@ -57,24 +70,32 @@ pub(crate) fn committed(res: &mut Findings, root: &Path, cfg: &Config, base: &st
         res.fail("[rubocop] Cannot list changed Ruby files.".into());
         return;
     }
-    for file in diff.text.split_terminator('\0') {
-        compare(res, root, file, Source::Rev("HEAD"), base);
-    }
+    check(
+        res,
+        root,
+        diff.text.split_terminator('\0'),
+        Source::Rev("HEAD"),
+        base,
+    );
 }
 
-fn read(root: &Path, file: &str, source: Source) -> Option<String> {
-    let bytes = super::snapshot::content(root, file, source)?;
-    String::from_utf8(bytes).ok()
-}
-
-fn compare(res: &mut Findings, root: &Path, file: &str, source: Source, base: &str) {
-    let Some(text) = read(root, file, source) else {
-        res.fail(format!("[rubocop] Cannot read {file} as UTF-8."));
-        return;
+fn check<'a>(
+    res: &mut Findings,
+    root: &Path,
+    files: impl Iterator<Item = &'a str>,
+    source: Source,
+    base: &str,
+) {
+    let seconds = if matches!(source, Source::Rev(_)) {
+        600
+    } else {
+        120
     };
-    let previous = || read(root, file, Source::Rev(base));
-    match rubocop::compare(root, file, &text, previous) {
-        Ok(report) => res.extend(report),
-        Err(reason) => res.fail(format!("[rubocop] {file}: {reason}")),
-    }
+    let deadline = Instant::now() + Duration::from_secs(seconds);
+    let names: Vec<_> = files.collect();
+    batch::check(res, &names, deadline, |file| {
+        let text = content(root, file, source).ok_or("Cannot read source.")?;
+        let previous = || content(root, file, Source::Rev(base));
+        rubocop::compare(root, file, &text, deadline, previous)
+    });
 }
