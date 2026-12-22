@@ -336,7 +336,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.7.3](CHANGELOG.md) · Run `ariki doctor --hooks` to review Git hook commands and files without executing them. If you see a warning, check the source before installing. Ariki preserves existing hook files.
+[Version 0.8.0](CHANGELOG.md) · Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
 
 Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct approval requests when the agent client forwards them to Ariki.
 

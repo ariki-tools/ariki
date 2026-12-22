@@ -19,6 +19,9 @@ fn every_gate_can_be_switched_off() {
         labels(&g),
         ["score", "dups", "infra", "docs refs", "docs context"]
     );
+    g.progressive_duplication = true;
+    assert_eq!(labels(&g), ["score", "infra", "docs refs", "docs context"]);
+    g.progressive_duplication = false;
     g.infra_fail_on.clear();
     g.dead_doc_refs = false;
     g.context_max_tokens = 0;

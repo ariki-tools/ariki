@@ -46,3 +46,9 @@ For Git warnings in a sandbox, check `ariki --version` and run `git status --por
 - [Why the name Ariki?](https://ariki.tools/name/)
 - [Commit history, fixes and limitations](https://ariki.tools/#dogfood)
 - [Guía en español](https://ariki.tools/es/llms.txt)
+
+## Progressive duplication
+
+Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+
+The default ceiling remains 5%. Above `max_dup_ratio`, the percentage must hold steady or fall against a base distinct from HEAD. Even below the ceiling, Kimün reports block added lines in duplicates, including edits within existing blocks and renamed files. Use `ariki ci --base origin/main` with a trusted, available base. Upgrade all clients before enabling this option. An incomplete measurement blocks the operation.

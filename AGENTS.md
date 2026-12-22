@@ -63,8 +63,10 @@ installed binaries and the public site unchanged.
   changed code. Run `ariki check` before staging and `ariki check --stage` before committing.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
-  in the staged documentation and progressive command tests. With `GIT_TRACE=1`,
-  status and hash queries must read stdout alone and still check the exit code.
+  in the staged documentation and progressive command tests (`GIT_TRACE=1`).
+  Test both strict and progressive duplication with a distinct Git base when editing
+  `src/gates/duplication.rs`. Keep the two assistant guides aligned on the default ceiling.
+  With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

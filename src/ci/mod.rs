@@ -50,7 +50,7 @@ fn remember(root: &Path, steps: &[Step], started: f64) {
 const DIRTY: &str =
     "uncommitted changes: commit them first (ariki ci checks HEAD, and what it signs off is HEAD)";
 
-fn resolve_commit(root: &Path, reference: &str) -> Result<String, String> {
+pub(crate) fn resolve_commit(root: &Path, reference: &str) -> Result<String, String> {
     let sha = git(
         &[
             "rev-parse",

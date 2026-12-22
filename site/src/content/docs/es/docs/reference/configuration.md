@@ -33,3 +33,9 @@ models.codex = { deep = "gpt-6" }
 ## Exigir un escáner SAST
 
 Agrega `required_sast = "opengrep"` o `required_sast = "semgrep"` en `[checks]` y versiona `.opengrep.yml` o `.semgrep.yml` en la raíz del repositorio. Con un escáner obligatorio, `ariki push-check`, el hook `pre-push` y `ariki ci` analizan desde un checkout limpio y bloquean si falta la herramienta, las reglas o hay hallazgos.
+
+## Duplicación progresiva
+
+Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
+
+El límite predeterminado sigue en 5 %. Por encima de `max_dup_ratio`, el porcentaje debe mantenerse o bajar frente a una base distinta de HEAD. Incluso por debajo del límite, Kimün bloquea líneas añadidas dentro de duplicados, incluidos cambios en bloques existentes y archivos renombrados. Usa `ariki ci --base origin/main` con una base disponible y confiable. Actualiza todos los clientes antes de activar esta opción. Una medición incompleta bloquea la operación.

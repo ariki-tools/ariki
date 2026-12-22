@@ -1033,3 +1033,55 @@ fn approvals_are_interactive_checkout_specific_and_revocable() {
     );
     assert!(out.status.success(), "{}", stderr(&out));
 }
+
+#[test]
+fn progressive_duplication_checks_the_push_and_ci_range() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo::new();
+    let block = "def process(items):\n    total = 0\n    for item in items:\n        amount = item.price * item.quantity\n        tax = amount * item.rate\n        fee = item.shipping\n        total += amount + tax + fee\n    return total\n";
+    let commit = |message: &str| {
+        repo.git(&["add", "."]);
+        let result = repo.git(&["commit", "-qm", message]);
+        assert!(result.status.success(), "{result:?}");
+    };
+    repo.write("a.py", block);
+    repo.write("b.py", block);
+    commit("feat: baseline");
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    commit("chore: compare against baseline");
+    let same = repo.run(&["ariki", "ci", "--base", "HEAD"], None);
+    assert!(
+        !same.status.success() && format!("{same:?}").contains("distinct base"),
+        "{same:?}"
+    );
+    let ci = || repo.run(&["ariki", "ci", "--base", "HEAD~1"], None);
+    let equal = ci();
+    assert!(equal.status.success(), "{equal:?}");
+    assert!(
+        repo.hook("claude", "stop", json!({"cwd": repo.dir.path()}))
+            .is_empty()
+    );
+    let push = repo.run(&["ariki", "git", "pre-push"], None);
+    assert!(push.status.success(), "{push:?}");
+    std::fs::remove_file(repo.path("app.py")).unwrap();
+    commit("refactor: delete unique code");
+    let rising = ci();
+    assert!(
+        !rising.status.success() && format!("{rising:?}").contains("[km dups]"),
+        "{rising:?}"
+    );
+    repo.write("app.py", SIMPLE);
+    repo.write("copy.py", block);
+    repo.write(
+        ".ariki.toml",
+        "[gate]\nprogressive_duplication = true\nmax_dup_ratio = 100.0\n",
+    );
+    commit("feat: add duplicate below ceiling");
+    let copied = ci();
+    assert!(
+        !copied.status.success() && format!("{copied:?}").contains("Added lines overlap"),
+        "{copied:?}"
+    );
+}
