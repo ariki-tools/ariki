@@ -38,6 +38,8 @@ Agrega `required_sast = "opengrep"` o `required_sast = "semgrep"` en `[checks]` 
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
 
+Kimün aplica las reglas de `.gitignore` versionadas en cada revisión. Ariki crea un directorio `.git` vacío en la copia temporal, sin copiar hooks ni ajustes locales de Git. Revisa por separado los cambios en las reglas de exclusión porque pueden cambiar qué archivos se cuentan.
+
 Usa la rama destino real de la solicitud de cambio. Por ejemplo, si la rama depende de otra, ejecuta `ariki ci --fresh --base origin/parent`. Se necesita un único ancestro común y suficiente historial. La comparación progresiva vuelve a medir ambas revisiones. Guarda las líneas de resumen del trabajo de CI para seguir la evolución. Un aumento de líneas duplicadas falla incluso cuando baja el porcentaje. Las líneas nuevas dentro de duplicados también fallan aunque se elimine otra copia.
 
 Usa un clon completo y Kimün con conteos de líneas (probado con 0.54.0). Si el árbol está limpio, Ariki compara archivos normales de ambas revisiones en directorios temporales y verifica los conteos locales. El push con cambios locales sigue incluyendo esos archivos. Reserva espacio para ese árbol. La comparación no sigue enlaces simbólicos ni entra en submódulos. Revisa los cambios en exclusiones, archivos generados y configuración de Kimün por separado. Los controles de seguridad conservan la referencia solicitada. La plantilla de CI con límite fijo mantiene su control independiente.
