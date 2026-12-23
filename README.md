@@ -336,7 +336,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.8.0](CHANGELOG.md) · Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`. Duplication limits in `.kimun.toml` still apply.
+[Version 0.8.1](CHANGELOG.md) · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
 
 Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct approval requests when the agent client forwards them to Ariki.
 

@@ -2,6 +2,8 @@
 
 > Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
 
+Ariki 0.8.1 · `ariki graph impact` · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
+
 Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
 
 Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
