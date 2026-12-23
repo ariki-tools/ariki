@@ -76,6 +76,11 @@ installed binaries and the public site unchanged.
   Verify HEAD and the baseline on regular Git blobs without filters, links or lazy fetches.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
+  With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
+  For progressive lint, compare the index with HEAD even on a partial stage.
+  Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
+  In both assistant guides distinguish RuboCop on changed Ruby files from
+  the full project lint command. Test a divergent base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
   test an independent Kimün limit separately. Cover forced Git color and

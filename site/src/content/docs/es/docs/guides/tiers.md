@@ -24,4 +24,6 @@ Al confirmar cambios, Ariki compara los archivos en stage contra `HEAD`:
 
 :::caution[Stage parcial]
 La salud mide exactamente el contenido en stage, mientras algunos linters leen el archivo completo del disco. Compara `git diff` con `git diff --cached` cuando preparas solo parte de un archivo.
+
+Si activas `progressive_lint = ["rubocop"]`, Ariki envía a RuboCop el contenido preparado para el commit, aunque el archivo local ya tenga otras modificaciones.
 :::

@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.10.0 · Progressive lint for Ruby
+
+Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`.
+
 ## 0.9.0 · Verified local CI
 
 - `ariki ci --strict --json` reports each planned step and exits nonzero on incomplete checks. Without strict mode, a missing Kimün or a missing Gitleaks when enabled leaves local CI incomplete and prevents signoff. Old cache entries expire. Signoff descriptions use a check count.

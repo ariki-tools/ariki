@@ -89,7 +89,7 @@ fn finish(code: Option<i32>, text: String, name: &str, secs: u64) -> Output {
 
 /// Spawn, feed, collect, never panic: a missing program is exit 127, a timeout is exit 124,
 /// as a shell would say.
-fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> Output {
+pub(crate) fn execute(mut command: Command, name: &str, stdin: Option<&[u8]>, secs: u64) -> Output {
     let Ok(mut child) = command.spawn() else {
         return Output {
             code: 127,
@@ -97,8 +97,8 @@ fn execute(mut command: Command, name: &str, stdin: Option<&str>, secs: u64) -> 
         };
     };
     if let (Some(input), Some(mut pipe)) = (stdin, child.stdin.take()) {
-        let input = input.to_string();
-        thread::spawn(move || pipe.write_all(input.as_bytes()));
+        let input = input.to_vec();
+        thread::spawn(move || pipe.write_all(&input));
     }
     collect(child, name, secs)
 }
@@ -118,7 +118,12 @@ fn collect(mut child: std::process::Child, name: &str, secs: u64) -> Output {
 
 /// Run a command, feeding `stdin`.
 pub fn run_with(cmd: &[&str], cwd: Option<&Path>, stdin: Option<&str>, secs: u64) -> Output {
-    execute(command(cmd, cwd, stdin.is_some()), cmd[0], stdin, secs)
+    execute(
+        command(cmd, cwd, stdin.is_some()),
+        cmd[0],
+        stdin.map(str::as_bytes),
+        secs,
+    )
 }
 
 /// What git exports to its hooks. A project command (tests, lint, CI steps) must find its

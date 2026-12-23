@@ -103,14 +103,14 @@ pub fn pre_commit(root: &Path, cfg: &Config) -> Findings {
 }
 
 fn note_partial(res: &mut Findings, root: &Path, files: &[String]) {
-    let unstaged = git(&["diff", "--name-only"], root);
+    let unstaged = git(&["diff", "--name-only", "-z"], root);
     let partial: Vec<&str> = unstaged
-        .lines()
+        .split_terminator('\0')
         .filter(|f| files.iter().any(|s| s == f))
         .collect();
     if !partial.is_empty() {
         res.note(format!(
-            "partly staged (linters read the working copy): {}",
+            "partly staged (progressive lint reads the index, other tools may read the working copy): {}",
             partial.join(", ")
         ));
     }
