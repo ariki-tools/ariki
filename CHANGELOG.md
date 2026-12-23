@@ -3,6 +3,13 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+### CI and releases
+- Build the Apple Silicon macOS archive on the Intel runner, so a release no longer waits
+  for an Apple Silicon runner. Docs-only PRs report the macOS check from Ubuntu, and a newer
+  push cancels a PR's older run.
+
 ## 0.10.0 · Progressive quality and verifiable CI
 
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.

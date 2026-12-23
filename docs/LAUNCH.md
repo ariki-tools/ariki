@@ -135,8 +135,12 @@ The following sections record the original launch of version 0.3.0.
 
 PR tests use Ubuntu and Apple Silicon on `macos-15`. The required status remains
 `test (macos-latest)` so existing branch protection keeps enforcing macOS tests.
-The release matrix builds natively on each architecture, including Intel on
-`macos-26-intel`. Each build verifies the Rust host before packaging. Repeat runs on the same PR reuse Rust dependencies keyed by image,
+A PR that changes only `docs/`, `site/`, `brand/` or top-level Markdown reports
+`test (macos-latest)` from Ubuntu, and a newer push to a PR cancels its older run.
+The release matrix builds both macOS archives on `macos-26-intel`, because Apple
+Silicon runners are often unavailable: `aarch64-apple-darwin` is a cross build
+with Apple's SDK, and the job prints the binary's architecture. The other builds
+are native and verify the Rust host before packaging. Repeat runs on the same PR reuse Rust dependencies keyed by image,
 architecture, Rust version and Cargo.lock. A cache hit still runs all checks.
 Release builds use a clean target directory and never restore PR artifacts.
 

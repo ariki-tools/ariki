@@ -14,7 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: aarch64-apple-darwin, os: macos-15 }
+          # Apple Silicon runners are often unavailable; the Intel image cross-builds arm64 with Apple's SDK.
+          - { target: aarch64-apple-darwin, os: macos-26-intel, cross: true }
           - { target: x86_64-apple-darwin, os: macos-26-intel }
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm }
@@ -23,13 +24,20 @@ jobs:
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Verify native toolchain
+      - name: Verify toolchain
+        env:
+          CROSS: ${{ matrix.cross || false }}
         run: |
           rustup toolchain install stable --profile minimal --target "$TARGET"
           rustup default stable
-          rustc -vV | grep -Fx "host: $TARGET"
+          if [ "$CROSS" = true ]; then
+            rustup target list --installed | grep -Fx "$TARGET"
+          else
+            rustc -vV | grep -Fx "host: $TARGET"
+          fi
       - run: |
           cargo build --release --locked --target "$TARGET"
+          file "target/$TARGET/release/ariki"
           tar -czf "ariki-$TARGET.tar.gz" -C "target/$TARGET/release" ariki
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
