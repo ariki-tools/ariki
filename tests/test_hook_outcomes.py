@@ -87,6 +87,26 @@ class Outcomes(unittest.TestCase):
         with self.assertRaises(ValueError):
             read_stream(io.BytesIO(json.dumps(row).encode()), with_inventory=True)
 
+    def test_session_start_same_duration_reversed_completions(self):
+        events = []
+        hooks = []
+        for index, status in enumerate(("completed", "failed")):
+            entries = [error("hook exited with code 5")] if index else []
+            events.append(notification(status, eventName="sessionStart", displayOrder=index,
+                                       durationMs=4, id=str(index), entries=entries))
+            hooks.append(dict(eventName="sessionStart", displayOrder=index, source="user",
+                              sourcePath="/private/hooks.json", handlerType="command",
+                              enabled=True, trustStatus="trusted",
+                              key=f"/private/hooks.json:session_start:0:{index}"))
+        row = dict(hooks=hooks, errors=[], warnings=[])
+        data = "\n".join(map(json.dumps, [row, *reversed(events)])).encode()
+        with redirect_stdout(io.StringIO()) as output:
+            read_stream(io.BytesIO(data), with_inventory=True)
+        results = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([(r["candidate"], r["status"], r["reported_exit_code"]) for r in results],
+                         [({"group": 0, "handler": 1}, "failed", 5),
+                          ({"group": 0, "handler": 0}, "completed", None)])
+
     def test_reject_bad_input(self):
         for data in (b"private", b"x" * (MAX_LINE + 1), b'{"method":"hook/completed"}'):
             with self.assertRaises(ValueError):

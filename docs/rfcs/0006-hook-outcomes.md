@@ -99,6 +99,52 @@ The key format is version-specific. The notification lacks a registration
 hash, so reordered or replaced hooks can make an old snapshot misleading.
 Never use this hint for policy decisions.
 
+### Live result for two SessionStart handlers
+
+On macOS with Codex CLI 0.179.0, a reviewed user profile produced two
+starts and two matching completions during one successful local turn.
+Both handlers took 4 ms. Timing would not have distinguished them.
+
+| Group | Handler | Controlled command | Client status | Reported exit |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | `exit 0` | completed | unknown |
+| 0 | 1 | `exit 5` | failed | 5 |
+
+The control command was known in advance. Its completion had no numeric
+code, so the reader left that field null. The failure matched the second
+handler and the expected code. This verifies attribution for this fixture
+only. It cannot identify a past failure in another session.
+
+To reproduce with a local app-server client:
+
+1. Isolate HOME, CODEX_HOME and the working directory. Point a temporary
+   model provider at an HTTP stub bound only to loopback. Return a fixed
+   Responses event stream with a text reply and a completed response.
+   Use no credentials. Keep the stream in memory.
+2. In the temporary user `hooks.json`, put the two commands above, in
+   order, in one synchronous `SessionStart` group matching `startup`.
+   Use a five-second timeout per command. Start a fresh app server and
+   initialize with experimental notifications enabled. Read `hooks/list`
+   for the temporary checkout and verify both entries are untrusted.
+3. Start an ephemeral read-only thread with `sessionStartSource` set
+   to `startup`. Send `turn/start` with one fixed text input. Wait for
+   `turn/completed` and confirm the stub received the request. Expect
+   zero hook runs before trust. Opening a thread alone produced no events
+   even after review. Codex runs pending hooks on the
+   [first turn](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/core/src/session/turn.rs#L402).
+4. Have the operator inspect both exact commands in `/hooks` in the same
+   disposable profile. If approved, close the UI and repeat with a fresh
+   app server and inventory. Check both definitions are unchanged and
+   trusted. Never grant trust in the test code.
+5. Pair `hook/started` and `hook/completed` by run ID within the thread
+   in memory. Require two distinct pairs with matching coordinates and
+   the outcomes above. Reject missing or duplicate events. Discard the
+   profile and raw notifications when done.
+
+The offline reader consumes completions. The live test driver handled
+pairing separately. The synthetic regression replays completions in reverse
+order to check that their arrival order does not determine attribution.
+
 ### First product trial
 
 Use a disposable profile with reviewed handlers. Have one return a valid
