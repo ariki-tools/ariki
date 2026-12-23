@@ -2,10 +2,12 @@
 //! call them, in the languages kimün tells functions in. The change is handed over as a
 //! patch, so kimün judges exactly the files asked about.
 
+mod coverage;
 use super::altered::Kind;
 use super::impact::Effect;
 use super::scan::Caller;
 use crate::util::{git, run_with, which};
+use coverage::covered;
 use serde_json::Value;
 use std::path::Path;
 
@@ -58,36 +60,12 @@ fn report(output: &str) -> Value {
     values.next().and_then(Result::ok).unwrap_or(Value::Null)
 }
 
-/// Why kimün did not narrow a file and yet read its functions: what it reports removed
-/// there stands. A file it did not read (another language, a new file, no lines known) is
-/// left to name matching.
-const READ: [&str; 6] = [
-    "deleted",
-    "is outside every function",
-    "callers reach without naming it",
-    "read when the module compiles",
-    "which no function reads",
-    "read when the router compiles",
-];
-
-/// A changed file kimün read the functions of: narrowed, or for a reason that still read them.
-fn covered(n: &Value) -> Option<String> {
-    let reason = n["reason"].as_str();
-    let read = reason.is_none_or(|r| READ.iter().any(|known| r.ends_with(known)));
-    read.then(|| text(&n["file"]))
-}
-
 pub(super) fn parse(output: &str) -> Told {
     let report = report(output);
-    let list = |key: &str| {
-        report["structural"][key]
-            .as_array()
-            .cloned()
-            .unwrap_or_default()
-    };
+    let list = |key: &str| report["structural"][key].as_array().into_iter().flatten();
     Told {
-        effects: list("removed").iter().filter_map(effect).collect(),
-        covered: list("narrowing").iter().filter_map(covered).collect(),
+        effects: list("removed").filter_map(effect).collect(),
+        covered: list("narrowing").filter_map(covered).collect(),
     }
 }
 

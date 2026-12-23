@@ -39,6 +39,10 @@ package manager. The repository helper in `tests/e2e.rs` gives each fixture its 
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.
 
+For impact analysis, test both legacy Kimün explanations and structured cause codes.
+Unknown codes must preserve name matching. End-to-end tests require a working
+`km --version` in CI. Only a missing local executable may skip dependent fixtures.
+
 ## Releasing behavior changes
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
