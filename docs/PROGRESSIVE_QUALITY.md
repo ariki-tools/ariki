@@ -56,3 +56,5 @@ On clean trees Ariki checks the live counts against the committed HEAD and compa
 - Secrets, infrastructure and required scanners retain their own controls. Never treat a missing scan as inherited debt.
 
 [SonarQube quality gates](https://docs.sonarsource.com/sonarqube-server/2025.2/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates) distinguish new code and overall quality. Ariki checks detected copies even on small changes. [GitLab Code Quality](https://docs.gitlab.com/ci/testing/code_quality/) compares findings using fingerprints. A percentage alone cannot establish whether the same code is still duplicated.
+
+For an offline experiment on interpreting newly visible matches, see [clone provenance](CLONE_PROVENANCE.md).
