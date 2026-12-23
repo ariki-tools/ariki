@@ -2,6 +2,8 @@
 
 > Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
 
+Ariki 0.8.2 · Con `progressive_duplication = true`, Ariki compara la duplicación y la tendencia del score con el ancestro común. La CI muestra las líneas duplicadas, el total de líneas y el objetivo. Aumentar el tamaño del proyecto no compensa las copias nuevas. El límite predeterminado sigue en 5 %.
+
 Ariki 0.8.1 · `ariki graph impact` · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
 
 Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
@@ -52,6 +54,10 @@ Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecu
 ## Duplicación progresiva
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
+
+Usa la rama destino real de la solicitud de cambio. Por ejemplo, si la rama depende de otra, ejecuta `ariki ci --fresh --base origin/parent`. Se necesita un único ancestro común y suficiente historial. La comparación progresiva vuelve a medir ambas revisiones. Guarda las líneas de resumen del trabajo de CI para seguir la evolución. Un aumento de líneas duplicadas falla incluso cuando baja el porcentaje. Las líneas nuevas dentro de duplicados también fallan aunque se elimine otra copia.
+
+Ariki lee los archivos normales del ancestro en un directorio temporal. Reserva espacio para ese árbol. La comparación no sigue enlaces simbólicos ni entra en submódulos. Revisa los cambios en exclusiones, archivos generados y configuración de Kimün por separado. Los controles de seguridad conservan la referencia solicitada. La plantilla de CI con límite fijo mantiene su control independiente.
 
 El límite predeterminado sigue en 5 %. Por encima del `max_dup_ratio` de `[gate]`, el porcentaje debe mantenerse o bajar frente a una base distinta de HEAD. Incluso por debajo del límite, Ariki bloquea líneas añadidas dentro de duplicados, incluidos cambios en bloques existentes y archivos renombrados. Ariki identifica las líneas añadidas desde el ancestro común de HEAD y la base. En el push incluye cambios locales del directorio de trabajo. Usa `ariki ci --base origin/main` con una base disponible y confiable. Actualiza todos los clientes antes de activar esta opción. Una medición incompleta bloquea la operación.
 

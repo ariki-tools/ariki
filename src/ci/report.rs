@@ -18,15 +18,16 @@ fn step_line(s: &Step) -> String {
     format!("  {mark} {:10} {:>6.1}s", s.name, s.seconds)
 }
 
-fn failure(s: &Step) -> Option<String> {
-    (!s.ok && !s.detail.is_empty()).then(|| format!("\n[{}]\n{}", s.name, s.detail))
+fn detail(s: &Step) -> Option<String> {
+    (!s.detail.is_empty() && (!s.ok || s.name == "health"))
+        .then(|| format!("\n[{}]\n{}", s.name, s.detail))
 }
 
 pub fn render(report: &Report) -> String {
     let steps = report.steps.iter();
     std::iter::once(header(report))
         .chain(steps.clone().map(step_line))
-        .chain(steps.filter_map(failure))
+        .chain(steps.filter_map(detail))
         .collect::<Vec<_>>()
         .join("\n")
 }

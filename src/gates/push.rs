@@ -61,7 +61,11 @@ fn strings(items: &[&str]) -> Vec<String> {
 }
 
 /// Every kimün gate that is switched on: (label, arguments).
-pub(super) fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String>)> {
+pub(super) fn kimun_gates(
+    g: &Gate,
+    base: &str,
+    score_base: &str,
+) -> Vec<(&'static str, Vec<String>)> {
     // Anything but "project" is "changed", for the flag and the tolerance alike.
     let (scope, tolerance) = match g.push_scope.as_str() {
         "project" => ("project", g.push_tolerance),
@@ -72,7 +76,7 @@ pub(super) fn kimun_gates(g: &Gate, base: &str) -> Vec<(&'static str, Vec<String
     let score = [
         "score",
         "--trend",
-        base,
+        score_base,
         "--fail-if-worse",
         "--gate-scope",
         scope,

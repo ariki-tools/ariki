@@ -28,7 +28,8 @@ fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Opt
 }
 
 fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
-    for (label, args) in kimun_gates(g, base) {
+    let trend = super::duplication::score_base(res, root, base, g);
+    for (label, args) in kimun_gates(g, base, &trend) {
         let passed = km_gate(res, root, label, &args);
         if let Some(line) = passed.filter(|_| label == "score") {
             res.note(line);
@@ -55,13 +56,17 @@ pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
     if cfg.gate.stale_docs {
         super::docs::committed(&mut res, root, base);
     }
-    if cfg.gate.progressive_duplication {
-        super::duplication::enforce(&mut res, root, base, cfg.gate.max_dup_ratio);
-    }
-    if !which("km") {
-        res.note("km not installed: health gate skipped".into());
-    } else if has_head(root) {
-        kimun_full(&mut res, root, base, &cfg.gate);
+    match (
+        which("km"),
+        has_head(root),
+        cfg.gate.progressive_duplication,
+    ) {
+        (true, true, _) => kimun_full(&mut res, root, base, &cfg.gate),
+        (_, _, true) => {
+            res.fail("[km dups] Progressive duplication requires Kimün and a commit.".into())
+        }
+        (false, _, false) => res.note("km not installed: health gate skipped".into()),
+        _ => (),
     }
     res
 }

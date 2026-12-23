@@ -15,10 +15,10 @@ fn hunk_boundaries_are_inclusive() {
 
 #[test]
 fn missing_locations_or_truncated_reports_fail_closed() {
-    let empty = r#"{"metrics":{"duplicate_groups":0,"duplication_percentage":0},"groups":[]}"#;
+    let empty = r#"{"metrics":{"duplicated_lines":0,"total_code_lines":0,"duplicate_groups":0,"duplication_percentage":0},"groups":[]}"#;
     assert!(parse(empty).is_ok());
-    assert!(parse(&empty.replace(":0,", ":1,")).is_err());
-    assert!(parse(r#"{"metrics":{"duplicate_groups":1,"duplication_percentage":6},"groups":[{"locations":[]}]}"#).is_err());
+    assert!(parse(&empty.replace("groups\":0", "groups\":1")).is_err());
+    assert!(parse(r#"{"metrics":{"duplicated_lines":6,"total_code_lines":100,"duplicate_groups":1,"duplication_percentage":6},"groups":[{"locations":[]}]}"#).is_err());
     assert!(parse("not json").is_err());
 }
 
@@ -49,7 +49,7 @@ fn check_branch(diverged: bool) -> Result<(), String> {
     }
     git(&["commit", "-qam", "topic", "--allow-empty"]);
     let report = parse(
-        r#"{"metrics":{"duplicate_groups":1,"duplication_percentage":1},"groups":[{"locations":[{"file_path":"a.py","start_line":1,"end_line":1},{"file_path":"b.py","start_line":1,"end_line":1}]}]}"#,
+        r#"{"metrics":{"duplicated_lines":2,"total_code_lines":200,"duplicate_groups":1,"duplication_percentage":1},"groups":[{"locations":[{"file_path":"a.py","start_line":1,"end_line":1},{"file_path":"b.py","start_line":1,"end_line":1}]}]}"#,
     )?;
     changes::changed_blocks(root, "upstream", report)
 }

@@ -7,7 +7,16 @@ use std::path::Path;
 
 fn health(root: &Path, cfg: &Config, base: &str) -> (bool, String) {
     let res = gates::health(root, cfg, base);
-    (res.ok(), res.problems.join("\n"))
+    let summary = res
+        .notes
+        .iter()
+        .filter(|n| n.starts_with("[km dups] base "));
+    let detail = summary
+        .chain(&res.problems)
+        .cloned()
+        .collect::<Vec<_>>()
+        .join("\n");
+    (res.ok(), detail)
 }
 
 /// gitleaks over the commits being shipped; exit 1 means it found something.
@@ -35,6 +44,10 @@ pub(super) fn execute(root: &Path, cfg: &Config, name: String, check: &Check) ->
         name,
         ok,
         seconds: ((now() - started) * 10.0).round() / 10.0,
-        detail: if ok { String::new() } else { detail },
+        detail: if ok && !matches!(check, Check::Health(_)) {
+            String::new()
+        } else {
+            detail
+        },
     }
 }

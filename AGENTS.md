@@ -68,6 +68,9 @@ installed binaries and the public site unchanged.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
+  For progressive duplication compare raw Git objects at the unique merge base.
+  Exercise denominator growth, absolute line growth, incomplete reports, and
+  a policy that stays strict after reaching its target. Never cache a pass for that comparison.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
   test an independent Kimün limit separately. Cover forced Git color and
