@@ -342,7 +342,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.10.0](CHANGELOG.md) · Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`. Install RuboCop and Ruby with Prism only when enabling this check. Matching includes the enclosing module, class and method. An identical violation in another method counts as new. An excluded file or unverifiable origin stops the comparison. Dynamic blocks within the same method may share an identity.
+[Version 0.10.0](CHANGELOG.md) · Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`. Install RuboCop and Ruby with Prism only when enabling this check. Matching includes the enclosing module, class and method. An identical violation in another method counts as new. An excluded file or unverifiable origin stops the comparison. Repeated declarations use source order. Dynamic blocks within a method may share an identity.
 
 [Version 0.9.0](CHANGELOG.md) · `ariki ci --strict --json` · Strict CI and signoff run fresh checks. An unavailable scanner for an applicable check makes health incomplete. JSON lists disabled or unconfigured checks in `skipped`. Inspect that list to verify the intended scope.
 

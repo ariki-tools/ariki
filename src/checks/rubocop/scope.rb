@@ -12,17 +12,24 @@ def owner(node)
   end
 end
 
-def spans(node, path, result)
+def span(loc, path)
+  start = [loc.start_line, loc.start_character_column + 1]
+  finish = [loc.end_line, loc.end_character_column]
+  [start, finish, JSON.generate(path)]
+end
+
+def spans(node, path, result, counts)
   name = owner(node)
   if name
-    path += [[node.type, name]]
-    loc = node.location
-    result << [loc.start_line, loc.end_line, JSON.generate(path)]
+    key = [path, node.type, name]
+    counts[key] += 1
+    path += [[node.type, name, counts[key]]]
+    result << span(node.location, path)
   end
-  node.compact_child_nodes.each { |child| spans(child, path, result) }
+  node.compact_child_nodes.each { |child| spans(child, path, result, counts) }
   result
 end
 
 parsed = Prism.parse($stdin.read)
 exit 1 unless parsed.success?
-puts JSON.generate(spans(parsed.value, [], []))
+puts JSON.generate(spans(parsed.value, [], [], Hash.new(0)))

@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.10.0](CHANGELOG.md) · Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y Ruby con Prism solo al activar este control. El análisis compara la clase, el módulo y el método de cada aviso. Una infracción idéntica en otro método cuenta como nueva. Si RuboCop excluye un archivo solicitado o no se puede verificar su origen, el control se detiene. Los bloques dinámicos dentro del mismo método pueden compartir identidad.
+[Versión 0.10.0](CHANGELOG.md) · Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y Ruby con Prism solo al activar este control. El análisis compara la clase, el módulo y el método de cada aviso. Una infracción idéntica en otro método cuenta como nueva. Si RuboCop excluye un archivo solicitado o no se puede verificar su origen, el control se detiene. Las declaraciones repetidas se distinguen por orden. Los bloques dinámicos de un método pueden compartir identidad.
 
 [Versión 0.9.0](CHANGELOG.md) · `ariki ci --strict --json` · La CI estricta y la firma exigen mediciones nuevas. Si un análisis aplicable no puede ejecutarse, el resultado de salud queda incompleto. El JSON indica en `skipped` los controles desactivados o sin configurar. Revisa esa lista para verificar el alcance.
 

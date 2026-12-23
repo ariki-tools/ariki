@@ -132,11 +132,14 @@ fn fixes_cannot_pay_for_the_same_line_in_another_method() {
 }
 
 #[test]
-fn lexical_owner_must_be_unique() {
-    let mut spans = vec![(1, 12, "module".into()), (2, 5, "method".into())];
-    assert_eq!(scope::owner(&spans, 3), Some("method"));
-    assert_eq!(scope::owner(&spans, 6), Some("module"));
-    assert_eq!(scope::owner(&spans, 13), Some("[]"));
-    spans.push((7, 10, "method".into()));
-    assert_eq!(scope::owner(&spans, 3), None);
+fn same_line_declarations_use_the_enclosing_columns() {
+    let spans = vec![
+        ((1, 1), (12, 3), "module".into()),
+        ((1, 10), (1, 24), "first".into()),
+        ((1, 26), (1, 43), "second".into()),
+    ];
+    assert_eq!(scope::owner(&spans, (1, 9)), "module");
+    assert_eq!(scope::owner(&spans, (1, 10)), "first");
+    assert_eq!(scope::owner(&spans, (1, 30)), "second");
+    assert_eq!(scope::owner(&spans, (14, 1)), "[]");
 }

@@ -2,20 +2,16 @@
 use super::Issues;
 use std::{path::Path, time::Instant};
 
-type Span = (usize, usize, String);
+type Position = (usize, usize);
+type Span = (Position, Position, String);
 
-pub(super) fn owner(spans: &[Span], line: usize) -> Option<&str> {
-    let mut enclosing = spans
+// Prism visits parents before children. The last enclosing span owns the token.
+pub(super) fn owner(spans: &[Span], position: Position) -> &str {
+    spans
         .iter()
         .rev()
-        .filter(|(a, b, _)| (*a..=*b).contains(&line));
-    let Some((start, _, name)) = enclosing.next() else {
-        return Some("[]");
-    };
-    if enclosing.any(|(parent, _, _)| parent >= start) {
-        return None;
-    }
-    (spans.iter().filter(|(_, _, s)| s == name).count() == 1).then_some(name)
+        .find(|(start, end, _)| (*start..=*end).contains(&position))
+        .map_or("[]", |(_, _, name)| name)
 }
 
 pub(super) fn assign(
@@ -34,9 +30,7 @@ pub(super) fn assign(
     }
     let spans: Vec<Span> = serde_json::from_str(&out.text).map_err(|_| "Invalid scope report.")?;
     for key in issues {
-        key.owner = owner(&spans, key.line)
-            .ok_or("Ambiguous Ruby scope.")?
-            .to_owned();
+        key.owner = owner(&spans, (key.line, key.column)).to_owned();
     }
     Ok(())
 }

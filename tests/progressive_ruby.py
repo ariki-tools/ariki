@@ -36,7 +36,8 @@ def check(binary, root):
     path = root / "palette.rb"
     violation, clean = '"blue"', "'blue'"
     original = source(violation, clean)
-    path.write_text(original)
+    repeated = source(clean, clean)
+    path.write_text(original + repeated)
     run("git", "add", ".")
     run("git", "commit", "-qm", "test: establish lint baseline")
     for candidate, code, evidence in [
@@ -46,12 +47,19 @@ def check(binary, root):
         (source(clean, violation), 1, "Style/StringLiterals"),
         (source(violation, violation), 1, "Style/StringLiterals"),
     ]:
-        path.write_text(candidate)
+        path.write_text(candidate + repeated)
         run("git", "add", "palette.rb")
         report = run(binary, "check", "--stage", expected=code)
         if evidence not in report:
             raise AssertionError(report)
         print(evidence)
+
+    path.write_text(repeated + original)
+    run("git", "add", "palette.rb")
+    moved = run(binary, "check", "--stage", expected=1)
+    if "Style/StringLiterals" not in moved:
+        raise AssertionError(moved)
+    print("reopened class blocked")
 
 
 if __name__ == "__main__":

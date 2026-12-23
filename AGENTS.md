@@ -77,6 +77,7 @@ installed binaries and the public site unchanged.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
   With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
+  Exercise same-line Ruby declarations and repeated owners. A fix in one declaration cannot offset a new violation in another.
   For progressive lint, compare the index with HEAD even on a partial stage.
   Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
   In both assistant guides distinguish RuboCop on changed Ruby files from
