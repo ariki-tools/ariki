@@ -32,6 +32,10 @@ check it.
 
 Run `just test` to check the website and run Rust tests in an isolated home
 directory. The website tests use Python 3.9+ (standard library only).
+
+For optional Codex integration research, run `python3 tests/codex_probe.py`
+with Git, Codex and Ariki on PATH. See [RFC 0004](docs/rfcs/0004-live-hook-verification.md)
+for the limits of this inventory check and the separate live test.
 Use `just site-check` for the offline [website checks](docs/LAUNCH.md#website-checks).
 Installing the Ariki binary does not require Python.
 
