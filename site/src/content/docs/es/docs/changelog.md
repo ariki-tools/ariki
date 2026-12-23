@@ -5,13 +5,19 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## 0.9.0 · CI local verificada
+## 0.10.0 · Calidad progresiva y CI verificable
 
-Usa `ariki ci --strict --json` para exigir resultados completos en automatizaciones.
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
-## 0.8.2 · Duplicación desde el ancestro común
+Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
-Con `progressive_duplication = true`, Ariki compara la duplicación y la tendencia del score con el ancestro común. La CI muestra las líneas duplicadas, el total de líneas y el objetivo. Aumentar el tamaño del proyecto no compensa las copias nuevas. El límite predeterminado sigue en 5 %.
+Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
+
+Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
+
+La primera ejecución tras actualizar vuelve a medir los controles porque caducan las entradas anteriores de la caché. La descripción del estado del commit ahora indica cuántos controles pasaron.
+
+Si usas la biblioteca Rust, sustituye los campos `ok` y `detail` por `ci::Step::outcome`. El informe `Report` incluye la base resuelta. Usa `ok()` para confirmar el éxito completo y `failed()` para detectar un fallo comprobado.
 
 ## 0.8.1 · Análisis de impacto con Kimün
 

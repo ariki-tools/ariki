@@ -51,7 +51,8 @@ Unknown codes must preserve name matching. End-to-end tests require a working
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
-installed binaries and the public site unchanged.
+installed binaries and the public site unchanged. Group unreleased changes under
+the version being tagged. Check both assistant guides against the public release history.
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
@@ -76,6 +77,12 @@ installed binaries and the public site unchanged.
   Verify HEAD and the baseline on regular Git blobs without filters, links or lazy fetches.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
+  With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
+  Exercise same-line Ruby declarations and repeated owners. A fix in one declaration cannot offset a new violation in another.
+  For progressive lint, compare the index with HEAD even on a partial stage.
+  Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
+  In both assistant guides distinguish RuboCop on changed Ruby files from
+  the full project lint command. Test a divergent base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
   test an independent Kimün limit separately. Cover forced Git color and

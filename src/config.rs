@@ -26,7 +26,15 @@ pub struct Config {
 
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
+pub enum ProgressiveLinter {
+    #[serde(rename = "rubocop")]
+    Rubocop,
+}
+
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
 pub struct Gate {
+    pub progressive_lint: Vec<ProgressiveLinter>,
     pub commit_tolerance: f64,
     pub push_tolerance: f64,
     pub push_scope: String,

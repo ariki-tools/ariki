@@ -1236,3 +1236,102 @@ fn strict_ci_rechecks_optional_scanner_before_signoff() {
         json!({"name":"secrets","reason":"disabled"})
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn progressive_lint_reads_the_index_even_on_partial_stages() {
+    let repo = Repo::with_sources(&[(" déjà.rb", "old\n")]);
+    let run = rubocop_fixture(&repo);
+    partial_stage(&repo, &run);
+}
+
+#[cfg(unix)]
+fn rubocop_fixture(repo: &Repo) -> impl Fn(&[&str]) -> (bool, String) + '_ {
+    use std::os::unix::fs::PermissionsExt;
+    // A local fixture gives identical findings for both snapshots except when
+    // the reported source changes. No Ruby installation or real hooks needed.
+    let bin = repo.data.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let parser = bin.join("ruby");
+    std::fs::write(&parser, "#!/bin/sh\necho '[]'\n").unwrap();
+    std::fs::set_permissions(&parser, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let tool = bin.join("rubocop");
+    std::fs::write(&tool, r#"#!/bin/sh
+case "$*" in
+  *--stdin*) ;;
+  *) echo 'strict lint'; exit 1;;
+esac
+read -r source
+if [ "$source" = broken ]; then exit 2; fi
+echo 'configuration notice' >&2
+echo '{"summary":{"target_file_count":1,"inspected_file_count":1,"offense_count":1},"files":[{"path":" déjà.rb","offenses":[{"cop_name":"Style/Example","severity":"convention","message":"example","location":{"start_line":1,"start_column":1}}]}]}'
+exit 1
+"#).unwrap();
+    std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+    move |args: &[&str]| {
+        let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap());
+        let out = repo.run(
+            &["env", &format!("PATH={path}"), env!("CARGO_BIN_EXE_ariki")]
+                .into_iter()
+                .chain(args.iter().copied())
+                .collect::<Vec<_>>(),
+            None,
+        );
+        let report = format!("{}{}", String::from_utf8_lossy(&out.stdout), stderr(&out));
+        (out.status.success(), report)
+    }
+}
+
+#[cfg(unix)]
+fn partial_stage(repo: &Repo, run: &impl Fn(&[&str]) -> (bool, String)) {
+    let stage = || run(&["check", "--stage"]);
+    repo.write(" déjà.rb", "old\n\n");
+    assert!(repo.git(&["add", " déjà.rb"]).status.success());
+    assert!(stage().1.contains("strict lint"));
+    repo.write(".ariki.toml", "[gate]\nprogressive_lint = [\"rubocop\"]\n");
+    repo.write(" déjà.rb", "new\n");
+    let (ok, detail) = stage();
+    assert!(ok && detail.contains("inherited"), "{detail}");
+    assert!(
+        detail.contains("progressive lint reads the index"),
+        "{detail}"
+    );
+    assert!(repo.git(&["add", " déjà.rb"]).status.success());
+    repo.write(" déjà.rb", "old\n");
+    let (ok, detail) = stage();
+    assert!(!ok && detail.contains("Style/Example"), "{detail}");
+    repo.write(" déjà.rb", "broken\n");
+    assert!(repo.git(&["add", " déjà.rb"]).status.success());
+    assert!(stage().1.contains("Cannot run RuboCop"));
+}
+
+#[cfg(unix)]
+#[test]
+fn progressive_lint_compares_the_pushed_commit_with_its_base() {
+    let repo = Repo {
+        dir: tempfile::tempdir().unwrap(),
+        data: tempfile::tempdir().unwrap(),
+    };
+    assert!(repo.git(&["init", "-q", "-b", "main"]).status.success());
+    repo.write(".ariki.toml", "[gate]\nprogressive_lint = [\"rubocop\"]\n");
+    let commit = |text| {
+        repo.write(" déjà.rb", text);
+        assert!(repo.git(&["add", "."]).status.success());
+        let out = repo.git(&["commit", "-qm", "test: update example"]);
+        assert!(out.status.success(), "{}", stderr(&out));
+    };
+    commit("old\n");
+    assert!(repo.git(&["checkout", "-qb", "feature"]).status.success());
+    let run = rubocop_fixture(&repo);
+    commit("old\n\n");
+    assert!(repo.git(&["checkout", "-q", "main"]).status.success());
+    commit("fixed on main\n");
+    assert!(repo.git(&["checkout", "-q", "feature"]).status.success());
+    let (_, report) = run(&["push-check", "--base", "main"]);
+    assert!(report.contains("inherited"), "{report}");
+    commit("changed\n");
+    for command in ["push-check", "ci"] {
+        let (ok, report) = run(&[command, "--base", "main"]);
+        assert!(!ok && report.contains("Style/Example"), "{report}");
+    }
+}

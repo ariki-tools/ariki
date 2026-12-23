@@ -237,3 +237,9 @@ fn a_missing_tool_preserves_the_last_complete_cache_but_a_failure_invalidates_it
     cache::save(&path, &incomplete);
     assert!(cache::passed(&path).is_none());
 }
+
+#[test]
+fn progressive_lint_cannot_reuse_an_earlier_tool_result() {
+    let cfg = crate::config::parse("[gate]\nprogressive_lint = [\"rubocop\"]").unwrap();
+    assert!(!reuse::can_save(&cfg));
+}
