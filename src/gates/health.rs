@@ -55,6 +55,9 @@ pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
     if cfg.gate.stale_docs {
         super::docs::committed(&mut res, root, base);
     }
+    if cfg.gate.progressive_duplication {
+        super::duplication::enforce(&mut res, root, base, cfg.gate.max_dup_ratio);
+    }
     if !which("km") {
         res.note("km not installed: health gate skipped".into());
     } else if has_head(root) {

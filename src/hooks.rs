@@ -4,14 +4,15 @@
 //! adapter writes the answer that CLI understands. Policy lives here, dialects do not.
 
 use crate::adapters::{self, Agent, Event, Kind};
-use crate::briefing;
+mod start;
 use crate::config::{self, Config};
 use crate::gates;
 use crate::guard::{self, Verdict};
-use crate::session;
+use start::{dispatch, on_baseline, on_session_start};
+
 use crate::stop::on_stop;
 use crate::telemetry::{self, Record};
-use crate::util::{cap, now, repo_root, spawn_background};
+use crate::util::{cap, now, repo_root};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -61,26 +62,6 @@ fn on_pre_tool(agent: Agent, ev: &Event, cfg: &Config) -> Outcome {
     )
 }
 
-fn on_session_start(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
-    session::record_baseline(root, &ev.session);
-    if cfg.worktree.sync_on_start {
-        spawn_background(&["wt", "sync-base"], root);
-    }
-    crate::index::in_background(root, cfg);
-    if !cfg.hooks.session_context {
-        return Outcome::skip("");
-    }
-    Outcome::new(
-        adapters::answer_feedback(
-            agent,
-            Kind::SessionStart,
-            &briefing::session_context(root, cfg),
-        ),
-        "context",
-        "",
-    )
-}
-
 fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome {
     if !cfg.hooks.post_edit {
         return Outcome::skip("");
@@ -102,14 +83,6 @@ fn on_post_edit(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Outcome 
         "fail",
         "edit.check",
     )
-}
-
-fn on_baseline(root: &Path, ev: &Event) -> Outcome {
-    if session::ensure_baseline(root, &ev.session) {
-        Outcome::new(None, "ok", "")
-    } else {
-        Outcome::skip("could not record session baseline")
-    }
 }
 
 pub fn decide(agent: Agent, kind: Kind, ev: &Event, root: Option<&Path>, cfg: &Config) -> Outcome {
@@ -145,10 +118,7 @@ pub fn main(agent: Agent, kind: Kind, input: &str) -> i32 {
         eprintln!("ariki: {err} (using defaults)");
         Config::default()
     });
-    if matches!(kind, Kind::SessionStart | Kind::Baseline) && data.is_object() {
-        crate::updates::schedule();
-    }
-    let out = decide(agent, kind, &ev, root.as_deref(), &cfg);
+    let out = dispatch(agent, kind, &ev, root.as_deref(), &cfg, data.is_object());
     if let Some(answer) = &out.answer {
         println!("{answer}");
     }

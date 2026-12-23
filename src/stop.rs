@@ -7,30 +7,12 @@ use crate::config::Config;
 use crate::gates;
 use crate::hooks::Outcome;
 use crate::session;
-use crate::util::{cap, read_json, state_dir};
-use serde_json::json;
+use crate::util::cap;
+
 use std::path::Path;
 
-const STOP_BUDGET: u64 = 3;
-
-/// Count blocked stops in a row per session; past the budget the agent is let go.
-fn within_stop_budget(root: &Path, session: &str) -> bool {
-    let path = state_dir(root).join("stop-attempts.json");
-    let mut data = read_json(&path);
-    let n = data[session].as_u64().unwrap_or(0) + 1;
-    data[session] = json!(n);
-    let _ = std::fs::write(path, data.to_string());
-    n <= STOP_BUDGET
-}
-
-fn reset_stop_budget(root: &Path, session: &str) {
-    let path = state_dir(root).join("stop-attempts.json");
-    let mut data = read_json(&path);
-    if let Some(map) = data.as_object_mut() {
-        map.remove(session);
-        let _ = std::fs::write(path, data.to_string());
-    }
-}
+mod budget;
+use budget::{reset_stop_budget, within_stop_budget};
 
 /// The session's own changes, or why the stop is not gated.
 fn stop_scope(ev: &Event, root: &Path) -> Result<Vec<String>, &'static str> {
@@ -74,6 +56,16 @@ pub(crate) fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Ou
     if !cfg.hooks.stop_gate {
         return Outcome::skip("");
     }
+    if crate::install::hook_review::needs_review(root) {
+        return bounded_stop(
+            agent,
+            cfg,
+            crate::install::hook_review::NOTICE,
+            "git.hook-review",
+            budget::review_attempt(root, &ev.session),
+        );
+    }
+    budget::reset_review(root, &ev.session);
     let files = match stop_scope(ev, root) {
         Ok(files) => files,
         Err(why) => return Outcome::skip(why),
@@ -82,12 +74,22 @@ pub(crate) fn on_stop(agent: Agent, ev: &Event, root: &Path, cfg: &Config) -> Ou
     if res.ok() {
         return graph_stop(agent, ev, root, cfg, &files);
     }
-    if !within_stop_budget(root, &ev.session) {
-        return Outcome::new(None, "gave-up", "stop.budget");
-    }
     let text = format!(
         "ariki gate: your changes are not ready to commit. Fix these, then finish:\n{}",
         res.problems.join("\n")
     );
-    block_stop(agent, cfg, &text, "stop.gate")
+    bounded_stop(
+        agent,
+        cfg,
+        &text,
+        "stop.gate",
+        within_stop_budget(root, &ev.session),
+    )
+}
+
+fn bounded_stop(agent: Agent, cfg: &Config, text: &str, rule: &str, allowed: bool) -> Outcome {
+    if !allowed {
+        return Outcome::new(None, "gave-up", "stop.budget");
+    }
+    block_stop(agent, cfg, text, rule)
 }

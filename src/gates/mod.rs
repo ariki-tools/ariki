@@ -2,6 +2,7 @@
 
 mod commit;
 mod docs;
+mod duplication;
 mod edit;
 mod files;
 mod graph;

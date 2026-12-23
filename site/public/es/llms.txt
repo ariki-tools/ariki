@@ -2,7 +2,13 @@
 
 > Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
 
-Desde Ariki 0.7.2 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
+Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
+
+Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
+
+Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`. Deja la aprobación en manos de la persona. Nunca simules su confirmación. Solo se ofrece un ID si todos los comandos detectados coinciden con filtros reconocidos de Git LFS, ssh o gpg sin argumentos. El guard de shell bloquea las solicitudes directas de aprobación que el cliente del agente envía a Ariki.
+
+Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
 
 Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
 
@@ -40,3 +46,13 @@ Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecu
 - [¿Por qué el nombre Ariki?](https://ariki.tools/es/name/)
 - [Historial, correcciones y límites de las mediciones](https://ariki.tools/es/#dogfood)
 - [English guide](https://ariki.tools/llms.txt)
+
+## Duplicación progresiva
+
+Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
+
+El límite predeterminado sigue en 5 %. Por encima del `max_dup_ratio` de `[gate]`, el porcentaje debe mantenerse o bajar frente a una base distinta de HEAD. Incluso por debajo del límite, Ariki bloquea líneas añadidas dentro de duplicados, incluidos cambios en bloques existentes y archivos renombrados. Ariki identifica las líneas añadidas desde el ancestro común de HEAD y la base. En el push incluye cambios locales del directorio de trabajo. Usa `ariki ci --base origin/main` con una base disponible y confiable. Actualiza todos los clientes antes de activar esta opción. Una medición incompleta bloquea la operación.
+
+Con esta opción activa, también se aplican los límites de duplicación de `.kimun.toml`, incluido su `max_dup_ratio` de `[dups]`. Sin ella, el push pasa `--max-dup-ratio` con el valor de `.ariki.toml`, que tiene prioridad sobre ese porcentaje. `ariki init` puede crear `.kimun.toml` con `km init`, así que revisa ese límite antes de activar la opción. Si Kimün rechaza la medición, ejecuta `km dups --show-all --format json` para revisar el motivo. Por ejemplo, una deuda estable del 8 % puede pasar el control progresivo de Ariki y superar un límite independiente del 2 % de Kimün.
+
+El workflow de GitHub que escribe `ariki init --ci` no lee esta opción. Ejecuta `km dups --max-dup-ratio 5.0`, falla con deuda superior al 5 % y no bloquea líneas añadidas. Cambia ese paso antes de activar la opción.

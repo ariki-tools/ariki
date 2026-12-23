@@ -32,6 +32,7 @@ pub struct Gate {
     pub push_scope: String,
     pub fail_below: String,
     pub max_dup_ratio: f64,
+    pub progressive_duplication: bool,
     pub infra_fail_on: Vec<String>,
     pub context_max_tokens: u32,
     pub cognitive_max: u32,
@@ -179,6 +180,9 @@ pub(crate) fn parse(user: &str) -> Result<Config, String> {
         user.parse().map_err(|e| format!(".ariki.toml: {e}"))?,
     );
     let cfg = Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))?;
+    if !(0.0..=100.0).contains(&cfg.gate.max_dup_ratio) {
+        return Err(".ariki.toml: max_dup_ratio must be between 0 and 100".into());
+    }
     if !cfg.checks.security && cfg.checks.required_sast.is_some() {
         return Err(".ariki.toml: required_sast needs checks.security = true".into());
     }

@@ -141,6 +141,12 @@ enum Cmd {
         /// Inspect hook registrations, test adapters and show seven days of local evidence
         #[arg(long)]
         hooks: bool,
+        /// Approve the reviewed local Git commands interactively for this checkout
+        #[arg(long,requires="hooks",conflicts_with_all=["fix","retired_hook","forget_commands"],value_name="ID")]
+        approve_commands: Option<String>,
+        /// Forget this checkout's Git command approval
+        #[arg(long,requires="hooks",conflicts_with_all=["fix","retired_hook"])]
+        forget_commands: bool,
         /// Back up and remove exact duplicate Ariki project entries after confirmation
         #[arg(long, requires = "hooks")]
         fix: bool,
@@ -273,7 +279,17 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
         ) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
         Cmd::Doctor {
+            approve_commands: Some(id),
+            ..
+        } => install::manage_commands(&root()?, Some(&id)),
+        Cmd::Doctor {
+            forget_commands: true,
+            ..
+        } => install::manage_commands(&root()?, None),
+        Cmd::Doctor {
             hooks: true,
+            approve_commands: None,
+            forget_commands: false,
             fix,
             retired_hook,
         } => ariki::wiring::health::report(&root()?, fix, &retired_hook),

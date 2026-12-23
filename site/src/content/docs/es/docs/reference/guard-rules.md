@@ -9,6 +9,7 @@ Antes de cualquier comando de shell que ejecute un agente (~15 ms), Ariki lo eva
 |---|---|---|
 | `guard.no-verify` | **deny** | `--no-verify`, `git commit -n` |
 | `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS` |
+| `guard.command-approval` | **deny** | `ariki` con `--approve-commands` o `--forget-commands`, y rutas que nombran el directorio de aprobaciones junto a una `/`. No detecta el nombre del directorio sin barra |
 | `guard.force-push` | **deny** | `push --force`, `-f`, `+rama` sin `--force-with-lease` |
 | `guard.force-push-protected` | **deny** | Cualquier force push a `guard.protected_branches` |
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` y tuberías similares hacia shell |

@@ -86,6 +86,21 @@ fn one_segment(command: &str, seg: &str, cfg: &Config) -> Option<Verdict> {
 
 /// The most severe verdict any rule gives this command line.
 pub fn check_command(command: &str, cfg: &Config) -> Verdict {
+    let raw = evaluate(command, cfg);
+    // A backslash inside a comment can leave the next line independent.
+    // Never discard a denial from the original command.
+    if !command.contains("\\\n") || raw.decision == Decision::Deny {
+        return raw;
+    }
+    let joined = evaluate(&command.replace("\\\n", ""), cfg);
+    if joined.decision > raw.decision {
+        joined
+    } else {
+        raw
+    }
+}
+
+fn evaluate(command: &str, cfg: &Config) -> Verdict {
     if let Some(own) = extra_rule(command, cfg) {
         return own;
     }

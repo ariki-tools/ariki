@@ -26,6 +26,11 @@ Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
+Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
+Exercise Git command approvals with `cargo test --test e2e approvals_are_interactive`, which runs
+`tests/command_approval.py` in a disposable repository and HOME with the built binary. The script refuses direct execution to protect your checkout.
+Never approve commands on a user’s behalf. Test that the shell guard denies approval changes but allows diagnostics.
+Cover approved Git LFS settings and rejection of checkout interpreters. Test directory links with trailing separators. Use inert fixture values for repository Git commands. Check startup pauses before the baseline and keeps the Stop quality retry budget intact.
 Test history with the project file absent. Never infer the launcher from a recorded call
 or count an intentional policy block as a broken hook.
 Exercise `--fix` only in disposable repositories with isolated profiles. Verify that
@@ -49,7 +54,7 @@ installed binaries and the public site unchanged.
 - Everything sent back to a model goes through `util::cap`.
 - Agent-specific JSON lives only in `adapters.rs` (input and answers) and `wiring.rs` (hook
   files). Policy (`hooks.rs`, `guard/`, `gates/`) must not know any CLI's dialect.
-- A guard rule ships with tests of what it blocks and of what it must let through.
+- A guard rule ships with tests of what it blocks and of what it must let through. Preserve raw command denials when joining shell continuations. Both assistant guides must state that guards depend on the client forwarding the command.
 - Nothing leaves the machine: telemetry is local SQLite unless the user configures OTel.
 - GitHub Actions are pinned to a commit SHA (kimün's infra gate fails otherwise).
 
@@ -58,8 +63,15 @@ installed binaries and the public site unchanged.
   changed code. Run `ariki check` before staging and `ariki check --stage` before committing.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
-  in the staged documentation and progressive command tests. With `GIT_TRACE=1`,
-  status and hash queries must read stdout alone and still check the exit code.
+  in the staged documentation and progressive command tests (`GIT_TRACE=1`).
+  Test both strict and progressive duplication with a distinct Git base when editing
+  `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
+  test an independent Kimün limit separately. Cover forced Git color and
+  deletions on a diverged base in `src/gates/duplication_test.rs`. Preserve whitespace in NUL-delimited
+  Git paths in `src/util.rs` and cover it in `src/util_test.rs`. Keep both assistant guides aligned
+  with the configuration reference on Ariki’s ceiling, Kimün’s independent
+  limit and the fixed duplication check in `templates/ci.yml`.
+  With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.
