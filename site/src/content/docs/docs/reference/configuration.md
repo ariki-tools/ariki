@@ -38,6 +38,12 @@ Set `required_sast = "opengrep"` or `required_sast = "semgrep"` under `[checks]`
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
 
+Kimün applies each revision’s tracked `.gitignore` rules to its snapshot. Ariki creates an empty `.git` directory for that purpose. It copies no hooks or local Git settings. Review changes to ignore rules separately because they can change which files count.
+
+Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.
+
+Use a full clone and Kimün with line counts (tested with 0.54.0). On clean checkouts Ariki compares regular Git files from both revisions in temporary directories and checks the counts against the working tree. Dirty pushes still include local files. Allow space for that tree. The comparison skips symbolic links and submodules. Review changes to exclusions, generated files and Kimün settings separately. Security checks keep the requested reference. The CI template retains its independent fixed gate.
+
 The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percentage must hold steady or fall against a base distinct from HEAD. Even below the ceiling, Ariki blocks added lines that overlap duplicate blocks, including edits within existing blocks and renamed files. Ariki identifies added lines from the common ancestor of HEAD and the base, including local worktree changes on push. Use `ariki ci --base origin/main` with a trusted, available base. Upgrade all clients before enabling this option. An incomplete measurement blocks the operation.
 
 With this option on, duplication limits in `.kimun.toml` apply too, including its `[dups]` `max_dup_ratio`. With it off, the push passes `--max-dup-ratio` from `.ariki.toml`, which overrides that percentage. `ariki init` can create `.kimun.toml` through `km init`, so check the limit there before enabling the option. If Kimün rejects a measurement, run `km dups --show-all --format json` to see why. For example, a steady 8% can pass Ariki’s progressive check and still exceed an independent 2% Kimün limit.

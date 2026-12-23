@@ -2,6 +2,8 @@
 
 > Ariki is an open-source CLI that keeps code quality rising as your Git project grows on macOS and Linux. It coordinates local formatters, linters, security scanners, code-health checks, and tests for Git, Claude Code, Codex, Cursor, and Antigravity. No agent account is required for Git checks.
 
+Ariki 0.8.2 · With `progressive_duplication = true`, Ariki compares duplication and score trends with the merge base. CI shows duplicated lines, total lines and the target. Growing the project cannot offset new copies. The default ceiling remains 5%.
+
 Ariki 0.8.1 · `ariki graph impact` · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
 
 From Ariki 0.7.3, inspect `ariki updates` first. Only with permission use `ariki updates daily`, `ariki updates session` or `ariki updates off`. Use `ariki init --no-git-hooks` to preserve Git hooks.
@@ -52,6 +54,10 @@ For Git warnings in a sandbox, check `ariki --version` and run `git status --por
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+
+Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.
+
+Use a full clone and Kimün with line counts (tested with 0.54.0). On clean checkouts Ariki compares regular Git files from both revisions in temporary directories and checks the counts against the working tree. Dirty pushes still include local files. Allow space for that tree. The comparison skips symbolic links and submodules. Review changes to exclusions, generated files and Kimün settings separately. Security checks keep the requested reference. The CI template retains its independent fixed gate.
 
 The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percentage must hold steady or fall against a base distinct from HEAD. Even below the ceiling, Ariki blocks added lines that overlap duplicate blocks, including edits within existing blocks and renamed files. Ariki identifies added lines from the common ancestor of HEAD and the base, including local worktree changes on push. Use `ariki ci --base origin/main` with a trusted, available base. Upgrade all clients before enabling this option. An incomplete measurement blocks the operation.
 

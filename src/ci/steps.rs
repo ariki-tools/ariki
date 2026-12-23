@@ -9,11 +9,11 @@ use std::path::Path;
 pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<Step> {
     let mut checks = plan(cfg, base, head);
     let health = Check::Health(base.into());
-    if cfg.checks.required_sast.is_none() {
+    if cfg.checks.required_sast.is_none() && !cfg.gate.progressive_duplication {
         checks.insert(0, ("health".into(), health));
         return parallel(root, cfg, checks);
     }
-    // Project commands may generate files. Finish the mandatory scan first.
+    // Project commands may generate files. Measure the clean revision first.
     let mut steps = vec![execute(root, cfg, "health".into(), &health)];
     steps.extend(parallel(root, cfg, checks));
     steps

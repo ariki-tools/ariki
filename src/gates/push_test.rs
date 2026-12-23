@@ -10,7 +10,7 @@ fn tail_keeps_the_end() {
 fn every_gate_can_be_switched_off() {
     let mut g = Config::default().gate;
     let labels = |g: &Gate| {
-        kimun_gates(g, "main")
+        kimun_gates(g, "main", "main")
             .into_iter()
             .map(|(l, _)| l)
             .collect::<Vec<_>>()
@@ -31,7 +31,7 @@ fn every_gate_can_be_switched_off() {
 #[test]
 fn the_push_gate_judges_changed_files_unless_told_otherwise() {
     let mut g = Config::default().gate;
-    let score = |g: &Gate| kimun_gates(g, "main")[0].1.join(" ");
+    let score = |g: &Gate| kimun_gates(g, "main", "main")[0].1.join(" ");
     assert!(score(&g).contains("--gate-scope changed --gate-tolerance 0.5"));
     g.push_scope = "project".into();
     assert!(score(&g).contains("--gate-scope project --gate-tolerance 0.01"));
@@ -41,6 +41,18 @@ fn the_push_gate_judges_changed_files_unless_told_otherwise() {
 fn an_unknown_push_scope_is_changed() {
     let mut g = Config::default().gate;
     g.push_scope = "Project".into();
-    let args = kimun_gates(&g, "main")[0].1.join(" ");
+    let args = kimun_gates(&g, "main", "main")[0].1.join(" ");
     assert!(args.contains("--gate-scope changed --gate-tolerance 0.5"));
+}
+
+#[test]
+fn the_fork_only_changes_the_score_range() {
+    let g = Config::default().gate;
+    for (label, args) in kimun_gates(&g, "target", "fork") {
+        match label {
+            "score" => assert!(args.contains(&"fork".to_string())),
+            "infra" | "docs refs" => assert!(args.contains(&"target".to_string())),
+            _ => assert!(!args.contains(&"fork".to_string())),
+        }
+    }
 }

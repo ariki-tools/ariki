@@ -1117,3 +1117,6 @@ fn progressive_duplication_respects_an_independent_kimun_limit() {
         "{out:?}"
     );
 }
+
+#[path = "support/duplication.rs"]
+mod duplication;
