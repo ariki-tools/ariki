@@ -9,7 +9,7 @@ use std::path::Path;
 pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<Step> {
     let mut checks = plan(cfg, base, head);
     let health = Check::Health(base.into());
-    if cfg.checks.required_sast.is_none() && !cfg.gate.progressive_duplication {
+    if super::reuse::can_save(cfg) {
         checks.insert(0, ("health".into(), health));
         return parallel(root, cfg, checks);
     }
