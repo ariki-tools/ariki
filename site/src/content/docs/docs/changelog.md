@@ -15,6 +15,10 @@ Use `ariki ci --strict --json` in automation. Strict CI and signoff require fres
 
 Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with Ruby, Prism and RuboCop. Ariki matches each finding within its class and method. Excluded files and incomplete comparisons fail the check. The full project lint command still runs.
 
+After upgrading, expect one fresh run because earlier cache entries expire. The commit status description now reports the number of checks passed.
+
+Rust library migration for 0.10.0. Read `ci::Step::outcome` instead of the `ok` and `detail` fields. `Report` includes the resolved base. Use `ok()` for complete success and `failed()` for a measured failure.
+
 ## 0.8.1 · Impact analysis with Kimün
 
 Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.

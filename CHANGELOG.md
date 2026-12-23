@@ -15,6 +15,8 @@ Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with
 
 Rust library migration for 0.10.0. Read `ci::Step::outcome` instead of the `ok` and `detail` fields. `Report` includes the resolved base. Use `ok()` for complete success and `failed()` for a measured failure.
 
+After upgrading, expect one fresh run because earlier cache entries expire. The commit status description now reports the number of checks passed.
+
 ## 0.8.1 · Impact analysis with Kimün
 
 Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.

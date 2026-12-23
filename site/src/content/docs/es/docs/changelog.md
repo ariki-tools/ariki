@@ -15,6 +15,10 @@ Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma ex
 
 Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
 
+La primera ejecución tras actualizar vuelve a medir los controles porque caducan las entradas anteriores de la caché. La descripción del estado del commit ahora indica cuántos controles pasaron.
+
+Si usas la biblioteca Rust, sustituye los campos `ok` y `detail` por `ci::Step::outcome`. El informe `Report` incluye la base resuelta. Usa `ok()` para confirmar el éxito completo y `failed()` para detectar un fallo comprobado.
+
 ## 0.8.1 · Análisis de impacto con Kimün
 
 Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
