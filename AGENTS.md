@@ -51,7 +51,8 @@ Unknown codes must preserve name matching. End-to-end tests require a working
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
-installed binaries and the public site unchanged.
+installed binaries and the public site unchanged. Group unreleased changes under
+the version being tagged. Check both assistant guides against the public release history.
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.

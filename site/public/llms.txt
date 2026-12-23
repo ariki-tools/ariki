@@ -2,9 +2,13 @@
 
 > Ariki is an open-source CLI that keeps code quality rising as your Git project grows on macOS and Linux. It coordinates local formatters, linters, security scanners, code-health checks, and tests for Git, Claude Code, Codex, Cursor, and Antigravity. No agent account is required for Git checks.
 
-Ariki 0.10.0 · `progressive_lint = ["rubocop"]` · Install RuboCop and Ruby with Prism only when enabling this check. Matching includes the enclosing module, class and method. An identical violation in another method counts as new. An excluded file or unverifiable origin stops the comparison. Repeated declarations use source order. Dynamic blocks within a method may share an identity.
+Ariki 0.10.0 · Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
-Ariki 0.9.0 · `ariki ci --strict --json` · Strict CI and signoff run fresh checks. An unavailable scanner for an applicable check makes health incomplete. JSON lists disabled or unconfigured checks in `skipped`. Inspect that list to verify the intended scope.
+With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
+
+Use `ariki ci --strict --json` in automation. Strict CI and signoff require fresh results. When a tool is unavailable, local CI can return 0 with status `incomplete`. Strict mode exits 1 and Ariki refuses signoff. Review `skipped` for disabled or unconfigured checks.
+
+Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with Ruby, Prism and RuboCop. Ariki matches each finding within its class and method. Excluded files and incomplete comparisons fail the check. The full project lint command still runs.
 
 Ariki 0.8.1 · `ariki graph impact` · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
 

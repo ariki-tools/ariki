@@ -2,9 +2,13 @@
 
 # Ariki
 
-[Versión 0.10.0](CHANGELOG.md) · Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y Ruby con Prism solo al activar este control. El análisis compara la clase, el módulo y el método de cada aviso. Una infracción idéntica en otro método cuenta como nueva. Si RuboCop excluye un archivo solicitado o no se puede verificar su origen, el control se detiene. Las declaraciones repetidas se distinguen por orden. Los bloques dinámicos de un método pueden compartir identidad.
+[Versión 0.10.0](CHANGELOG.md) · Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
-[Versión 0.9.0](CHANGELOG.md) · `ariki ci --strict --json` · La CI estricta y la firma exigen mediciones nuevas. Si un análisis aplicable no puede ejecutarse, el resultado de salud queda incompleto. El JSON indica en `skipped` los controles desactivados o sin configurar. Revisa esa lista para verificar el alcance.
+Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
+
+Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
+
+Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
 
 Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.
 
