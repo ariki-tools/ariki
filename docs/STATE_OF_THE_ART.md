@@ -135,6 +135,11 @@ Sources: [Addy Osmani: the code agent orchestra](https://addyosmani.com/blog/cod
 [Aviator: the rise of coding agent orchestrators](https://aviator.co/blog/the-rise-of-coding-agent-orchestrators) ·
 [lonko](https://github.com/lnds/lonko)
 
+**Related research.** [What Ariki can learn from AWS AI-DLC](AI_DLC_RESEARCH.md)
+compares live hook verification, review evidence and cross-client handoffs.
+It proposes experiments and identifies which workflow responsibilities stay
+with users and teams.
+
 ## 9. Observability: OpenTelemetry for cost, local events for the process
 
 Claude Code exports metrics (`claude_code.token.usage`, `claude_code.cost.usage`, commits, pull
