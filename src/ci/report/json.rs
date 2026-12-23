@@ -23,7 +23,10 @@ pub(super) fn verdict(report: &Report) -> &'static str {
 pub fn json_report(report: &Report, cfg: &Config) -> Value {
     let first_extra = report.steps.len().saturating_sub(cfg.ci.steps.len());
     // Gitleaks is always fresh, even when a project task has the same name.
-    let refreshed = cfg.checks.secrets.then_some(1);
+    let refreshed = crate::ci::plan::plan(cfg, &report.base, &report.head)
+        .iter()
+        .position(|(_, check)| matches!(check, crate::ci::plan::Check::Secrets(_)))
+        .map(|index| index + 1);
     let steps: Vec<_> = report
         .steps
         .iter()

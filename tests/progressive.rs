@@ -101,6 +101,9 @@ fn required_scanner_uses_tracked_rules_and_runs_again_after_success() {
       *) exit 2 ;;
     esac"#,
     );
+    scanner(&temp.path().join("km"), "exit 0");
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    check(dir, &["ci", "--strict", "--base", "HEAD"], true, "✓ health");
     ci(true, "ariki ci");
     check(
         dir,

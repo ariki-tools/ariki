@@ -133,10 +133,7 @@ fn scan_project(root: &Path, scanner: Scanner) -> Result<(), String> {
 pub(super) fn required(root: &Path, scanner: Scanner) -> Findings {
     let mut res = Findings::default();
     match scan_project(root, scanner) {
-        Ok(()) => res.skipped(
-            "opengrep/semgrep",
-            format!("{} project scan passed", scanner.name()),
-        ),
+        Ok(()) => res.note(format!("{} project scan passed", scanner.name())),
         Err(reason) => res.fail(reason),
     }
     res
