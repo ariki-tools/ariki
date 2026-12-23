@@ -29,12 +29,19 @@ pub fn osv(root: &Path, base: &str, files: &[String]) -> Findings {
     let mut res = Findings::default();
     let locks = files.iter().filter(|f| is_lockfile(f) && chosen(root, f));
     for lock in locks {
-        match new_in(root, base, lock) {
-            Ok(lines) => lines.into_iter().for_each(|l| res.fail(l)),
-            Err(why) => res.note(format!("osv-scanner could not scan {lock}, skipped: {why}")),
-        }
+        record(&mut res, lock, new_in(root, base, lock));
     }
     res
+}
+
+fn record(res: &mut Findings, lock: &str, result: Result<Vec<String>, String>) {
+    match result {
+        Ok(lines) => res.problems.extend(lines),
+        Err(why) => {
+            let reason = format!("osv-scanner could not scan {lock}, skipped: {why}");
+            res.skipped("osv-scanner", reason);
+        }
+    }
 }
 
 /// What one lockfile adds since `base`; a scan that fails, now or at the base, is an Err,

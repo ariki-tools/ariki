@@ -71,6 +71,12 @@ on HEAD. Results can be reused for the same tree and base. Use `ariki ci --fresh
 status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
 must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
 
+Run `ariki ci --strict --json` in a clean, trusted checkout. If Kimün is missing
+or secret scanning is enabled and Gitleaks is missing, the step is `unavailable`.
+With no other failures the report is `incomplete`. Local CI keeps exit code 0 in
+that case. With `--strict` it exits 1 and `--signoff` always refuses incomplete
+reports. A successful project task attests only to its exit code.
+
 Each project says what its tasks mean in a `justfile`: `just test` is `bin/rails test` in Rails,
 `cargo test` in Rust, `npm run test` in Node. `ariki init` writes one for the ecosystem it finds
 (an existing one is only read), ariki's checks call `just lint` and `just test`, and the session
@@ -336,7 +342,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.8.2](CHANGELOG.md) · With `progressive_duplication = true`, Ariki compares duplication and score trends with the merge base. CI shows duplicated lines, total lines and the target. Growing the project cannot offset new copies. The default ceiling remains 5%.
+[Version 0.9.0](CHANGELOG.md) · `ariki ci --strict --json` · Strict CI and signoff run fresh checks. An unavailable scanner for an applicable check makes health incomplete. JSON lists disabled or unconfigured checks in `skipped`. Inspect that list to verify the intended scope.
 
 See [Adopting Ariki with inherited debt](docs/PROGRESSIVE_QUALITY.md) for branch selection, examples and limitations.
 

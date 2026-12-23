@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.9.0 · CI local verificada
+
+Usa `ariki ci --strict --json` para exigir resultados completos en automatizaciones.
+
 ## 0.8.2 · Duplicación desde el ancestro común
 
 Con `progressive_duplication = true`, Ariki compara la duplicación y la tendencia del score con el ancestro común. La CI muestra las líneas duplicadas, el total de líneas y el objetivo. Aumentar el tamaño del proyecto no compensa las copias nuevas. El límite predeterminado sigue en 5 %.

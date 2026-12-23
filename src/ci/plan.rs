@@ -2,7 +2,6 @@
 //! project's lint and tests, and the extra steps of `[ci] steps`.
 
 use crate::config::Config;
-use crate::util::which;
 
 pub(super) enum Check {
     Health(String),
@@ -10,8 +9,9 @@ pub(super) enum Check {
     Command(String),
 }
 
-pub(super) fn secrets(cfg: &Config, base: &str, head: &str) -> Option<(String, Check)> {
-    (cfg.checks.secrets && which("gitleaks"))
+fn secrets(cfg: &Config, base: &str, head: &str) -> Option<(String, Check)> {
+    cfg.checks
+        .secrets
         .then(|| ("secrets".into(), Check::Secrets(format!("{base}..{head}"))))
 }
 

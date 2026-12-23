@@ -48,7 +48,7 @@ fn new_only(root: &Path, cwd: &Path, found: Findings) -> Findings {
     let problems = found.problems.iter().filter_map(|p| on_added(root, cwd, p));
     Findings {
         problems: problems.collect(),
-        notes: found.notes,
+        ..found
     }
 }
 

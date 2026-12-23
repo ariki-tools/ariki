@@ -15,7 +15,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki doctor --hooks --forget-commands` | Remove this checkout’s approval. |
 | `ariki check [--stage]` | Run the change gate (working tree) or stage gate (staged diff) now |
 | `ariki push-check [--base REF]` | Run the push gate against a base ref |
-| `ariki ci [--signoff] [--fresh] [--policy FILE]` | Run local CI on `HEAD`; sign off `ariki/ci` on GitHub or enforce a team policy |
+| `ariki ci [--strict] [--json] [--signoff] [--fresh] [--policy FILE]` | Run local CI on `HEAD`; sign off `ariki/ci` on GitHub or enforce a team policy |
 | `ariki policy --file FILE [--explain] [--base REF]` | Verify or run mandatory team checks from a pinned policy |
 | `ariki wt new\|list\|sync\|clean` | Create, inspect, sync (including stacked branches), and clean Git worktrees |
 | `ariki review [--base] [--tier] [--agents]` | Run risk-routed headless agentic code review |

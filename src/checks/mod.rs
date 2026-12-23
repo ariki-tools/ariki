@@ -58,6 +58,7 @@ pub fn tools(root: &Path, files: &[String], skip: &BTreeSet<&str>, c: &Checks) -
 pub struct Findings {
     pub problems: Vec<String>,
     pub notes: Vec<String>,
+    pub unavailable: BTreeSet<&'static str>,
 }
 
 impl Findings {
@@ -73,7 +74,13 @@ impl Findings {
         self.notes.push(msg);
     }
 
+    pub(super) fn skipped(&mut self, tool: &'static str, reason: String) {
+        self.unavailable.insert(tool);
+        self.note(reason);
+    }
+
     pub fn extend(&mut self, other: Findings) {
+        self.unavailable.extend(other.unavailable);
         self.problems.extend(other.problems);
         self.notes.extend(other.notes);
     }

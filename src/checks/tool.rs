@@ -45,7 +45,7 @@ pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&s
     let first = out.text.lines().next().unwrap_or("");
     match (passed(tool, &out), unavailable(out.code, &out.text)) {
         (true, _) => {}
-        (_, true) => res.note(format!("{tool} could not start, skipped: {first}")),
+        (_, true) => res.skipped(tool, format!("{tool} could not start, skipped: {first}")),
         _ if out.text.is_empty() => res.fail(format!("[{tool}] failed on: {}", args.join(" "))),
         _ => res.fail(format!(
             "[{tool}] {}",
