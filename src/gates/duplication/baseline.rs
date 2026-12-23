@@ -22,15 +22,26 @@ fn empty_tree(root: &Path, base: &str) -> bool {
 
 pub(super) fn measure(root: &Path, base: &str) -> Result<Report, String> {
     let listing = git_output(&["ls-tree", "-rz", "--full-tree", base], root, 60);
-    if listing.ok() && listing.text.is_empty() && empty_tree(root, base) {
+    if !listing.ok() {
+        return Err("Cannot list committed files for duplication.".into());
+    }
+    if listing.text.is_empty() && empty_tree(root, base) {
         return Ok(Report::default());
     }
-    if !listing.ok() || !listing.text.ends_with('\0') {
+    if !listing.text.ends_with('\0') {
         return Err("Cannot read the duplication baseline tree.".into());
     }
-    let tmp = tempfile::tempdir().map_err(|e| e.to_string())?;
-    batch::materialize(root, tmp.path(), &listing.text).map_err(snapshot_error)?;
+    let tmp = snapshot(root, &listing.text).map_err(snapshot_error)?;
     report(tmp.path())
+}
+
+fn snapshot(root: &Path, records: &str) -> std::io::Result<tempfile::TempDir> {
+    let tmp = tempfile::tempdir()?;
+    batch::materialize(root, tmp.path(), records)?;
+    // Kimün needs a repository boundary to honor tracked .gitignore rules.
+    // Never copy repository metadata or initialize hooks in the snapshot.
+    std::fs::create_dir(tmp.path().join(".git"))?;
+    Ok(tmp)
 }
 
 fn snapshot_error(error: std::io::Error) -> String {

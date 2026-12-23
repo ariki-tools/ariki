@@ -24,6 +24,8 @@ Kimün identifies duplicate groups. Ariki selects a unique common ancestor, inte
 
 Moves and renames are treated as additions. A move of a duplicated block can therefore require cleanup. Generated files can dilute the percentage, never the absolute count. Detection extends only to the files and blocks Kimün actually analyzes. Require independent review of ignore rules, source classification, thresholds and changes to the CI job. The comparison does not certify a policy change. Keep trusted CI configuration outside untrusted contributions where required.
 
+Kimün applies each revision’s tracked `.gitignore` rules to its snapshot. Ariki creates an empty `.git` directory for that purpose. It copies no hooks or local Git settings. Review changes to ignore rules separately because they can change which files count.
+
 ## GitLab merge requests
 
 Use a protected runner configuration with reviewed, pinned tools and complete history. This shell example belongs in an existing MR job with `GIT_DEPTH: "0"`. The detached pipeline uses its immutable diff base. For a merged result or train, compare the synthetic revision to its first parent. Verify that the checkout is the pipeline commit. Do not guess a default branch if history is missing.

@@ -90,3 +90,24 @@ fn stacked_branch_reports_the_fork_and_rejects_a_diluted_copy() {
     commit(&repo);
     check(&repo, "parent", true, "head 0.0000%");
 }
+
+#[test]
+fn snapshot_honors_tracked_ignore_rules_without_hiding_visible_copies() {
+    if !has_km() {
+        return;
+    }
+    let repo = setup();
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    repo.write("generated.py", BLOCK);
+    repo.write(".gitignore", "/generated.py\n");
+    git(&repo, &["add", "-f", "generated.py"]);
+    commit(&repo);
+    git(&repo, &["switch", "-qc", "topic"]);
+    repo.write("guide.md", "Only documentation changed.\n");
+    commit(&repo);
+    let log = check(&repo, "target", true, "head 0.0000%");
+    assert!(log.contains(" 0.0000% (0/8 lines) -> head"), "{log}");
+    repo.write("visible.py", BLOCK);
+    commit(&repo);
+    check(&repo, "target", false, "head 50.0000% (8/16 lines)");
+}
