@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.8.1 · Impact analysis with Kimün
+
+Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
+
 ## 0.8.0 · Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`. Duplication limits in `.kimun.toml` still apply.

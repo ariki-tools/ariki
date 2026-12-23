@@ -20,7 +20,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki wt new\|list\|sync\|clean` | Create, inspect, sync (including stacked branches), and clean Git worktrees |
 | `ariki review [--base] [--tier] [--agents]` | Run risk-routed headless agentic code review |
 | `ariki graph callers NAME` | Find every call of a function and its enclosing function |
-| `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols |
+| `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols. Unknown Kimün codes preserve name matching |
 | `ariki index [--background] [--status]` | Build or inspect ahead-of-time SCIP code indexes (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
 | `ariki guard "CMD"` | Test a shell command against guard rules |
 | `ariki statusline [--install [--replace]]` | Print or install the Claude Code status line |

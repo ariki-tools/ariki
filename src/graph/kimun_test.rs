@@ -90,6 +90,7 @@ const CAUSES: &str = r#"{"structural": {
   {"file": "shop/prices.py", "functions": ["tax"], "reason": null},
   {"file": "shop/x.rs", "functions": null, "reason": "reworded", "cause": "language"},
   {"file": "shop/y.py", "functions": null, "reason": "reworded", "cause": "outside"},
+  {"file": "shop/unknown.py", "functions": null, "reason": "deleted", "cause": "future_code"},
   {"file": "shop/new.py", "functions": null, "reason": "reworded", "cause": "new_file"},
   {"file": "shop/old.py", "functions": null, "reason": "reworded", "cause": "deleted"}
 ],

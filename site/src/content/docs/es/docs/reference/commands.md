@@ -20,7 +20,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki wt new\|list\|sync\|clean` | Crea, lista, sincroniza (incluso ramas apiladas) y limpia worktrees de Git |
 | `ariki review [--base] [--tier] [--agents]` | Ejecuta revisión agéntica headless enrutada por riesgo |
 | `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
-| `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas |
+| `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas. Los códigos desconocidos de Kimün conservan la búsqueda por nombre |
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
 | `ariki guard "CMD"` | Prueba un comando de shell contra las reglas de guard |
 | `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |

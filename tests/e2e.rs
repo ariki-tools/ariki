@@ -37,12 +37,9 @@ struct Repo {
     data: tempfile::TempDir,
 }
 
-fn has_km() -> bool {
-    Command::new("km")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
+#[path = "support/kimun.rs"]
+mod kimun;
+use kimun::has_km;
 
 impl Repo {
     fn new() -> Repo {
