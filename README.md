@@ -338,6 +338,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 [Version 0.8.2](CHANGELOG.md) · With `progressive_duplication = true`, Ariki compares duplication and score trends with the merge base. CI shows duplicated lines, total lines and the target. Growing the project cannot offset new copies. The default ceiling remains 5%.
 
+See [Adopting Ariki with inherited debt](docs/PROGRESSIVE_QUALITY.md) for branch selection, examples and limitations.
+
 Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct approval requests when the agent client forwards them to Ariki.
 
 [Version 0.5.1](CHANGELOG.md) improves `ariki graph impact`. If you delete a
@@ -374,5 +376,3 @@ behind each decision and the tools ariki could add next and [docs/ROADMAP.md](do
 
 Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). License: MIT.
-
-See [Adopting Ariki with inherited debt](docs/PROGRESSIVE_QUALITY.md) for branch selection, examples and limitations.

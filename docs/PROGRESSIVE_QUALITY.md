@@ -44,7 +44,9 @@ Keep the [GitLab pipeline definitions](https://docs.gitlab.com/ci/pipelines/merg
 
 ## Cost and other checks
 
-The baseline streams Git objects through one process into a private temporary directory. It needs disk space for the regular files of that revision. No checkout filters run. Symlinks and submodules are not materialized. Progressive CI deliberately ignores cached successes. Timing depends on the size of the tree and the other checks. Compare repeated cold jobs on the same runner. Do not reuse a pass after changing the base, scope, policy or scanner version.
+Use a full clone. Each revision streams committed files through one Git process into a private temporary directory. Git must support `--no-lazy-fetch`. A missing blob, a path collision or a reserved Git directory stops the check. Kimün must report `total_code_lines` and `duplicated_lines` (tested with 0.54.0). Percentages are calculated from these counts.
+
+On clean trees Ariki checks the live counts against the committed HEAD and compares two object snapshots. If the counts disagree, inspect local filters and ignored output. A push with local edits still measures the working tree. CI requires a clean checkout and runs health before project commands to avoid generated output changing the scope. It needs disk space for the regular files of that revision. No checkout filters run. Symlinks and submodules are not materialized. Progressive CI deliberately ignores cached successes. Timing depends on the size of the tree and the other checks. Compare repeated cold jobs on the same runner. Do not reuse a pass after changing the base, scope, policy or scanner version.
 
 - Cognitive complexity already compares changed functions to their previous values at edit and stage. Keep the configured limit.
 - Maintainability has a score trend and a separate grade floor. A legacy project below the floor can still fail. Review that independently.

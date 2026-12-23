@@ -19,8 +19,7 @@ fn step_line(s: &Step) -> String {
 }
 
 fn detail(s: &Step) -> Option<String> {
-    (!s.detail.is_empty() && (!s.ok || s.name == "health"))
-        .then(|| format!("\n[{}]\n{}", s.name, s.detail))
+    (!s.detail.is_empty()).then(|| format!("\n[{}]\n{}", s.name, s.detail))
 }
 
 pub fn render(report: &Report) -> String {

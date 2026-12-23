@@ -5,11 +5,15 @@ use std::path::Path;
 use std::process::Stdio;
 
 pub(super) fn materialize(root: &Path, tree: &Path, records: &str) -> io::Result<()> {
-    let mut child = crate::util::command(&["git", "cat-file", "--batch"], Some(root), true)
-        .stderr(Stdio::null())
-        .spawn()?;
-    let input = child.stdin.take().unwrap();
-    let reader = BufReader::new(child.stdout.take().unwrap());
+    let mut child = crate::util::command(
+        &["git", "--no-lazy-fetch", "cat-file", "--batch"],
+        Some(root),
+        true,
+    )
+    .stderr(Stdio::null())
+    .spawn()?;
+    let input = child.stdin.take().ok_or(io::ErrorKind::BrokenPipe)?;
+    let reader = BufReader::new(child.stdout.take().ok_or(io::ErrorKind::BrokenPipe)?);
     std::thread::scope(|scope| {
         let writer = scope.spawn(move || copy_tree(tree, records, input, reader));
         let status = crate::util::wait(&mut child, std::time::Duration::from_secs(120));

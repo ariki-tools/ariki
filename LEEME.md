@@ -4,6 +4,8 @@
 
 [Versión 0.8.2](CHANGELOG.md) · Con `progressive_duplication = true`, Ariki compara la duplicación y la tendencia del score con el ancestro común. La CI muestra las líneas duplicadas, el total de líneas y el objetivo. Aumentar el tamaño del proyecto no compensa las copias nuevas. El límite predeterminado sigue en 5 %.
 
+Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.
+
 Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`. Solo se ofrece un ID si todos los comandos detectados coinciden con filtros reconocidos de Git LFS, ssh o gpg sin argumentos. El guard de shell bloquea las solicitudes directas de aprobación que el cliente del agente envía a Ariki.
 
 Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
@@ -226,5 +228,3 @@ revisión humana siguen siendo necesarias.
 
 Detalles de configuración, arquitectura y archivos generados: [README.md](README.md). Los argumentos: [docs/WHY.md](docs/WHY.md). La
 investigación detrás de cada decisión: [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md).
-
-Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.

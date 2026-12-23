@@ -5,7 +5,6 @@ fn metric(lines: usize, total: usize) -> Metrics {
         duplicated_lines: lines,
         total_code_lines: total,
         duplicate_groups: usize::from(lines > 0),
-        duplication_percentage: 100.0 * lines as f64 / total as f64,
     }
 }
 
@@ -29,6 +28,6 @@ fn reaching_the_target_restores_the_ceiling() {
 fn inconsistent_counts_cannot_certify_a_change() {
     let mut data = metric(24, 200);
     assert!(data.consistent());
-    data.total_code_lines = 400;
+    data.total_code_lines = 20;
     assert!(!data.consistent());
 }

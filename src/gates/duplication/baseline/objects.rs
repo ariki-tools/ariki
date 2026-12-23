@@ -3,6 +3,13 @@ use std::fs::{File, create_dir_all};
 use std::io::{self, BufRead, Read};
 use std::path::{Component, Path};
 
+fn safe(component: Component<'_>) -> bool {
+    let Component::Normal(name) = component else {
+        return false;
+    };
+    !name.eq_ignore_ascii_case(".git")
+}
+
 pub(super) fn entry(record: &str) -> io::Result<Option<(&str, &Path)>> {
     let (info, name) = record.split_once('\t').ok_or(io::ErrorKind::InvalidData)?;
     let mut fields = info.split_whitespace();
@@ -11,7 +18,7 @@ pub(super) fn entry(record: &str) -> io::Result<Option<(&str, &Path)>> {
     }
     let oid = fields.nth(1).ok_or(io::ErrorKind::InvalidData)?;
     let path = Path::new(name);
-    if !path.components().all(|c| matches!(c, Component::Normal(_))) {
+    if !path.components().all(safe) {
         return Err(io::ErrorKind::InvalidData.into());
     }
     Ok(Some((oid, path)))

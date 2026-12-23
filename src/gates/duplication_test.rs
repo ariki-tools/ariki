@@ -67,3 +67,22 @@ fn forced_color_cannot_hide_added_lines() {
             .contains("Added lines overlap")
     );
 }
+
+#[test]
+fn rounded_percentages_do_not_set_the_policy() {
+    let data = r#"{"metrics":{"duplicated_lines":1,"total_code_lines":3,"duplicate_groups":1,"duplication_percentage":33.33},"groups":[{"locations":[{"file_path":"a","start_line":1,"end_line":1},{"file_path":"b","start_line":1,"end_line":1}]}]}"#;
+    assert!(parse(data).unwrap().metrics.ratio() > 33.33);
+    assert!(parse(&data.replace("total_code_lines", "other")).is_err());
+}
+
+#[test]
+fn a_verified_empty_git_tree_has_no_debt() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    assert!(crate::util::git_output(&["init", "-q"], root, 10).ok());
+    let tree = crate::util::git_output(&["write-tree"], root, 10);
+    assert!(tree.ok());
+    let empty = baseline::measure(root, &tree.text).unwrap();
+    assert_eq!(empty.metrics.ratio(), 0.0);
+    assert!(baseline::measure(root, "missing").is_err());
+}

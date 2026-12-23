@@ -10,6 +10,8 @@ fn only_regular_files_inside_the_snapshot_are_written() {
     assert_eq!(entry("160000 commit abc\tmodule").unwrap(), None);
     assert!(entry("100644 blob abc\t../outside").is_err());
     assert!(entry("100644 blob abc\t/absolute").is_err());
+    assert!(entry("100644 blob abc\t.git/config").is_err());
+    assert!(entry("100644 blob abc\tnested/.GiT/config").is_err());
 }
 
 #[test]

@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use std::path::Path;
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 struct Report {
     metrics: Metrics,
     groups: Vec<Group>,
@@ -55,11 +55,10 @@ fn report(root: &Path) -> Result<Report, String> {
 }
 
 fn parse(text: &str) -> Result<Report, String> {
-    let report: Report = serde_json::from_str(text).map_err(|_| "Invalid km dups report.")?;
+    let report: Report = serde_json::from_str(text).map_err(|_| "Invalid km dups report. Use Kimün with duplicated_lines and total_code_lines (tested with 0.54.0).")?;
     if !report.metrics.consistent()
         || report.groups.iter().any(invalid_group)
         || report.groups.len() != report.metrics.duplicate_groups
-        || !(0.0..=100.0).contains(&report.metrics.duplication_percentage)
     {
         return Err("Incomplete km dups report.".into());
     }
@@ -92,12 +91,12 @@ fn check(
     base: &str,
     limit: f64,
 ) -> Result<(), String> {
-    let current = report(root)?;
+    let current = baseline::current(root)?;
     let head = &current.metrics;
-    let before = baseline::measure(root, base)?;
+    let before = baseline::measure(root, base)?.metrics;
     res.note(head.summary(base, &before, limit));
-    if head.duplication_percentage > limit {
-        trend(root, base, head.duplication_percentage, limit)?;
+    if head.ratio() > limit {
+        trend(root, base, head.ratio(), limit)?;
     }
     let regression = head.regression(&before, limit);
     changes::changed_blocks(root, base, current)?;
