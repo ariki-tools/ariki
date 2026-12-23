@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.8.2](CHANGELOG.md) · Con `progressive_duplication = true`, Ariki compara la duplicación y la tendencia del score con el ancestro común. La CI muestra las líneas duplicadas, el total de líneas y el objetivo. Aumentar el tamaño del proyecto no compensa las copias nuevas. El límite predeterminado sigue en 5 %.
+[Versión 0.9.0](CHANGELOG.md) · `ariki ci --strict --json` · La CI estricta y la firma exigen mediciones nuevas. Si un análisis aplicable no puede ejecutarse, el resultado de salud queda incompleto. El JSON indica en `skipped` los controles desactivados o sin configurar. Revisa esa lista para verificar el alcance.
 
 Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.
 
@@ -71,6 +71,12 @@ los commits que se suben, `just lint`, `just test` y cualquier `[ci] steps`, en 
 HEAD. Se pueden reutilizar resultados con los mismos archivos y base. Usa `ariki ci --fresh` para repetir los controles. `ariki ci --signoff` marca el estado `ariki/ci` del
 commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
 con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
+
+Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün
+o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como
+`unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local
+conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre
+rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
 
 Cada proyecto define qué significan sus tareas en un `justfile`: `just test` es `bin/rails test`
 en Rails, `cargo test` en Rust, `npm run test` en Node. `ariki init` escribe uno según el ecosistema

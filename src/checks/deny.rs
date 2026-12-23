@@ -51,10 +51,13 @@ fn check(root: &Path, cwd: &Path) -> Findings {
     let found: Vec<String> = out.text.lines().filter_map(finding).collect();
     match (out.ok(), found.is_empty()) {
         (true, _) => {}
-        (false, true) => res.note(format!(
-            "cargo-deny could not check, skipped: {}",
-            out.text.lines().next().unwrap_or_default()
-        )),
+        (false, true) => res.skipped(
+            "cargo-deny",
+            format!(
+                "cargo-deny could not check, skipped: {}",
+                out.text.lines().next().unwrap_or_default()
+            ),
+        ),
         (false, false) => found.into_iter().for_each(|f| res.fail(f)),
     }
     res

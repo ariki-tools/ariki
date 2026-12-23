@@ -24,6 +24,16 @@ use crate::util::{changed_files, git, now, read_json, staged_files, state_dir};
 use serde_json::json;
 use std::path::Path;
 
+/// An incomplete check supersedes any previous verdict for this gate.
+pub(crate) fn clear_status(root: &Path, name: &str) {
+    let path = state_dir(root).join("status.json");
+    let mut data = read_json(&path);
+    if let Some(gates) = data.as_object_mut() {
+        gates.remove(name);
+        let _ = std::fs::write(path, data.to_string());
+    }
+}
+
 /// Remember the last result of each gate; the status line reads it.
 pub(crate) fn save_status(root: &Path, name: &str, res: &Findings, started: f64) {
     let path = state_dir(root).join("status.json");

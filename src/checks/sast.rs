@@ -46,16 +46,17 @@ pub fn opengrep(root: &Path, base: &str, files: &[String]) -> Findings {
     let Some(rules) = RULES.iter().find(|r| root.join(r).exists()) else {
         return Findings::default();
     };
-    let Some(tool) = engine(root) else {
-        let mut res = Findings::default();
-        res.note(format!(
-            "{rules} found, but neither opengrep nor semgrep is installed"
-        ));
-        return res;
-    };
     if files.is_empty() {
         return Findings::default();
     }
+    let Some(tool) = engine(root) else {
+        let mut res = Findings::default();
+        res.skipped(
+            "opengrep/semgrep",
+            format!("{rules} found, but neither opengrep nor semgrep is installed"),
+        );
+        return res;
+    };
     let head = ["--config", rules, "--baseline-commit", base, "--"];
     let args: Vec<&str> = head
         .into_iter()
@@ -132,7 +133,10 @@ fn scan_project(root: &Path, scanner: Scanner) -> Result<(), String> {
 pub(super) fn required(root: &Path, scanner: Scanner) -> Findings {
     let mut res = Findings::default();
     match scan_project(root, scanner) {
-        Ok(()) => res.note(format!("{} project scan passed", scanner.name())),
+        Ok(()) => res.skipped(
+            "opengrep/semgrep",
+            format!("{} project scan passed", scanner.name()),
+        ),
         Err(reason) => res.fail(reason),
     }
     res

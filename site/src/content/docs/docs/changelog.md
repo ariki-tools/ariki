@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.9.0 · Verified local CI
+
+Run `ariki ci --strict --json` to require complete results in automation.
+
 ## 0.8.2 · Duplication at the branch point
 
 With `progressive_duplication = true`, Ariki compares duplication and score trends with the merge base. CI shows duplicated lines, total lines and the target. Growing the project cannot offset new copies. The default ceiling remains 5%.

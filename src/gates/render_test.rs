@@ -4,7 +4,7 @@ use super::*;
 fn render_caps_lines() {
     let res = Findings {
         problems: (0..10).map(|n| n.to_string()).collect(),
-        notes: vec![],
+        ..Findings::default()
     };
     let out = render("stage", &res, 3);
     assert!(out.starts_with("ariki stage: FAILED"));

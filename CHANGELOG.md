@@ -3,6 +3,11 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.9.0 · Verified local CI
+
+- `ariki ci --strict --json` reports each planned step and exits nonzero on incomplete checks. Without strict mode, a missing Kimün or a missing Gitleaks when enabled leaves local CI incomplete and prevents signoff. Old cache entries expire. Signoff descriptions use a check count.
+- Rust library migration for the next minor release. Read `ci::Step::outcome` instead of the `ok` and `detail` fields. `Report` includes the resolved base. Use `ok()` for complete success and `failed()` for a measured failure.
+
 ## 0.8.2 · Duplication at the branch point
 
 With `progressive_duplication = true`, Ariki compares duplication and score trends with the merge base. CI shows duplicated lines, total lines and the target. Growing the project cannot offset new copies. The default ceiling remains 5%.
