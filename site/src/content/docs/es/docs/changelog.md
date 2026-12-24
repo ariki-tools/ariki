@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.11.0 · Diagnóstico e instalación de hooks
+
+`ariki init` añade los comandos de Ariki que faltan, conserva el orden, los filtros y los tiempos de espera existentes e indica qué eventos tienen ajustes personalizados o duplicados. Antes de escribir los archivos del proyecto, detiene la instalación si detecta JSON inválido, enlaces simbólicos en el archivo de hooks o su directorio inmediato, o comandos ambiguos como `$HOME/bin/ariki hook codex stop`. Revisa el archivo indicado antes de volver a intentarlo. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
+
+Usa `ariki doctor --hooks` para revisar el registro y la actividad local. Para comparar el inventario actual de Codex, envía un solo objeto del arreglo `data` de `hooks/list` a `ariki doctor --hooks --codex-inventory-stdin` por la entrada estándar. Mantén privado el inventario. Si falta `command`, `command unverified` indica que la confianza solo corresponde a la posición indicada. Si el comando difiere, se desconocen la detección y la confianza. Comprueba por separado si el cliente aplicó la regla.
+
 ## 0.10.0 · Calidad progresiva y CI verificable
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.

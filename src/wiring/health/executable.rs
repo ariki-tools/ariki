@@ -1,32 +1,28 @@
 //! Recognize literal executable paths only. Never invoke a shell.
 use std::{os::unix::fs::PermissionsExt, path::Path};
 
-pub(super) fn simple_path(command: &str) -> Option<&Path> {
-    let path = command
-        .strip_prefix('\'')
-        .and_then(|s| s.strip_suffix('\''))
-        .unwrap_or(command);
-    if path.contains(['\'', '"', '$', ';', '|', '&', '>', '<', '`', '*', '?', '\\']) {
-        return None;
-    }
-    if path == command && path.contains(char::is_whitespace) {
-        return None;
-    }
-    Path::new(path).is_absolute().then_some(Path::new(path))
-}
+mod literal;
+use literal::{first_word, unquote};
+
+pub(super) use literal::simple_path;
 
 fn executable(command: &str) -> Option<&Path> {
-    simple_path(command).or_else(|| simple_path(command.split_whitespace().next()?))
+    simple_path(first_word(command.trim())?)
 }
 
-pub(crate) fn direct(command: &str) -> &str {
-    let program = command.split_whitespace().next().unwrap_or_default();
-    simple_path(program)
-        .filter(|path| path.ends_with("ariki"))
-        .and_then(|path| path.parent())
-        .and_then(|parent| command.strip_prefix(parent.to_str()?))
-        .map(|name| name.trim_start_matches('/'))
-        .unwrap_or(command)
+fn hook_args(command: &str) -> Option<&str> {
+    let program = first_word(command)?;
+    let args = command[program.len()..].strip_prefix(" hook ")?;
+    let absolute = simple_path(program).is_some_and(|path| path.ends_with("ariki"));
+    (absolute || unquote(program) == "ariki").then_some(args)
+}
+
+pub(crate) fn direct(command: &str) -> String {
+    let command = command.trim();
+    match hook_args(command) {
+        Some(args) => format!("ariki hook {args}"),
+        None => command.to_owned(),
+    }
 }
 
 pub(super) fn unavailable(command: &str) -> bool {

@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.10.0](CHANGELOG.md) · Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+[Versión 0.11.0](CHANGELOG.md) · Revisa la actividad con `ariki doctor --hooks`. La instalación conserva los hooks existentes al añadir los que faltan.
+
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
@@ -154,6 +156,8 @@ ariki statusline --install             # opcional: la statusline en ~/.claude/se
 ariki statusline --config cursor       # también claude, agy, codex
 ```
 
+Si un hook parece inactivo, usa `ariki doctor --hooks` para revisar por separado su registro y sus llamadas recientes. Un bloqueo puede indicar que la protección funcionó. En Codex, revisa los hooks nuevos o modificados con `/hooks`. También puedes [comparar un inventario de Codex](https://ariki.tools/es/docs/troubleshooting/#comparar-un-inventario-de-codex) con las definiciones locales.
+
 Las actualizaciones son opcionales. Usa `ariki updates daily` para actualizar Ariki y Kimün al iniciar una sesión como máximo cada 24 horas, `ariki updates session` para cada inicio o `ariki updates off` para desactivarlas. Si tu proyecto ya gestiona los hooks de Git, prueba `ariki init --no-git-hooks`. [Opciones de Homebrew](https://ariki.tools/es/docs/getting-started/install/).
 
 ## Herramientas
@@ -198,8 +202,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
   linter lee la configuración del propio proyecto.
 - **Comandos**: `checks.lint` pasa a ser tu `npm run lint`, `make lint` o `just lint`; si no hay,
   el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
-- **Configuración de los agentes**: se combina; tus hooks, modelo y permisos se quedan, solo se
-  reemplazan las entradas que llaman a `ariki hook`. Un archivo ilegible se respalda antes.
+- **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
 - **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki
   debajo; `--replace` deja solo las de ariki.

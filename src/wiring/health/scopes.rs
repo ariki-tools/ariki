@@ -17,6 +17,12 @@ fn scope(project: &str, user: &str, installed: bool, observed: bool) -> Option<S
 }
 
 fn issue(project: &str, user: &str, installed: bool) -> bool {
+    if [project, user]
+        .iter()
+        .any(|s| s.starts_with("invalid ") || s.starts_with("ambiguous "))
+    {
+        return true;
+    }
     match (project, user) {
         ("duplicate", _) | (_, "duplicate") => true,
         ("missing", _) => installed,
@@ -37,7 +43,10 @@ pub(super) fn inspect(
         let global = registration(user, &pointer, &group);
         let (activity, observed) = evidence(history, agent, &event);
         if let Some(label) = scope(project, global, installed, observed) {
-            println!("  {event}: {label} · {activity}");
+            println!(
+                "  {} · {event}: {label} · {activity}",
+                super::report::label(&event)
+            );
         }
         problem |= issue(project, global, installed);
     }

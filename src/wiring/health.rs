@@ -4,13 +4,17 @@ use crate::{telemetry::activity::History, util::home};
 use serde_json::Value;
 mod registration;
 mod report;
-use registration::{commands, events, registration};
+use registration::registration;
+pub(super) use registration::{commands, events};
+mod codex;
+pub use codex::input::compare as compare_codex_inventory;
 use report::{evidence, history, probe_agent};
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 mod executable;
+pub(super) use executable::direct;
 mod external;
 mod plugins;
 mod repair;
@@ -60,6 +64,8 @@ pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String>
         problem |= project(root, agent, fix, &mut local)?;
         problem |= scopes::inspect(agent, &local, &user, history.as_ref());
     }
-    println!("Check client trust and restart after edits. Third-party execution is unknown.");
+    println!(
+        "Client discovery and trust unknown. Review hooks in the client after edits. Third-party execution is unknown."
+    );
     Ok(u8::from(problem))
 }

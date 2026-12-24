@@ -41,3 +41,14 @@ pub(super) fn probe_agent(agent: Agent) -> bool {
     );
     probe
 }
+
+pub(super) fn label(event: &str) -> &'static str {
+    match event {
+        "session-start" => "Session checks",
+        "baseline" => "Session baseline",
+        "pre-tool" => "Command safety",
+        "post-edit" => "Edit checks",
+        "stop" => "Final quality checks",
+        _ => "Hook",
+    }
+}

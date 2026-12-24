@@ -26,6 +26,9 @@ pub(crate) fn wired(agent: Agent, root: &Path) -> bool {
         return false;
     };
     events(agent).iter().all(|(pointer, _, group)| {
-        !matches!(registration(&data, pointer, group), "missing" | "duplicate")
+        matches!(
+            registration(&data, pointer, group),
+            "registered" | "custom settings (review)"
+        )
     })
 }
