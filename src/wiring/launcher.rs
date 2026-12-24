@@ -6,9 +6,10 @@ pub(super) fn ambiguous(command: &str, target: &str) -> bool {
         return false;
     };
     let expected: Vec<_> = args.split_whitespace().collect();
-    command
-        .split([';', '|', '&', '\n', '(', '<', '>'])
-        .any(|part| invokes(part, &expected))
+    command.split('`').any(|piece| invokes(piece, &expected))
+        || command
+            .split([';', '|', '&', '\n', '(', '<', '>'])
+            .any(|part| invokes(part, &expected))
 }
 
 fn invokes(part: &str, expected: &[&str]) -> bool {
@@ -27,7 +28,8 @@ fn prints_text(word: &str) -> bool {
 }
 
 fn possible_launcher(word: &str) -> bool {
-    word == "ariki" || word.ends_with("/ariki") || word.starts_with('$')
+    let name = word.rsplit('/').next().unwrap_or_default();
+    name == "ariki" || name.contains('$')
 }
 
 #[cfg(test)]

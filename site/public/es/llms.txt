@@ -26,7 +26,7 @@ Comprueba primero que la versión instalada anuncia estas opciones en `ariki ci 
 
 Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
 
-`ariki init` conserva los filtros y tiempos de espera e indica qué eventos tienen ajustes personalizados o duplicados. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, se detiene. Revisa el archivo indicado y conserva el original.
+`ariki init` conserva los filtros y tiempos de espera e indica qué eventos tienen ajustes personalizados o duplicados. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, se detiene. Revisa el archivo indicado y conserva el original. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
 
 Para `ariki doctor --hooks --codex-inventory-stdin`, envía por la entrada estándar un solo objeto de la lista `data` de `hooks/list` para el directorio actual (JSON, máximo 256 KiB). Usa un inventario nuevo si cambia la configuración. Si falta `command`, `command unverified` limita la confianza a la posición del inventario. Si difiere del comando local, se muestra `discovery and trust unknown`. Una salida con código 0 no demuestra confianza, ejecución ni aplicación de reglas. Mantén el inventario en privado y deja las decisiones de confianza al usuario.
 

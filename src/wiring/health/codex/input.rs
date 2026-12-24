@@ -47,7 +47,9 @@ pub fn compare(root: &Path, input: impl Read) -> Result<Vec<String>, String> {
     let scopes = [(Scope::Project, root.to_owned()), (Scope::User, home())];
     for (scope, dir) in scopes.into_iter().filter(|(_, dir)| dir.is_absolute()) {
         let path = dir.join(hook_file(Agent::Codex));
-        if let Some(data) = super::super::read(&path)? {
+        if let Some(data) = super::super::read(&path)
+            .map_err(|error| format!("{} settings: {error}", scope.name()))?
+        {
             lines.extend(report(root, scope, &path, &data, &result));
         }
     }

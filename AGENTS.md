@@ -25,6 +25,7 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
+Keep both assistant guides aligned on invalid handler shapes, ambiguous commands and the limits of inventory evidence.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
 Keep doctor labels independent of profile text. Test discovery with synthetic mixed groups
 and missing inventory. Only the client can supply trust evidence.

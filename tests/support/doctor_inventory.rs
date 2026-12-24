@@ -122,3 +122,50 @@ fn doctor_inventory_distinguishes_user_and_project_trust_at_the_same_position() 
         assert_eq!(std::fs::read(file).unwrap(), config);
     }
 }
+
+#[test]
+fn doctor_inventory_identifies_an_invalid_user_profile_privately() {
+    let repo = Repo::new();
+    let path = repo.data.path().join(PROFILE);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, "{PRIVATE").unwrap();
+    let out = repo.run(ARGS, Some(&row(&repo).to_string()));
+    let error = String::from_utf8(out.stderr).unwrap();
+    assert!(!out.status.success());
+    assert!(error.contains("user settings: invalid JSON"), "{error}");
+    assert!(!error.contains("PRIVATE") && !error.contains(path.to_str().unwrap()));
+}
+
+#[test]
+fn doctor_reports_invalid_and_ambiguous_handlers_as_problems() {
+    let repo = Repo::new();
+    let mut data = repo.json(PROFILE);
+    data["hooks"]["Stop"][0]["hooks"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("type");
+    data["hooks"]["PreToolUse"][0]["hooks"][0]["command"] = json!("exec ariki hook codex pre-tool");
+    repo.write(PROFILE, &data.to_string());
+    let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    for label in ["invalid handler (review)", "ambiguous launcher (review)"] {
+        assert!(text.contains(label), "{text}");
+    }
+}
+
+#[test]
+fn doctor_checks_quoted_paths_with_arguments_without_running_them() {
+    let repo = Repo::new();
+    for quote in ["'", "\""] {
+        let path = repo.dir.path().join("missing tool/ariki");
+        let cmd = format!("{quote}{}{quote} hook codex stop", path.display());
+        let mut data = repo.json(PROFILE);
+        data["hooks"]["Stop"][0]["hooks"][0]["command"] = json!(cmd);
+        repo.write(PROFILE, &data.to_string());
+        let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+        let text = String::from_utf8(out.stdout).unwrap();
+        assert_eq!(out.status.code(), Some(1));
+        assert!(text.contains("absolute hook paths missing"), "{text}");
+    }
+}

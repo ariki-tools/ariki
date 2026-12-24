@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## 0.11.0 · Hook diagnostics and installation
 
-`ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying.
+`ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying. An Ariki handler with the wrong nesting or a missing required type also stops installation.
 
 Run `ariki doctor --hooks` for local registration and activity. To compare one current Codex inventory entry, pipe a single object from the `hooks/list` result’s `data` array into `ariki doctor --hooks --codex-inventory-stdin`. Keep the inventory private. When `command` is absent, `command unverified` limits the trust result to the listed position. A different command leaves discovery and trust unknown. Verify enforcement separately in the client.
 

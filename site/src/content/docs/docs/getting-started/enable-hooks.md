@@ -42,6 +42,12 @@ A versioned config pulled in via `include.path` would let any branch set `core.f
 - **Agent settings**. `ariki init` appends missing Ariki commands and preserves existing hooks, their order, matchers and timeouts. Use `ariki doctor --hooks` to review custom settings and duplicates. Invalid JSON stops installation. Ariki leaves the file untouched and creates no backup.
 - **Status line:** Your existing Claude Code status line stays on top unless you pass `--replace`.
 
-For safety, installation stops if a selected hook settings file or its parent directory is a symbolic link. If Ariki flags an ambiguous command such as `$HOME/bin/ariki hook codex stop`, review the file before retrying. Use `ariki` directly or a literal absolute path to the executable. Enclose a path containing spaces in single quotes.
+For safety, installation stops if a selected hook settings file or its parent directory is a symbolic link. If Ariki flags an ambiguous command such as `$HOME/bin/ariki hook codex stop`, review the file before retrying. Use `ariki` directly or a literal absolute path to the executable. Enclose a path containing spaces in single quotes. An Ariki handler with the wrong nesting or a missing required type also stops installation.
+
+If `ariki doctor --hooks` reports `invalid handler (review)`, check the event structure. For `ambiguous launcher (review)`, inspect the indirect command before installing. For example, a valid Codex group inside `hooks.Stop` looks like this.
+
+```json
+{"hooks":[{"type":"command","command":"ariki hook codex stop","timeout":180}]}
+```
 
 Confirm hook delivery with a small edit in your client and inspect `ariki stats`. Always keep independent server CI for contributors without local hooks.

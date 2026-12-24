@@ -42,4 +42,10 @@ Un archivo versionado incluido mediante `include.path` permitiría que cualquier
 - **Ajustes de agentes**. `ariki init` añade los comandos de Ariki que faltan y conserva los hooks existentes, su orden, filtros y tiempos de espera. Revisa los ajustes personalizados y duplicados con `ariki doctor --hooks`. Si el JSON es inválido, Ariki detiene la instalación y deja el archivo intacto sin crear una copia de seguridad.
 - **Statusline:** mantiene tu barra arriba salvo que pases `--replace`.
 
-Por seguridad, la instalación se detiene si un archivo de configuración de hooks seleccionado o su directorio inmediato es un enlace simbólico. Si Ariki detecta un comando ambiguo como `$HOME/bin/ariki hook codex stop`, revisa el archivo antes de volver a intentarlo. Usa `ariki` directamente o una ruta absoluta literal al ejecutable. Si la ruta contiene espacios, enciérrala entre comillas simples.
+Por seguridad, la instalación se detiene si un archivo de configuración de hooks seleccionado o su directorio inmediato es un enlace simbólico. Si Ariki detecta un comando ambiguo como `$HOME/bin/ariki hook codex stop`, revisa el archivo antes de volver a intentarlo. Usa `ariki` directamente o una ruta absoluta literal al ejecutable. Si la ruta contiene espacios, enciérrala entre comillas simples. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
+
+Si `ariki doctor --hooks` muestra `invalid handler (review)`, revisa la estructura del evento. Si muestra `ambiguous launcher (review)`, revisa el comando indirecto antes de instalar. Por ejemplo, un grupo válido de Codex dentro de `hooks.Stop` se ve así.
+
+```json
+{"hooks":[{"type":"command","command":"ariki hook codex stop","timeout":180}]}
+```

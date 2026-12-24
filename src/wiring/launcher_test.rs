@@ -36,6 +36,8 @@ fn wrappers_and_expansions_require_review() {
         r#""/opt/$TOOLCHAIN/ariki" hook codex stop"#,
         r#""/tools/$(choose)/ariki" hook codex stop"#,
         "echo $(ariki hook codex stop)",
+        "echo `ariki hook codex stop`",
+        "`command -v ariki` hook codex stop",
     ] {
         assert_ne!(direct(command), TARGET, "{command}");
         assert!(ambiguous(command, TARGET), "{command}");
@@ -52,6 +54,7 @@ fn mentions_and_unrelated_invocations_do_not_block_installation() {
         "printf '%s' 'ariki hook codex stop'",
         "env A=1 other hook codex stop",
         "other-ariki hook codex stop",
+        "$HOME/bin/other hook codex stop",
         "ariki hook codex stop-extra",
         "sh -c 'ariki hook claude stop'",
         "ariki hook codex pre-tool",
