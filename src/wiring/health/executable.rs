@@ -19,14 +19,15 @@ fn executable(command: &str) -> Option<&Path> {
     simple_path(command).or_else(|| simple_path(command.split_whitespace().next()?))
 }
 
-pub(crate) fn direct(command: &str) -> &str {
-    let program = command.split_whitespace().next().unwrap_or_default();
-    simple_path(program)
-        .filter(|path| path.ends_with("ariki"))
-        .and_then(|path| path.parent())
-        .and_then(|parent| command.strip_prefix(parent.to_str()?))
-        .map(|name| name.trim_start_matches('/'))
-        .unwrap_or(command)
+pub(crate) fn direct(command: &str) -> String {
+    let command = command.trim();
+    let Some((program, args)) = command.split_once(" hook ") else {
+        return command.to_owned();
+    };
+    if simple_path(program).is_some_and(|path| path.ends_with("ariki")) {
+        return format!("ariki hook {args}");
+    }
+    command.to_owned()
 }
 
 pub(super) fn unavailable(command: &str) -> bool {

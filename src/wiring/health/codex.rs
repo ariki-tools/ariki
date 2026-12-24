@@ -39,7 +39,8 @@ fn indexed(value: &Value) -> impl Iterator<Item = (usize, &Value)> {
 }
 
 fn matches_handler(hook: &Value, target: &Value) -> bool {
-    hook["type"] == "command" && hook["command"].as_str().map(super::direct) == target.as_str()
+    hook["type"] == "command"
+        && hook["command"].as_str().map(super::direct).as_deref() == target.as_str()
 }
 
 fn slots<'a>(groups: &'a Value, target: &'a Value) -> impl Iterator<Item = (usize, usize)> + 'a {

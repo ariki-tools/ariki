@@ -3,12 +3,12 @@ use super::{Value, commands, io};
 
 pub(super) fn contains_handler(entries: &[Value], target: &str) -> io::Result<bool> {
     let handlers = || entries.iter().flat_map(commands);
-    if handlers().any(|cmd| super::health::direct(cmd.trim()) == target) {
+    if handlers().any(|cmd| super::health::direct(cmd) == target) {
         return Ok(true);
     }
     if handlers().any(|cmd| custom_launcher(cmd, target)) {
         return Err(io::Error::other(
-            "review the custom Ariki launcher before installation",
+            "use a direct ariki command or a literal absolute path before installing",
         ));
     }
     Ok(false)
@@ -23,5 +23,5 @@ fn custom_launcher(command: &str, target: &str) -> bool {
 
 fn looks_like_path(program: &str) -> bool {
     let path = program.trim_matches(['\'', '"']);
-    path.ends_with("/ariki") && path.starts_with(['/', '$', '~'])
+    path.ends_with("/ariki") || path.ends_with(" ariki)") || path.starts_with("env ")
 }
