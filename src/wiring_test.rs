@@ -176,7 +176,11 @@ fn malformed_direct_handlers_require_review_before_install() {
             "claude"
         };
         let cmd = format!("ariki hook {name} stop");
-        for entry in [json!({"command":cmd}), json!({"hooks":[{"command":cmd}]})] {
+        for entry in [
+            json!({"hooks":{"type":"command","command":cmd}}),
+            json!({"command":cmd}),
+            json!({"hooks":[{"command":cmd}]}),
+        ] {
             let original = json!({"hooks":{"Stop":[entry]}});
             write_json(&path, &original).unwrap();
             let err = install(agent, dir.path()).unwrap_err();

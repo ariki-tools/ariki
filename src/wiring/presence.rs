@@ -32,14 +32,26 @@ fn groups<'a>(data: &'a Value, pointer: &str) -> Vec<&'a Value> {
         .collect()
 }
 
-fn candidates(group: &Value) -> impl Iterator<Item = (bool, &Value)> {
-    std::iter::once((false, group)).chain(
-        group["hooks"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|h| (true, h)),
-    )
+#[derive(PartialEq)]
+enum Position {
+    Flat,
+    Nested,
+    Malformed,
+}
+
+fn candidates(group: &Value) -> impl Iterator<Item = (Position, &Value)> {
+    let malformed = group["hooks"]
+        .as_object()
+        .map(|_| (Position::Malformed, &group["hooks"]));
+    std::iter::once((Position::Flat, group))
+        .chain(malformed)
+        .chain(
+            group["hooks"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|h| (Position::Nested, h)),
+        )
 }
 
 pub(super) fn inspect(data: &Value, pointer: &str, group: &Value) -> Presence {
@@ -47,7 +59,7 @@ pub(super) fn inspect(data: &Value, pointer: &str, group: &Value) -> Presence {
     let hits = groups(data, pointer)
         .into_iter()
         .flat_map(candidates)
-        .filter_map(|(nested, h)| expected.classify(nested, h));
+        .filter_map(|(position, h)| expected.classify(position, h));
     let canonical = data.pointer(pointer).and_then(Value::as_array);
     summarize(
         hits,

@@ -32,6 +32,8 @@ fn wrappers_and_expansions_require_review() {
         r#"bash -lc "exec /opt/ariki hook codex stop""#,
         "$(command -v ariki) hook codex stop",
         "$HOME/.cargo/bin/ariki hook codex stop",
+        "${ARIKI_BIN:-/opt/ariki} hook codex stop",
+        "$(command -v ariki || echo /opt/ariki) hook codex stop",
         r#""$ARIKI_BIN" hook codex stop"#,
         r#""/opt/$TOOLCHAIN/ariki" hook codex stop"#,
         r#""/tools/$(choose)/ariki" hook codex stop"#,
