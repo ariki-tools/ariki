@@ -13,7 +13,7 @@ jobs:
   platform:
     runs-on: ubuntu-latest
     outputs:
-      mac: ${{ steps.select.outputs.mac }}
+      matrix: ${{ steps.select.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -24,8 +24,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          runner=$(bash .github/scripts/mac-runner.sh "$BASE" "$HEAD_SHA")
-          echo "mac=$runner" >> "$GITHUB_OUTPUT"
+          matrix=$(python3 -I .github/scripts/ci_matrix.py "$BASE" "$HEAD_SHA")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   test:
     needs: platform
@@ -34,13 +34,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { context: ubuntu-latest, os: ubuntu-latest }
-          - context: macos-latest
-            os: ${{ needs.platform.outputs.mac == 'macos-26-intel' && 'macos-26-intel' || 'macos-15' }}
+      matrix: ${{ fromJSON(needs.platform.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Rust
         id: rust
         run: |

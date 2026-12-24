@@ -1,5 +1,6 @@
 """Exercise runner selection and packaging without downloading toolchains."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -16,10 +17,14 @@ class MacBuildTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
 
+    def isolated(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        return dict(env, HOME=str(self.root), GIT_CONFIG_GLOBAL=os.devnull)
+
     def git(self, *args):
         return subprocess.check_output(
             ["git", *args], cwd=self.root, text=True,
-            env=dict(os.environ, HOME=str(self.root), GIT_CONFIG_GLOBAL=os.devnull),
+            env=self.isolated(),
         ).strip()
 
     def revision(self):
@@ -29,10 +34,23 @@ class MacBuildTest(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def select(self, base, head):
-        return subprocess.run(
-            ["bash", SCRIPTS / "mac-runner.sh", base, head],
-            cwd=self.root, text=True, capture_output=True, check=True,
-        ).stdout.strip()
+        raw = subprocess.check_output(
+            ["python3", "-I", SCRIPTS / "ci_matrix.py", base, head],
+            cwd=self.root, env=self.isolated(), stderr=subprocess.PIPE,
+        )
+        rows = json.loads(raw)["include"]
+        self.assertEqual(rows[0]["os"], "ubuntu-latest")
+        self.assertEqual(rows[1]["context"], "macos-latest")
+        return [item["os"] for item in rows[1:]]
+
+    def test_pipeline_changes_exercise_both_macs(self):
+        self.git("init", "-q")
+        (self.root / "a.md").write_text("sample")
+        base = self.revision()
+        workflows = self.root / ".github/workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "ci.yml").write_text("name: ci")
+        self.assertEqual(self.select(base, self.revision()), ["macos-15", "macos-26-intel"])
 
     def test_docs_code_and_renames(self):
         self.git("init", "-q")
@@ -43,13 +61,13 @@ class MacBuildTest(unittest.TestCase):
         (self.root / "docs/example.md").write_text("Example")
         (self.root / "README.md").write_text("Test")
         docs = self.revision()
-        self.assertEqual(self.select(initial, docs), "macos-26-intel")
+        self.assertEqual(self.select(initial, docs), ["macos-26-intel"])
         source.rename(self.root / "docs/example.rs")
         moved = self.revision()
-        self.assertEqual(self.select(initial, moved), "macos-15")
+        self.assertEqual(self.select(initial, moved), ["macos-15"])
         (self.root / "docs/example.rs").rename(source)
         restored = self.revision()
-        self.assertEqual(self.select(moved, restored), "macos-15")
+        self.assertEqual(self.select(moved, restored), ["macos-15"])
         with self.assertRaises(subprocess.CalledProcessError):
             self.select("missing", docs)
 

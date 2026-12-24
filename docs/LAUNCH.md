@@ -133,8 +133,9 @@ The following sections record the original launch of version 0.3.0.
 
 ## Hosted runner capacity
 
-Every PR runs the full suite on Ubuntu and macOS. Documentation, site, brand
-and CI-only changes use Intel macOS. Other changes use native Apple Silicon.
+Every PR runs the full suite on Ubuntu and macOS. Changes limited to docs, site, brand
+or top-level Markdown use Intel macOS. Other changes use native Apple Silicon.
+Changes to CI scripts or workflows also run the full Intel suite and ARM64 build.
 The required `test (macos-latest)` always runs on a Mac. A failed comparison
 blocks the matrix. A new push cancels older CI runs for the same PR only.
 Intel jobs build Kimün from its pinned 0.54.0 source revision because upstream
