@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.10.0](CHANGELOG.md) · Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+[Versión 0.11.0](CHANGELOG.md) · Revisa la actividad con `ariki doctor --hooks`. La instalación conserva los hooks existentes al añadir los que faltan.
+
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
@@ -153,6 +155,8 @@ ariki doctor --hooks                   # Diagnóstico de hooks de agentes
 ariki statusline --install             # opcional: la statusline en ~/.claude/settings.json
 ariki statusline --config cursor       # también claude, agy, codex
 ```
+
+Si un hook parece inactivo, usa `ariki doctor --hooks` para revisar por separado su registro y sus llamadas recientes. Un bloqueo puede indicar que la protección funcionó. En Codex, revisa los hooks nuevos o modificados con `/hooks`. También puedes [comparar un inventario de Codex](https://ariki.tools/es/docs/troubleshooting/#comparar-un-inventario-de-codex) con las definiciones locales.
 
 Las actualizaciones son opcionales. Usa `ariki updates daily` para actualizar Ariki y Kimün al iniciar una sesión como máximo cada 24 horas, `ariki updates session` para cada inicio o `ariki updates off` para desactivarlas. Si tu proyecto ya gestiona los hooks de Git, prueba `ariki init --no-git-hooks`. [Opciones de Homebrew](https://ariki.tools/es/docs/getting-started/install/).
 

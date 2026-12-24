@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.11.0 · Diagnóstico e instalación de hooks
+
+La instalación conserva el orden de los hooks existentes y añade los comandos de Ariki que faltan. Revisa por separado los filtros personalizados y los duplicados. El instalador rechaza el JSON inválido y los archivos de configuración enlazados.
+
+Usa `ariki doctor --hooks` para revisar el registro y la actividad local. Para comparar el inventario actual de Codex, envía un solo objeto del arreglo `data` de `hooks/list` a `ariki doctor --hooks --codex-inventory-stdin` por la entrada estándar. Mantén privado el inventario. Para comprobar que el cliente aplicó una decisión hace falta una prueba en vivo.
+
 ## 0.10.0 · Calidad progresiva y CI verificable
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.

@@ -126,6 +126,9 @@ enum Cmd {
         /// Inspect hook registrations, test adapters and show seven days of local evidence
         #[arg(long)]
         hooks: bool,
+        /// Compare only one current Codex hooks/list data entry from stdin (JSON, max 256 KiB)
+        #[arg(long, requires="hooks", conflicts_with_all=["fix","retired_hook","approve_commands","forget_commands"])]
+        codex_inventory_stdin: bool,
         /// Approve the reviewed local Git commands interactively for this checkout
         #[arg(long,requires="hooks",conflicts_with_all=["fix","retired_hook","forget_commands"],value_name="ID")]
         approve_commands: Option<String>,
@@ -258,6 +261,10 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
         ) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
         Cmd::Doctor {
+            codex_inventory_stdin: true,
+            ..
+        } => cmd_codex_inventory(),
+        Cmd::Doctor {
             approve_commands: Some(id),
             ..
         } => install::manage_commands(&root()?, Some(&id)),
@@ -271,6 +278,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             forget_commands: false,
             fix,
             retired_hook,
+            ..
         } => ariki::wiring::health::report(&root()?, fix, &retired_hook),
         Cmd::Doctor { .. } => {
             println!("{}", install::doctor(repo_root(&cwd()).as_deref()));

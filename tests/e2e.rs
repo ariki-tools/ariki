@@ -37,6 +37,9 @@ struct Repo {
     data: tempfile::TempDir,
 }
 
+#[path = "support/doctor_inventory.rs"]
+mod doctor_inventory;
+
 #[path = "support/kimun.rs"]
 mod kimun;
 use kimun::has_km;
@@ -577,6 +580,12 @@ fn doctor_distinguishes_registration_from_local_dispatches() {
     assert!(first.status.success(), "{text}");
     assert_eq!(text.matches("simulated pre-tool passed").count(), 4);
     assert_eq!(text.matches("registered · not observed").count(), 16);
+    assert_eq!(text.matches("Command safety · pre-tool:").count(), 4);
+    assert_eq!(text.matches("Session checks · session-start:").count(), 2);
+    assert_eq!(text.matches("Session baseline · baseline:").count(), 2);
+    assert_eq!(text.matches("Edit checks · post-edit:").count(), 4);
+    assert_eq!(text.matches("Final quality checks · stop:").count(), 4);
+    assert!(text.contains("Client discovery and trust unknown"));
     repo.hook(
         "claude",
         "pre-tool",

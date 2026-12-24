@@ -8,7 +8,7 @@ Ariki speaks each coding agent’s hook dialect in `adapters.rs` while keeping a
 | CLI | Hook file | Events wired | Notes |
 |---|---|---|---|
 | **Claude Code** | `.claude/settings.json` | `SessionStart`, `PreToolUse(Bash)`, `PostToolUse(Edit, Write)`, `Stop` | Tested end to end. Session start adds ~60 tokens of project briefing. |
-| **Codex** | `.codex/hooks.json` | Same events | Trust project hooks once with `/hooks` in Codex. Codex cannot prompt, so `ask` rules deny with an explanation. |
+| **Codex** | `.codex/hooks.json` | Same events | Review new or changed hooks in Codex with `/hooks`. Codex cannot prompt, so `ask` rules deny with an explanation. |
 | **Antigravity (`agy`)** | `.agents/hooks.json` | `PreToolUse(run_command)`, `PostToolUse(edits)`, `Stop` | Verify with `/hooks`. `agy` cannot answer an edit hook directly, so the Stop gate repeats edit findings. |
 | **Cursor CLI** | `.cursor/hooks.json` | `beforeShellExecution`, `afterFileEdit`, `stop` | Use a 2026 build. Ariki writes project-level hooks. |
 

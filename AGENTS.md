@@ -26,6 +26,8 @@ Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
+Keep doctor labels independent of profile text. Test discovery with synthetic mixed groups
+and missing inventory. Only the client can supply trust evidence.
 Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
 Exercise Git command approvals with `cargo test --test e2e approvals_are_interactive`, which runs
 `tests/command_approval.py` in a disposable repository and HOME with the built binary. The script refuses direct execution to protect your checkout.

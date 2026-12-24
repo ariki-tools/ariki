@@ -2,7 +2,9 @@
 
 > Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
 
-Ariki 0.10.0 · Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+Ariki 0.11.0 · Revisa la actividad con `ariki doctor --hooks`. La instalación conserva los hooks existentes al añadir los que faltan.
+
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
@@ -23,6 +25,8 @@ Ariki repite la revisión estática al iniciar una sesión del agente y antes de
 Comprueba primero que la versión instalada anuncia estas opciones en `ariki ci --help`. Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como `unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
 
 Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
+
+Para `ariki doctor --hooks --codex-inventory-stdin`, envía por la entrada estándar un solo objeto de la lista `data` de `hooks/list` para el directorio actual (JSON, máximo 256 KiB). Usa un inventario nuevo si cambia la configuración. Este modo solo compara definiciones. Una salida con código 0 no demuestra confianza, ejecución ni aplicación de reglas. Mantén el inventario en privado y deja las decisiones de confianza al usuario.
 
 Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.
 

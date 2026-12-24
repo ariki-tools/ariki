@@ -170,6 +170,8 @@ ariki statusline --config cursor       # also claude, agy, codex
 
 `ariki doctor --hooks` reads Git hook configuration and hook files without running them. Ariki repeats this static check at agent session start and, when the Stop gate is enabled, before it. A warning (or a review that cannot complete) pauses startup tasks, including scheduled updates. At Stop it blocks the session up to three times in a row, then lets it end. `ariki init` stops with an error before writing anything until the warning is resolved; `ariki init --no-git-hooks` skips the review. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
 
+If a hook seems silent, check its registration and recent calls separately. A policy block can mean the guard worked. For Codex, you can also [compare a current inventory](https://ariki.tools/docs/troubleshooting/#compare-a-codex-inventory) with local hook definitions.
+
 Without Homebrew: `curl -fsSLO https://ariki.tools/install.sh && sh install.sh` downloads the
 binary for your machine and refuses it if its checksum does not match. From source:
 `cargo install --git https://github.com/ariki-tools/ariki`.
@@ -184,7 +186,7 @@ It stops with an error while the Git hook review has warnings. It writes, when m
 | `justfile` | yes | the project's tasks for its ecosystem (an existing one is only read) |
 | `.kimun.toml` | yes | the code-health analyzer calibrated to your code (`km init`) |
 | `.claude/settings.json` | yes | SessionStart, PreToolUse(Bash), PostToolUse(Edit/Write), Stop |
-| `.codex/hooks.json` | yes | same events; trust them once with `/hooks` in Codex |
+| `.codex/hooks.json` | yes | same events; review new or changed hooks in Codex with `/hooks` |
 | `.agents/hooks.json` | yes | Antigravity CLI, including a SessionStart baseline |
 | `.cursor/hooks.json` | yes | sessionStart, beforeShellExecution, afterFileEdit, stop |
 | `AGENTS.md`, `CLAUDE.md` | yes | only if missing: one source of truth, `CLAUDE.md` imports it |
@@ -342,7 +344,9 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.10.0](CHANGELOG.md) · Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
+[Version 0.11.0](CHANGELOG.md) · Check activity with `ariki doctor --hooks`. Installation preserves existing handlers when adding missing hooks.
+
+Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
 With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
 

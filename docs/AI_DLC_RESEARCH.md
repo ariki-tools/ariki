@@ -25,7 +25,7 @@ later edit invalidated the review.
 
 | Question | What AI-DLC offers | What Ariki can build on |
 |---|---|---|
-| Did the client apply the decision? | [Client-specific setup][codex] and [live release checks][release] | [Hook health](../src/wiring/health/report.rs) separates simulated calls from observed activity. A dispatch alone cannot identify its launcher or prove the client obeyed it. |
+| Did the client apply the decision? | [Client-specific setup][codex] and [live release checks][release] | [Hook health](../src/wiring/health/report.rs) separates simulated calls from observed activity. [Codex inventory](../src/wiring/health/codex.rs) can identify a listed slot in a matching snapshot. Neither a listing nor a dispatch proves enforcement. |
 | Is the review current? | [Review evidence tied to source changes][audit] | [Policies](policy.md) already report base, head and check identities. [CI caching](../src/ci/cache.rs) keys on tree and base. Strict CI and signoff require fresh evidence. A human review has its own scope and lifetime. |
 | What should happen next? | [Profiles][profiles] select stages and depth. [Work records][intents] survive a [change of session][resume]. | [Guide](../src/commands/guide.rs) reads Git state. [Risk assessment](../src/review/risk.rs) selects review depth. A [session baseline](../src/session.rs) identifies changed files but cannot recover the goal. |
 | Who defines the rules? | [Sensors][sensors] connect checks to stages. [Team memory][learning] can retain corrections. | Ariki has built-in tools, project preferences and separately provisioned [required checks](policy.md). Keep these authority levels distinct. |

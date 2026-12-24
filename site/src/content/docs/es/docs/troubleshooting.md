@@ -32,7 +32,7 @@ Ariki guarda una huella SHA-256 en una carpeta privada de tu usuario, fuera del 
 
 ## Los hooks no corren
 
-Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Codex muestra `pre-tool: registered · not observed`, revisa la confianza con `/hooks`, pídele ejecutar `git status` y vuelve a comprobarlo.
+Si un hook parece inactivo, ejecuta `ariki doctor --hooks` en el directorio afectado. Por ejemplo, si Ariki muestra `Command safety · pre-tool: registered · not observed`, revisa la definición con `/hooks` en Codex, pídele a Codex que ejecute `git status` en un repositorio de confianza y vuelve a comprobarlo.
 
 Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyecto en Claude Code y Codex. El informe muestra llamadas recientes incluso cuando falta el archivo del proyecto.
 
@@ -43,7 +43,25 @@ Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros d
 - **Hooks externos** nunca se ejecutan. Ariki revisa rutas absolutas simples y ciertas comillas en plugins activos de Claude. En la configuración de usuario de Claude y Codex, repite `--retired-hook /ruta/absoluta` por cada script retirado por tu instalador. Consulta los registros del cliente ante fallos de ejecución.
 - **Reparación** con `ariki doctor --hooks --fix` después de revisar el informe. Responde `yes` para quitar grupos idénticos de Ariki en el proyecto. La copia contigua `.ariki.bak` conserva el original. Mantenla privada y fuera de Git. Para restaurarla, cópiala sobre el archivo editado. Una copia existente detiene la reparación. La configuración de usuario queda intacta.
 
-Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos en el directorio de hooks predeterminado de Git sin sobrescribir los existentes. En Codex, confía en los hooks con `/hooks`.
+Ejecuta `ariki doctor` para revisar la configuración y `git hook list pre-commit` para ver qué ejecutará Git. Los hooks con nombre requieren Git 2.54+; en versiones anteriores Ariki escribe hooks clásicos en el directorio de hooks predeterminado de Git sin sobrescribir los existentes.
+
+## Comparar un inventario de Codex
+
+Si tienes un resultado actual de `hooks/list` de Codex, envía **un solo objeto** de su lista `data` a `ariki doctor --hooks --codex-inventory-stdin`. Elige la entrada de este directorio de trabajo. Mantenla en privado. Ariki lee el inventario sin iniciar Codex, ejecutar hooks ni conceder confianza. Ejecuta `ariki doctor --hooks` por separado para consultar la actividad local.
+
+- Envía un objeto JSON de hasta 256 KiB por una tubería o redirección. Se rechazan la respuesta completa, una lista y la entrada interactiva.
+- `cwd` debe coincidir exactamente con la ruta absoluta de la raíz del directorio de trabajo. Incluye las listas vacías `errors` y `warnings` y una lista `hooks`. Cada hook requiere un booleano `enabled` y cadenas no vacías para `key`, `source`, `sourcePath`, `eventName`, `handlerType` y `trustStatus`.
+- Obtén un inventario nuevo después de cambiar la configuración. Ariki compara los comandos directos de Ariki en `.codex/hooks.json` del proyecto y `$HOME/.codex/hooks.json` por origen, ruta, evento y posición. Los scripts intermediarios y los perfiles en rutas personalizadas pueden quedar fuera de la comparación.
+
+Un inventario sintético podría producir esta línea.
+
+```text
+Command safety (project 0/1): listed, enabled, trust: modified
+```
+
+Ariki encontró el segundo comando del primer grupo del proyecto. Revisa la definición modificada con `/hooks` en Codex. Las posiciones empiezan en cero y pueden cambiar al recargar la configuración. `not listed` indica que el inventario carece de una entrada para ese origen y evento. Si la coincidencia es ambigua, se desconoce si Codex detectó el hook y si confía en él. El código de salida 0 indica que terminó la comparación, incluso si no se encontraron comandos directos. No demuestra que un hook se ejecutara o aplicara una regla.
+
+Este modo es incompatible con `--fix`, `--retired-hook`, `--approve-commands` y `--forget-commands`.
 
 ## Git avisa que no puede acceder a una carpeta temporal
 

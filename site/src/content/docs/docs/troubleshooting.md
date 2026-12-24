@@ -32,7 +32,7 @@ Ariki stores a SHA-256 fingerprint in a private user directory outside the proje
 
 ## The hooks do not run
 
-If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Codex shows `pre-tool: registered · not observed`, check trust with `/hooks`, ask it to run `git status` and check again.
+If a hook seems silent, run `ariki doctor --hooks` in the affected checkout. For example, if Ariki reports `Command safety · pre-tool: registered · not observed`, review the definition in Codex with `/hooks`, ask Codex to run `git status` in a trusted checkout and check again.
 
 Run `ariki doctor --hooks` to compare user and project hooks for Claude Code and Codex. Recent calls stay visible even when the project file is missing.
 
@@ -43,7 +43,25 @@ A match in both profiles indicates possible overlap. Client filters determine wh
 - **External hooks** are never executed. Ariki checks simple absolute executable paths and certain quoted paths in enabled Claude plugins. For Claude or Codex user settings, repeat `--retired-hook /absolute/path` for each script your installer retired. Check the client logs for runtime failures.
 - **Repair** with `ariki doctor --hooks --fix` only after reviewing the report. Answer `yes` to remove identical Ariki project groups. A sibling `.ariki.bak` preserves the original. Keep it private and out of Git. Restore by copying it over the edited file. An existing backup stops the repair. User settings stay unchanged.
 
-Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files in Git's default hooks directory without overwriting existing ones. In Codex, trust project hooks with `/hooks`.
+Run `ariki doctor` to inspect wiring and `git hook list pre-commit` to see what Git will execute. Named hooks require Git 2.54+; on older Git versions Ariki writes classic hook files in Git's default hooks directory without overwriting existing ones.
+
+## Compare a Codex inventory
+
+If you have a current Codex `hooks/list` result, pipe **one object** from its `data` array to `ariki doctor --hooks --codex-inventory-stdin`. Select the entry for this checkout. Keep it private. Ariki reads the supplied snapshot without starting Codex, running hooks or granting trust. Run `ariki doctor --hooks` separately for local activity.
+
+- Send a single JSON object up to 256 KiB through a pipe or redirection. The full response, an array and interactive input are rejected.
+- `cwd` must exactly match the absolute checkout root. Include empty `errors` and `warnings` arrays and a `hooks` array. Each hook needs a boolean `enabled` and nonempty strings for `key`, `source`, `sourcePath`, `eventName`, `handlerType` and `trustStatus`.
+- Use a fresh snapshot after any configuration change. Ariki compares direct Ariki commands in the project's `.codex/hooks.json` and `$HOME/.codex/hooks.json` by source, path, event and position. Wrappers and custom profile locations can fall outside this comparison.
+
+For example, a synthetic inventory might produce this line.
+
+```text
+Command safety (project 0/1): listed, enabled, trust: modified
+```
+
+Here Ariki found the second command in the first project group. Review the changed definition in Codex with `/hooks`. Positions start at zero and can change on reload. `not listed` means the snapshot has no corresponding entry for that source and event. Ambiguous matches leave discovery and trust unknown. Exit code 0 means the comparison finished, even if no direct commands were found. It cannot establish that a hook ran or enforced a rule.
+
+This mode is incompatible with `--fix`, `--retired-hook`, `--approve-commands` and `--forget-commands`.
 
 ## Git warns that it cannot access a temporary directory
 

@@ -5,6 +5,12 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.11.0 · Hook diagnostics and installation
+
+Hook installation keeps existing handlers in order and adds missing Ariki commands. Review custom matchers and duplicates separately. The installer refuses malformed JSON and linked settings files.
+
+Run `ariki doctor --hooks` for local registration and activity. To compare one current Codex inventory entry, pipe a single object from the `hooks/list` result’s `data` array into `ariki doctor --hooks --codex-inventory-stdin`. Keep the inventory private. A listed handler still needs a live check to establish that the client enforced a decision.
+
 ## 0.10.0 · Progressive quality and verifiable CI
 
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
