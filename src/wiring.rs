@@ -27,15 +27,9 @@ pub fn write_json(path: &Path, data: &Value) -> io::Result<()> {
     fs::write(path, text + "\n")
 }
 
-fn commands(group: &Value) -> impl Iterator<Item = &str> {
-    std::iter::once(group)
-        .chain(group["hooks"].as_array().into_iter().flatten())
-        .filter(|h| h.get("type").is_none_or(|kind| kind == "command"))
-        .filter_map(|h| h["command"].as_str())
-}
-
 mod launcher;
-use launcher::contains_handler;
+mod plan;
+mod presence;
 
 fn invalid() -> io::Error {
     io::Error::new(
@@ -62,22 +56,6 @@ fn array<'a>(data: &'a mut Value, key: &str) -> io::Result<&'a mut Vec<Value>> {
         .ok_or_else(invalid)
 }
 
-fn append_missing(entries: &mut Vec<Value>, group: &Value) -> io::Result<()> {
-    let target = commands(group).next().ok_or_else(invalid)?;
-    if !contains_handler(entries, target)? {
-        entries.push(group.clone());
-    }
-    Ok(())
-}
-
-fn append_events(events: &mut Value, defaults: &Value) -> io::Result<()> {
-    for (event, groups) in defaults.as_object().ok_or_else(invalid)? {
-        let entries = array(events, event)?;
-        append_missing(entries, &groups[0])?;
-    }
-    Ok(())
-}
-
 fn read_settings(path: &Path) -> io::Result<Value> {
     if path.ancestors().take(2).any(Path::is_symlink) {
         return Err(io::Error::other("refusing to update linked hook settings"));
@@ -90,21 +68,21 @@ fn read_settings(path: &Path) -> io::Result<Value> {
     original.is_object().then_some(original).ok_or_else(invalid)
 }
 
-fn update(agent: Agent, root: &Path, apply: bool) -> io::Result<()> {
+fn update(agent: Agent, root: &Path, apply: bool) -> io::Result<Vec<String>> {
     let path = root.join(hook_file(agent));
     let original = read_settings(&path)?;
     let mut data = original.clone();
-    defaults::merge(agent, &mut data)?;
+    let review = plan::merge(agent, &mut data)?;
     if !apply {
-        return Ok(());
+        return Ok(review);
     }
     if data != original {
         write_json(&path, &data)?;
     }
-    Ok(())
+    Ok(review)
 }
 
-fn checked_update(agent: Agent, root: &Path, apply: bool) -> io::Result<()> {
+fn checked_update(agent: Agent, root: &Path, apply: bool) -> io::Result<Vec<String>> {
     update(agent, root, apply)
         .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", hook_file(agent))))
 }
@@ -113,15 +91,19 @@ fn checked_update(agent: Agent, root: &Path, apply: bool) -> io::Result<()> {
 pub(crate) fn preflight(agents: &[Agent], root: &Path) -> io::Result<()> {
     agents
         .iter()
-        .try_for_each(|&agent| checked_update(agent, root, false))
+        .try_for_each(|&agent| checked_update(agent, root, false).map(drop))
 }
 
 pub fn install(agent: Agent, root: &Path) -> io::Result<String> {
-    checked_update(agent, root, true)?;
-    Ok(format!(
-        "{}. Review custom matchers and duplicates with ariki doctor --hooks.",
-        defaults::message(agent)
-    ))
+    let review = checked_update(agent, root, true)?;
+    let mut message = defaults::message(agent).to_owned();
+    if !review.is_empty() {
+        message.push_str(&format!(
+            ". Review {} with ariki doctor --hooks.",
+            review.join(", ")
+        ));
+    }
+    Ok(message)
 }
 
 #[cfg(test)]

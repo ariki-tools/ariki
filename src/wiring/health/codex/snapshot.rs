@@ -46,7 +46,13 @@ impl<'a> Snapshot<'a> {
         })
     }
 
-    pub(super) fn evidence(&self, event: &str, group: usize, index: usize) -> Option<String> {
+    pub(super) fn evidence(
+        &self,
+        event: &str,
+        group: usize,
+        index: usize,
+        command: &Value,
+    ) -> Option<String> {
         let (name, token) = names(event)?;
         let key = format!("{}:{token}:{group}:{index}", self.path);
         let mut matches = self.hooks.iter().filter(|h| h["key"] == key);
@@ -61,7 +67,7 @@ impl<'a> Snapshot<'a> {
         {
             return None;
         }
-        state(hook)
+        state(hook, command)
     }
 
     fn absence(&self, name: &str) -> Option<String> {

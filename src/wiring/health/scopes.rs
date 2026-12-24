@@ -17,6 +17,12 @@ fn scope(project: &str, user: &str, installed: bool, observed: bool) -> Option<S
 }
 
 fn issue(project: &str, user: &str, installed: bool) -> bool {
+    if [project, user]
+        .iter()
+        .any(|s| s.starts_with("invalid ") || s.starts_with("ambiguous "))
+    {
+        return true;
+    }
     match (project, user) {
         ("duplicate", _) | (_, "duplicate") => true,
         ("missing", _) => installed,

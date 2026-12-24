@@ -20,7 +20,7 @@ fn location<'a>(agent: Agent, key: &str, entries: &'a Value) -> (String, &'a Val
     (format!("/hooks/{key}"), &entries[0])
 }
 
-pub(super) fn events(agent: Agent) -> Vec<(String, String, Value)> {
+pub(in crate::wiring) fn events(agent: Agent) -> Vec<(String, String, Value)> {
     let data = expected(agent);
     let groups = if agent == Agent::Agy {
         &data
@@ -40,28 +40,20 @@ pub(super) fn events(agent: Agent) -> Vec<(String, String, Value)> {
     out
 }
 
-pub(super) fn commands(group: &Value) -> impl Iterator<Item = &str> {
+pub(in crate::wiring) fn commands(group: &Value) -> impl Iterator<Item = &str> {
     std::iter::once(group)
         .chain(group["hooks"].as_array().into_iter().flatten())
         .filter_map(|entry| entry["command"].as_str())
 }
 
 pub(super) fn registration(data: &Value, pointer: &str, group: &Value) -> &'static str {
-    let entries = data
-        .pointer(pointer)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten();
-    let target = commands(group).next().unwrap();
-    let hits = entries
-        .clone()
-        .flat_map(commands)
-        .filter(|c| super::executable::direct(c) == target)
-        .count();
-    match hits {
-        0 => "missing",
-        1 if entries.into_iter().any(|item| item == group) => "registered",
-        1 => "custom settings (review)",
-        _ => "duplicate",
+    use crate::wiring::presence::{Presence, inspect};
+    match inspect(data, pointer, group) {
+        Presence::Missing => "missing",
+        Presence::Default => "registered",
+        Presence::Custom => "custom settings (review)",
+        Presence::Duplicate => "duplicate",
+        Presence::Invalid => "invalid handler (review)",
+        Presence::Ambiguous => "ambiguous launcher (review)",
     }
 }

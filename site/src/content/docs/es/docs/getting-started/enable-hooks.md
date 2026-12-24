@@ -39,5 +39,7 @@ Un archivo versionado incluido mediante `include.path` permitiría que cualquier
 - **Gestores de hooks:** husky, lefthook, pre-commit, simple-git-hooks y lint-staged siguen funcionando. En commit, Ariki lee su configuración y evita duplicar linters (y gitleaks) que ya corren.
 - **Estilo y formateadores:** si existe configuración de eslint o prettier, corre desde `node_modules/.bin` en vez de biome; `[tool.black]` sin ruff usa black en vez de `ruff format`.
 - **Comandos:** detecta `just`, `npm`, `make` o los comandos habituales del ecosistema (`cargo clippy`, `go vet`).
-- **Ajustes de agentes:** conserva tus hooks, modelos y permisos; solo actualiza las entradas que invocan `ariki hook`.
+- **Ajustes de agentes**. `ariki init` añade los comandos de Ariki que faltan y conserva los hooks existentes, su orden, filtros y tiempos de espera. Revisa los ajustes personalizados y duplicados con `ariki doctor --hooks`. Si el JSON es inválido, Ariki detiene la instalación y deja el archivo intacto sin crear una copia de seguridad.
 - **Statusline:** mantiene tu barra arriba salvo que pases `--replace`.
+
+Por seguridad, la instalación se detiene si un archivo de configuración de hooks seleccionado o su directorio inmediato es un enlace simbólico. Si Ariki detecta un comando ambiguo como `$HOME/bin/ariki hook codex stop`, revisa el archivo antes de volver a intentarlo. Usa `ariki` directamente o una ruta absoluta literal al ejecutable. Si la ruta contiene espacios, enciérrala entre comillas simples.

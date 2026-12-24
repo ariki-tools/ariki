@@ -38,7 +38,7 @@ Run `ariki doctor --hooks` to compare user and project hooks for Claude Code and
 
 A match in both profiles indicates possible overlap. Client filters determine whether both run. Calls without a direct registration may come from a wrapper, a test or an earlier setup. History separates invalid inputs, policy blocks and failed edit checks. Ariki checks simple absolute executable paths, including commands with arguments, without running them. A process that crashes before reporting a call can leave no evidence.
 
-- **Registered** means the event matches the installer. Review custom entries and missing or duplicate events. The simulated pre-tool test checks how each adapter handles a denied request in memory. It never runs the request.
+- **Registered** means the event matches the installer. For `custom settings (review)`, check the event’s matcher and timeout. `ariki init` keeps those values and lists events with custom settings or duplicates for review. The simulated pre-tool test checks how each adapter handles a denied request in memory. It never runs the request.
 - **Calls** count completed Ariki dispatches in this checkout over seven days. A denial is a valid response. Invalid inputs count malformed or non-object JSON. The report shows time since the last call and the longest duration. With telemetry off or unreadable, history is unavailable. A process that never started or timed out before recording can leave no trace. After two invalid inputs within an hour, the Ariki status line suggests `ariki doctor --hooks`.
 - **External hooks** are never executed. Ariki checks simple absolute executable paths and certain quoted paths in enabled Claude plugins. For Claude or Codex user settings, repeat `--retired-hook /absolute/path` for each script your installer retired. Check the client logs for runtime failures.
 - **Repair** with `ariki doctor --hooks --fix` only after reviewing the report. Answer `yes` to remove identical Ariki project groups. A sibling `.ariki.bak` preserves the original. Keep it private and out of Git. Restore by copying it over the edited file. An existing backup stops the repair. User settings stay unchanged.
@@ -56,10 +56,12 @@ If you have a current Codex `hooks/list` result, pipe **one object** from its `d
 For example, a synthetic inventory might produce this line.
 
 ```text
-Command safety (project 0/1): listed, enabled, trust: modified
+Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
 ```
 
-Here Ariki found the second command in the first project group. Review the changed definition in Codex with `/hooks`. Positions start at zero and can change on reload. `not listed` means the snapshot has no corresponding entry for that source and event. Ambiguous matches leave discovery and trust unknown. Exit code 0 means the comparison finished, even if no direct commands were found. It cannot establish that a hook ran or enforced a rule.
+`project 0/1` points to the second position in the first project group. Positions start at zero and can change on reload. This entry omits `command`, so `modified` describes only that position. Review the definition in Codex with `/hooks`.
+
+If the inventory includes `command`, its text must match the local command exactly. A mismatch or an ambiguous match produces `discovery and trust unknown`. `not listed` means the snapshot has no entry for that source and event. Exit code 0 means the comparison finished, even if no direct commands were found. It cannot establish that a hook ran or enforced a rule.
 
 This mode is incompatible with `--fix`, `--retired-hook`, `--approve-commands` and `--forget-commands`.
 

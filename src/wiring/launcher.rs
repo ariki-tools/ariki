@@ -1,27 +1,35 @@
-//! Recognize literal commands without expanding shell expressions.
-use super::{Value, commands, io};
+//! Detect possible wrapped invocations for review. Never execute or expand them.
 
-pub(super) fn contains_handler(entries: &[Value], target: &str) -> io::Result<bool> {
-    let handlers = || entries.iter().flat_map(commands);
-    if handlers().any(|cmd| super::health::direct(cmd) == target) {
-        return Ok(true);
-    }
-    if handlers().any(|cmd| custom_launcher(cmd, target)) {
-        return Err(io::Error::other(
-            "use a direct ariki command or a literal absolute path before installing",
-        ));
-    }
-    Ok(false)
+/// The caller has already ruled out a direct registration for this event.
+pub(super) fn ambiguous(command: &str, target: &str) -> bool {
+    let Some(args) = target.strip_prefix("ariki ") else {
+        return false;
+    };
+    let expected: Vec<_> = args.split_whitespace().collect();
+    command
+        .split([';', '|', '&', '\n', '(', '<', '>'])
+        .any(|part| invokes(part, &expected))
 }
 
-fn custom_launcher(command: &str, target: &str) -> bool {
-    target
-        .strip_prefix("ariki")
-        .and_then(|args| command.trim().strip_suffix(args))
-        .is_some_and(looks_like_path)
+fn invokes(part: &str, expected: &[&str]) -> bool {
+    let words: Vec<_> = part
+        .split_whitespace()
+        .map(|word| word.trim_matches(['\'', '"', '`', ')']))
+        .take_while(|word| !prints_text(word))
+        .collect();
+    words
+        .windows(expected.len() + 1)
+        .any(|window| &window[1..] == expected && possible_launcher(window[0]))
 }
 
-fn looks_like_path(program: &str) -> bool {
-    let path = program.trim_matches(['\'', '"']);
-    path.ends_with("/ariki") || path.ends_with(" ariki)") || path.starts_with("env ")
+fn prints_text(word: &str) -> bool {
+    matches!(word.rsplit('/').next(), Some("echo" | "printf"))
 }
+
+fn possible_launcher(word: &str) -> bool {
+    word == "ariki" || word.ends_with("/ariki") || word.starts_with('$')
+}
+
+#[cfg(test)]
+#[path = "launcher_test.rs"]
+mod tests;

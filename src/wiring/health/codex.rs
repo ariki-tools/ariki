@@ -21,17 +21,28 @@ impl Scope {
     }
 }
 
-fn state(hook: &Value) -> Option<String> {
-    let enabled = if hook["enabled"].as_bool()? {
-        "enabled"
-    } else {
-        "disabled"
+fn state(hook: &Value, command: &Value) -> Option<String> {
+    let attribution = match hook.get("command") {
+        Some(value) if value == command => "trust",
+        Some(_) => return None,
+        None => "command unverified, slot trust",
     };
-    let trust = match hook["trustStatus"].as_str()? {
+    let enabled = enabled_label(hook)?;
+    let trust = trust_label(hook["trustStatus"].as_str()?);
+    Some(format!("listed, {enabled}, {attribution}: {trust}"))
+}
+
+fn enabled_label(hook: &Value) -> Option<&'static str> {
+    hook["enabled"]
+        .as_bool()
+        .map(|yes| if yes { "enabled" } else { "disabled" })
+}
+
+fn trust_label(status: &str) -> &str {
+    match status {
         known @ ("trusted" | "managed" | "untrusted" | "modified") => known,
         _ => "unknown",
-    };
-    Some(format!("listed, {enabled}, trust: {trust}"))
+    }
 }
 
 fn indexed(value: &Value) -> impl Iterator<Item = (usize, &Value)> {
@@ -51,9 +62,15 @@ fn slots<'a>(groups: &'a Value, target: &'a Value) -> impl Iterator<Item = (usiz
     })
 }
 
-fn outcome(snapshot: Option<&Snapshot<'_>>, event: &str, group: usize, index: usize) -> String {
+fn outcome(
+    snapshot: Option<&Snapshot<'_>>,
+    event: &str,
+    group: usize,
+    index: usize,
+    command: &Value,
+) -> String {
     snapshot
-        .and_then(|s| s.evidence(event, group, index))
+        .and_then(|s| s.evidence(event, group, index, command))
         .unwrap_or_else(|| "discovery and trust unknown".into())
 }
 
@@ -67,7 +84,8 @@ fn report(root: &Path, scope: Scope, path: &Path, manifest: &Value, result: &Val
         let groups = manifest.pointer(&pointer).unwrap_or(&Value::Null);
         let label = super::report::label(&event);
         for (group, index) in slots(groups, &expected["hooks"][0]["command"]) {
-            let outcome = outcome(snapshot.as_ref(), &event, group, index);
+            let command = &groups[group]["hooks"][index]["command"];
+            let outcome = outcome(snapshot.as_ref(), &event, group, index, command);
             lines.push(format!("{label} ({source} {group}/{index}): {outcome}"));
         }
     }

@@ -237,8 +237,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
   reads the project's own config.
 - **Commands**: `checks.lint` becomes your `npm run lint`, `make lint` or `just lint`, else the
   ecosystem's usual (`cargo clippy`, `go vet`); `checks.test` is your test script.
-- **Agent settings** are merged: your hooks, model and permissions stay; only entries calling
-  `ariki hook` are replaced. A file that does not parse is backed up first.
+- **Agent settings**. `ariki init` appends missing commands, preserves hook order, matchers and timeouts, and names events to review with `ariki doctor --hooks`. Installation stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Ariki leaves invalid JSON untouched without making a backup.
 - **Files** you have (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) are kept.
 - **Status line**: `ariki statusline --install` keeps yours on top and adds ariki's lines below;
   `--replace` keeps only ariki's.

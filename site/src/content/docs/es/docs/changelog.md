@@ -7,9 +7,9 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 ## 0.11.0 · Diagnóstico e instalación de hooks
 
-La instalación conserva el orden de los hooks existentes y añade los comandos de Ariki que faltan. Revisa por separado los filtros personalizados y los duplicados. Antes de escribir los archivos del proyecto, Ariki comprueba si hay JSON inválido, archivos enlazados o comandos ambiguos como una ruta que empieza con `$HOME`. Revisa el archivo indicado en el error y vuelve a intentarlo.
+`ariki init` añade los comandos de Ariki que faltan, conserva el orden, los filtros y los tiempos de espera existentes e indica qué eventos tienen ajustes personalizados o duplicados. Antes de escribir los archivos del proyecto, detiene la instalación si detecta JSON inválido, enlaces simbólicos en el archivo de hooks o su directorio inmediato, o comandos ambiguos como `$HOME/bin/ariki hook codex stop`. Revisa el archivo indicado antes de volver a intentarlo.
 
-Usa `ariki doctor --hooks` para revisar el registro y la actividad local. Para comparar el inventario actual de Codex, envía un solo objeto del arreglo `data` de `hooks/list` a `ariki doctor --hooks --codex-inventory-stdin` por la entrada estándar. Mantén privado el inventario. Para comprobar que el cliente aplicó una decisión hace falta una prueba en vivo.
+Usa `ariki doctor --hooks` para revisar el registro y la actividad local. Para comparar el inventario actual de Codex, envía un solo objeto del arreglo `data` de `hooks/list` a `ariki doctor --hooks --codex-inventory-stdin` por la entrada estándar. Mantén privado el inventario. Si falta `command`, `command unverified` indica que la confianza solo corresponde a la posición indicada. Si el comando difiere, se desconocen la detección y la confianza. Comprueba por separado si el cliente aplicó la regla.
 
 ## 0.10.0 · Calidad progresiva y CI verificable
 

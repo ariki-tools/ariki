@@ -26,7 +26,9 @@ First check that the installed version lists these options in `ariki ci --help`.
 
 Run `ariki doctor --hooks` to check registrations, simulate a policy decision for four clients and see which hooks actually reached Ariki in this checkout. Ask before using `--fix`. An unobserved hook may be waiting for its first event.
 
-For `ariki doctor --hooks --codex-inventory-stdin`, pipe one current checkout object from the `hooks/list` result’s `data` array (JSON, up to 256 KiB). Refresh the snapshot after configuration changes. This mode only compares definitions. Exit 0 cannot establish trust, execution or enforcement. Keep the inventory private and leave trust decisions to the user.
+`ariki init` preserves matchers and timeouts and lists events with custom settings or duplicates. It stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Review the named file and preserve the original.
+
+For `ariki doctor --hooks --codex-inventory-stdin`, pipe one current checkout object from the `hooks/list` result’s `data` array (JSON, up to 256 KiB). Refresh the snapshot after configuration changes. If `command` is absent, `command unverified` limits trust to the inventory position. If it differs from the local command, expect `discovery and trust unknown`. Exit 0 cannot establish trust, execution or enforcement. Keep the inventory private and leave trust decisions to the user.
 
 A match in both profiles indicates possible overlap. Client filters determine whether both run. Calls without a direct registration may come from a wrapper, a test or an earlier setup. History separates invalid inputs, policy blocks and failed edit checks. Ariki checks simple absolute executable paths, including commands with arguments, without running them. A process that crashes before reporting a call can leave no evidence.
 

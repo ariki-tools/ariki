@@ -739,7 +739,7 @@ fn doctor_reports_user_routes_overlap_and_unattributed_calls() {
     );
     assert!(text.contains("1 policy blocks"), "{text}");
     let missing = format!("{}/private-tool/ariki hook codex stop", home.display());
-    let profile = json!({"hooks":{"Stop":[{"hooks":[{"command":missing}]}]}});
+    let profile = json!({"hooks":{"Stop":[{"hooks":[{"type":"command","command":missing}]}]}});
     std::fs::write(file, profile.to_string()).unwrap();
     let (ok, text) = report();
     assert!(

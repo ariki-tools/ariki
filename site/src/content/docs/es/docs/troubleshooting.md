@@ -38,7 +38,7 @@ Ejecuta `ariki doctor --hooks` para comparar los hooks del usuario y del proyect
 
 Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.
 
-- **Registered** indica que el evento coincide con el instalador. Revisa entradas personalizadas, ausentes o duplicadas. La prueba de cada adaptador simula una solicitud denegada en memoria sin ejecutarla.
+- **Registered** indica que el evento coincide con el instalador. Si ves `custom settings (review)`, revisa el filtro y el tiempo de espera del evento. `ariki init` conserva esos valores e indica qué eventos tienen ajustes personalizados o duplicados. La prueba de cada adaptador simula una solicitud denegada en memoria sin ejecutarla.
 - **Calls** cuenta las ejecuciones completadas por Ariki en este directorio durante siete días. Un rechazo es una respuesta válida. Las entradas inválidas son datos JSON mal formados o que no son objetos. El informe muestra el tiempo desde la última llamada y la duración máxima. Si la telemetría está desactivada o es ilegible, el historial no está disponible. Un proceso que no arrancó o agotó su tiempo antes de registrar el evento puede no dejar rastro. Tras dos entradas inválidas en una hora, la barra de Ariki sugiere `ariki doctor --hooks`.
 - **Hooks externos** nunca se ejecutan. Ariki revisa rutas absolutas simples y ciertas comillas en plugins activos de Claude. En la configuración de usuario de Claude y Codex, repite `--retired-hook /ruta/absoluta` por cada script retirado por tu instalador. Consulta los registros del cliente ante fallos de ejecución.
 - **Reparación** con `ariki doctor --hooks --fix` después de revisar el informe. Responde `yes` para quitar grupos idénticos de Ariki en el proyecto. La copia contigua `.ariki.bak` conserva el original. Mantenla privada y fuera de Git. Para restaurarla, cópiala sobre el archivo editado. Una copia existente detiene la reparación. La configuración de usuario queda intacta.
@@ -56,10 +56,12 @@ Si tienes un resultado actual de `hooks/list` de Codex, envía **un solo objeto*
 Un inventario sintético podría producir esta línea.
 
 ```text
-Command safety (project 0/1): listed, enabled, trust: modified
+Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
 ```
 
-Ariki encontró el segundo comando del primer grupo del proyecto. Revisa la definición modificada con `/hooks` en Codex. Las posiciones empiezan en cero y pueden cambiar al recargar la configuración. `not listed` indica que el inventario carece de una entrada para ese origen y evento. Si la coincidencia es ambigua, se desconoce si Codex detectó el hook y si confía en él. El código de salida 0 indica que terminó la comparación, incluso si no se encontraron comandos directos. No demuestra que un hook se ejecutara o aplicara una regla.
+`project 0/1` señala la segunda posición del primer grupo del proyecto. Los índices empiezan en cero y pueden cambiar al recargar. Aquí falta `command`, así que `modified` solo describe esa posición. Revisa la definición con `/hooks` en Codex.
+
+Si el inventario incluye `command`, el texto debe coincidir exactamente con el comando local. Una diferencia o una coincidencia ambigua produce `discovery and trust unknown`. `not listed` indica que falta una entrada para ese origen y evento. El código de salida 0 indica que terminó la comparación, incluso si no se encontraron comandos directos. No demuestra que un hook se ejecutara o aplicara una regla.
 
 Este modo es incompatible con `--fix`, `--retired-hook`, `--approve-commands` y `--forget-commands`.
 

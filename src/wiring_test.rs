@@ -136,14 +136,18 @@ fn invalid_last_manifest_stops_before_scaffolding() {
 
 #[test]
 fn ambiguous_launchers_require_review_without_writes() {
-    for launcher in [
-        "$HOME/.cargo/bin/ariki",
-        "env A=1 /opt/ariki",
-        "$(command -v ariki)",
+    for cmd in [
+        "$HOME/.cargo/bin/ariki hook codex stop",
+        "env A=1 /opt/ariki hook codex stop",
+        "$(command -v ariki) hook codex stop",
+        "RUST_LOG=debug ariki hook codex stop",
+        "ariki hook codex stop || fallback",
+        "command -v ariki >/dev/null && ariki hook codex stop",
+        "ariki  hook codex stop",
+        r#""$ARIKI_BIN" hook codex stop"#,
     ] {
         let tmp = tempfile::tempdir().unwrap();
         let path = tmp.path().join(hook_file(Agent::Codex));
-        let cmd = format!("{launcher} hook codex stop");
         let data = json!({"hooks":{"Stop":[{"hooks":[{"command":cmd}]}]}});
         write_json(&path, &data).unwrap();
         let err = install(Agent::Codex, tmp.path()).unwrap_err();
@@ -159,4 +163,61 @@ fn quoted_literal_and_padding_keep_a_single_command() {
     let data = json!({"hooks":{"Stop":groups}});
     assert_eq!(twice(Agent::Codex, &data)["hooks"]["Stop"], groups);
     assert_eq!(health::direct(cmd), "ariki hook codex stop");
+}
+
+#[test]
+fn malformed_direct_handlers_require_review_before_install() {
+    for agent in [Agent::Claude, Agent::Codex] {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(hook_file(agent));
+        let name = if agent == Agent::Codex {
+            "codex"
+        } else {
+            "claude"
+        };
+        let cmd = format!("ariki hook {name} stop");
+        for entry in [json!({"command":cmd}), json!({"hooks":[{"command":cmd}]})] {
+            let original = json!({"hooks":{"Stop":[entry]}});
+            write_json(&path, &original).unwrap();
+            let err = install(agent, dir.path()).unwrap_err();
+            assert!(err.to_string().contains("Stop: invalid"));
+            assert_eq!(load_json(&path), original);
+        }
+    }
+}
+
+#[test]
+fn named_blocks_share_one_event_inventory() {
+    use presence::{Presence, inspect};
+    let mixed = json!({"matcher":"custom","hooks":[{"command":"other"},{"type":"command","command":"ariki hook agy pre-tool"}]});
+    let custom = json!({"ariki-custom":{"PreToolUse":[mixed]}});
+    let mut data = twice(Agent::Agy, &custom);
+    assert_eq!(data["ariki-custom"], custom["ariki-custom"]);
+    assert!(data.get("ariki-guard").is_none());
+    let mut defaults = json!({});
+    wire_agy(&mut defaults);
+    let pointer = "/ariki-guard/PreToolUse";
+    let group = &defaults.pointer(pointer).unwrap()[0];
+    assert!(matches!(inspect(&data, pointer, group), Presence::Custom));
+    data["ariki-guard"] = defaults["ariki-guard"].clone();
+    assert!(matches!(
+        inspect(&data, pointer, group),
+        Presence::Duplicate
+    ));
+    let other = json!({"other":{"Stop":[mixed],"PreToolUse":[{"hooks":[{"type":"prompt","command":"ariki hook agy pre-tool"}]}]}});
+    let added = twice(Agent::Agy, &other);
+    assert_eq!(added["ariki-guard"], defaults["ariki-guard"]);
+}
+
+#[test]
+fn installer_names_events_with_non_default_filters() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join(hook_file(Agent::Claude));
+    let mut groups = claude_events();
+    groups["PreToolUse"][0]["matcher"] = json!("Edit");
+    groups["Stop"][0]["hooks"][0]["timeout"] = json!(55);
+    write_json(&file, &json!({"hooks":groups})).unwrap();
+    let message = install(Agent::Claude, dir.path()).unwrap();
+    assert!(message.contains("PreToolUse") && message.contains("Stop"));
+    assert_eq!(load_json(&file)["hooks"], groups);
 }

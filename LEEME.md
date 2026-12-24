@@ -202,8 +202,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
   linter lee la configuración del propio proyecto.
 - **Comandos**: `checks.lint` pasa a ser tu `npm run lint`, `make lint` o `just lint`; si no hay,
   el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
-- **Configuración de los agentes**: se combina; tus hooks, modelo y permisos se quedan, solo se
-  reemplazan las entradas que llaman a `ariki hook`. Un archivo ilegible se respalda antes.
+- **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad.
 - **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki
   debajo; `--replace` deja solo las de ariki.

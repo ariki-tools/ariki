@@ -39,7 +39,9 @@ A versioned config pulled in via `include.path` would let any branch set `core.f
 - **Hook managers:** husky, lefthook, pre-commit, simple-git-hooks, and lint-staged keep running. At commit, Ariki reads their config and skips linters (and gitleaks) they already run; during agent edits, it still runs them all.
 - **Style & formatters:** eslint or prettier configs run from `node_modules/.bin` instead of biome; `[tool.black]` without ruff config uses black instead of `ruff format`.
 - **Commands:** `checks.lint` and `checks.test` detect `just`, `npm`, `make`, or ecosystem defaults (`cargo clippy`, `go vet`).
-- **Agent settings:** Existing hooks, models, and permissions stay intact; only `ariki hook` entries are updated. Unparseable files are backed up first.
+- **Agent settings**. `ariki init` appends missing Ariki commands and preserves existing hooks, their order, matchers and timeouts. Use `ariki doctor --hooks` to review custom settings and duplicates. Invalid JSON stops installation. Ariki leaves the file untouched and creates no backup.
 - **Status line:** Your existing Claude Code status line stays on top unless you pass `--replace`.
+
+For safety, installation stops if a selected hook settings file or its parent directory is a symbolic link. If Ariki flags an ambiguous command such as `$HOME/bin/ariki hook codex stop`, review the file before retrying. Use `ariki` directly or a literal absolute path to the executable. Enclose a path containing spaces in single quotes.
 
 Confirm hook delivery with a small edit in your client and inspect `ariki stats`. Always keep independent server CI for contributors without local hooks.

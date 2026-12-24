@@ -1,11 +1,17 @@
 //! Recognize literal executable paths only. Never invoke a shell.
 use std::{os::unix::fs::PermissionsExt, path::Path};
 
+fn unquote(word: &str) -> &str {
+    for quote in ['\'', '"'] {
+        if let Some(inner) = word.strip_prefix(quote).and_then(|s| s.strip_suffix(quote)) {
+            return inner;
+        }
+    }
+    word
+}
+
 pub(super) fn simple_path(command: &str) -> Option<&Path> {
-    let path = command
-        .strip_prefix('\'')
-        .and_then(|s| s.strip_suffix('\''))
-        .unwrap_or(command);
+    let path = unquote(command);
     if path.contains(['\'', '"', '$', ';', '|', '&', '>', '<', '`', '*', '?', '\\']) {
         return None;
     }
@@ -21,10 +27,12 @@ fn executable(command: &str) -> Option<&Path> {
 
 pub(crate) fn direct(command: &str) -> String {
     let command = command.trim();
-    let Some((program, args)) = command.split_once(" hook ") else {
+    let Some((program, args)) = command.rsplit_once(" hook ") else {
         return command.to_owned();
     };
-    if simple_path(program).is_some_and(|path| path.ends_with("ariki")) {
+    if unquote(program) == "ariki"
+        || simple_path(program).is_some_and(|path| path.ends_with("ariki"))
+    {
         return format!("ariki hook {args}");
     }
     command.to_owned()

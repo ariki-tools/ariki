@@ -7,9 +7,9 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 ## 0.11.0 · Hook diagnostics and installation
 
-Hook installation keeps existing handlers in order and adds missing Ariki commands. Review custom matchers and duplicates separately. Before writing project files, Ariki checks selected hook settings for malformed JSON, linked files and ambiguous launchers such as a path starting with `$HOME`. Review the file named in any error and retry.
+`ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying.
 
-Run `ariki doctor --hooks` for local registration and activity. To compare one current Codex inventory entry, pipe a single object from the `hooks/list` result’s `data` array into `ariki doctor --hooks --codex-inventory-stdin`. Keep the inventory private. A listed handler still needs a live check to establish that the client enforced a decision.
+Run `ariki doctor --hooks` for local registration and activity. To compare one current Codex inventory entry, pipe a single object from the `hooks/list` result’s `data` array into `ariki doctor --hooks --codex-inventory-stdin`. Keep the inventory private. When `command` is absent, `command unverified` limits the trust result to the listed position. A different command leaves discovery and trust unknown. Verify enforcement separately in the client.
 
 ## 0.10.0 · Progressive quality and verifiable CI
 

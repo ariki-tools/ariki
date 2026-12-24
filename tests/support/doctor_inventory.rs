@@ -29,7 +29,7 @@ fn doctor_inventory_reads_mixed_groups_without_disclosing_or_changing_them() {
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(
-        text.contains("Command safety (project 0/1): listed, enabled, trust: modified"),
+        text.contains("Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified"),
         "{text}"
     );
     assert!(text.contains("Execution and enforcement unknown"));
@@ -90,4 +90,35 @@ fn doctor_inventory_requires_explicit_read_only_mode() {
             .code(),
         Some(2)
     );
+}
+
+#[test]
+fn doctor_inventory_distinguishes_user_and_project_trust_at_the_same_position() {
+    let repo = Repo::new();
+    let project = repo.path(PROFILE).canonicalize().unwrap();
+    let user = repo.data.path().join(PROFILE);
+    std::fs::create_dir_all(user.parent().unwrap()).unwrap();
+    let config = std::fs::read(&project).unwrap();
+    std::fs::write(&user, &config).unwrap();
+    let entry = |path: &std::path::Path, source: &str, trust: &str| {
+        json!({"source":source,"sourcePath":path,"key":format!("{}:pre_tool_use:0:0",path.display()),
+            "eventName":"preToolUse","handlerType":"command","enabled":true,
+            "trustStatus":trust,"command":"ariki hook codex pre-tool","statusMessage":"PRIVATE"})
+    };
+    let mut data = row(&repo);
+    data["hooks"] = json!([
+        entry(&user, "user", "untrusted"),
+        entry(&project, "project", "trusted")
+    ]);
+    let out = repo.run(ARGS, Some(&data.to_string()));
+    assert!(out.status.success() && out.stderr.is_empty());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("Command safety (project 0/0): listed, enabled, trust: trusted"));
+    assert!(text.contains("Command safety (user 0/0): listed, enabled, trust: untrusted"));
+    assert_eq!(text.matches("Command safety").count(), 2);
+    assert!(!text.contains("PRIVATE") && !text.contains("ariki hook codex"));
+    for file in [user, project] {
+        assert!(!text.contains(file.to_str().unwrap()));
+        assert_eq!(std::fs::read(file).unwrap(), config);
+    }
 }

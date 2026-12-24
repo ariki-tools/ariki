@@ -1,5 +1,5 @@
 //! The installer and registration diagnostics share these fresh hook definitions.
-use super::{Agent, append_events, array, invalid, object};
+use super::{Agent, array, object};
 use serde_json::{Value, json};
 use std::io;
 
@@ -90,44 +90,13 @@ pub fn hook_file(agent: Agent) -> &'static str {
     }
 }
 
-fn allow_claude_tools(data: &mut Value) -> io::Result<()> {
+pub(super) fn allow_claude_tools(data: &mut Value) -> io::Result<()> {
     let permissions = object(data, "permissions")?;
     let rules = array(permissions, "allow")?;
     for rule in [json!("Bash(km:*)"), json!("Bash(ariki:*)")] {
         if !rules.contains(&rule) {
             rules.push(rule);
         }
-    }
-    Ok(())
-}
-
-fn merge_cursor(data: &mut Value) -> io::Result<()> {
-    let mut defaults = json!({});
-    wire_cursor(&mut defaults);
-    if data["version"].is_null() {
-        data["version"] = defaults["version"].take();
-    }
-    append_events(object(data, "hooks")?, &defaults["hooks"])
-}
-
-fn merge_agy(data: &mut Value) -> io::Result<()> {
-    let mut defaults = json!({});
-    wire_agy(&mut defaults);
-    for (name, events) in defaults.as_object().ok_or_else(invalid)? {
-        append_events(object(data, name)?, events)?;
-    }
-    Ok(())
-}
-
-pub(super) fn merge(agent: Agent, data: &mut Value) -> io::Result<()> {
-    match agent {
-        Agent::Claude => {
-            append_events(object(data, "hooks")?, &claude_events())?;
-            allow_claude_tools(data)?;
-        }
-        Agent::Codex => append_events(object(data, "hooks")?, &codex_events())?,
-        Agent::Agy => merge_agy(data)?,
-        Agent::Cursor => merge_cursor(data)?,
     }
     Ok(())
 }

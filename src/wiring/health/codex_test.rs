@@ -39,7 +39,7 @@ fn mixed_group_uses_the_exact_slot_and_fixed_labels() {
     sibling["trustStatus"] = json!("untrusted");
     assert_eq!(
         inspect(&result(json!([sibling, hook()]))),
-        "Command safety (project 0/1): listed, enabled, trust: trusted"
+        "Command safety (project 0/1): listed, enabled, command unverified, slot trust: trusted"
     );
     assert!(inspect(&result(json!([sibling]))).ends_with("discovery and trust unknown"));
     assert!(inspect(&result(json!([]))).ends_with("not listed, trust unknown"));
@@ -56,9 +56,9 @@ fn trust_and_enablement_are_independent() {
         let mut entry = hook();
         entry["trustStatus"] = json!(status);
         entry["enabled"] = json!(false);
-        assert!(
-            inspect(&result(json!([entry]))).ends_with(&format!("disabled, trust: {expected}"))
-        );
+        assert!(inspect(&result(json!([entry]))).ends_with(&format!(
+            "disabled, command unverified, slot trust: {expected}"
+        )));
     }
 }
 
@@ -107,7 +107,7 @@ fn user_inventory_never_confirms_project_discovery() {
     );
     assert_eq!(
         lines,
-        ["Command safety (user 0/1): listed, enabled, trust: trusted"]
+        ["Command safety (user 0/1): listed, enabled, command unverified, slot trust: trusted"]
     );
 }
 
@@ -154,7 +154,7 @@ fn each_generated_event_has_a_distinct_inventory_slot() {
     assert!(
         lines
             .iter()
-            .all(|line| line.ends_with("listed, enabled, trust: trusted"))
+            .all(|line| line.ends_with("listed, enabled, command unverified, slot trust: trusted"))
     );
 }
 
@@ -165,4 +165,27 @@ fn absolute_direct_command_keeps_its_slot() {
     groups[0]["hooks"][1]["command"] = json!("/tools/ariki hook codex pre-tool");
     let target = json!("ariki hook codex pre-tool");
     assert_eq!(slots(groups, &target).collect::<Vec<_>>(), [(0, 1)]);
+}
+
+#[test]
+fn command_must_match_the_literal_manifest_even_when_both_resolve_to_ariki() {
+    let mut entry = hook();
+    entry["command"] = json!("ariki hook codex pre-tool");
+    assert_eq!(
+        inspect(&result(json!([entry]))),
+        "Command safety (project 0/1): listed, enabled, trust: trusted"
+    );
+    for different in [
+        json!("/PRIVATE/ariki hook codex pre-tool"),
+        json!("ariki hook codex pre-tool "),
+        json!("other PRIVATE"),
+        json!(null),
+        json!(true),
+    ] {
+        entry["command"] = different;
+        assert_eq!(
+            inspect(&result(json!([entry]))),
+            "Command safety (project 0/1): discovery and trust unknown"
+        );
+    }
 }
