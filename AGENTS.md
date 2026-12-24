@@ -45,6 +45,9 @@ package upgrades as part of the test suite.
 
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
+The cache key covers the effective config, `.kimun.toml` and installed scanners
+(`src/ci/fingerprint.rs`, covered in `fingerprint_test.rs`). Keep `Config` formatting order
+stable and add new scanners there. Out-of-tree input cases are in `tests/support/ci_inputs.rs`.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
@@ -95,6 +98,8 @@ the version being tagged. Check both assistant guides against the public release
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
   limit and the fixed duplication check in `templates/ci.yml`.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
+  The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
+  shallow clones. Keep partial-clone detection working on Git older than 2.45.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

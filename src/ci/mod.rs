@@ -4,6 +4,7 @@
 
 mod cache;
 mod execute;
+mod fingerprint;
 mod health;
 mod plan;
 mod range;
@@ -60,7 +61,7 @@ fn run(
 ) -> Result<Report, String> {
     let tree = range::tree(root, &head)?;
     let started = now();
-    let path = cache::path(root, &tree, &base);
+    let path = cache::path(root, &tree, &base, fingerprint::fingerprint(root, cfg));
     let hit = reuse::can_read(cfg, fresh)
         .then(|| reuse::load(root, cfg, &base, &head, &path))
         .flatten();

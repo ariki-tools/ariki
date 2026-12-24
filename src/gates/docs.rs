@@ -1,6 +1,6 @@
 //! Documentation drift at the change, index and committed-range boundaries.
 use crate::checks::Findings;
-use crate::util::{Output, run_with};
+use crate::util::{Output, run_data};
 use serde::Deserialize;
 use std::path::Path;
 
@@ -59,7 +59,7 @@ fn record(res: &mut Findings, result: Result<Findings, &str>) {
 fn impact(root: &Path, range: &[&str], patch: Option<&str>) -> Output {
     let mut args = vec!["km", "impact", "--format", "json"];
     args.extend_from_slice(range);
-    run_with(&args, Some(root), patch, 30)
+    run_data(&args, root, patch, 30)
 }
 
 pub(super) fn session(res: &mut Findings, root: &Path, files: &[String]) {

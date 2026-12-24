@@ -4,7 +4,7 @@
 use super::push::kimun_gates;
 use crate::checks::{self, Findings};
 use crate::config::{Config, Gate};
-use crate::util::{has_head, run, which};
+use crate::util::{has_head, run_data, which};
 use std::path::Path;
 
 /// Run one km gate: its last line when it passed; the failure is recorded otherwise.
@@ -14,7 +14,7 @@ fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Opt
         .chain(args.iter().map(String::as_str))
         .chain(["--format", "short"])
         .collect();
-    let out = run(&cmd, root, 300);
+    let out = run_data(&cmd, root, None, 300);
     if out.ok() {
         return Some(out.last_line().to_string());
     }
@@ -43,7 +43,7 @@ fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
 /// The blast radius of the push, as a note.
 fn impact(res: &mut Findings, root: &Path, base: &str) {
     let argv = ["km", "impact", "--since-ref", base, "--format", "short"];
-    let out = run(&argv, root, 300);
+    let out = run_data(&argv, root, None, 300);
     if out.ok() && !out.text.is_empty() {
         res.note(out.last_line().to_string());
     }

@@ -2,7 +2,7 @@
 mod baseline;
 mod changes;
 mod metrics;
-use crate::util::run;
+use crate::util::run_data;
 use metrics::Metrics;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -47,7 +47,8 @@ fn invalid_group(group: &Group) -> bool {
 }
 
 fn report(root: &Path) -> Result<Report, String> {
-    let out = run(&["km", "dups", "--show-all", "--format", "json"], root, 300);
+    let args = ["km", "dups", "--show-all", "--format", "json"];
+    let out = run_data(&args, root, None, 300);
     if !out.ok() {
         return Err("Kimün failed or rejected the project budget. Check .kimun.toml and run km dups --show-all --format json.".into());
     }
@@ -77,7 +78,7 @@ fn trend(root: &Path, base: &str, ratio: f64, limit: f64) -> Result<(), String> 
         "--format",
         "short",
     ];
-    if !run(&args, root, 300).ok() {
+    if !run_data(&args, root, None, 300).ok() {
         return Err(format!(
             "Duplication exceeds {limit}% ({ratio:.3}%). Run km dups --fail-on-increase {base} --format short."
         ));

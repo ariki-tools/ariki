@@ -1,6 +1,8 @@
 //! Helpers every module shares: processes with a timeout, git, and output caps.
 
+mod data;
 mod git;
+pub use data::run_data;
 pub(crate) use git::hash_objects;
 pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
 
@@ -89,7 +91,17 @@ fn finish(code: Option<i32>, text: String, name: &str, secs: u64) -> Output {
 
 /// Spawn, feed, collect, never panic: a missing program is exit 127, a timeout is exit 124,
 /// as a shell would say.
-pub(crate) fn execute(mut command: Command, name: &str, stdin: Option<&[u8]>, secs: u64) -> Output {
+pub(crate) fn execute(command: Command, name: &str, stdin: Option<&[u8]>, secs: u64) -> Output {
+    feed(command, name, stdin, secs, |_, out, err| out + &err)
+}
+
+pub(crate) fn feed(
+    mut command: Command,
+    name: &str,
+    stdin: Option<&[u8]>,
+    secs: u64,
+    join: fn(Option<i32>, String, String) -> String,
+) -> Output {
     let Ok(mut child) = command.spawn() else {
         return Output {
             code: 127,
@@ -100,20 +112,21 @@ pub(crate) fn execute(mut command: Command, name: &str, stdin: Option<&[u8]>, se
         let input = input.to_vec();
         thread::spawn(move || pipe.write_all(&input));
     }
-    collect(child, name, secs)
+    collect(child, name, secs, join)
 }
 
-fn collect(mut child: std::process::Child, name: &str, secs: u64) -> Output {
+fn collect(
+    mut child: std::process::Child,
+    name: &str,
+    secs: u64,
+    join: fn(Option<i32>, String, String) -> String,
+) -> Output {
     let out = reader(child.stdout.take().expect("piped stdout"));
     let err = child.stderr.take().map(reader);
     let code = wait(&mut child, Duration::from_secs(secs));
-    let text = format!(
-        "{}{}",
-        out.join().unwrap_or_default(),
-        err.and_then(|reader| reader.join().ok())
-            .unwrap_or_default()
-    );
-    finish(code, text, name, secs)
+    let out = out.join().unwrap_or_default();
+    let err = err.and_then(|reader| reader.join().ok());
+    finish(code, join(code, out, err.unwrap_or_default()), name, secs)
 }
 
 /// Run a command, feeding `stdin`.

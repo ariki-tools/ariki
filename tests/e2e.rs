@@ -37,6 +37,9 @@ struct Repo {
     data: tempfile::TempDir,
 }
 
+#[path = "support/ci_inputs.rs"]
+mod ci_inputs;
+
 #[path = "support/doctor_inventory.rs"]
 mod doctor_inventory;
 
@@ -179,8 +182,12 @@ fn init_wires_every_agent_and_is_idempotent() {
             .len(),
         1
     );
+    // `git hook list` and named hooks need a recent Git. Older ones get hook files.
     let listed = repo.git(&["hook", "list", "pre-commit"]);
-    assert!(String::from_utf8_lossy(&listed.stdout).contains("ariki-stage"));
+    let named = String::from_utf8_lossy(&listed.stdout).contains("ariki-stage");
+    let classic = std::fs::read_to_string(repo.path(".git/hooks/pre-commit"))
+        .is_ok_and(|hook| hook.contains("managed by ariki"));
+    assert!(named || classic, "{listed:?}");
 }
 
 #[test]
@@ -1195,8 +1202,8 @@ fn git_only(repo: &Repo) -> PathBuf {
     bin
 }
 
-#[test]
-fn strict_ci_rechecks_optional_scanner_before_signoff() {
+// A committed change, a configured scanner and stand-ins for it and km.
+fn scanner_repo() -> (Repo, PathBuf) {
     use std::os::unix::fs::symlink;
     let repo = Repo::new();
     repo.write(
@@ -1213,8 +1220,14 @@ fn strict_ci_rechecks_optional_scanner_before_signoff() {
     );
     let bin = git_only(&repo);
     symlink("/usr/bin/true", bin.join("km")).unwrap();
+    symlink("/usr/bin/true", bin.join("semgrep")).unwrap();
+    (repo, bin)
+}
+
+#[test]
+fn strict_ci_rechecks_optional_scanner_before_signoff() {
+    let (repo, bin) = scanner_repo();
     let engine = bin.join("semgrep");
-    symlink("/usr/bin/true", &engine).unwrap();
     let path = format!("PATH={}", bin.display());
     let run = || {
         repo.run(

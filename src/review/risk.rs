@@ -4,7 +4,7 @@
 use super::Tier;
 use crate::checks::is_lockfile;
 use crate::config::Review;
-use crate::util::{git, parse_kv, run, which};
+use crate::util::{git, parse_kv, run_data, which};
 use std::path::Path;
 
 #[derive(Debug)]
@@ -66,7 +66,7 @@ fn km_short(root: &Path, args: &[&str]) -> Option<String> {
         .chain(&["--format", "short"])
         .copied()
         .collect();
-    let out = run(&cmd, root, 120);
+    let out = run_data(&cmd, root, None, 120);
     (out.ok() && !out.text.is_empty()).then(|| out.last_line().to_string())
 }
 

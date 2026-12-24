@@ -1,4 +1,4 @@
-//! Reusable project checks by tree and base, shared by every
+//! Reusable project checks by tree, base, policy and tools, shared by every
 //! worktree of the repository (they live in the common git directory).
 
 use super::{Outcome, Step};
@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 // Earlier cache entries can contain a health pass without km.
 const VERSION: u8 = 2;
 
-pub(super) fn path(root: &Path, tree: &str, base: &str) -> PathBuf {
+pub(super) fn path(root: &Path, tree: &str, base: &str, inputs: u64) -> PathBuf {
     let common = git(
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
         root,
@@ -17,7 +17,7 @@ pub(super) fn path(root: &Path, tree: &str, base: &str) -> PathBuf {
     let dir = PathBuf::from(common).join("ariki/ci");
     let _ = std::fs::create_dir_all(&dir);
     let base_sha = git(&["rev-parse", base], root);
-    dir.join(format!("{tree}-{base_sha:.12}.json"))
+    dir.join(format!("{tree}-{base_sha:.12}-{inputs:016x}.json"))
 }
 
 fn step(s: &Value) -> Option<Step> {

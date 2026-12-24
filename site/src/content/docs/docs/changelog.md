@@ -5,6 +5,14 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Unreleased
+
+`progressive_duplication` now works in full clones with Git older than 2.45, such as 2.43 on Ubuntu 24.04. It used to fail with `Cannot read committed files`. A partial clone still needs Git 2.45, and Ariki now says so.
+
+Shallow clones, the default checkout in GitHub Actions, no longer fail the documentation check or drop health and risk results. Ariki now reads Kimün results separately from its warnings.
+
+Local `ariki ci` no longer reuses a pass after the effective policy, `.kimun.toml` or an installed scanner changes. Settings kept out of Git, such as an ignored `.ariki.toml`, could previously certify stricter rules. Expect one fresh run after upgrading.
+
 ## 0.11.0 · Hook diagnostics and installation
 
 `ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying. An Ariki handler with the wrong nesting or a missing required type also stops installation.
