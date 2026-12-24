@@ -67,7 +67,7 @@ changes, a commit the base lacks, or no commit yet.
 
 `ariki ci` (or `just ci`) is the CI on your machine: the health gates against the base, the
 secrets of the commits being shipped, `just lint`, `just test` and any `[ci] steps`, in parallel,
-on HEAD. Results can be reused for the same tree and base. Use `ariki ci --fresh` to repeat the checks. `ariki ci --signoff` sets the `ariki/ci` commit
+on HEAD. Results can be reused while the tree, base, settings and scanners stay the same. Use `ariki ci --fresh` to repeat the checks. `ariki ci --signoff` sets the `ariki/ci` commit
 status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
 must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
 

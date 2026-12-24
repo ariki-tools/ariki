@@ -1273,6 +1273,40 @@ fn strict_ci_rechecks_optional_scanner_before_signoff() {
 
 #[cfg(unix)]
 #[test]
+fn a_cached_pass_does_not_survive_a_removed_scanner() {
+    use std::os::unix::fs::symlink;
+    let repo = Repo::new();
+    repo.write(
+        ".ariki.toml",
+        "[checks]\nsecrets = false\nsecurity = true\n",
+    );
+    repo.write(".semgrep.yml", "rules: []\n");
+    repo.write("new.py", SIMPLE);
+    repo.git(&["add", "."]);
+    let commit = repo.git(&["commit", "-qm", "test: add scope"]);
+    assert!(commit.status.success(), "{commit:?}");
+    let bin = git_only(&repo);
+    symlink("/usr/bin/true", bin.join("km")).unwrap();
+    symlink("/usr/bin/true", bin.join("semgrep")).unwrap();
+    let path = format!("PATH={}", bin.display());
+    let run = || {
+        let ariki = env!("CARGO_BIN_EXE_ariki");
+        let out = repo.run(
+            &["env", &path, ariki, "ci", "--json", "--base", "HEAD^"],
+            None,
+        );
+        serde_json::from_slice::<Value>(&out.stdout).unwrap()
+    };
+    assert_eq!(run()["status"], "passed");
+    assert_eq!(run()["steps"][0]["cached"], true);
+    std::fs::remove_file(bin.join("semgrep")).unwrap();
+    let after = run();
+    assert_eq!(after["status"], "incomplete", "{after}");
+    assert_eq!(after["steps"][0]["cached"], false);
+}
+
+#[cfg(unix)]
+#[test]
 fn progressive_lint_reads_the_index_even_on_partial_stages() {
     let repo = Repo::with_sources(&[(" déjà.rb", "old\n")]);
     let run = rubocop_fixture(&repo);

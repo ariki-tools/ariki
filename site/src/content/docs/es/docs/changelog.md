@@ -11,6 +11,8 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 Los clones superficiales, el checkout predeterminado de GitHub Actions, ya no hacen fallar el control de documentación ni pierden resultados de salud y riesgo. Ariki ahora lee los resultados de Kimün separados de sus advertencias.
 
+`ariki ci` local ya no reutiliza un resultado aprobado si cambia la configuración efectiva, `.kimun.toml` o un escáner instalado. Antes, los ajustes fuera de Git, como un `.ariki.toml` ignorado, podían dar por válidas reglas más estrictas. Después de actualizar, la primera ejecución será completa.
+
 ## 0.11.0 · Diagnóstico e instalación de hooks
 
 `ariki init` añade los comandos de Ariki que faltan, conserva el orden, los filtros y los tiempos de espera existentes e indica qué eventos tienen ajustes personalizados o duplicados. Antes de escribir los archivos del proyecto, detiene la instalación si detecta JSON inválido, enlaces simbólicos en el archivo de hooks o su directorio inmediato, o comandos ambiguos como `$HOME/bin/ariki hook codex stop`. Revisa el archivo indicado antes de volver a intentarlo. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.

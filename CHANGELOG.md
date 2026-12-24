@@ -9,6 +9,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 Shallow clones, the default checkout in GitHub Actions, no longer fail the documentation check or drop health and risk results. Ariki now reads Kimün results separately from its warnings.
 
+Local `ariki ci` no longer reuses a pass after the effective policy, `.kimun.toml` or an installed scanner changes. Settings kept out of Git, such as an ignored `.ariki.toml`, could previously certify stricter rules. Expect one fresh run after upgrading. Rust library users: `Review.models` is now a `BTreeMap`.
+
 ## 0.11.0 · Hook diagnostics and installation
 
 `ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying. An Ariki handler with the wrong nesting or a missing required type also stops installation.

@@ -166,10 +166,10 @@ fn a_project_command_that_moves_head_cannot_record_a_pass() {
     git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
     let (base, head) = snapshot(root, "HEAD").unwrap();
     let tree = git(&["rev-parse", "HEAD^{tree}"], root);
-    let path = cache::path(root, &tree, &base);
     let cfg = config(
         "git -c user.name=t -c user.email=t@example.org commit --allow-empty -qm 'chore: move'",
     );
+    let path = cache::path(root, &tree, &base, fingerprint::fingerprint(root, &cfg));
     gates::save_status(root, "ci", &Findings::default(), now());
     let error = run_ci(root, &cfg, "HEAD", false).err().unwrap();
     assert_eq!(error, "HEAD changed during CI");
@@ -187,7 +187,7 @@ fn a_cached_pass_cannot_replace_a_required_scan() {
     git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
     let mut cfg = config("true");
     let tree = git(&["rev-parse", "HEAD^{tree}"], root);
-    let path = cache::path(root, &tree, "HEAD");
+    let path = cache::path(root, &tree, "HEAD", 0);
     cache::save(
         &path,
         &[
@@ -242,4 +242,29 @@ fn a_missing_tool_preserves_the_last_complete_cache_but_a_failure_invalidates_it
 fn progressive_lint_cannot_reuse_an_earlier_tool_result() {
     let cfg = crate::config::parse("[gate]\nprogressive_lint = [\"rubocop\"]").unwrap();
     assert!(!reuse::can_save(&cfg));
+}
+
+#[test]
+fn a_policy_outside_the_tree_cannot_reuse_an_earlier_pass() {
+    if !crate::util::which("km") {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
+    assert!(run_ci(root, &config("true"), "HEAD", false).unwrap().ok());
+    assert!(run_ci(root, &config("true"), "HEAD", false).unwrap().cached);
+    let stricter = run_ci(root, &config("false"), "HEAD", false).unwrap();
+    assert!(!stricter.cached && stricter.failed());
+}
+
+#[test]
+fn an_ignored_kimun_config_changes_the_fingerprint() {
+    let dir = tempfile::tempdir().unwrap();
+    let cfg = config("true");
+    let before = fingerprint::fingerprint(dir.path(), &cfg);
+    assert_eq!(before, fingerprint::fingerprint(dir.path(), &cfg));
+    std::fs::write(dir.path().join(".kimun.toml"), "[duplication]\n").unwrap();
+    assert_ne!(before, fingerprint::fingerprint(dir.path(), &cfg));
 }
