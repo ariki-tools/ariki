@@ -34,9 +34,27 @@ models.codex = { deep = "gpt-6" }
 
 Set `required_sast = "opengrep"` or `required_sast = "semgrep"` under `[checks]` and commit `.opengrep.yml` or `.semgrep.yml` at the repository root. With a required scanner configured, `ariki push-check`, the pre-push hook, and `ariki ci` scan from a clean checkout and block on missing tools, missing rules, errors, or findings.
 
+## Progressive lint for Ruby
+
+Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`.
+
+For example, reducing a method's complexity from 15 to 12 with a limit of 10 counts as progress. Increasing it to 16 or adding a second method with complexity 12 still fails. Removing one violation cannot offset a different one.
+
+Install RuboCop and Ruby with Prism only when enabling this check. Matching includes the enclosing module, class and method. An identical violation in another method counts as new. An excluded file or unverifiable origin stops the comparison. Repeated declarations use source order. Dynamic blocks within a method may share an identity. With linters enabled, Ariki checks changed `.rb` files under the same current rules. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the common ancestor of HEAD and the supplied base. Project lint commands still run in full.
+
+Each inherited finding can match once. The path, rule, severity, column, source line text and message must match. Ariki recognizes lower numeric metrics, shorter parameter lists on a unique method header and shifted line references in alignment and duplicate method findings. New and renamed files start without a baseline. Syntax errors, missing RuboCop and invalid reports fail the check.
+
+Ariki runs up to four RuboCop processes at once. The time budget is 40 seconds at edit time, 120 seconds at stop and commit and 600 seconds for push and CI. An incomplete check fails.
+
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+
+Kimün applies each revision’s tracked `.gitignore` rules to its snapshot. Ariki creates an empty `.git` directory for that purpose. It copies no hooks or local Git settings. Review changes to ignore rules separately because they can change which files count.
+
+Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.
+
+Use a full clone and Kimün with line counts (tested with 0.54.0). On clean checkouts Ariki compares regular Git files from both revisions in temporary directories and checks the counts against the working tree. Dirty pushes still include local files. Allow space for that tree. The comparison skips symbolic links and submodules. Review changes to exclusions, generated files and Kimün settings separately. Security checks keep the requested reference. The CI template retains its independent fixed gate.
 
 The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percentage must hold steady or fall against a base distinct from HEAD. Even below the ceiling, Ariki blocks added lines that overlap duplicate blocks, including edits within existing blocks and renamed files. Ariki identifies added lines from the common ancestor of HEAD and the base, including local worktree changes on push. Use `ariki ci --base origin/main` with a trusted, available base. Upgrade all clients before enabling this option. An incomplete measurement blocks the operation.
 

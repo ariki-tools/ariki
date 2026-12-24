@@ -101,6 +101,9 @@ fn required_scanner_uses_tracked_rules_and_runs_again_after_success() {
       *) exit 2 ;;
     esac"#,
     );
+    scanner(&temp.path().join("km"), "exit 0");
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    check(dir, &["ci", "--strict", "--base", "HEAD"], true, "✓ health");
     ci(true, "ariki ci");
     check(
         dir,
@@ -215,6 +218,30 @@ fn provision(t: &Path, body: &str) -> String {
 
 const PASS: &str = r#"echo '{"status":"pass"}'"#;
 const BLOCK: &str = r#"echo '{"status":"findings"}'; exit 1"#;
+
+#[test]
+fn rejected_policy_has_the_same_ci_range_fields_and_starts_no_steps() {
+    let t = fixture();
+    let d = t.path();
+    let repo = d.join("repo");
+    let file = provision(d, BLOCK);
+    let out = Command::new(env!("CARGO_BIN_EXE_ariki"))
+        .args(["ci", "--json", "--policy", &file, "--base", "HEAD~1"])
+        .current_dir(&repo)
+        .env("GIT_TRACE", "1")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(1));
+    let report: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["schema_version"], 1);
+    assert_eq!(report["status"], "failed");
+    assert_eq!(report["steps"], serde_json::json!([]));
+    for key in ["base", "head"] {
+        assert!(report[key].is_string());
+        assert_eq!(report[key], report["policy"][key]);
+    }
+    assert!(!d.join("project-runs").exists());
+}
 
 #[test]
 fn separate_policies_apply_to_same_project_before_ci_and_after_cache() {

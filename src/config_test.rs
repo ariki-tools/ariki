@@ -35,3 +35,10 @@ fn scanner_is_explicit_and_cannot_be_disabled_by_another_setting() {
     assert!(parse("[checks]\nrequired_sast = 'typo'").is_err());
     assert!(parse("[checks]\nrequired_sast = 'semgrep'\nsecurity = false").is_err());
 }
+
+#[test]
+fn progressive_lint_is_explicit_and_rejects_typos() {
+    assert!(parse("").unwrap().gate.progressive_lint.is_empty());
+    assert!(parse("[gate]\nprogressive_lint = [\"rubocop\"]").is_ok());
+    assert!(parse("[gate]\nprogressive_lint = [\"rubocp\"]").is_err());
+}

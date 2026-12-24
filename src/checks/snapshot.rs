@@ -16,7 +16,7 @@ pub enum Source<'a> {
     Rev(&'a str),
 }
 
-fn content(root: &Path, file: &str, source: Source) -> Option<Vec<u8>> {
+pub(super) fn content(root: &Path, file: &str, source: Source) -> Option<Vec<u8>> {
     let spec = match source {
         Source::Worktree => return std::fs::read(root.join(file)).ok(),
         Source::Index => format!(":{file}"),

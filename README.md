@@ -71,6 +71,12 @@ on HEAD. Results can be reused for the same tree and base. Use `ariki ci --fresh
 status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
 must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
 
+Run `ariki ci --strict --json` in a clean, trusted checkout. If Kimün is missing
+or secret scanning is enabled and Gitleaks is missing, the step is `unavailable`.
+With no other failures the report is `incomplete`. Local CI keeps exit code 0 in
+that case. With `--strict` it exits 1 and `--signoff` always refuses incomplete
+reports. A successful project task attests only to its exit code.
+
 Each project says what its tasks mean in a `justfile`: `just test` is `bin/rails test` in Rails,
 `cargo test` in Rust, `npm run test` in Node. `ariki init` writes one for the ecosystem it finds
 (an existing one is only read), ariki's checks call `just lint` and `just test`, and the session
@@ -336,7 +342,15 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.8.1](CHANGELOG.md) · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
+[Version 0.10.0](CHANGELOG.md) · Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
+
+With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
+
+Use `ariki ci --strict --json` in automation. Strict CI and signoff require fresh results. When a tool is unavailable, local CI can return 0 with status `incomplete`. Strict mode exits 1 and Ariki refuses signoff. Review `skipped` for disabled or unconfigured checks.
+
+Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with Ruby, Prism and RuboCop. Ariki matches each finding within its class and method. Excluded files and incomplete comparisons fail the check. The full project lint command still runs.
+
+See [Adopting Ariki with inherited debt](docs/PROGRESSIVE_QUALITY.md) for branch selection, examples and limitations.
 
 Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct approval requests when the agent client forwards them to Ariki.
 

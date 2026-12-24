@@ -17,7 +17,9 @@ mod osv;
 mod osv_report;
 mod osv_scan;
 mod profiles;
+mod progressive;
 mod report;
+mod rubocop;
 mod sast;
 mod security;
 mod snapshot;
@@ -34,6 +36,7 @@ pub use kimun::{km_functions, project_score};
 pub(crate) use lint::gitleaks;
 pub use lint::{lint, secrets_files, secrets_staged};
 pub use locks::is_lockfile;
+pub(crate) use progressive::{change_tools, committed};
 pub use security::security;
 pub use snapshot::{Source, snapshot_gate, write_files};
 
@@ -58,6 +61,7 @@ pub fn tools(root: &Path, files: &[String], skip: &BTreeSet<&str>, c: &Checks) -
 pub struct Findings {
     pub problems: Vec<String>,
     pub notes: Vec<String>,
+    pub unavailable: BTreeSet<&'static str>,
 }
 
 impl Findings {
@@ -73,7 +77,13 @@ impl Findings {
         self.notes.push(msg);
     }
 
+    pub(super) fn skipped(&mut self, tool: &'static str, reason: String) {
+        self.unavailable.insert(tool);
+        self.note(reason);
+    }
+
     pub fn extend(&mut self, other: Findings) {
+        self.unavailable.extend(other.unavailable);
         self.problems.extend(other.problems);
         self.notes.extend(other.notes);
     }

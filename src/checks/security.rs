@@ -3,11 +3,11 @@
 //! dependencies osv-scanner and cargo-deny.
 
 use super::Findings;
-use crate::util::git;
+use crate::util::git_output;
 use std::path::Path;
 
 /// The files the push adds or changes that are still there.
-fn changed(root: &Path, base: &str) -> Vec<String> {
+fn changed(root: &Path, base: &str) -> Option<Vec<String>> {
     let args = [
         "diff",
         "-z",
@@ -16,9 +16,13 @@ fn changed(root: &Path, base: &str) -> Vec<String> {
         base,
         "HEAD",
     ];
-    let names = git(&args, root);
+    let out = git_output(&args, root, 60);
+    if !out.ok() {
+        return None;
+    }
+    let names = out.text;
     let exist = |f: &&str| !f.is_empty() && root.join(f).is_file();
-    names.split('\0').filter(exist).map(String::from).collect()
+    Some(names.split('\0').filter(exist).map(String::from).collect())
 }
 
 /// Required SAST scans the project. Other scanners use the changes since `base`.
@@ -26,7 +30,11 @@ pub fn security(root: &Path, base: &str, checks: &crate::config::Checks) -> Find
     if !checks.security {
         return Findings::default();
     }
-    let files = changed(root, base);
+    let Some(files) = changed(root, base) else {
+        let mut res = Findings::default();
+        res.fail("Cannot determine the security scan range.".into());
+        return res;
+    };
     let mut res = match checks.required_sast {
         Some(scanner) => super::sast::required(root, scanner),
         None => super::sast::opengrep(root, base, &files),

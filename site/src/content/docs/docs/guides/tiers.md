@@ -24,6 +24,8 @@ At commit time, Ariki compares staged files against their previous version in `H
 
 :::caution[Partial staging]
 Health checks measure exact staged content, while some linters read the working file on disk. Review both `git diff` and `git diff --cached` when staging only part of a file.
+
+With `progressive_lint = ["rubocop"]`, Ariki sends the staged content to RuboCop even if you have made further edits in your working copy.
 :::
 
 ## Code graph notices
