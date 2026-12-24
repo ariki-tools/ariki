@@ -133,10 +133,19 @@ The following sections record the original launch of version 0.3.0.
 
 ## Hosted runner capacity
 
-PR tests use Ubuntu and Apple Silicon on `macos-15`. The required status remains
-`test (macos-latest)` so existing branch protection keeps enforcing macOS tests.
-The release matrix builds natively on each architecture, including Intel on
-`macos-26-intel`. Each build verifies the Rust host before packaging. Repeat runs on the same PR reuse Rust dependencies keyed by image,
+Every PR runs the full suite on Ubuntu and macOS. Documentation, site, brand
+and CI-only changes use Intel macOS. Other changes use native Apple Silicon.
+The required `test (macos-latest)` always runs on a Mac. A failed comparison
+blocks the matrix. A new push cancels older CI runs for the same PR only.
+Intel jobs build Kimün from its pinned 0.54.0 source revision because upstream
+does not ship an Intel Mac archive.
+
+Release jobs build both Mac archives on `macos-26-intel`. The Apple Silicon
+build uses the Apple SDK and Rust ARM64 target. Intel PR jobs exercise this
+same build path. Check the Mach-O architecture with `lipo` before packaging.
+Only native builds execute the binary. Verify the published ARM64 installer
+on Apple Silicon before announcing a release. Linux builds remain native.
+Repeat runs on the same PR reuse Rust dependencies keyed by image,
 architecture, Rust version and Cargo.lock. A cache hit still runs all checks.
 Release builds use a clean target directory and never restore PR artifacts.
 
