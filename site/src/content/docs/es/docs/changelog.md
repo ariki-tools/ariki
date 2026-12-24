@@ -7,7 +7,7 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 ## 0.11.0 · Diagnóstico e instalación de hooks
 
-La instalación conserva el orden de los hooks existentes y añade los comandos de Ariki que faltan. Revisa por separado los filtros personalizados y los duplicados. El instalador rechaza el JSON inválido y los archivos de configuración enlazados.
+La instalación conserva el orden de los hooks existentes y añade los comandos de Ariki que faltan. Revisa por separado los filtros personalizados y los duplicados. Antes de escribir los archivos del proyecto, Ariki comprueba si hay JSON inválido, archivos enlazados o comandos ambiguos como una ruta que empieza con `$HOME`. Revisa el archivo indicado en el error y vuelve a intentarlo.
 
 Usa `ariki doctor --hooks` para revisar el registro y la actividad local. Para comparar el inventario actual de Codex, envía un solo objeto del arreglo `data` de `hooks/list` a `ariki doctor --hooks --codex-inventory-stdin` por la entrada estándar. Mantén privado el inventario. Para comprobar que el cliente aplicó una decisión hace falta una prueba en vivo.
 

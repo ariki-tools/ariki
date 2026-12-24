@@ -34,20 +34,8 @@ fn commands(group: &Value) -> impl Iterator<Item = &str> {
         .filter_map(|h| h["command"].as_str())
 }
 
-fn matches_command(command: &str, target: &str) -> bool {
-    let Some(prefix) = command.trim().strip_suffix(target) else {
-        return false;
-    };
-    prefix.is_empty() || literal_directory(prefix)
-}
-
-fn literal_directory(prefix: &str) -> bool {
-    prefix.starts_with('/')
-        && prefix.ends_with('/')
-        && prefix
-            .chars()
-            .all(|c| c.is_alphanumeric() || "/._-+".contains(c))
-}
+mod launcher;
+use launcher::contains_handler;
 
 fn invalid() -> io::Error {
     io::Error::new(
@@ -74,18 +62,18 @@ fn array<'a>(data: &'a mut Value, key: &str) -> io::Result<&'a mut Vec<Value>> {
         .ok_or_else(invalid)
 }
 
+fn append_missing(entries: &mut Vec<Value>, group: &Value) -> io::Result<()> {
+    let target = commands(group).next().ok_or_else(invalid)?;
+    if !contains_handler(entries, target)? {
+        entries.push(group.clone());
+    }
+    Ok(())
+}
+
 fn append_events(events: &mut Value, defaults: &Value) -> io::Result<()> {
     for (event, groups) in defaults.as_object().ok_or_else(invalid)? {
         let entries = array(events, event)?;
-        let group = &groups[0];
-        let target = commands(group).next().ok_or_else(invalid)?;
-        let present = entries
-            .iter()
-            .flat_map(commands)
-            .any(|c| matches_command(c, target));
-        if !present {
-            entries.push(group.clone());
-        }
+        append_missing(entries, &groups[0])?;
     }
     Ok(())
 }
@@ -102,19 +90,38 @@ fn read_settings(path: &Path) -> io::Result<Value> {
     original.is_object().then_some(original).ok_or_else(invalid)
 }
 
-fn update(agent: Agent, path: &Path) -> io::Result<()> {
-    let original = read_settings(path)?;
+fn update(agent: Agent, root: &Path, apply: bool) -> io::Result<()> {
+    let path = root.join(hook_file(agent));
+    let original = read_settings(&path)?;
     let mut data = original.clone();
     defaults::merge(agent, &mut data)?;
+    if !apply {
+        return Ok(());
+    }
     if data != original {
-        write_json(path, &data)?;
+        write_json(&path, &data)?;
     }
     Ok(())
 }
 
+fn checked_update(agent: Agent, root: &Path, apply: bool) -> io::Result<()> {
+    update(agent, root, apply)
+        .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", hook_file(agent))))
+}
+
+/// Validate every selected manifest before scaffolding. Re-read at write time.
+pub(crate) fn preflight(agents: &[Agent], root: &Path) -> io::Result<()> {
+    agents
+        .iter()
+        .try_for_each(|&agent| checked_update(agent, root, false))
+}
+
 pub fn install(agent: Agent, root: &Path) -> io::Result<String> {
-    update(agent, &root.join(hook_file(agent)))?;
-    Ok(defaults::message(agent).into())
+    checked_update(agent, root, true)?;
+    Ok(format!(
+        "{}. Review custom matchers and duplicates with ariki doctor --hooks.",
+        defaults::message(agent)
+    ))
 }
 
 #[cfg(test)]

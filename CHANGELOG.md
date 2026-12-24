@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## 0.11.0 · Hook diagnostics and installation
 
-Hook installation keeps existing handlers in order and adds missing Ariki commands. Review custom matchers and duplicates separately. The installer refuses malformed JSON and linked settings files.
+Hook installation keeps existing handlers in order and adds missing Ariki commands. Review custom matchers and duplicates separately. Before writing project files, Ariki checks selected hook settings for malformed JSON, linked files and ambiguous launchers such as a path starting with `$HOME`. Review the file named in any error and retry.
 
 Run `ariki doctor --hooks` for local registration and activity. To compare one current Codex inventory entry, pipe a single object from the `hooks/list` result’s `data` array into `ariki doctor --hooks --codex-inventory-stdin`. Keep the inventory private. A listed handler still needs a live check to establish that the client enforced a decision.
 

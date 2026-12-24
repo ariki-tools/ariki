@@ -70,7 +70,9 @@ pub(super) fn message(agent: Agent) -> &'static str {
         Agent::Claude => {
             "claude: hooks in .claude/settings.json (session-start, pre-tool, post-edit, stop)"
         }
-        Agent::Codex => "codex: hooks in .codex/hooks.json (trust them once with /hooks in codex)",
+        Agent::Codex => {
+            "codex: hooks in .codex/hooks.json (review new or changed hooks with /hooks in Codex)"
+        }
         Agent::Agy => "agy: hooks in .agents/hooks.json (check with /hooks in agy)",
         Agent::Cursor => {
             "cursor: hooks in .cursor/hooks.json (project level; user level is unreliable in the CLI)"

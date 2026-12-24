@@ -118,3 +118,32 @@ fn unrelated_group_metadata_cannot_hide_a_missing_command() {
     assert_eq!(groups, &json!([mixed, claude_events()["PreToolUse"][0]]));
     assert_eq!(installed["permissions"]["allow"][0], "custom");
 }
+
+#[test]
+fn invalid_last_manifest_stops_before_scaffolding() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    assert!(crate::util::git_output(&["init", "-q"], dir, 5).ok());
+    let path = dir.join(hook_file(Agent::Codex));
+    fs::create_dir(path.parent().unwrap()).unwrap();
+    fs::write(&path, "{").unwrap();
+    let err =
+        crate::install::configure(dir, &[Agent::Claude, Agent::Codex], false, false).unwrap_err();
+    assert!(err.to_string().contains(".codex/hooks.json"), "{err}");
+    assert!(!dir.join(".ariki.toml").exists());
+    assert!(!dir.join(hook_file(Agent::Claude)).exists());
+}
+
+#[test]
+fn ambiguous_launchers_require_review_without_writes() {
+    for launcher in ["$HOME/.cargo/bin/ariki", "'/opt/my tools/ariki'"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join(hook_file(Agent::Codex));
+        let cmd = format!("{launcher} hook codex stop");
+        let data = json!({"hooks":{"Stop":[{"hooks":[{"command":cmd}]}]}});
+        write_json(&path, &data).unwrap();
+        let err = install(Agent::Codex, tmp.path()).unwrap_err();
+        assert!(err.to_string().contains("custom Ariki launcher"));
+        assert_eq!(load_json(&path), data);
+    }
+}

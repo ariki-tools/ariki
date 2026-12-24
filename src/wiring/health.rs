@@ -13,6 +13,7 @@ use std::{
     path::{Path, PathBuf},
 };
 mod executable;
+pub(super) use executable::direct;
 mod external;
 mod plugins;
 mod repair;

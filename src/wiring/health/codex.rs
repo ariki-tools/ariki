@@ -38,10 +38,14 @@ fn indexed(value: &Value) -> impl Iterator<Item = (usize, &Value)> {
     value.as_array().into_iter().flatten().enumerate()
 }
 
+fn matches_handler(hook: &Value, target: &Value) -> bool {
+    hook["type"] == "command" && hook["command"].as_str().map(super::direct) == target.as_str()
+}
+
 fn slots<'a>(groups: &'a Value, target: &'a Value) -> impl Iterator<Item = (usize, usize)> + 'a {
     indexed(groups).flat_map(move |(group, entry)| {
         indexed(&entry["hooks"])
-            .filter(move |(_, h)| h["type"] == "command" && &h["command"] == target)
+            .filter(move |(_, h)| matches_handler(h, target))
             .map(move |(index, _)| (group, index))
     })
 }

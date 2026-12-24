@@ -157,3 +157,12 @@ fn each_generated_event_has_a_distinct_inventory_slot() {
             .all(|line| line.ends_with("listed, enabled, trust: trusted"))
     );
 }
+
+#[test]
+fn absolute_direct_command_keeps_its_slot() {
+    let mut manifest = mixed();
+    let groups = &mut manifest["hooks"]["PreToolUse"];
+    groups[0]["hooks"][1]["command"] = json!("/tools/ariki hook codex pre-tool");
+    let target = json!("ariki hook codex pre-tool");
+    assert_eq!(slots(groups, &target).collect::<Vec<_>>(), [(0, 1)]);
+}

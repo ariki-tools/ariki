@@ -1,5 +1,5 @@
 //! `ariki init` wires a repository; `ariki doctor` says what is there. Nothing is clobbered:
-//! only entries that already belong to ariki are replaced.
+//! existing handlers keep their order when missing commands are appended.
 
 mod doctor;
 mod exposure;
@@ -34,6 +34,7 @@ pub fn configure(
 ) -> io::Result<Vec<String>> {
     let mut log = vec![];
     hook_review::before_install(root, git_hooks)?;
+    wiring::preflight(agents, root)?;
     scaffold::config(root, &mut log)?;
     if git_hooks {
         githooks::install(root, &mut log)?;
