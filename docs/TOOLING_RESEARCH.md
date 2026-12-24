@@ -80,7 +80,7 @@ osv-scanner resolving more transitive dependencies
 - **osv-scanner** at push, gated on a lockfile changing, so most pushes pay nothing.
 - **cargo-deny** for Rust repositories.
 - Agents add dependencies freely, and **lockfile change** is a strong risk signal: add it to the
-  review router (`review/risk.rs`).
+  review router (`review/risk.rs`). The router reads Kimün results from stdout alone.
 
 ## 4. Testing: fewer, faster, meaningful
 

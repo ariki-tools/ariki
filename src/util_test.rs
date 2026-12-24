@@ -25,6 +25,14 @@ fn missing_program_is_127() {
 }
 
 #[test]
+fn parsed_output_ignores_warnings_but_keeps_them_on_failure() {
+    let sh = |script| run_data(&["sh", "-c", script], Path::new("."), None, 5).text;
+    assert_eq!(sh("echo '{}'; echo 'warning: shallow' >&2"), "{}");
+    let failed = sh("echo verdict; echo 'warning: shallow' >&2; exit 1");
+    assert_eq!(failed, "warning: shallow\nverdict");
+}
+
+#[test]
 fn project_commands_leave_gits_hook_environment_behind() {
     let command = project_command("just test", Path::new("."));
     let removed: Vec<_> = command

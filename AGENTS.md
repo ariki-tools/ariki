@@ -95,6 +95,8 @@ the version being tagged. Check both assistant guides against the public release
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
   limit and the fixed duplication check in `templates/ci.yml`.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
+  The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
+  shallow clones. Keep partial-clone detection working on Git older than 2.45.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

@@ -1,17 +1,13 @@
 //! Stream each object on demand with one bounded Git process.
-use super::objects;
+use super::{clone, objects};
 use std::io::{self, BufReader, Write};
 use std::path::Path;
 use std::process::Stdio;
 
 pub(super) fn materialize(root: &Path, tree: &Path, records: &str) -> io::Result<()> {
-    let mut child = crate::util::command(
-        &["git", "--no-lazy-fetch", "cat-file", "--batch"],
-        Some(root),
-        true,
-    )
-    .stderr(Stdio::null())
-    .spawn()?;
+    let mut child = crate::util::command(clone::cat_file(root)?, Some(root), true)
+        .stderr(Stdio::null())
+        .spawn()?;
     let input = child.stdin.take().ok_or(io::ErrorKind::BrokenPipe)?;
     let reader = BufReader::new(child.stdout.take().ok_or(io::ErrorKind::BrokenPipe)?);
     std::thread::scope(|scope| {

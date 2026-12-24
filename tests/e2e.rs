@@ -179,8 +179,12 @@ fn init_wires_every_agent_and_is_idempotent() {
             .len(),
         1
     );
+    // `git hook list` and named hooks need a recent Git. Older ones get hook files.
     let listed = repo.git(&["hook", "list", "pre-commit"]);
-    assert!(String::from_utf8_lossy(&listed.stdout).contains("ariki-stage"));
+    let named = String::from_utf8_lossy(&listed.stdout).contains("ariki-stage");
+    let classic = std::fs::read_to_string(repo.path(".git/hooks/pre-commit"))
+        .is_ok_and(|hook| hook.contains("managed by ariki"));
+    assert!(named || classic, "{listed:?}");
 }
 
 #[test]
@@ -462,6 +466,27 @@ fn stale_docs_reach_stop_and_the_actual_git_hook() {
     repo.git(&["add", "guide.md"]);
     let fixed = repo.git(&["commit", "-qm", "feat: document total"]);
     assert!(fixed.status.success(), "{fixed:?}");
+}
+
+// Kimün warns on stderr in a shallow clone. The report on stdout must still parse.
+#[cfg(unix)]
+#[test]
+fn a_kimun_warning_does_not_break_the_documentation_check() {
+    use std::os::unix::fs::PermissionsExt;
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[gate]\nstale_docs=true\n");
+    let bin = repo.data.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let km = bin.join("km");
+    let script = r#"#!/bin/sh
+[ "$1" = impact ] && echo '{"documentation":{"stale":[]}}'
+echo 'warning: shallow clone' >&2
+"#;
+    std::fs::write(&km, script).unwrap();
+    std::fs::set_permissions(&km, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let path = format!("PATH={}:{}", bin.display(), std::env::var("PATH").unwrap());
+    let out = repo.run(&["env", &path, env!("CARGO_BIN_EXE_ariki"), "check"], None);
+    assert!(out.status.success(), "{out:?}");
 }
 
 #[test]

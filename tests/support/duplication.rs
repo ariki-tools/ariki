@@ -35,6 +35,50 @@ fn check(repo: &Repo, base: &str, expected: bool, needle: &str) -> String {
     log
 }
 
+// A Git without `--no-lazy-fetch`, as shipped before 2.45.
+fn old_git(repo: &Repo) -> String {
+    use std::os::unix::fs::PermissionsExt;
+    let real = std::env::split_paths(&std::env::var_os("PATH").unwrap())
+        .map(|dir| dir.join("git"))
+        .find(|git| git.is_file())
+        .unwrap();
+    let bin = repo.data.path().join("old-git");
+    std::fs::create_dir(&bin).unwrap();
+    let shim = bin.join("git");
+    let script = format!(
+        "#!/bin/sh\n[ \"$1\" = --no-lazy-fetch ] && exit 129\nexec '{}' \"$@\"\n",
+        real.display()
+    );
+    std::fs::write(&shim, script).unwrap();
+    std::fs::set_permissions(&shim, std::fs::Permissions::from_mode(0o755)).unwrap();
+    format!("PATH={}:{}", bin.display(), std::env::var("PATH").unwrap())
+}
+
+#[test]
+fn older_git_checks_a_full_clone_and_explains_a_partial_one() {
+    if !has_km() {
+        return;
+    }
+    let repo = setup();
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    commit(&repo);
+    git(&repo, &["switch", "-qc", "feature"]);
+    repo.write("note.py", "VALUE = 1\n");
+    commit(&repo);
+    let path = old_git(&repo);
+    let ci = || {
+        let ariki = env!("CARGO_BIN_EXE_ariki");
+        let out = repo.run(&["env", &path, ariki, "ci", "--base", "target"], None);
+        let log = String::from_utf8_lossy(&out.stdout).into_owned();
+        (out.status.success(), log)
+    };
+    let (ok, log) = ci();
+    assert!(ok, "{log}");
+    git(&repo, &["config", "remote.origin.promisor", "true"]);
+    let (ok, log) = ci();
+    assert!(!ok && log.contains("needs Git 2.45"), "{log}");
+}
+
 #[test]
 fn strict_default_rejects_new_debt_and_clean_projects_stay_protected() {
     if !has_km() {
