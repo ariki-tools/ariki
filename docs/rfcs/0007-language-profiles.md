@@ -9,18 +9,18 @@ tool recommendation. A team with two TypeScript packages may need Biome in
 one and already have ESLint in the other. A centrally provisioned build
 should explain the same choices without installing either tool.
 
-Today [setup](../../src/setup/catalog.rs) maps repository-wide Kimün language
+In [Ariki 0.10.0](../../CHANGELOG.md#0100--progressive-quality-and-verifiable-ci),
+[setup](../../src/setup/catalog.rs) maps repository-wide Kimün language
 names to packages. [Lint](../../src/checks/lint.rs) and
 [formatting](../../src/checks/formatters.rs) use file kinds and project
 style. [Doctor](../../src/checks/choices.rs) also inventories configured
 tools. The existing [stack profiles](../../src/checks/stacks.rs) already
 match files, look up ancestor configuration and choose working directories.
 
-The local setup proposal on `feat/codex-hook-labels` filters recommendations
-by enabled checks, formatter use, project style and actual workflow paths.
-Keep those cases as regression tests. Its root-wide policy cannot explain
-which package needs a tool. Move that decision into one per-path resolver
-when implementing this RFC. This proposal changes no runtime behavior.
+A language count cannot tell which package needs a tool, whether the
+project already provides it or whether any enabled check would use it.
+This RFC proposes a shared answer. The new tables below are design
+examples. Ariki 0.10.0 rejects them.
 
 ## Design
 
@@ -113,14 +113,17 @@ alone may explain a detected technology but cannot justify an install.
 
 ### One decision per path
 
-1. Build a snapshot of eligible regular files. For setup and doctor use
+1. List eligible regular files in the requested snapshot.
+   For setup and doctor use
    [Git's file inventory](https://git-scm.com/docs/git-ls-files) with
    `git ls-files -z --cached --others --exclude-standard`. Check exit
    status, parse stdout alone, deduplicate and sort without trimming.
    Exclude deleted files, submodules, symlink components and dependency
    trees (`node_modules`, `vendor`, `.venv`, `target`). Hooks and gates
    use only their existing eligible paths with the same exclusions.
-   Preserve partial-stage safeguards. Never scan the repository on edit.
+   Read staged targets from the index and committed targets from the
+   selected tree. Preserve partial-stage safeguards. Never scan the entire
+   repository on edit.
 2. Resolve each target's mode and nearest relevant project choices from
    its directory up to the repository root. Cache ancestor facts per
    invocation. Use [project detection](../../src/project/mod.rs) and
@@ -150,10 +153,64 @@ alone may explain a detected technology but cannot justify an install.
    Retain per-path reasons. Apply existing stage duplicate suppression
    and edit formatting safeguards at execution time.
 
-The core handles modes, grouping and policy. Providers reuse existing
-argument builders and output parsers. Adding a language requires a registry
-entry, fixtures and documentation. No new runtime dependency, plugin loader,
-repository-supplied executable, package name or command syntax.
+### Provider identity and pinned versions
+
+Resolve a tool's source before looking for an executable. Keep an existing
+project-local provider such as package ESLint. For tools with mise support,
+read the nearest applicable [version declaration](../../src/project/mise_tools.rs)
+up to the root, even if mise is absent. Record its relative file, tool key
+and requested version separately from the observed version. Only an
+unmanaged tool may use a PATH fallback.
+
+For example, two Go modules can request different golangci-lint versions.
+Group by module and pin, even on a machine with just one version installed.
+A missing manager, unavailable exact version or mismatched executable
+leaves that action unavailable. A range or alias stays a selector until
+resolved. Never describe it as a verified exact version. If the provider
+cannot safely verify a selection, show the reason and leave it unresolved.
+Keep [automatic installation disabled](../../src/project/mise.rs) when
+executing a pinned tool. Never grant trust or rewrite a pin.
+
+### Simulating a plan
+
+Use the allowlist above with default checks enabled. The web package
+configures ESLint but has yet to install it. The API pins Ruff 0.9.1
+while only Ruff 0.9.2 is on PATH. The simulated lint plan explains
+each decision.
+
+| Target | Deciding evidence | Result |
+| --- | --- | --- |
+| `apps/web/src/main.ts` | `apps/web` selects auto, `apps/web/eslint.config.js` selects ESLint | Missing project dependency. Restore it in the package. |
+| `apps/web/fixtures/test.ts` | The deeper fixtures override selects off | Skip without probing ESLint. |
+| `apps/web2/main.ts` | Root default is off | Skip. The directory name only shares a prefix. |
+| `services/api/main.py` | Python is on, `services/api/mise.toml` requests Ruff 0.9.1 | Report the missing pin even if PATH has Ruff 0.9.2. |
+
+Simulate removing the Ruff pin in memory. Only the last row changes.
+It now selects Ruff 0.9.2 from PATH. Simulate a second machine with
+Homebrew and no Ruff. The same unpinned row proposes `brew install ruff`.
+Disabling lint alone still leaves a formatting reason. Disabling format
+writes as well removes that package from the plan. Compare decisions by
+path and action to show which setting changed the result.
+
+Simulation uses supplied availability facts
+or reports unknown. It runs no project tools, installers or network probes
+and writes no settings.
+
+### Extending the registry
+
+Keep the core responsible for mode resolution, grouping and outcomes.
+A built-in entry maps a stable ID and target predicate to action providers.
+Each provider declares its switches, project markers, supported version
+source, working directory rule and optional catalog key. Reuse existing
+argument builders and output parsers. A missing installer mapping means
+manual provisioning. A new language can ship with checks alone.
+
+Require a matching fixture, a near miss, a disabled case and a project
+override for each addition. Test shared providers once per distinct scope
+and version. Reject duplicate IDs and ambiguous ownership of the same
+action at registry validation. Keep all executable and installer choices
+in compiled code. No plugin loader, new runtime dependency or user-defined
+command syntax is needed.
 
 ### Consumers and authorization
 
@@ -169,22 +226,45 @@ agree on selection before tier filtering. A developer's untracked file or
 a different PATH can explain different inventory or readiness. Neither
 should change the provider chosen for a shared path.
 
-Only an explicit `ariki setup --yes` authorizes applying that invocation's
-plan. The repository cannot grant consent. Keep Git and Kimün prerequisites
-separate and re-evaluate after bootstrap. Without a root, with invalid
-configuration, or after failed inventory, explain the gap and install no
-language tools. Kimün remains required for health. Its language summary
-is optional context and never overrides path evidence.
+### Interaction with 0.10.0 gates
 
-For each missing tool require an enabled action with a real target and
-a built-in installer mapping. Deduplicate identical package requests
-across scopes. Show manual guidance for project dependencies, pins,
-toolchain components and unsupported installers. Never replace them with
-global alternatives. Keep the existing Homebrew or locked Cargo routes,
-use fixed argument vectors and trusted manager paths outside the checkout,
-and verify availability after installation. No sudo, package scripts from
-the checkout or implicit downloads during discovery. A failed optional
-install remains visible without changing prerequisite readiness.
+Apply [progressive lint](../../src/checks/progressive.rs) only to selected
+RuboCop actions after `checks.linters` and duplicate suppression. Setting
+`gate.progressive_lint = ["rubocop"]` chooses a comparison strategy.
+It cannot enable Ruby, install tools or suppress the full project lint
+command. Use the current selection for both sides of a comparison.
+Preserve the index versus HEAD comparison at stage and the merge base
+versus HEAD comparison for committed changes. An incomplete RuboCop
+comparison still fails.
+
+Keep [CI outcomes](../../src/ci/outcome.rs) distinct. A disabled action is
+skipped. An unavailable tool for a planned CI step can leave local CI
+incomplete. A measured failure takes precedence. Preserve fresh results
+for strict CI and signoff. Check `ariki ci --strict --json` against
+the selected plan. A missing prerequisite must never become a cached pass.
+
+### Installation contract
+
+1. **Plan.** Keep Git and Kimün prerequisites separate. Recompute after
+   bootstrap. Without a root, with invalid configuration or after failed
+   inventory, explain the gap and install no language tools. Kimün remains
+   required for health. Its optional language summary never overrides paths.
+2. **Authorize.** Only an explicit `ariki setup --yes` authorizes installs
+   for that invocation. Configuration, a prior preview and a positive
+   profile decision grant no consent. Show the affected scopes, actions,
+   package and exact manager arguments before applying a step.
+3. **Apply.** Recheck eligibility and availability. Drop obsolete requests.
+   If a provider or package changes after planning, stop that step and
+   require a fresh plan. Deduplicate identical manager and package requests
+   across scopes. Only missing unmanaged tools with live targets, enabled
+   actions and a built-in [installer mapping](../../src/setup.rs) qualify.
+   Use fixed arguments with trusted Homebrew or locked Cargo outside the
+   checkout. Never use sudo or run checkout scripts. Leave dependencies,
+   pins and toolchain components to their project owners.
+4. **Verify.** Check the selected executable and requested version after
+   installation. Report a failed command or failed verification once with
+   all affected scopes. Preserve prerequisite readiness separately.
+   A second run should issue no installs for verified tools.
 
 ## Alternatives
 
@@ -199,8 +279,7 @@ install remains visible without changing prerequisite readiness.
 
 Start with parser and resolver fixtures, then migrate setup and doctor,
 then existing action dispatch. Keep the new configuration unavailable
-until every consumer honors it. Coordinate these changes separately from
-hook diagnostics and progressive lint in PR #44.
+until every consumer honors it. Keep hook diagnostics independent.
 
 - Parse all examples and test invalid modes, unknown IDs, traversal,
   inheritance, sibling prefixes and explicit re-enabling.
@@ -210,7 +289,11 @@ hook diagnostics and progressive lint in PR #44.
   Require zero unexplained mismatches. Test new files without Kimün counts.
 - In isolated homes with fake managers, assert zero installs without consent,
   one per eligible package with consent and zero for disabled, pinned,
-  project-managed or targetless choices. Simulate failed verification.
+  project-managed or targetless choices. Simulate failed verification,
+  a changed provider and an idempotent second run.
+- Replay the example with and without a pin. Assert the exact affected
+  paths and reasons, zero writes during simulation and identical selection
+  in the real preview. Test a conflicting PATH version and missing mise.
 - Count subprocesses on a single edit in a large fixture. Require zero
   inventory or language census calls and no new tool probes for unrelated
   languages. Compare median and p95 edit time against the same baseline.
