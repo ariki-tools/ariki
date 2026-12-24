@@ -2,7 +2,15 @@
 
 # Ariki
 
-[Versión 0.8.1](CHANGELOG.md) · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
+[Versión 0.10.0](CHANGELOG.md) · Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+
+Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
+
+Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
+
+Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
+
+Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.
 
 Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`. Solo se ofrece un ID si todos los comandos detectados coinciden con filtros reconocidos de Git LFS, ssh o gpg sin argumentos. El guard de shell bloquea las solicitudes directas de aprobación que el cliente del agente envía a Ariki.
 
@@ -69,6 +77,12 @@ los commits que se suben, `just lint`, `just test` y cualquier `[ci] steps`, en 
 HEAD. Se pueden reutilizar resultados con los mismos archivos y base. Usa `ariki ci --fresh` para repetir los controles. `ariki ci --signoff` marca el estado `ariki/ci` del
 commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
 con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
+
+Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün
+o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como
+`unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local
+conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre
+rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
 
 Cada proyecto define qué significan sus tareas en un `justfile`: `just test` es `bin/rails test`
 en Rails, `cargo test` en Rust, `npm run test` en Node. `ariki init` escribe uno según el ecosistema

@@ -5,6 +5,20 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.10.0 · Calidad progresiva y CI verificable
+
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+
+Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
+
+Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
+
+Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
+
+La primera ejecución tras actualizar vuelve a medir los controles porque caducan las entradas anteriores de la caché. La descripción del estado del commit ahora indica cuántos controles pasaron.
+
+Si usas la biblioteca Rust, sustituye los campos `ok` y `detail` por `ci::Step::outcome`. El informe `Report` incluye la base resuelta. Usa `ok()` para confirmar el éxito completo y `failed()` para detectar un fallo comprobado.
+
 ## 0.8.1 · Análisis de impacto con Kimün
 
 Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.

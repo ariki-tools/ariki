@@ -71,22 +71,7 @@ enum Cmd {
         json: bool,
     },
     /// The local CI: push gates, secrets, lint, tests and extra steps in parallel, on HEAD
-    Ci {
-        /// Require checks from an absolute policy path outside the repository
-        #[arg(long, requires = "base")]
-        policy: Option<PathBuf>,
-        #[arg(long, requires = "policy")]
-        policy_sha256: Option<String>,
-        /// Git ref to compare against (default: the base branch)
-        #[arg(long)]
-        base: Option<String>,
-        /// When it passes, set the `ariki/ci` commit status on GitHub (needs gh, a pushed HEAD)
-        #[arg(long)]
-        signoff: bool,
-        /// Run even if this tree already passed
-        #[arg(long)]
-        fresh: bool,
-    },
+    Ci(CiArgs),
     /// Worktrees: every change in its own branch and folder, never on the base branch
     Wt {
         #[command(subcommand)]
@@ -228,13 +213,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             json,
             ..
         } => cmd_policy(file, policy_sha256, base, json),
-        Cmd::Ci {
-            policy,
-            policy_sha256,
-            base,
-            signoff,
-            fresh,
-        } => cmd_ci(base, signoff, fresh, policy, policy_sha256),
+        Cmd::Ci(args) => cmd_ci(args),
         Cmd::Wt { action } => match action {
             WtAction::New { name, from } => cmd_wt_new(&name, from.as_deref()),
             WtAction::List => cmd_wt_list(),

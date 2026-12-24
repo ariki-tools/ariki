@@ -1,21 +1,18 @@
 //! An opt-in push and CI gate for projects above their duplication ceiling.
+mod baseline;
 mod changes;
+mod metrics;
 use crate::util::run;
+use metrics::Metrics;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
 use std::path::Path;
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 struct Report {
     metrics: Metrics,
     groups: Vec<Group>,
-}
-
-#[derive(Deserialize)]
-struct Metrics {
-    duplication_percentage: f64,
-    duplicate_groups: usize,
 }
 
 #[derive(Deserialize)]
@@ -58,10 +55,10 @@ fn report(root: &Path) -> Result<Report, String> {
 }
 
 fn parse(text: &str) -> Result<Report, String> {
-    let report: Report = serde_json::from_str(text).map_err(|_| "Invalid km dups report.")?;
-    if report.groups.iter().any(invalid_group)
+    let report: Report = serde_json::from_str(text).map_err(|_| "Invalid km dups report. Use Kimün with duplicated_lines and total_code_lines (tested with 0.54.0).")?;
+    if !report.metrics.consistent()
+        || report.groups.iter().any(invalid_group)
         || report.groups.len() != report.metrics.duplicate_groups
-        || !(0.0..=100.0).contains(&report.metrics.duplication_percentage)
     {
         return Err("Incomplete km dups report.".into());
     }
@@ -88,20 +85,46 @@ fn trend(root: &Path, base: &str, ratio: f64, limit: f64) -> Result<(), String> 
     Ok(())
 }
 
-fn check(root: &Path, base: &str, limit: f64) -> Result<(), String> {
-    let base = crate::ci::resolve_commit(root, base)?;
-    let current = report(root)?;
-    let ratio = current.metrics.duplication_percentage;
-    if ratio > limit {
-        trend(root, &base, ratio, limit)?;
+fn check(
+    res: &mut crate::checks::Findings,
+    root: &Path,
+    base: &str,
+    limit: f64,
+) -> Result<(), String> {
+    let current = baseline::current(root)?;
+    let head = &current.metrics;
+    let before = baseline::measure(root, base)?.metrics;
+    res.note(head.summary(base, &before, limit));
+    if head.ratio() > limit {
+        trend(root, base, head.ratio(), limit)?;
     }
-    changes::changed_blocks(root, &base, current)
+    let regression = head.regression(&before, limit);
+    changes::changed_blocks(root, base, current)?;
+    regression
 }
 
-pub(super) fn enforce(res: &mut crate::checks::Findings, root: &Path, base: &str, limit: f64) {
-    if let Err(reason) = check(root, base, limit) {
+/// Kimün score checks absolute duplicate growth too. Compare it with the
+/// same branch point even when the target subsequently removed duplicates.
+pub(super) fn score_base(
+    res: &mut crate::checks::Findings,
+    root: &Path,
+    target: &str,
+    gate: &crate::config::Gate,
+) -> String {
+    if !gate.progressive_duplication {
+        return target.into();
+    }
+    let base = match baseline::fork(root, target) {
+        Ok(sha) => sha,
+        Err(reason) => {
+            res.fail(format!("[km dups] {reason}"));
+            return target.into();
+        }
+    };
+    if let Err(reason) = check(res, root, &base, gate.max_dup_ratio) {
         res.fail(format!("[km dups] {reason}"));
     }
+    base
 }
 
 #[cfg(test)]

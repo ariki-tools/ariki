@@ -11,10 +11,27 @@ ariki ci --fresh           # force a fresh run after tool or dependency updates
 ariki ci --signoff         # set the ariki/ci commit status on GitHub via gh
 ```
 
+Run `ariki ci --strict --json` in a clean, trusted checkout. If Kimün is missing
+or secret scanning is enabled and Gitleaks is missing, the step is `unavailable`.
+With no other failures the report is `incomplete`. Local CI keeps exit code 0 in
+that case. With `--strict` it exits 1 and `--signoff` always refuses incomplete
+reports. A successful project task attests only to its exit code.
+
+Strict CI and signoff run fresh checks. An unavailable scanner for an applicable check makes health incomplete. JSON lists disabled or unconfigured checks in `skipped`. Inspect that list to verify the intended scope.
+
+JSON schema 1 includes `base`, `head`, `status`, `policy` and `steps`. A policy rejection
+before planning emits `failed` with empty steps. The range fields are null when unknown. Each step gives its `name`,
+`status` (`passed`, `failed` or `unavailable`), missing `tool`, seconds and `cached`.
+Cached durations come from the original run. Extra tasks use `ci.steps[0]` and
+subsequent indices to omit shell commands and logs. Failure takes precedence over
+missing tools. For setup errors check the exit code and stderr. Check the project
+test runner separately for skipped tests.
+
 ## How local CI works
 
+- **Policy checks.** With `--policy`, Ariki runs fresh checks against the commit that passed the policy. If HEAD has moved before those checks start, Ariki stops before running project commands.
 - **HEAD only:** Uncommitted changes are refused so what passes and gets signed off is strictly the commit.
-- **Cached by tree:** Results can be reused for the same Git tree and base. Gitleaks still scans the commit range even on a cache hit.
+- **Cache.** Ariki can reuse a complete pass for the same Git tree, base and ordered steps. Gitleaks still scans the commit range on a cache hit. An incomplete run saves no new pass, so lint and tests may run again.
 - **GitHub signoff:** Requires `gh` and a pushed `HEAD`. Branch protection can require `ariki/ci`, keeping hosted CI focused on DCO, release builds, and external contributors.
 
 ## Project tasks with `just`

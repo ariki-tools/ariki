@@ -39,6 +39,10 @@ package manager. The repository helper in `tests/e2e.rs` gives each fixture its 
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.
 
+For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
+Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
+Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
+
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
 Unknown codes must preserve name matching. End-to-end tests require a working
 `km --version` in CI. Only a missing local executable may skip dependent fixtures.
@@ -47,7 +51,8 @@ Unknown codes must preserve name matching. End-to-end tests require a working
 Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
-installed binaries and the public site unchanged.
+installed binaries and the public site unchanged. Group unreleased changes under
+the version being tagged. Check both assistant guides against the public release history.
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
@@ -68,6 +73,16 @@ installed binaries and the public site unchanged.
   Exercise Stop, Git and CI in `tests/e2e.rs` when a gate changes. Use `just test` to isolate
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
+  For progressive duplication compare raw Git objects at the unique merge base.
+  Verify HEAD and the baseline on regular Git blobs without filters, links or lazy fetches.
+  Exercise denominator growth, absolute line growth, incomplete reports, and
+  a policy that stays strict after reaching its target. Never cache a pass for that comparison.
+  With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
+  Exercise same-line Ruby declarations and repeated owners. A fix in one declaration cannot offset a new violation in another.
+  For progressive lint, compare the index with HEAD even on a partial stage.
+  Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
+  In both assistant guides distinguish RuboCop on changed Ruby files from
+  the full project lint command. Test a divergent base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
   test an independent Kimün limit separately. Cover forced Git color and

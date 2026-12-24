@@ -11,10 +11,27 @@ ariki ci --fresh           # fuerza una ejecución limpia tras actualizar herram
 ariki ci --signoff         # establece el estado ariki/ci de HEAD en GitHub con gh
 ```
 
+Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün
+o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como
+`unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local
+conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre
+rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
+
+La CI estricta y la firma exigen mediciones nuevas. Si un análisis aplicable no puede ejecutarse, el resultado de salud queda incompleto. El JSON indica en `skipped` los controles desactivados o sin configurar. Revisa esa lista para verificar el alcance.
+
+Los campos del rango valen null cuando se desconoce el commit. El esquema JSON 1 incluye `base`, `head`, `status`, `policy` y `steps`. Un rechazo de
+política previo al plan emite `failed` con pasos vacíos. Cada paso indica `name`,
+`status` (`passed`, `failed` o `unavailable`), herramienta ausente en `tool`, segundos
+y `cached`. El tiempo reutilizado corresponde a la ejecución original. Los extras usan
+`ci.steps[0]` y siguientes para omitir los comandos y sus logs. Un fallo prevalece
+sobre una omisión. Si falla la preparación, comprueba el código de salida y stderr.
+Comprueba por separado los tests omitidos dentro del runner del proyecto.
+
 ## Cómo funciona la CI local
 
+- **Política externa.** Con `--policy`, Ariki repite las verificaciones sobre el commit que superó la política. Si HEAD cambia antes de empezar, Ariki se detiene sin ejecutar comandos del proyecto.
 - **Solo `HEAD`:** rechaza cambios sin confirmar para que lo que pasa y se firma sea exactamente el commit.
-- **Caché por árbol:** reutiliza resultados para el mismo árbol y base. Gitleaks igualmente revisa el rango de commits incluso con acierto de caché.
+- **Caché.** Ariki puede reutilizar un resultado completo y satisfactorio para el mismo árbol, base y secuencia de pasos. Gitleaks vuelve a revisar el rango de commits. Una ejecución incompleta no guarda una nueva aprobación, por lo que lint y los tests pueden repetirse.
 - **Firma en GitHub:** requiere `gh` y un `HEAD` publicado. La protección de rama puede exigir `ariki/ci`, dejando en la CI remota solo DCO, builds de lanzamiento y contribuciones externas.
 
 ## Tareas del proyecto con `just`

@@ -60,7 +60,7 @@ fn scan(root: &Path, touched: &[&String]) -> Findings {
             let report: Vec<String> = out.text.lines().map(|l| format!("[trivy] {l}")).collect();
             res.problems.extend(about(&report.join("\n"), touched));
         }
-        _ => res.note(format!("trivy could not scan, skipped: {first}")),
+        _ => res.skipped("trivy", format!("trivy could not scan, skipped: {first}")),
     }
     res
 }

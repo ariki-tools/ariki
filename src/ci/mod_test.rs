@@ -25,6 +25,99 @@ fn config(test: &str) -> Config {
     cfg
 }
 
+fn step(name: &str, outcome: Outcome) -> Step {
+    Step {
+        name: name.into(),
+        outcome,
+        seconds: 0.2,
+    }
+}
+
+#[test]
+fn unavailable_is_distinct_from_passing_and_failure_takes_precedence() {
+    let mut report = Report {
+        base: "base".into(),
+        head: "a123".into(),
+        cached: true,
+        steps: vec![
+            step("health", Outcome::Passed),
+            step("secrets", Outcome::Unavailable("gitleaks")),
+        ],
+    };
+    assert!(!report.ok() && !report.failed());
+    let output = render(&report);
+    assert!(output.starts_with("ariki ci a123: incomplete"));
+    assert!(output.contains("✓ health"));
+    assert!(output.contains("unavailable (gitleaks not found on PATH)"));
+    assert!(!output.contains("✓ secrets"));
+    report
+        .steps
+        .push(step("test", Outcome::Failed("boom".into())));
+    assert!(report.failed() && !report.ok());
+    assert!(render(&report).starts_with("ariki ci a123: FAILED"));
+}
+
+#[test]
+fn incomplete_clears_only_ci_status_and_preserves_real_failures() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    let path = crate::util::state_dir(root).join("status.json");
+    let status = || crate::util::read_json(&path);
+    gates::save_status(root, "stage", &Findings::default(), now());
+    remember(root, &[step("health", Outcome::Passed)], now());
+    assert_eq!(status()["ci"]["ok"], true);
+    let mut steps = vec![step("health", Outcome::Unavailable("km"))];
+    remember(root, &steps, now());
+    assert!(status().get("ci").is_none());
+    assert_eq!(status()["stage"]["ok"], true);
+    steps.push(step("lint", Outcome::Failed("bad".into())));
+    remember(root, &steps, now());
+    assert_eq!(status()["ci"]["ok"], false);
+    assert_eq!(status()["ci"]["problems"], 1);
+}
+
+#[test]
+fn old_incomplete_or_corrupt_passes_are_not_reused() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cache.json");
+    let passed = step("health", Outcome::Passed);
+    cache::save(&path, &[passed]);
+    assert_eq!(cache::passed(&path).unwrap()[0].outcome, Outcome::Passed);
+    let mut data = crate::util::read_json(&path);
+    data["version"] = serde_json::Value::Null;
+    std::fs::write(&path, data.to_string()).unwrap();
+    assert!(cache::passed(&path).is_none());
+    data["version"] = serde_json::json!(2);
+    data["steps"][0]["ok"] = serde_json::Value::Bool(false);
+    std::fs::write(&path, data.to_string()).unwrap();
+    assert!(cache::passed(&path).is_none());
+}
+
+#[test]
+fn reuse_requires_every_project_step_even_when_named_secrets() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cache.json");
+    let mut cfg = config("true");
+    cfg.checks.lint = "lint".into();
+    cfg.ci.steps = vec!["secrets".into(), "secrets".into()];
+    let reuse = || reuse::load(dir.path(), &cfg, "base", "head", &path);
+    let mut passed =
+        ["health", "lint", "test", "secrets", "secrets"].map(|name| step(name, Outcome::Passed));
+    cache::save(&path, &passed);
+    let hit = reuse().unwrap();
+    assert_eq!(hit.len(), passed.len());
+    assert_eq!(hit[3].name, "secrets");
+    assert_eq!(hit[4].name, "secrets");
+    for count in 1..passed.len() {
+        cache::save(&path, &passed[..count]);
+        assert!(reuse().is_none());
+    }
+    passed.swap(1, 2);
+    cache::save(&path, &passed);
+    assert!(reuse().is_none());
+}
+
 #[test]
 fn runs_caches_and_refuses_dirty_trees() {
     let dir = tempfile::tempdir().unwrap();
@@ -38,11 +131,52 @@ fn runs_caches_and_refuses_dirty_trees() {
     assert!(!failed.ok() && !failed.cached);
     assert!(render(&failed).contains("[test]\nboom"));
     let cfg = config("true");
-    assert!(run_ci(root, &cfg, "HEAD", false).unwrap().ok());
-    assert!(run_ci(root, &cfg, "HEAD", false).unwrap().cached);
+    let measured = crate::util::which("km");
+    let first = run_ci(root, &cfg, "HEAD", false).unwrap();
+    assert!(!first.failed());
+    assert_eq!(first.ok(), measured);
+    assert_eq!(run_ci(root, &cfg, "HEAD", false).unwrap().cached, measured);
     assert!(!run_ci(root, &cfg, "HEAD", true).unwrap().cached);
     std::fs::write(root.join("b.txt"), "b").unwrap();
     assert!(run_ci(root, &cfg, "HEAD", false).is_err());
+}
+
+#[test]
+fn a_new_head_after_policy_cannot_start_tasks_or_record_a_pass() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: checked"]);
+    let checked = git(&["rev-parse", "HEAD"], root);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: later"]);
+    gates::save_status(root, "ci", &Findings::default(), now());
+    let cfg = config("echo ran > project-runs");
+    let err = run_ci_at(root, &cfg, &checked, &checked).err().unwrap();
+    assert_eq!(err, "HEAD changed during CI");
+    assert!(!root.join("project-runs").exists());
+    let status = crate::util::state_dir(root).join("status.json");
+    assert!(crate::util::read_json(&status).get("ci").is_none());
+}
+
+#[test]
+fn a_project_command_that_moves_head_cannot_record_a_pass() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
+    let (base, head) = snapshot(root, "HEAD").unwrap();
+    let tree = git(&["rev-parse", "HEAD^{tree}"], root);
+    let path = cache::path(root, &tree, &base);
+    let cfg = config(
+        "git -c user.name=t -c user.email=t@example.org commit --allow-empty -qm 'chore: move'",
+    );
+    gates::save_status(root, "ci", &Findings::default(), now());
+    let error = run_ci(root, &cfg, "HEAD", false).err().unwrap();
+    assert_eq!(error, "HEAD changed during CI");
+    assert_ne!(git(&["rev-parse", "HEAD"], root), head);
+    assert!(!path.exists());
+    let status = crate::util::state_dir(root).join("status.json");
+    assert!(crate::util::read_json(&status).get("ci").is_none());
 }
 
 #[test]
@@ -53,10 +187,59 @@ fn a_cached_pass_cannot_replace_a_required_scan() {
     git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
     let mut cfg = config("true");
     let tree = git(&["rev-parse", "HEAD^{tree}"], root);
-    cache::save(&cache::path(root, &tree, "HEAD"), &[]);
-    assert!(run_ci(root, &cfg, "HEAD", false).unwrap().cached);
+    let path = cache::path(root, &tree, "HEAD");
+    cache::save(
+        &path,
+        &[
+            step("health", Outcome::Passed),
+            step("test", Outcome::Passed),
+        ],
+    );
+    assert!(reuse::load(root, &cfg, "HEAD", "HEAD", &path).is_some());
     cfg.checks.required_sast = Some(crate::config::Scanner::Semgrep);
     let report = run_ci(root, &cfg, "HEAD", false).unwrap();
-    assert!(!report.cached && !report.ok());
+    assert!(!report.cached && report.failed());
     assert!(render(&report).contains("needs project rules"));
+}
+
+#[test]
+fn json_keeps_cached_steps_distinct_without_command_text_or_logs() {
+    let mut cfg = Config::default();
+    cfg.checks.secrets = true;
+    cfg.ci.steps = vec!["echo private".into()];
+    let report = Report {
+        base: "base".into(),
+        head: "head".into(),
+        cached: true,
+        steps: vec![
+            step("health", Outcome::Passed),
+            step("secrets", Outcome::Failed("private output".into())),
+            step("echo private", Outcome::Passed),
+        ],
+    };
+    let value = json_report(&report, &cfg);
+    assert_eq!(value["status"], "failed");
+    assert_eq!(value["steps"][1]["cached"], false);
+    assert_eq!(value["steps"][2]["cached"], true);
+    assert_eq!(value["steps"][2]["name"], "ci.steps[0]");
+    assert!(!value.to_string().contains("private"));
+}
+
+#[test]
+fn a_missing_tool_preserves_the_last_complete_cache_but_a_failure_invalidates_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("cache.json");
+    cache::save(&path, &[step("health", Outcome::Passed)]);
+    let mut incomplete = vec![step("health", Outcome::Unavailable("km"))];
+    cache::save(&path, &incomplete);
+    assert!(cache::passed(&path).is_some());
+    incomplete.push(step("test", Outcome::Failed("regression".into())));
+    cache::save(&path, &incomplete);
+    assert!(cache::passed(&path).is_none());
+}
+
+#[test]
+fn progressive_lint_cannot_reuse_an_earlier_tool_result() {
+    let cfg = crate::config::parse("[gate]\nprogressive_lint = [\"rubocop\"]").unwrap();
+    assert!(!reuse::can_save(&cfg));
 }
