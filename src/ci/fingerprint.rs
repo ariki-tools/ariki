@@ -34,3 +34,7 @@ pub(super) fn fingerprint(root: &Path, cfg: &Config) -> u64 {
     }
     hash.finish()
 }
+
+#[cfg(test)]
+#[path = "fingerprint_test.rs"]
+mod tests;

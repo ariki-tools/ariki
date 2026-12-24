@@ -1,6 +1,8 @@
 //! Helpers every module shares: processes with a timeout, git, and output caps.
 
+mod data;
 mod git;
+pub use data::run_data;
 pub(crate) use git::hash_objects;
 pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
 
@@ -93,23 +95,7 @@ pub(crate) fn execute(command: Command, name: &str, stdin: Option<&[u8]>, secs: 
     feed(command, name, stdin, secs, |_, out, err| out + &err)
 }
 
-/// Run a tool whose output is parsed. Success is stdout alone, so a warning cannot
-/// corrupt it. On failure stderr goes first, leaving any verdict as the last line.
-pub fn run_data(cmd: &[&str], cwd: &Path, stdin: Option<&str>, secs: u64) -> Output {
-    let command = command(cmd, Some(cwd), stdin.is_some());
-    feed(
-        command,
-        cmd[0],
-        stdin.map(str::as_bytes),
-        secs,
-        |code, out, err| match code {
-            Some(0) => out,
-            _ => err + &out,
-        },
-    )
-}
-
-fn feed(
+pub(crate) fn feed(
     mut command: Command,
     name: &str,
     stdin: Option<&[u8]>,

@@ -258,13 +258,3 @@ fn a_policy_outside_the_tree_cannot_reuse_an_earlier_pass() {
     let stricter = run_ci(root, &config("false"), "HEAD", false).unwrap();
     assert!(!stricter.cached && stricter.failed());
 }
-
-#[test]
-fn an_ignored_kimun_config_changes_the_fingerprint() {
-    let dir = tempfile::tempdir().unwrap();
-    let cfg = config("true");
-    let before = fingerprint::fingerprint(dir.path(), &cfg);
-    assert_eq!(before, fingerprint::fingerprint(dir.path(), &cfg));
-    std::fs::write(dir.path().join(".kimun.toml"), "[duplication]\n").unwrap();
-    assert_ne!(before, fingerprint::fingerprint(dir.path(), &cfg));
-}

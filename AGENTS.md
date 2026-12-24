@@ -46,7 +46,8 @@ package upgrades as part of the test suite.
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
 The cache key covers the effective config, `.kimun.toml` and installed scanners
-(`src/ci/fingerprint.rs`). Keep `Config` formatting order stable and add new scanners there.
+(`src/ci/fingerprint.rs`, covered in `fingerprint_test.rs`). Keep `Config` formatting order
+stable and add new scanners there. Out-of-tree input cases are in `tests/support/ci_inputs.rs`.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
