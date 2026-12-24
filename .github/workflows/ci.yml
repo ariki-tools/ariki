@@ -5,21 +5,40 @@ on: pull_request
 permissions:
   contents: read
 
+concurrency:
+  group: ariki-ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  platform:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          matrix=$(python3 -I .github/scripts/ci_matrix.py "$BASE" "$HEAD_SHA")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: platform
     # Keep the required status context stable when changing the image.
     name: test (${{ matrix.context }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { context: ubuntu-latest, os: ubuntu-latest }
-          - { context: macos-latest, os: macos-15 }
-    env:
-      GH_TOKEN: ${{ github.token }}
+      matrix: ${{ fromJSON(needs.platform.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Rust
         id: rust
         run: |
@@ -36,17 +55,35 @@ jobs:
             target/debug/deps
             target/debug/build
           key: rust-test-${{ matrix.os }}-${{ runner.arch }}-${{ steps.rust.outputs.version }}-${{ hashFiles('Cargo.lock') }}
+      - name: Build pinned Kimün on Intel (no upstream Intel Mac archive)
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          cargo install --locked --debug --git https://github.com/lnds/kimun \
+            --rev f9db45b5288f84f74f5d7c03f919cc02ee02121e --root "$RUNNER_TEMP/tools" kimun
       - name: kimün and ast-grep
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           case "$RUNNER_OS-$RUNNER_ARCH" in
             Linux-X64) km=x86_64-unknown-linux-gnu sg=22803eb0c5bf83164fb7fd76d4721d355ecf0c8466ef47342c1ec7d80897ca47 ;;
+            macOS-X64) km=x86_64-apple-darwin sg=af04ed50179e51316a0139b8bb39502a3841d6c8e9fd9a4bac40987a8c7c3acd ;;
             macOS-ARM64) km=aarch64-apple-darwin sg=7954eab1e2803d1485f263377be7f359db6d3915312b5d773cd575eb009330b1 ;;
             *) echo "::error::no binaries for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
           esac
-          gh release download -R lnds/kimun -p "km-$km.tar.gz" -O - | tar xz km
+          if [[ "$km" == x86_64-apple-darwin ]]; then
+            cp "$RUNNER_TEMP/tools/bin/km" ./km
+          else
+            gh release download -R lnds/kimun -p "km-$km.tar.gz" -O - | tar xz km
+          fi
           gh release download 0.51.3 -R ast-grep/ast-grep -p "app-$km.zip" -O sg.zip
           echo "$sg  sg.zip" | shasum -a 256 -c - && unzip -q sg.zip ast-grep
           sudo install km ast-grep /usr/local/bin
+          km --version
+      - name: Exercise the Apple Silicon packaging path
+        if: runner.os == 'macOS' && runner.arch == 'X64'
+        run: |
+          rustup target add aarch64-apple-darwin
+          bash .github/scripts/build-target.sh aarch64-apple-darwin
       - name: Check capacity retry policy
         run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
       - run: cargo fmt --check
