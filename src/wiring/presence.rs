@@ -55,6 +55,9 @@ fn candidates(group: &Value) -> impl Iterator<Item = (Position, &Value)> {
 }
 
 pub(super) fn inspect(data: &Value, pointer: &str, group: &Value) -> Presence {
+    if invalid_container(data, pointer) {
+        return Presence::Invalid;
+    }
     let expected = expected_handler(pointer, group);
     let hits = groups(data, pointer)
         .into_iter()
@@ -82,4 +85,10 @@ fn summarize(mut hits: impl Iterator<Item = Presence>, canonical: bool) -> Prese
         Ok(1) => Presence::Custom,
         Ok(_) => Presence::Duplicate,
     }
+}
+
+fn invalid_container(data: &Value, pointer: &str) -> bool {
+    let (block, _) = pointer.rsplit_once('/').expect("built-in event pointer");
+    let malformed = data.pointer(block).is_some_and(|value| !value.is_object());
+    malformed || data.pointer(pointer).is_some_and(|value| !value.is_array())
 }

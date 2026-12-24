@@ -29,7 +29,7 @@ fn prepare_agent(agent: Agent, data: &mut Value) -> io::Result<()> {
         defaults::allow_claude_tools(data)?;
     }
     if agent == Agent::Cursor && data["version"].is_null() {
-        data["version"] = Value::from(1);
+        data["version"] = Value::from(defaults::CURSOR_VERSION);
     }
     Ok(())
 }

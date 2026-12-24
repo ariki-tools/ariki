@@ -14,11 +14,15 @@ pub(super) fn ambiguous(command: &str, target: &str) -> bool {
 }
 
 fn substitution(command: &str, expected: &[&str]) -> bool {
-    let Some((_, body)) = command.split_once("$(") else {
+    let Some((prefix, body)) = command.split_once("$(") else {
         return false;
     };
+    if prefix.split_whitespace().any(prints_text) {
+        return false;
+    }
     body.split(')').skip(1).any(|tail| {
-        tail.split_whitespace()
+        tail.trim_start_matches('"')
+            .split_whitespace()
             .take(expected.len())
             .eq(expected.iter().copied())
     })

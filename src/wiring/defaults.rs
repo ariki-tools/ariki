@@ -50,9 +50,11 @@ pub(super) fn wire_agy(data: &mut Value) {
     data["ariki-stop"] = json!({"Stop": [cmd("agy", "stop", 180)]});
 }
 
+pub(super) const CURSOR_VERSION: u8 = 1;
+
 pub(super) fn wire_cursor(data: &mut Value) {
     if data["version"].is_null() {
-        data["version"] = json!(1);
+        data["version"] = json!(CURSOR_VERSION);
     }
     for (event, ours) in [
         ("sessionStart", "baseline"),

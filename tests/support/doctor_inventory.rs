@@ -169,3 +169,18 @@ fn doctor_checks_quoted_paths_with_arguments_without_running_them() {
         assert!(text.contains("absolute hook paths missing"), "{text}");
     }
 }
+
+#[test]
+fn doctor_distinguishes_invalid_containers_from_missing_hooks() {
+    let repo = Repo::new();
+    for config in [json!({"hooks":[]}), json!({"hooks":{"Stop":{}}})] {
+        repo.write(PROFILE, &config.to_string());
+        let out = repo.run(&["ariki", "doctor", "--hooks"], None);
+        assert_eq!(out.status.code(), Some(1));
+        assert!(
+            String::from_utf8(out.stdout)
+                .unwrap()
+                .contains("stop: invalid handler (review)")
+        );
+    }
+}

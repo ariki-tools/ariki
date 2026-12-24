@@ -34,6 +34,9 @@ fn wrappers_and_expansions_require_review() {
         "$HOME/.cargo/bin/ariki hook codex stop",
         "${ARIKI_BIN:-/opt/ariki} hook codex stop",
         "$(command -v ariki || echo /opt/ariki) hook codex stop",
+        r#""$(command -v ariki || echo /opt/ariki)" hook codex stop"#,
+        "time ariki hook codex stop",
+        "xargs ariki hook codex stop",
         r#""$ARIKI_BIN" hook codex stop"#,
         r#""/opt/$TOOLCHAIN/ariki" hook codex stop"#,
         r#""/tools/$(choose)/ariki" hook codex stop"#,
@@ -50,6 +53,7 @@ fn wrappers_and_expansions_require_review() {
 fn mentions_and_unrelated_invocations_do_not_block_installation() {
     for command in [
         "echo ariki hook codex stop",
+        "echo $(date) hook codex stop",
         "sh -c 'echo ariki hook codex stop'",
         "env RUST_LOG=debug echo ariki hook codex stop",
         "/bin/echo 'ariki hook codex stop'",
