@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## 0.12.0 · Progressive project health
 
-Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. CI and push checks use the merge base. The new checks require fresh measurements and are off by default.
+Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. CI and push checks use the merge base. The new checks require fresh measurements and are off by default. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target.
 
 ## 0.11.0 · Hook diagnostics and installation
 

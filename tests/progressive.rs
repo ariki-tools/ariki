@@ -476,3 +476,63 @@ esac"#,
     scanner(&km, "echo '{}'");
     ci(false, "Invalid km");
 }
+
+#[test]
+fn measured_files_must_remain_visible_unless_deleted() {
+    let temp = tempfile::tempdir().unwrap();
+    git_path::link(temp.path());
+    let dir = &temp.path().join("repo");
+    std::fs::create_dir(dir).unwrap();
+    git(dir, &["init", "-q", "-b", "work"]);
+    std::fs::write(
+        dir.join(".ariki.toml"),
+        "[gate]\nprogressive_complexity=true\nprogressive_maintainability_min=60\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("keep.py"), "a = 1\n").unwrap();
+    std::fs::write(dir.join("old name.py"), "def example(): return 2\n").unwrap();
+    let commit = || {
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-qm", "test: coverage"]);
+    };
+    commit();
+    git(dir, &["branch", "base"]);
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    scanner(
+        &temp.path().join("km"),
+        r#"
+case "$1" in
+    cogcom) metric='"functions":[]' ;;
+    miv) metric='"mi_score":80' ;;
+    *) exit 0 ;;
+esac
+printf '[{"path":"keep.py",%s}' "$metric"
+for path in 'old name.py' 'new name.py'; do
+    if test -f "$path" && ! grep -qs "$1" omit.txt; then
+        printf ',{"path":"%s",%s}' "$path" "$metric"
+    fi
+done
+echo ']'
+"#,
+    );
+    let ci = |ok, msg| check(dir, &["ci", "--base", "base"], ok, msg);
+    let omit = dir.join("omit.txt");
+    std::fs::write(&omit, "cogcom").unwrap();
+    commit();
+    ci(false, "Missing complexity measurement for \"old name.py\"");
+    std::fs::write(&omit, "miv").unwrap();
+    commit();
+    ci(false, "Missing maintainability measurement");
+    git(dir, &["mv", "old name.py", "new name.py"]);
+    commit();
+    ci(
+        false,
+        "Missing maintainability measurement for \"new name.py\"",
+    );
+    std::fs::remove_file(&omit).unwrap();
+    commit();
+    ci(true, "ariki ci");
+    std::fs::remove_file(dir.join("new name.py")).unwrap();
+    commit();
+    ci(true, "ariki ci");
+}

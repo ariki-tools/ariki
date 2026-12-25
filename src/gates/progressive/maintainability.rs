@@ -21,9 +21,16 @@ fn maintainability(root: &Path) -> Result<BTreeMap<String, f64>, String> {
     Ok(values)
 }
 
-pub(super) fn check(old: Option<&Path>, new: &Path, min: f64) -> Result<(), String> {
+pub(super) fn check(
+    old: Option<&Path>,
+    new: &Path,
+    min: f64,
+    changes: &super::coverage::Changes,
+) -> Result<(), String> {
     let previous = old.map(maintainability).transpose()?.unwrap_or_default();
-    for (path, value) in maintainability(new)? {
+    let current = maintainability(new)?;
+    changes.require("maintainability", &previous, &current)?;
+    for (path, value) in current {
         let floor = previous.get(&path).copied().unwrap_or(min).min(min);
         if value >= floor {
             continue;

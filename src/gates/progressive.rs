@@ -5,6 +5,7 @@ use crate::util::{command, execute, git_output};
 use serde::de::DeserializeOwned;
 use std::path::Path;
 
+mod coverage;
 mod maintainability;
 mod metrics;
 mod scores;
@@ -74,5 +75,6 @@ fn files(root: &Path, base: &str, g: &Gate) -> Result<(), String> {
         .as_ref()
         .filter(|_| head != base)
         .map(|dir| dir.path());
-    metrics::compare(old, after.path(), g)
+    let changes = coverage::Changes::read(root, base, &head)?;
+    metrics::compare(old, after.path(), g, &changes)
 }

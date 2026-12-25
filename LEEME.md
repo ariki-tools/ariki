@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.12.0](CHANGELOG.md) · Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada. [Configuración](https://ariki.tools/es/docs/reference/configuration/)
+[Versión 0.12.0](CHANGELOG.md) · Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa. [Configuración](https://ariki.tools/es/docs/reference/configuration/)
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 

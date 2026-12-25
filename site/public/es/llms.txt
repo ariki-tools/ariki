@@ -4,7 +4,7 @@
 
 Ariki 0.12.0 · Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada.
 
-En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado.
+En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 

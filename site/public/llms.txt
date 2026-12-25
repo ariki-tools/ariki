@@ -4,7 +4,7 @@
 
 Ariki 0.12.0 · Opt into score, complexity and maintainability checks independently to keep inherited debt from growing.
 
-Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` or `progressive_maintainability_min = 65`. Run `ariki ci --strict --base origin/main` on a clean checkout using the actual target branch. Read the baseline and target grade before interpreting a pass.
+Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` or `progressive_maintainability_min = 65`. Run `ariki ci --strict --base origin/main` on a clean checkout using the actual target branch. Read the baseline and target grade before interpreting a pass. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target.
 
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
