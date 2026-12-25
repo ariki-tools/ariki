@@ -65,6 +65,8 @@ progressive_maintainability_min = 65
 
 Los tres controles son opcionales, independientes de la duplicación y están desactivados por defecto. Para push y CI, usa un árbol limpio y ejecuta `ariki ci --strict --base origin/main`. Sustituye `origin/main` por el destino real de la rama. Ariki necesita Kimün y un único ancestro común. No reutiliza resultados de CI. Una referencia al propio HEAD no sirve para justificar deuda previa. La complejidad y la mantenibilidad se miden sobre archivos versionados de ambos commits. Antes de activar una opción, actualiza los clientes a 0.12.0 o superior.
 
+Si Kimün informa que no hay código, Ariki muestra un aviso. El primer código medible debe cumplir la meta. El resumen de texto de CI incluye las notas y los objetivos. El JSON de CI conserva su formato sin diagnósticos. Si Git elige HEAD como base de un push de etiquetas o de eliminación de ramas, se exigen las metas completas, aunque no se agregue código.
+
 ## Duplicación progresiva
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.

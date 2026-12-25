@@ -2,8 +2,8 @@ use super::*;
 
 fn trend(old: f64, new: f64) -> Trend {
     let point = |score| Score {
-        grade: if score >= 90.0 { "A" } else { "C" }.into(),
-        score,
+        grade: Some(if score >= 90.0 { "A" } else { "C" }.into()),
+        score: Some(score),
         files: 1,
     };
     Trend {
@@ -32,4 +32,22 @@ fn no_self_baseline_or_unverifiable_score() {
     t.before.files = 0;
     assert!(t.judge("fork", "head", "B").is_err());
     assert!(serde_json::from_str::<Trend>("{}").is_err());
+}
+
+#[test]
+fn first_code_must_reach_the_target() {
+    let empty =
+        || serde_json::from_str::<Score>(r#"{"files":0,"score":null,"grade":null}"#).unwrap();
+    let mut t = trend(70., 70.);
+    t.before = empty();
+    assert!(t.judge("fork", "head", "B").is_err());
+    t.after = trend(90., 90.).after;
+    assert!(t.judge("fork", "head", "B").is_ok());
+    t.after = empty();
+    assert!(
+        t.judge("fork", "head", "B")
+            .unwrap()
+            .contains("nothing to grade")
+    );
+    assert!(serde_json::from_str::<Score>(r#"{"files":0}"#).is_err());
 }

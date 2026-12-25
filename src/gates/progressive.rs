@@ -1,7 +1,7 @@
 //! Opt-in comparisons for push and CI. Kimün still enforces the configured trend checks.
 use super::duplication::baseline::committed;
 use crate::config::Gate;
-use crate::util::{git_output, run};
+use crate::util::{command, execute, git_output};
 use serde::de::DeserializeOwned;
 use std::path::Path;
 
@@ -13,11 +13,15 @@ fn measure<T: DeserializeOwned>(root: &Path, args: &[&str]) -> Result<T, String>
     let mut cmd = vec!["km"];
     cmd.extend_from_slice(args);
     cmd.extend(["--format", "json"]);
-    let out = run(&cmd, root, 300);
+    // Only stdout carries the report. A successful empty project emits a note on stderr.
+    let mut process = command(&cmd, Some(root), false);
+    process.stderr(std::process::Stdio::null());
+    let out = execute(process, "km", None, 300);
     if !out.ok() {
         return Err(format!(
-            "Measurement or trend check failed. Run {}",
-            cmd.join(" ")
+            "Measurement or trend check failed (exit {}). Run km {} --format short",
+            out.code,
+            args.join(" ")
         ));
     }
     serde_json::from_str(&out.text).map_err(|_| format!("Invalid km {} report.", args[0]))

@@ -10,8 +10,10 @@ pub(super) struct Trend {
 
 #[derive(Deserialize)]
 struct Score {
-    score: f64,
-    grade: String,
+    #[serde(deserialize_with = "Option::deserialize")]
+    score: Option<f64>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    grade: Option<String>,
     files: usize,
 }
 
@@ -23,22 +25,25 @@ fn rank(grade: &str) -> Result<usize, String> {
 }
 
 impl Score {
-    fn meets(&self, target: usize) -> Result<bool, String> {
-        if self.files == 0 || !(0.0..=100.0).contains(&self.score) {
-            return Err("Need a measured project score.".into());
+    fn measured(&self) -> Result<Option<Point>, String> {
+        if self.files == 0 && self.score.is_none() && self.grade.is_none() {
+            return Ok(None);
         }
-        Ok(rank(&self.grade)? >= target)
+        let Some(value) = self.score.filter(|v| (0.0..=100.0).contains(v)) else {
+            return Err("Missing or invalid Kimün score.".into());
+        };
+        if self.files == 0 {
+            return Err("Score reported without files.".into());
+        }
+        let grade = rank(self.grade.as_deref().unwrap_or_default())?;
+        Ok(Some((grade, value)))
     }
 
-    fn inherits(&self, old: &Self, goal: usize, distinct: bool) -> Result<bool, String> {
-        if !distinct || old.meets(goal)? {
-            return Ok(false);
+    fn describe(&self) -> String {
+        match (&self.grade, self.score) {
+            (Some(grade), Some(value)) => format!("{value:.6} {grade}"),
+            _ => "no code".into(),
         }
-        self.holds(old)
-    }
-
-    fn holds(&self, old: &Self) -> Result<bool, String> {
-        Ok(self.score >= old.score && rank(&self.grade)? >= rank(&old.grade)?)
     }
 }
 
@@ -47,23 +52,42 @@ impl Trend {
         if self.git_ref != base {
             return Err("Score report does not match the merge base.".into());
         }
-        let (old, new) = (&self.before, &self.after);
-        let goal = rank(target)?;
-        let inherited = new.inherits(old, goal, base != head)?;
         let summary = format!(
-            "base {base} {:.6} {} -> head {:.6} {}, target {target}",
-            old.score, old.grade, new.score, new.grade
+            "base {base} {} -> head {}, target {target}",
+            self.before.describe(),
+            self.after.describe()
         );
-        if new.meets(goal)? {
-            return Ok(format!("[km score] {summary}"));
-        }
-        if !inherited {
-            return Err(format!(
-                "{summary}. Below target without a stable inherited baseline."
-            ));
-        }
-        Ok(format!("[km score] {summary} (inherited)"))
+        let previous = self.before.measured()?.filter(|_| base != head);
+        let goal = rank(target)?;
+        let current = self.after.measured()?;
+        verdict(previous, current, goal, summary)
     }
+}
+
+type Point = (usize, f64);
+
+fn verdict(
+    previous: Option<Point>,
+    current: Option<Point>,
+    goal: usize,
+    summary: String,
+) -> Result<String, String> {
+    let Some(point) = current else {
+        return Ok(format!("[km score] {summary} (nothing to grade)"));
+    };
+    if point.0 >= goal {
+        return Ok(format!("[km score] {summary}"));
+    }
+    if holds(previous, point) {
+        return Ok(format!("[km score] {summary} (inherited)"));
+    }
+    Err(format!(
+        "{summary}. Below target without a stable inherited baseline."
+    ))
+}
+
+fn holds(before: Option<Point>, (grade, score): Point) -> bool {
+    before.is_some_and(|(old_grade, old_score)| grade >= old_grade && score >= old_score)
 }
 
 #[cfg(test)]

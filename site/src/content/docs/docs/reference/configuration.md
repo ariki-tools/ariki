@@ -65,6 +65,8 @@ progressive_maintainability_min = 65
 
 All three checks are optional, independent of duplication and off by default. Push and CI require a clean checkout. Run `ariki ci --strict --base origin/main`, replacing `origin/main` with your actual target branch. Ariki needs Kimün and a unique merge base. It does not reuse CI results. HEAD cannot serve as its own debt allowance. Complexity and maintainability use tracked files from both commits. Upgrade clients to 0.12.0 or later before enabling these options.
 
+When Kimün reports no code, Ariki shows a note. The first measurable code must meet the target. Text CI summaries include scores and targets. CI JSON keeps its existing diagnostic-free format. When Git selects HEAD as the base for a tag push or a branch deletion, the full targets apply even if the push adds no code.
+
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.

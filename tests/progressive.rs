@@ -446,6 +446,7 @@ fn health_ratchets_use_the_branch_point_and_require_fresh_measurements() {
             &format!(
                 r#"case "$1" in
 score)
+  echo synthetic-output >&2
   test "$3" = "{}" || exit 2
   echo '{{"git_ref":"'"$3"'","before":{{"grade":"C","score":70,"files":1}},"after":{{"grade":"C","score":71,"files":1}}}}' ;;
 cogcom)
