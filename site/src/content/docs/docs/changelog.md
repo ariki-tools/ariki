@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.12.0 · Progressive project health
+
+Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. CI and push checks use the merge base. The new checks require fresh measurements and are off by default.
+
 ## 0.11.0 · Hook diagnostics and installation
 
 `ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying. An Ariki handler with the wrong nesting or a missing required type also stops installation.

@@ -46,6 +46,29 @@ Cada aviso heredado solo se puede usar una vez. Deben coincidir la ruta, la regl
 
 Ariki ejecuta hasta cuatro procesos de RuboCop en paralelo. El tiempo disponible es de 40 segundos al editar, 120 segundos al finalizar la sesión o hacer commit y 600 segundos para push y CI. Si no termina, el control falla.
 
+## Calidad progresiva del proyecto
+
+Si el proyecto tiene una C y el objetivo es B, puedes aceptar una mejora de 72 a 74 sin bajar el objetivo. Una caída a 71 bloquea el cambio. Activa solo las comparaciones que necesites.
+
+```toml
+[gate]
+fail_below = "B"
+progressive_score = true
+cognitive_max = 15
+progressive_complexity = true
+progressive_maintainability_min = 65
+```
+
+- **Nota del proyecto.** Si la base ya cumple el mínimo, el cambio debe mantenerlo. Por debajo de la meta, ni la nota ni el puntaje sin redondear pueden bajar. Siguen vigentes los controles de tendencia de Kimün y los límites independientes del proyecto.
+- **Complejidad cognitiva.** Se compara cada función por ruta y nombre. Si supera el límite, puede conservar o reducir su complejidad. Cuando cambia la lista de valores de funciones homónimas y queda alguna por encima del límite, se exige revisión.
+- **Mantenibilidad.** El mínimo opcional (0 a 100) se aplica al índice de Kimün (`km miv`) de cada archivo. Un archivo por debajo del mínimo puede mantener o mejorar su índice. Las rutas nuevas, incluidos los archivos renombrados, no heredan excepciones.
+
+Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa. Si falta una medición, revisa las exclusiones, los tipos de archivo y los archivos vacíos. Git usa un 50 % de similitud y limita la búsqueda exhaustiva de renombres a 1.000 candidatos. Una reescritura grande puede aparecer como una eliminación y una adición. Revisa por separado las exclusiones de rutas nuevas. La nota global por sí sola solo detecta la pérdida total de código medible.
+
+Los tres controles son opcionales, independientes de la duplicación y están desactivados por defecto. Para push y CI, usa un árbol limpio y ejecuta `ariki ci --strict --base origin/main`. Sustituye `origin/main` por el destino real de la rama. Ariki necesita Kimün y un único ancestro común. No reutiliza resultados de CI. Una referencia al propio HEAD no sirve para justificar deuda previa. La complejidad y la mantenibilidad se miden sobre archivos versionados de ambos commits. Antes de activar una opción, actualiza los clientes a 0.12.0 o superior.
+
+Si ninguna revisión contiene código, Ariki muestra un aviso. Si solo la nueva revisión pierde todo el código medible, el control de nota bloquea el cambio. Revisa las exclusiones antes de reintentar. El primer código medible debe cumplir la meta. El resumen de texto de CI incluye las notas y los objetivos. El JSON de CI conserva su formato sin diagnósticos. Si Git elige HEAD como base de un push de etiquetas o de eliminación de ramas, se exigen las metas completas, aunque no se agregue código.
+
 ## Duplicación progresiva
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.

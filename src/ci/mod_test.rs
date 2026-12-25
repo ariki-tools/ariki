@@ -243,3 +243,18 @@ fn progressive_lint_cannot_reuse_an_earlier_tool_result() {
     let cfg = crate::config::parse("[gate]\nprogressive_lint = [\"rubocop\"]").unwrap();
     assert!(!reuse::can_save(&cfg));
 }
+
+#[test]
+fn progressive_health_requires_fresh_evidence() {
+    for option in [
+        "progressive_score=true",
+        "progressive_complexity=true",
+        "progressive_maintainability_min=60",
+    ] {
+        let cfg = crate::config::parse(&format!("[gate]\n{option}")).unwrap();
+        assert!(!super::reuse::can_save(&cfg));
+        assert!(!super::reuse::can_read(&cfg, false));
+    }
+    assert!(crate::config::parse("[gate]\nprogressive_maintainability_min=101").is_err());
+    assert!(!crate::config::Config::default().gate.progressive_health());
+}

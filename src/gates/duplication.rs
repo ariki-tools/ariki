@@ -1,5 +1,5 @@
 //! An opt-in push and CI gate for projects above their duplication ceiling.
-mod baseline;
+pub(super) mod baseline;
 mod changes;
 mod metrics;
 use crate::util::run;
@@ -111,17 +111,16 @@ pub(super) fn score_base(
     target: &str,
     gate: &crate::config::Gate,
 ) -> String {
-    if !gate.progressive_duplication {
+    if !gate.progressive_duplication && !gate.progressive_health() {
         return target.into();
     }
-    let base = match baseline::fork(root, target) {
-        Ok(sha) => sha,
-        Err(reason) => {
-            res.fail(format!("[km dups] {reason}"));
-            return target.into();
-        }
-    };
-    if let Err(reason) = check(res, root, &base, gate.max_dup_ratio) {
+    let base = baseline::fork(root, target).unwrap_or_else(|reason| {
+        res.fail(format!("[km health] {reason}"));
+        target.to_owned()
+    });
+    if gate.progressive_duplication
+        && let Err(reason) = check(res, root, &base, gate.max_dup_ratio)
+    {
         res.fail(format!("[km dups] {reason}"));
     }
     base

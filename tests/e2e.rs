@@ -1184,14 +1184,13 @@ fn progressive_duplication_respects_an_independent_kimun_limit() {
 #[path = "support/duplication.rs"]
 mod duplication;
 
+#[path = "support/git_path.rs"]
+mod git_path;
+
 fn git_only(repo: &Repo) -> PathBuf {
     let bin = repo.data.path().join("bin");
     std::fs::create_dir(&bin).unwrap();
-    let git = std::env::split_paths(&std::env::var_os("PATH").unwrap())
-        .map(|p| p.join("git"))
-        .find(|p| p.is_file())
-        .unwrap();
-    std::os::unix::fs::symlink(git, bin.join("git")).unwrap();
+    git_path::link(&bin);
     bin
 }
 

@@ -2,6 +2,9 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 use std::process::Command;
 
+#[path = "support/git_path.rs"]
+mod git_path;
+
 fn git(dir: &Path, args: &[&str]) {
     let out = Command::new("git")
         .args(args)
@@ -408,4 +411,128 @@ fn requires_verified_rules_and_clean_scanner_diagnostics() {
         false,
         "digest_mismatch",
     );
+}
+
+#[test]
+fn health_ratchets_use_the_branch_point_and_require_fresh_measurements() {
+    let temp = tempfile::tempdir().unwrap();
+    git_path::link(temp.path());
+    let dir = &temp.path().join("repo");
+    std::fs::create_dir(dir).unwrap();
+    git(dir, &["init", "-q", "-b", "work"]);
+    let policy = "[gate]\nprogressive_score=true\nprogressive_complexity=true\nprogressive_maintainability_min=60\n";
+    std::fs::write(dir.join(".ariki.toml"), policy).unwrap();
+    let commit = |text| {
+        std::fs::write(dir.join("sample.py"), text).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-qm", "test: sample"]);
+    };
+    commit("def sample(): return 1\n");
+    git(dir, &["branch", "target"]);
+    commit("def sample(): return 2\n");
+    git(dir, &["switch", "-q", "target"]);
+    commit("def sample(): return 3\n");
+    git(dir, &["switch", "-q", "work"]);
+    let fork = Command::new("git")
+        .args(["rev-parse", "HEAD~1"])
+        .current_dir(dir)
+        .output()
+        .unwrap()
+        .stdout;
+    let fork = String::from_utf8(fork).unwrap();
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    let km = temp.path().join("km");
+    let ci = |ok, msg| check(dir, &["ci", "--base", "target"], ok, msg);
+    ci(false, "requires Kimün");
+    let install = |cc, mi| {
+        scanner(
+            &km,
+            &format!(
+                r#"case "$1" in
+score)
+  echo synthetic-output >&2
+  test "$3" = "{}" || exit 2
+  echo '{{"git_ref":"'"$3"'","before":{{"grade":"C","score":70,"files":1}},"after":{{"grade":"C","score":71,"files":1}}}}' ;;
+cogcom)
+  value=18
+  grep -q 'return 2' sample.py && value={cc}
+  echo '[{{"path":"sample.py","functions":[{{"name":"sample","complexity":'"$value"'}}]}}]' ;;
+miv)
+  value=50
+  grep -q 'return 2' sample.py && value={mi}
+  echo '[{{"path":"sample.py","mi_score":'"$value"'}}]' ;;
+*) exit 0 ;;
+esac"#,
+                fork.trim()
+            ),
+        )
+    };
+    install(17, 51);
+    ci(true, "target B (inherited)");
+    install(19, 51);
+    ci(false, "complexity");
+    install(17, 49);
+    ci(false, "maintainability");
+    scanner(&km, "echo '{}'");
+    ci(false, "Invalid km");
+}
+
+#[test]
+fn measured_files_must_remain_visible_unless_deleted() {
+    let temp = tempfile::tempdir().unwrap();
+    git_path::link(temp.path());
+    let dir = &temp.path().join("repo");
+    std::fs::create_dir(dir).unwrap();
+    git(dir, &["init", "-q", "-b", "work"]);
+    std::fs::write(
+        dir.join(".ariki.toml"),
+        "[gate]\nprogressive_complexity=true\nprogressive_maintainability_min=60\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("keep.py"), "a = 1\n").unwrap();
+    std::fs::write(dir.join("old name.py"), "def example(): return 2\n").unwrap();
+    let commit = || {
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-qm", "test: coverage"]);
+    };
+    commit();
+    git(dir, &["branch", "base"]);
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    scanner(
+        &temp.path().join("km"),
+        r#"
+case "$1" in
+    cogcom) metric='"functions":[]' ;;
+    miv) metric='"mi_score":80' ;;
+    *) exit 0 ;;
+esac
+printf '[{"path":"keep.py",%s}' "$metric"
+for path in 'old name.py' 'new name.py'; do
+    if test -f "$path" && ! grep -qs "$1" omit.txt; then
+        printf ',{"path":"%s",%s}' "$path" "$metric"
+    fi
+done
+echo ']'
+"#,
+    );
+    let ci = |ok, msg| check(dir, &["ci", "--base", "base"], ok, msg);
+    let omit = dir.join("omit.txt");
+    std::fs::write(&omit, "cogcom").unwrap();
+    commit();
+    ci(false, "Missing complexity measurement for \"old name.py\"");
+    std::fs::write(&omit, "miv").unwrap();
+    commit();
+    ci(false, "Missing maintainability measurement");
+    git(dir, &["mv", "old name.py", "new name.py"]);
+    commit();
+    ci(
+        false,
+        "Missing maintainability measurement for \"new name.py\"",
+    );
+    std::fs::remove_file(&omit).unwrap();
+    commit();
+    ci(true, "ariki ci");
+    std::fs::remove_file(dir.join("new name.py")).unwrap();
+    commit();
+    ci(true, "ariki ci");
 }

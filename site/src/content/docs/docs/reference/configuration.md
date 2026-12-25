@@ -46,6 +46,29 @@ Each inherited finding can match once. The path, rule, severity, column, source 
 
 Ariki runs up to four RuboCop processes at once. The time budget is 40 seconds at edit time, 120 seconds at stop and commit and 600 seconds for push and CI. An incomplete check fails.
 
+## Progressive project health
+
+If your project has a C and the target is B, you can accept an improvement from 72 to 74 while keeping B as the goal. A drop to 71 blocks the change. Enable only the comparisons you need.
+
+```toml
+[gate]
+fail_below = "B"
+progressive_score = true
+cognitive_max = 15
+progressive_complexity = true
+progressive_maintainability_min = 65
+```
+
+- **Project grade.** A base meeting the floor must stay at or above it. Below target, neither the grade nor the unrounded score may drop. Kimün trend checks and independent project limits still apply.
+- **Cognitive complexity.** Functions match by path and name. An existing function above the limit can hold or improve. If the list of values for same-name functions changes while any still exceeds the limit, the check blocks for review.
+- **Maintainability.** The optional minimum (0 to 100) applies to each file’s Kimün maintainability index (`km miv`). A file below the floor can hold or improve. New paths, including renames, inherit no allowance.
+
+Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target. If a result disappears, check exclusions, file types and empty files. Git uses 50% similarity and limits exhaustive rename detection to 1,000 candidates. Large rewrites may appear as a deletion and an addition. Review exclusions for new paths separately. The project score alone detects only total loss of measurable code.
+
+All three checks are optional, independent of duplication and off by default. Push and CI require a clean checkout. Run `ariki ci --strict --base origin/main`, replacing `origin/main` with your actual target branch. Ariki needs Kimün and a unique merge base. It does not reuse CI results. HEAD cannot serve as its own debt allowance. Complexity and maintainability use tracked files from both commits. Upgrade clients to 0.12.0 or later before enabling these options.
+
+When both revisions have no code, Ariki shows a note. If only the new revision loses all measurable code, the score check blocks for review. Check exclusions before retrying. The first measurable code must meet the target. Text CI summaries include scores and targets. CI JSON keeps its existing diagnostic-free format. When Git selects HEAD as the base for a tag push or a branch deletion, the full targets apply even if the push adds no code.
+
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.

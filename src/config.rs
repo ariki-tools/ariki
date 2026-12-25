@@ -41,6 +41,9 @@ pub struct Gate {
     pub fail_below: String,
     pub max_dup_ratio: f64,
     pub progressive_duplication: bool,
+    pub progressive_score: bool,
+    pub progressive_complexity: bool,
+    pub progressive_maintainability_min: Option<f64>,
     pub infra_fail_on: Vec<String>,
     pub context_max_tokens: u32,
     pub cognitive_max: u32,
@@ -179,6 +182,14 @@ fn merge(base: &mut Table, over: Table) {
     }
 }
 
+impl Gate {
+    pub(crate) fn progressive_health(&self) -> bool {
+        self.progressive_score
+            || self.progressive_complexity
+            || self.progressive_maintainability_min.is_some()
+    }
+}
+
 pub(crate) fn parse(user: &str) -> Result<Config, String> {
     let mut table: Table = DEFAULTS
         .parse()
@@ -190,6 +201,15 @@ pub(crate) fn parse(user: &str) -> Result<Config, String> {
     let cfg = Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))?;
     if !(0.0..=100.0).contains(&cfg.gate.max_dup_ratio) {
         return Err(".ariki.toml: max_dup_ratio must be between 0 and 100".into());
+    }
+    if cfg
+        .gate
+        .progressive_maintainability_min
+        .is_some_and(|v| !(0.0..=100.0).contains(&v))
+    {
+        return Err(
+            ".ariki.toml: progressive_maintainability_min must be between 0 and 100".into(),
+        );
     }
     if !cfg.checks.security && cfg.checks.required_sast.is_some() {
         return Err(".ariki.toml: required_sast needs checks.security = true".into());
