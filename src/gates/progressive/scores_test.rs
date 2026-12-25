@@ -51,3 +51,14 @@ fn first_code_must_reach_the_target() {
     );
     assert!(serde_json::from_str::<Score>(r#"{"files":0}"#).is_err());
 }
+
+#[test]
+fn disappearing_measurements_cannot_erase_a_grade() {
+    let mut t = trend(70., 70.);
+    t.after = serde_json::from_str(r#"{"files":0,"grade":null,"score":null}"#).unwrap();
+    assert!(
+        t.judge("fork", "head", "B")
+            .unwrap_err()
+            .contains("disappeared")
+    );
+}

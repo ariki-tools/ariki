@@ -73,7 +73,7 @@ fn verdict(
     summary: String,
 ) -> Result<String, String> {
     let Some(point) = current else {
-        return Ok(format!("[km score] {summary} (nothing to grade)"));
+        return ungraded(previous, summary);
     };
     if point.0 >= goal {
         return Ok(format!("[km score] {summary}"));
@@ -84,6 +84,15 @@ fn verdict(
     Err(format!(
         "{summary}. Below target without a stable inherited baseline."
     ))
+}
+
+fn ungraded(previous: Option<Point>, summary: String) -> Result<String, String> {
+    if previous.is_some() {
+        return Err(format!(
+            "{summary}. All measured code disappeared. Check scope and exclusions."
+        ));
+    }
+    Ok(format!("[km score] {summary} (nothing to grade)"))
 }
 
 fn holds(before: Option<Point>, (grade, score): Point) -> bool {
