@@ -2,6 +2,9 @@ use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::Path;
 use std::process::Command;
 
+#[path = "support/git_path.rs"]
+mod git_path;
+
 fn git(dir: &Path, args: &[&str]) {
     let out = Command::new("git")
         .args(args)
@@ -413,6 +416,7 @@ fn requires_verified_rules_and_clean_scanner_diagnostics() {
 #[test]
 fn health_ratchets_use_the_branch_point_and_require_fresh_measurements() {
     let temp = tempfile::tempdir().unwrap();
+    git_path::link(temp.path());
     let dir = &temp.path().join("repo");
     std::fs::create_dir(dir).unwrap();
     git(dir, &["init", "-q", "-b", "work"]);
