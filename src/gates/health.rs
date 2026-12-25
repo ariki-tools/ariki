@@ -8,15 +8,16 @@ use crate::util::{has_head, run, which};
 use std::path::Path;
 
 /// Run one km gate: its last line when it passed; the failure is recorded otherwise.
-fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Option<String> {
-    let cmd: Vec<&str> = ["km"]
-        .into_iter()
-        .chain(args.iter().map(String::as_str))
-        .chain(["--format", "short"])
-        .collect();
+fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) {
+    let mut cmd = vec!["km"];
+    cmd.extend(args.iter().map(String::as_str));
+    cmd.extend(["--format", "short"]);
     let out = run(&cmd, root, 300);
     if out.ok() {
-        return Some(out.last_line().to_string());
+        if label == "score" {
+            res.note(out.last_line().to_string());
+        }
+        return;
     }
     let last = Some(out.last_line()).filter(|l| !l.is_empty());
     let why = last.map_or_else(|| format!("exit {}", out.code), str::to_string);
@@ -24,19 +25,25 @@ fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) -> Opt
         "[km {label}] {why}\n  reproduce: {}",
         cmd.join(" ")
     ));
-    None
 }
 
 fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
     let trend = super::duplication::score_base(res, root, base, g);
-    for (label, args) in kimun_gates(g, base, &trend) {
-        let passed = km_gate(res, root, label, &args);
-        if let Some(line) = passed.filter(|_| label == "score") {
-            res.note(line);
-        }
+    super::progressive::check_files(res, root, &trend, g);
+    let gates = kimun_gates(g, base, &trend);
+    for (label, args) in gates {
+        dispatch(res, root, g, &trend, label, &args);
     }
     if !g.stale_docs {
         impact(res, root, base);
+    }
+}
+
+fn dispatch(res: &mut Findings, root: &Path, g: &Gate, base: &str, label: &str, args: &[String]) {
+    if g.progressive_score && label == "score" {
+        super::progressive::score(res, root, base, args, &g.fail_below);
+    } else {
+        km_gate(res, root, label, args);
     }
 }
 
@@ -57,17 +64,20 @@ pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
     if cfg.gate.stale_docs {
         super::docs::committed(&mut res, root, base);
     }
-    match (
-        which("km"),
-        has_head(root),
-        cfg.gate.progressive_duplication,
-    ) {
-        (true, true, _) => kimun_full(&mut res, root, base, &cfg.gate),
-        (_, _, true) => {
-            res.fail("[km dups] Progressive duplication requires Kimün and a commit.".into())
-        }
-        (false, _, false) => res.note("km not installed: health gate skipped".into()),
-        _ => (),
+    if which("km") && has_head(root) {
+        kimun_full(&mut res, root, base, &cfg.gate);
+    } else {
+        unavailable(&mut res, &cfg.gate);
     }
     res
+}
+
+fn unavailable(res: &mut Findings, gate: &Gate) {
+    if gate.progressive_health() {
+        res.fail("[km health] Progressive health requires Kimün and a commit.".into());
+    } else if gate.progressive_duplication {
+        res.fail("[km dups] Progressive duplication requires Kimün and a commit.".into());
+    } else if !which("km") {
+        res.note("km not installed: health gate skipped".into());
+    }
 }

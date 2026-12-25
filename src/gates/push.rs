@@ -73,7 +73,7 @@ pub(super) fn kimun_gates(
     };
     let (tolerance, ratio) = (tolerance.to_string(), g.max_dup_ratio.to_string());
     let (infra, tokens) = (g.infra_fail_on.join(","), g.context_max_tokens.to_string());
-    let score = [
+    let mut score = vec![
         "score",
         "--trend",
         score_base,
@@ -82,9 +82,10 @@ pub(super) fn kimun_gates(
         scope,
         "--gate-tolerance",
         &tolerance,
-        "--fail-below",
-        &g.fail_below,
     ];
+    if !g.progressive_score {
+        score.extend(["--fail-below", &g.fail_below]);
+    }
     let all = [
         (true, "score", strings(&score)),
         (

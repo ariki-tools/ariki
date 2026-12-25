@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.11.0](CHANGELOG.md) · Revisa la actividad con `ariki doctor --hooks`. La instalación conserva los hooks existentes al añadir los que faltan.
+[Versión 0.12.0](CHANGELOG.md) · Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada. [Configuración](https://ariki.tools/es/docs/reference/configuration/)
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 

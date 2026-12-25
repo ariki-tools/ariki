@@ -8,6 +8,7 @@ mod files;
 mod graph;
 mod health;
 mod index_docs;
+mod progressive;
 mod push;
 mod render;
 pub use render::render;

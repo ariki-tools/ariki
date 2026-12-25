@@ -46,6 +46,25 @@ Cada aviso heredado solo se puede usar una vez. Deben coincidir la ruta, la regl
 
 Ariki ejecuta hasta cuatro procesos de RuboCop en paralelo. El tiempo disponible es de 40 segundos al editar, 120 segundos al finalizar la sesión o hacer commit y 600 segundos para push y CI. Si no termina, el control falla.
 
+## Calidad progresiva del proyecto
+
+Si el proyecto tiene una C y el objetivo es B, puedes aceptar una mejora de 72 a 74 sin bajar el objetivo. Una caída a 71 bloquea el cambio. Activa solo las comparaciones que necesites.
+
+```toml
+[gate]
+fail_below = "B"
+progressive_score = true
+cognitive_max = 15
+progressive_complexity = true
+progressive_maintainability_min = 65
+```
+
+- **Nota del proyecto.** Si la base ya cumple el mínimo, el cambio debe mantenerlo. Por debajo de la meta, ni la nota ni el puntaje sin redondear pueden bajar. Siguen vigentes los controles de tendencia de Kimün y los límites independientes del proyecto.
+- **Complejidad cognitiva.** Se compara cada función por ruta y nombre. Si supera el límite, puede conservar o reducir su complejidad. Cuando cambia la lista de valores de funciones homónimas y queda alguna por encima del límite, se exige revisión.
+- **Mantenibilidad.** El mínimo opcional (0 a 100) se aplica al índice de Kimün (`km miv`) de cada archivo. Un archivo por debajo del mínimo puede mantener o mejorar su índice. Las rutas nuevas, incluidos los archivos renombrados, no heredan excepciones.
+
+Los tres controles son opcionales, independientes de la duplicación y están desactivados por defecto. Para push y CI, usa un árbol limpio y ejecuta `ariki ci --strict --base origin/main`. Sustituye `origin/main` por el destino real de la rama. Ariki necesita Kimün y un único ancestro común. No reutiliza resultados de CI. Una referencia al propio HEAD no sirve para justificar deuda previa. La complejidad y la mantenibilidad se miden sobre archivos versionados de ambos commits. Antes de activar una opción, actualiza los clientes a 0.12.0 o superior.
+
 ## Duplicación progresiva
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.

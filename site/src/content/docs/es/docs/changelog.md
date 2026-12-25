@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.12.0 · Calidad progresiva del proyecto
+
+Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada. La CI y el control de push usan el ancestro común. Los controles nuevos requieren mediciones recientes y se mantienen desactivados por defecto.
+
 ## 0.11.0 · Diagnóstico e instalación de hooks
 
 `ariki init` añade los comandos de Ariki que faltan, conserva el orden, los filtros y los tiempos de espera existentes e indica qué eventos tienen ajustes personalizados o duplicados. Antes de escribir los archivos del proyecto, detiene la instalación si detecta JSON inválido, enlaces simbólicos en el archivo de hooks o su directorio inmediato, o comandos ambiguos como `$HOME/bin/ariki hook codex stop`. Revisa el archivo indicado antes de volver a intentarlo. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.

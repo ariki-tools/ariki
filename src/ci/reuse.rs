@@ -13,6 +13,7 @@ pub(super) fn can_save(cfg: &Config) -> bool {
         && cfg.checks.required_sast.is_none()
         && !cfg.gate.stale_docs
         && !cfg.gate.progressive_duplication
+        && !cfg.gate.progressive_health()
 }
 
 pub(super) fn can_read(cfg: &Config, fresh: bool) -> bool {

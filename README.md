@@ -343,7 +343,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.11.0](CHANGELOG.md) · Check activity with `ariki doctor --hooks`. Installation preserves existing handlers when adding missing hooks.
+[Version 0.12.0](CHANGELOG.md) · Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. [Configuration](https://ariki.tools/docs/reference/configuration/)
 
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 

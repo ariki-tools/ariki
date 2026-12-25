@@ -21,18 +21,29 @@ fn empty_tree(root: &Path, base: &str) -> bool {
 }
 
 pub(super) fn measure(root: &Path, base: &str) -> Result<Report, String> {
+    let Some(tmp) = committed(root, base)? else {
+        return Ok(Report::default());
+    };
+    report(tmp.path())
+}
+
+pub(in crate::gates) fn committed(
+    root: &Path,
+    base: &str,
+) -> Result<Option<tempfile::TempDir>, String> {
     let listing = git_output(&["ls-tree", "-rz", "--full-tree", base], root, 60);
     if !listing.ok() {
         return Err("Cannot list committed files for duplication.".into());
     }
     if listing.text.is_empty() && empty_tree(root, base) {
-        return Ok(Report::default());
+        return Ok(None);
     }
     if !listing.text.ends_with('\0') {
         return Err("Cannot read the duplication baseline tree.".into());
     }
-    let tmp = snapshot(root, &listing.text).map_err(snapshot_error)?;
-    report(tmp.path())
+    snapshot(root, &listing.text)
+        .map(Some)
+        .map_err(snapshot_error)
 }
 
 fn snapshot(root: &Path, records: &str) -> std::io::Result<tempfile::TempDir> {

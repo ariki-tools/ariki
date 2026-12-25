@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.12.0 · Progressive project health
+
+Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. CI and push checks use the merge base. The new checks require fresh measurements and are off by default.
+
 ## 0.11.0 · Hook diagnostics and installation
 
 `ariki init` appends missing Ariki commands, preserves existing order, matchers and timeouts, and lists events with custom settings or duplicates for review. Before writing project files, it stops on invalid JSON, symbolic links at the hook settings file or its parent directory, or ambiguous commands such as `$HOME/bin/ariki hook codex stop`. Review the named file before retrying. An Ariki handler with the wrong nesting or a missing required type also stops installation.

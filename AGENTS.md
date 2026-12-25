@@ -43,6 +43,9 @@ package manager. The repository helper in `tests/e2e.rs` gives each fixture its 
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.
 
+For progressive health, keep the grade target visible in both assistant guides.
+Exercise a divergent target, unchanged debt, same-name functions, missing tools and a
+regression smaller than the displayed score precision. Use synthetic repositories.
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.

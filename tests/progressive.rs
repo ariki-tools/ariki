@@ -409,3 +409,65 @@ fn requires_verified_rules_and_clean_scanner_diagnostics() {
         "digest_mismatch",
     );
 }
+
+#[test]
+fn health_ratchets_use_the_branch_point_and_require_fresh_measurements() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = &temp.path().join("repo");
+    std::fs::create_dir(dir).unwrap();
+    git(dir, &["init", "-q", "-b", "work"]);
+    let policy = "[gate]\nprogressive_score=true\nprogressive_complexity=true\nprogressive_maintainability_min=60\n";
+    std::fs::write(dir.join(".ariki.toml"), policy).unwrap();
+    let commit = |text| {
+        std::fs::write(dir.join("sample.py"), text).unwrap();
+        git(dir, &["add", "."]);
+        git(dir, &["commit", "-qm", "test: sample"]);
+    };
+    commit("def sample(): return 1\n");
+    git(dir, &["branch", "target"]);
+    commit("def sample(): return 2\n");
+    git(dir, &["switch", "-q", "target"]);
+    commit("def sample(): return 3\n");
+    git(dir, &["switch", "-q", "work"]);
+    let fork = Command::new("git")
+        .args(["rev-parse", "HEAD~1"])
+        .current_dir(dir)
+        .output()
+        .unwrap()
+        .stdout;
+    let fork = String::from_utf8(fork).unwrap();
+    scanner(&temp.path().join("gitleaks"), "exit 0");
+    let km = temp.path().join("km");
+    let ci = |ok, msg| check(dir, &["ci", "--base", "target"], ok, msg);
+    ci(false, "requires Kimün");
+    let install = |cc, mi| {
+        scanner(
+            &km,
+            &format!(
+                r#"case "$1" in
+score)
+  test "$3" = "{}" || exit 2
+  echo '{{"git_ref":"'"$3"'","before":{{"grade":"C","score":70,"files":1}},"after":{{"grade":"C","score":71,"files":1}}}}' ;;
+cogcom)
+  value=18
+  grep -q 'return 2' sample.py && value={cc}
+  echo '[{{"path":"sample.py","functions":[{{"name":"sample","complexity":'"$value"'}}]}}]' ;;
+miv)
+  value=50
+  grep -q 'return 2' sample.py && value={mi}
+  echo '[{{"path":"sample.py","mi_score":'"$value"'}}]' ;;
+*) exit 0 ;;
+esac"#,
+                fork.trim()
+            ),
+        )
+    };
+    install(17, 51);
+    ci(true, "target B (inherited)");
+    install(19, 51);
+    ci(false, "complexity");
+    install(17, 49);
+    ci(false, "maintainability");
+    scanner(&km, "echo '{}'");
+    ci(false, "Invalid km");
+}

@@ -46,6 +46,25 @@ Each inherited finding can match once. The path, rule, severity, column, source 
 
 Ariki runs up to four RuboCop processes at once. The time budget is 40 seconds at edit time, 120 seconds at stop and commit and 600 seconds for push and CI. An incomplete check fails.
 
+## Progressive project health
+
+If your project has a C and the target is B, you can accept an improvement from 72 to 74 while keeping B as the goal. A drop to 71 blocks the change. Enable only the comparisons you need.
+
+```toml
+[gate]
+fail_below = "B"
+progressive_score = true
+cognitive_max = 15
+progressive_complexity = true
+progressive_maintainability_min = 65
+```
+
+- **Project grade.** A base meeting the floor must stay at or above it. Below target, neither the grade nor the unrounded score may drop. Kimün trend checks and independent project limits still apply.
+- **Cognitive complexity.** Functions match by path and name. An existing function above the limit can hold or improve. If the list of values for same-name functions changes while any still exceeds the limit, the check blocks for review.
+- **Maintainability.** The optional minimum (0 to 100) applies to each file’s Kimün maintainability index (`km miv`). A file below the floor can hold or improve. New paths, including renames, inherit no allowance.
+
+All three checks are optional, independent of duplication and off by default. Push and CI require a clean checkout. Run `ariki ci --strict --base origin/main`, replacing `origin/main` with your actual target branch. Ariki needs Kimün and a unique merge base. It does not reuse CI results. HEAD cannot serve as its own debt allowance. Complexity and maintainability use tracked files from both commits. Upgrade clients to 0.12.0 or later before enabling these options.
+
 ## Progressive duplication
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.

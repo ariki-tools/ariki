@@ -11,6 +11,9 @@ push_tolerance = 0.01       # project score points a push may lose (push_scope =
 fail_below = "B"            # minimum project grade on push (A++ … F--)
 max_dup_ratio = 5.0         # % of duplicated lines allowed on push
 progressive_lint = []       # ["rubocop"] compares Ruby findings with the base under the current rules
+progressive_score = false   # below fail_below, require a non-decreasing project score
+progressive_complexity = false # enforce cognitive_max against the merge base on push and CI
+# progressive_maintainability_min = 65 # optional per-file Kimün MI floor (0–100)
 progressive_duplication = false # opt in to a declining ceiling for inherited duplication
 infra_fail_on = ["hard-coded-secret", "empty-password", "ci-permissions"]
 context_max_tokens = 12000  # what an agent loads from AGENTS.md/CLAUDE.md/rules, per directory
