@@ -87,3 +87,18 @@ fn repeated_stop_may_cross_a_clock_boundary() {
     result.unwrap();
     assert_eq!(text.matches("Paired · stop").count(), 2);
 }
+
+#[test]
+fn incomplete_positions_cannot_establish_a_pair() {
+    for field in ["sourcePath", "handlerType", "displayOrder"] {
+        let mut events = [notification("a", "running"), notification("a", "completed")];
+        for event in &mut events {
+            event["params"]["run"]
+                .as_object_mut()
+                .unwrap()
+                .remove(field);
+        }
+        let (result, report) = read(&events);
+        assert!(result.is_err() && report.is_empty());
+    }
+}

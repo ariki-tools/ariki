@@ -25,7 +25,7 @@ function writer(pipe) {
     pipe.write(line);
   }
   pipe.on("error", () => { active = false; });
-  return {send, close, active: () => active};
+  return {send, close, active: () => active && pipe.writable};
 }
 
 export function hookFeed(pipe, row, threadId) {
@@ -36,5 +36,5 @@ export function hookFeed(pipe, row, threadId) {
     if (!sink.active() || !selected(method, params, threadId)) return;
     sink.send(notification(method, params));
   }
-  return {observe, close:sink.close};
+  return {observe, close:sink.close, active:sink.active};
 }

@@ -126,13 +126,15 @@ PYTHON
 
 The report separates status, duration and reported exit. Only a unique enabled, trusted or managed command in the inventory can yield a candidate slot. A block can be intentional. Review failed entries in `/hooks`. Exit zero means the report was produced. It cannot confirm enforcement.
 
-The comparison covers common events. Equivalent commands written differently can be missed. Missing `sourcePath`, `handlerType` or `displayOrder` in a notification leaves the candidate unknown.
+The comparison covers common events. Equivalent commands written differently can be missed. In batch mode, missing `sourcePath`, `handlerType` or `displayOrder` in a notification leaves the candidate unknown.
 
 ## Observe synchronous Codex hooks
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 
 Use a dedicated local pipe. Send the checkout entry from `hooks/list` first, then synchronous `hook/started` and `hook/completed` notifications for one thread, one JSON object per line. Use the [example filter](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) in your client. Pass the diagnostic process’s stdin, inventory entry and thread ID to `hookFeed`. Subscribe `observe` before the turn, unsubscribe and call `close()` at the end. Restart capture after configuration changes. Keep the feed in memory. Never pipe the full conversation or the entire Codex output.
+
+Streaming requires `sourcePath`, `handlerType` and `displayOrder` on both notifications to compare their positions. Missing fields end the stream with an error. Use batch mode for incomplete positions. Check `active()` after setup and writes. The example stops on a pipe error, an oversized line or more than 1 MiB queued. Monitor the diagnostic process exit status to detect rejected input.
 
 Each line is limited to 256 KiB including the newline. Capture at most 256 runs. Each matching pair is reported immediately. Incomplete input, overlapping starts for the same ID and thread changes return an error. Earlier lines describe only their individual pairs. Use candidate positions as hints for review in `/hooks`.
 

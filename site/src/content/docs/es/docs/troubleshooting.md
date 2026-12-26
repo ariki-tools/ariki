@@ -126,13 +126,15 @@ PYTHON
 
 El informe separa estado, duración y código de salida. Solo atribuye una posición tentativa a una coincidencia única, habilitada y de confianza en el inventario. Un bloqueo puede ser intencional. Revisa los fallos en `/hooks`. El código de salida cero del diagnóstico indica que generó el informe. No confirma que el cliente haya aplicado las decisiones.
 
-La comparación cubre eventos comunes. Puede omitir comandos equivalentes escritos de forma distinta. Sin `sourcePath`, `handlerType` y `displayOrder` en el evento, la posición queda sin determinar.
+La comparación cubre eventos comunes. Puede omitir comandos equivalentes escritos de forma distinta. En modo por lotes, si falta `sourcePath`, `handlerType` o `displayOrder` en el evento, la posición queda sin determinar.
 
 ## Observar hooks síncronos de Codex
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
 Crea una tubería local exclusiva. Envía como primera línea la entrada de `hooks/list` del proyecto y después las notificaciones síncronas `hook/started` y `hook/completed` de un solo hilo, un objeto JSON por línea. Usa el [filtro de ejemplo](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) en el cliente. Pasa a `hookFeed` la entrada estándar del proceso de diagnóstico, el inventario y el ID del hilo. Registra `observe` en el cliente antes del turno, retíralo y llama a `close()` al terminar. Reinicia la captura si cambia la configuración. Evita enviar conversaciones, guardar el flujo o conectar la salida completa de Codex.
+
+Para comparar posiciones en vivo se requieren `sourcePath`, `handlerType` y `displayOrder` en ambas notificaciones. Si falta alguno, la captura termina con error. Usa el modo por lotes para posiciones incompletas. Consulta `active()` al iniciar y después de cada envío. El ejemplo se detiene ante un error de conexión, una línea demasiado grande o más de 1 MiB en cola. Revisa el código de salida del proceso de diagnóstico para detectar entradas rechazadas.
 
 Cada línea admite 256 KiB incluido el salto de línea. El máximo es de 256 ejecuciones. Cada par válido se muestra en cuanto termina. Un cierre incompleto, dos inicios simultáneos con el mismo ID o un cambio de hilo producen un error. Los resultados anteriores solo representan esos pares. Una posición es una pista para revisar en `/hooks`.
 
