@@ -1,3 +1,5 @@
+import processes from "node:child_process";
+import {mock} from "node:test";
 import assert from "node:assert/strict";
 import {EventEmitter} from "node:events";
 import {resolve} from "node:path";
@@ -59,3 +61,18 @@ assert.deepEqual(await malformed.result, {complete:false});
 assert.deepEqual(events.eventNames(), []);
 await assert.rejects(start({binary:binary+"/unavailable"}));
 assert.deepEqual(events.eventNames(), []);
+
+// Node can return a child without pipes and emit EMFILE on the next tick.
+const unavailable = mock.method(processes, "spawn", () => {
+  const child = new EventEmitter();
+  child.kill = () => false;
+  process.nextTick(() => child.emit("error", new Error("EMFILE")));
+  return child;
+});
+try {
+  await assert.rejects(start(), /^Error: Codex hook observation unavailable\.$/);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(events.eventNames(), []);
+} finally {
+  unavailable.mock.restore();
+}

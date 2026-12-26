@@ -1,5 +1,5 @@
 // Client-owned event bus. Never send a request to run, approve or replay a hook.
-import {spawn} from "node:child_process";
+import processes from "node:child_process";
 import {isAbsolute} from "node:path";
 import {hookFeed} from "./codex-hook-feed.mjs";
 
@@ -31,9 +31,15 @@ export async function observeHooks({binary, cwd, threadId, request, events}) {
   const row = await snapshot(request, cwd).finally(() => events.off("close", disconnect));
   if (disconnected) throw unavailable();
   // The embedding client supplies a trusted executable, never a checkout setting.
-  const child = spawn(binary, ["doctor", "--hooks", "--codex-stream-stdin"], {
+  const child = processes.spawn(binary, ["doctor", "--hooks", "--codex-stream-stdin"], {
     cwd, env:{PATH:"/usr/bin:/bin", HOME:process.env.HOME}, stdio:["pipe", "pipe", "ignore"],
   });
+  if (!child.stdin || !child.stdout) {
+    // Spawn errors such as EMFILE can arrive after the caller handles rejection.
+    child.on("error", () => {});
+    child.kill();
+    throw unavailable();
+  }
   return connect(child, events, row, threadId);
 }
 
