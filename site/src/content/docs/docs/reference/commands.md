@@ -11,6 +11,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` |
 | `ariki doctor` | Show installed tools, pinned stack versions, and repository hook wiring |
 | `ariki doctor --hooks` | Inspect Git hooks without running them. Compare user and project profiles for Claude Code and Codex. Show recent calls. Repeat `--retired-hook PATH` for absolute user paths. `--fix` prompts before removing exact project duplicates. |
+| `ariki doctor --hooks --codex-events-stdin` | [Diagnose hook failures](/docs/troubleshooting/) · JSON, 256 KiB |
 | `ariki doctor --hooks --codex-inventory-stdin` | [Compare one current `hooks/list` entry](/docs/troubleshooting/#compare-a-codex-inventory) with local Codex hooks. Supply JSON on standard input (up to 256 KiB). This replaces the usual diagnostic for this run. |
 | `ariki doctor --hooks --approve-commands ID` | Confirm reviewed external Git command settings in a terminal. Use the ID from the diagnostic. |
 | `ariki doctor --hooks --forget-commands` | Remove this checkout’s approval. |

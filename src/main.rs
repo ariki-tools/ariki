@@ -129,6 +129,9 @@ enum Cmd {
         /// Compare only one current Codex hooks/list data entry from stdin (JSON, max 256 KiB)
         #[arg(long, requires="hooks", conflicts_with_all=["fix","retired_hook","approve_commands","forget_commands"])]
         codex_inventory_stdin: bool,
+        /// Diagnose Codex hook outcomes offline from a JSON snapshot (max 256 KiB)
+        #[arg(long, requires="hooks", conflicts_with_all=["codex_inventory_stdin","fix","retired_hook","approve_commands","forget_commands"])]
+        codex_events_stdin: bool,
         /// Approve the reviewed local Git commands interactively for this checkout
         #[arg(long,requires="hooks",conflicts_with_all=["fix","retired_hook","forget_commands"],value_name="ID")]
         approve_commands: Option<String>,
@@ -260,6 +263,10 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             agent.unwrap_or(Agent::Claude),
         ) as u8),
         Cmd::Stats { days, json } => cmd_stats(days, json),
+        Cmd::Doctor {
+            codex_events_stdin: true,
+            ..
+        } => cmd_codex_events(),
         Cmd::Doctor {
             codex_inventory_stdin: true,
             ..

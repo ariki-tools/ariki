@@ -101,3 +101,17 @@ Run `km loc` to see which languages Kimün reads. Unsupported files cannot fail 
 ## My project already lints in pre-commit
 
 Nothing to configure: at commit, Ariki inspects `.pre-commit-config.yaml`, lefthook, husky, lint-staged, and simple-git-hooks and skips duplicate tools automatically. Set `checks.skip_duplicates = false` if you want both to run.
+
+## Diagnose hook failures
+
+Run `ariki doctor --hooks` to find identical event, command and matcher registrations in Claude Code and Codex user and project profiles. The first pair shows zero-based group and handler positions. Review both registrations in the client. A match cannot prove duplicate execution. Ariki does not inspect what a custom script does.
+
+If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.
+
+Try this synthetic example at the repository root. The reported failure has exit code 5. An empty inventory leaves the candidate slot unknown.
+
+```sh
+printf '{"inventory":{"cwd":"%s","hooks":[],"warnings":[],"errors":[]},"events":[{"method":"hook/completed","params":{"run":{"eventName":"preToolUse","source":"user","displayOrder":2,"status":"failed","durationMs":4,"entries":[{"kind":"error","text":"hook exited with code 5"}]}}}]}' "$(git rev-parse --show-toplevel)" | ariki doctor --hooks --codex-events-stdin
+```
+
+The report separates status, duration and reported exit. Only a unique enabled, trusted or managed command in the inventory can yield a candidate slot. A block can be intentional. Review failed entries in `/hooks`. Exit zero means the report was produced. It cannot confirm enforcement.

@@ -101,3 +101,17 @@ Ejecuta `km loc` para ver qué lenguajes lee Kimün. Los archivos no cubiertos n
 ## Mi proyecto ya hace lint en pre-commit
 
 No hace falta configurar nada: al hacer commit Ariki inspecciona `.pre-commit-config.yaml`, lefthook, husky, lint-staged y simple-git-hooks y omite automáticamente herramientas duplicadas. Pon `checks.skip_duplicates = false` si deseas correrlas dos veces.
+
+## Diagnóstico de fallos de hooks
+
+Usa `ariki doctor --hooks` para buscar registros con el mismo evento, comando y filtro en los perfiles de usuario y proyecto de Claude Code y Codex. La primera coincidencia muestra el grupo y la posición del comando, ambos desde cero. Revisa los dos registros en el cliente. Una coincidencia no demuestra que se ejecuten dos veces. Ariki no interpreta el contenido de scripts personalizados.
+
+Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
+
+Ejemplo sintético en la raíz de un repositorio. El código 5 corresponde al fallo informado. Sin inventario de comandos, la posición queda como `unknown`.
+
+```sh
+printf '{"inventory":{"cwd":"%s","hooks":[],"warnings":[],"errors":[]},"events":[{"method":"hook/completed","params":{"run":{"eventName":"preToolUse","source":"user","displayOrder":2,"status":"failed","durationMs":4,"entries":[{"kind":"error","text":"hook exited with code 5"}]}}}]}' "$(git rev-parse --show-toplevel)" | ariki doctor --hooks --codex-events-stdin
+```
+
+El informe separa estado, duración y código de salida. Solo atribuye una posición tentativa a una coincidencia única, habilitada y de confianza en el inventario. Un bloqueo puede ser intencional. Revisa los fallos en `/hooks`. El código de salida cero del diagnóstico indica que generó el informe. No confirma que el cliente haya aplicado las decisiones.

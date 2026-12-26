@@ -2,7 +2,9 @@
 
 > Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
 
-Ariki 0.12.0 · Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada.
+Ariki 0.13.0 · Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.
+
+Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
 
 En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
 

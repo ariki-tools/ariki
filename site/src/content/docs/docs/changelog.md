@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.13.0 · Diagnose hook failures
+
+Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.
+
 ## 0.12.0 · Progressive project health
 
 Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. CI and push checks use the merge base. The new checks require fresh measurements and are off by default.

@@ -3,6 +3,7 @@
 use super::{Agent, Path, Value, events, hook_file};
 
 pub(super) mod input;
+pub(super) mod outcomes;
 mod snapshot;
 use snapshot::Snapshot;
 

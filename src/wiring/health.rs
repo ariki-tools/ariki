@@ -8,6 +8,7 @@ use registration::registration;
 pub(super) use registration::{commands, events};
 mod codex;
 pub use codex::input::compare as compare_codex_inventory;
+pub use codex::outcomes::diagnose as diagnose_codex_events;
 use report::{evidence, history, probe_agent};
 use std::{
     fs,
@@ -45,6 +46,7 @@ fn project(root: &Path, agent: Agent, fix: bool, data: &mut Value) -> Result<boo
     Ok(problem)
 }
 
+mod overlap;
 mod scopes;
 
 pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String> {
@@ -62,6 +64,7 @@ pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String>
         let (mut user, mut local) = (Value::Null, Value::Null);
         problem |= external::user(&home(), agent, retired, &mut user);
         problem |= project(root, agent, fix, &mut local)?;
+        overlap::report(agent, &local, &user);
         problem |= scopes::inspect(agent, &local, &user, history.as_ref());
     }
     println!(

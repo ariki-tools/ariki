@@ -7,7 +7,7 @@ const LIMIT: u64 = 256 * 1024;
 const INVALID: &str =
     "Invalid or incomplete Codex inventory for this checkout. Discovery and trust unknown.";
 
-fn parse(input: impl Read, root: &Path) -> Result<Value, String> {
+pub(super) fn decode(input: impl Read) -> Result<Value, String> {
     let mut bytes = Vec::new();
     input
         .take(LIMIT + 1)
@@ -16,12 +16,15 @@ fn parse(input: impl Read, root: &Path) -> Result<Value, String> {
     if bytes.len() as u64 > LIMIT {
         return Err("Codex inventory exceeds 256 KiB.".into());
     }
-    let row: Value = serde_json::from_slice(&bytes).map_err(|_| INVALID)?;
-    let hooks = snapshot::inventory(&row, root).ok_or(INVALID)?;
+    serde_json::from_slice(&bytes).map_err(|_| "Invalid Codex JSON input.".into())
+}
+
+pub(super) fn validate<'a>(row: &'a Value, root: &Path) -> Result<&'a [Value], String> {
+    let hooks = snapshot::inventory(row, root).ok_or(INVALID)?;
     if !hooks.iter().all(valid) {
         return Err(INVALID.into());
     }
-    Ok(row)
+    Ok(hooks)
 }
 
 fn valid(hook: &Value) -> bool {
@@ -42,7 +45,8 @@ fn valid(hook: &Value) -> bool {
 /// Compare one checkout entry with the current project and user definitions.
 /// The caller must supply a snapshot taken before any configuration change.
 pub fn compare(root: &Path, input: impl Read) -> Result<Vec<String>, String> {
-    let result = parse(input, root)?;
+    let result = decode(input)?;
+    validate(&result, root)?;
     let mut lines = Vec::new();
     let scopes = [(Scope::Project, root.to_owned()), (Scope::User, home())];
     for (scope, dir) in scopes.into_iter().filter(|(_, dir)| dir.is_absolute()) {
