@@ -14,8 +14,8 @@ function writer(pipe) {
     active = false;
   }
   function send(value) {
-    const line = JSON.stringify(value) + "\n";
-    const bytes = Buffer.byteLength(line);
+    const line = Buffer.from(JSON.stringify(value) + "\n");
+    const bytes = line.length;
     // write(false) still accepts the entire chunk. Bound queued bytes independently.
     if (bytes > 256 * 1024 || pipe.writableLength + bytes > 1024 * 1024) {
       pipe.end("{}\n");

@@ -23,4 +23,24 @@ assert.ok(output.length > 100 * 1024);
 assert.ok(output.includes("hook exited with code 5"));
 assert.ok(!output.includes("PRIVATE"));
 assert.throws(() => hookFeed(new PassThrough(), {...row,warnings:["PRIVATE"]}, "example"));
+const oversized = new PassThrough();
+hookFeed(oversized, {...row, hooks:[{...hook,key:"字".repeat(90000)}]}, "example");
+assert.equal(await text(oversized), "{}\n");
+
+const slow = new PassThrough();
+const slowFeed = hookFeed(slow, row, "example");
+for (let i=0; i<8; i++) {
+  slowFeed.observe({method:"hook/started", params:{threadId:"example", run:{...run,id:"字".repeat(62000)}}});
+}
+slowFeed.close();
+const buffered = await text(slow);
+assert.ok(buffered.endsWith("{}\n"));
+assert.ok(Buffer.byteLength(buffered) <= 1024*1024+3);
+
+const broken = new PassThrough();
+const observer = hookFeed(broken, row, "example");
+broken.emit("error", new Error("closed"));
+observer.observe({method:"hook/started", params:{threadId:"example", run}});
+broken.end();
+assert.equal((await text(broken)).trim().split("\n").length,1);
 process.stdout.write(output);
