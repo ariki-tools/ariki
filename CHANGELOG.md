@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+A push that runs no tests now says so. When a repository has code and `test` under `[checks]` is empty, the push gate and `ariki doctor` name the setting and suggest a command if they detect one. The notice never fails the push. Documentation repositories stay quiet.
+
 ## 0.13.0 · Diagnose hook failures
 
 Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.

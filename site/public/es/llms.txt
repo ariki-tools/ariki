@@ -46,7 +46,7 @@ Trabaja en una copia de confianza e inspecciona los comandos del proyecto antes 
 
 1. Ejecuta `ariki doctor` para revisar las herramientas y `ariki guide` para elegir el siguiente paso.
 2. Usa `git diff` y `ariki check` para cambios sin guardar. Revisa el primer aviso, haz una corrección pequeña y repite.
-3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte.
+3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte. Si un push indica `no tests ran`, avisa al usuario. Sugiere el comando detectado, pero configura `test` en `[checks]` solo con su permiso. Las versiones hasta 0.13.0 no muestran este aviso.
 4. Ejecuta `ariki init` solo cuando el usuario quiera cambiar la configuración de hooks. Comprueba `git hook list pre-commit` y confirma la confianza de hooks en el agente.
 
 Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecuta `git status --porcelain` en la misma sesión. Desde 0.5.2, un aviso por sí solo no indica cambios pendientes. Investiga cualquier código de salida distinto de cero antes de reintentar.

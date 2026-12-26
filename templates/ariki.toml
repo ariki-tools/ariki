@@ -60,7 +60,7 @@ graph = true                # when an agent finishes, name once the calls its ch
 skip_duplicates = true      # at commit, skip the linters pre-commit, lefthook or husky already run
 secrets = true              # gitleaks on the stage and on agent changes
 lint = ""                   # project-wide lint run before push, e.g. "cargo clippy -- -D warnings"
-test = ""                   # tests run before push
+test = ""                   # tests run before push; empty in a repository with code: the push says so
 
 [review]
 mode = "auto"               # never | auto (by risk) | always

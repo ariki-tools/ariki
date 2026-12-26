@@ -1111,6 +1111,30 @@ fn approvals_are_interactive_checkout_specific_and_revocable() {
 }
 
 #[test]
+fn a_push_without_a_test_command_says_so_without_failing() {
+    let repo = Repo::new();
+    let seen = |config: &str, command: &[&str]| {
+        repo.write(".ariki.toml", config);
+        let out = repo.run(command, None);
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let push = ["ariki", "push-check", "--base", "HEAD"];
+    let doctor = ["ariki", "doctor"];
+    let missing = seen("[checks]\ntest = \"\"\n", &push);
+    assert!(missing.contains("· no tests ran: `test`"), "{missing}");
+    assert!(!missing.contains("✗ no tests"), "{missing}");
+    let warned = seen("[checks]\ntest = \"\"\n", &doctor);
+    assert!(warned.contains("⚠ no tests before push"), "{warned}");
+    let ran = "[checks]\ntest = \"true private-argument\"\n";
+    assert!(!seen(ran, &push).contains("no tests ran"));
+    let quiet = seen(ran, &doctor);
+    assert!(quiet.contains("✓ tests before push"), "{quiet}");
+    assert!(!quiet.contains("private-argument"), "{quiet}");
+    let broken = seen("[checks\n", &doctor);
+    assert!(broken.contains("tests before push: unknown"), "{broken}");
+}
+
+#[test]
 fn progressive_duplication_checks_the_push_and_ci_range() {
     if !has_km() {
         return;

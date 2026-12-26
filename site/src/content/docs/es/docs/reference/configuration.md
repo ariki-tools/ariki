@@ -30,6 +30,12 @@ agents = ["claude", "codex"]
 models.codex = { deep = "gpt-6" }
 ```
 
+## Configurar el comando de tests
+
+Define `test` en `[checks]` con el comando que ejecuta tus tests antes de un push y en `ariki ci`. Si está vacío y el repositorio tiene código, el control de push informa `no tests ran` y `ariki doctor` muestra una advertencia. Ambos sugieren un comando si lo detectan. Revísalo antes de configurarlo, porque Ariki lo ejecutará.
+
+El aviso no bloquea el push y solo considera esta opción. No cuenta los tests que se ejecutan en la CI remota o en otro gestor de hooks.
+
 ## Exigir un escáner SAST
 
 Agrega `required_sast = "opengrep"` o `required_sast = "semgrep"` en `[checks]` y versiona `.opengrep.yml` o `.semgrep.yml` en la raíz del repositorio. Con un escáner obligatorio, `ariki push-check`, el hook `pre-push` y `ariki ci` analizan desde un checkout limpio y bloquean si falta la herramienta, las reglas o hay hallazgos.

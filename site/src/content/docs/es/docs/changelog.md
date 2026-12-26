@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Sin publicar
+
+Ahora Ariki avisa cuando un push no ejecuta tests. Si el repositorio tiene código y `test` está vacío en `[checks]`, el control de push y `ariki doctor` indican qué opción falta y sugieren un comando si lo detectan. El aviso nunca bloquea el push. En repositorios de documentación no aparece.
+
 ## 0.13.0 · Diagnóstico de fallos de hooks
 
 Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.

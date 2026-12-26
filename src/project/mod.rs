@@ -8,8 +8,10 @@ pub mod just;
 pub mod mise;
 mod mise_tools;
 mod others;
+mod suite;
 
 pub use others::run_at_commit;
+pub use suite::{detect_test_command, missing_tests};
 
 use crate::util::git;
 use crate::wiring::load_json;

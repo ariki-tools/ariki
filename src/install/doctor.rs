@@ -89,6 +89,17 @@ fn wired(root: &Path) -> Vec<(String, bool)> {
         .collect()
 }
 
+/// Whether a push runs the project's tests. The command itself stays out of the report.
+fn test_line(root: &Path) -> Option<String> {
+    let Ok(cfg) = crate::config::load(Some(root)) else {
+        return Some("  ✗ tests before push: unknown, .ariki.toml cannot be read".into());
+    };
+    if !cfg.checks.test.trim().is_empty() {
+        return Some("  ✓ tests before push".into());
+    }
+    crate::project::missing_tests(root, "").map(|why| format!("  ⚠ no tests before push: {why}"))
+}
+
 fn repo_lines(root: &Path) -> Vec<String> {
     let mut out = vec![format!("\nrepository {}", root.display())];
     out.extend(
@@ -101,6 +112,7 @@ fn repo_lines(root: &Path) -> Vec<String> {
             "  ⚠ {key} = {file}: a file in the working tree feeds your git config; any branch can set core.fsmonitor or hooks through it and run code on checkout. Remove it: git config --local --unset-all {key} {file}"
         ));
     }
+    out.extend(test_line(root));
     out.extend(stack_lines(root));
     let listed = git(&["hook", "list", "pre-commit"], root);
     if !listed.is_empty() {
