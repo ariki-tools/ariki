@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 [Version 0.13.0](CHANGELOG.md) · Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
 
+When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
+
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
 With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.

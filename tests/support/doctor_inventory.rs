@@ -279,3 +279,74 @@ fn doctor_does_not_compare_a_home_checkout_with_itself() {
     assert!(text.contains("stop: registered"), "{text}");
     assert!(!text.contains("possible overlap") && !text.contains("matching command and matcher"));
 }
+
+#[test]
+fn doctor_stream_is_explicit_and_read_only() {
+    let repo = Repo::new();
+    let args = ["ariki", "doctor", "--hooks", "--codex-stream-stdin"];
+    for extra in [
+        &["--fix"][..],
+        &["--retired-hook", "/example"],
+        &["--approve-commands", "example"],
+        &["--forget-commands"],
+        &["--codex-events-stdin"],
+        &["--codex-inventory-stdin"],
+    ] {
+        assert_eq!(
+            repo.run(&[&args[..], extra].concat(), None).status.code(),
+            Some(2)
+        );
+    }
+    assert_eq!(
+        repo.run(&["ariki", "doctor", "--codex-stream-stdin"], None)
+            .status
+            .code(),
+        Some(2)
+    );
+    let input = format!("{}\n{{\"method\":\"PRIVATE\"}}\n", row(&repo));
+    let out = repo.run(&args, Some(&input));
+    assert!(!out.status.success() && out.stdout.is_empty());
+    assert!(!String::from_utf8_lossy(&out.stderr).contains("PRIVATE"));
+}
+
+#[test]
+fn doctor_stream_reports_each_pair_before_end_of_input() {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::{Command, Stdio};
+
+    let repo = Repo::new();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_ariki"))
+        .args(["doctor", "--hooks", "--codex-stream-stdin"])
+        .current_dir(repo.dir.path())
+        .envs([
+            ("HOME", repo.data.path()),
+            ("ARIKI_DATA_DIR", repo.data.path()),
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let output = child.stdout.take().unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        for line in BufReader::new(output).lines() {
+            tx.send(line.unwrap()).unwrap();
+        }
+    });
+    writeln!(input, "{}", row(&repo)).unwrap();
+    for (method, status) in [("hook/started", "running"), ("hook/completed", "failed")] {
+        let msg = json!({"method":method,"params":{"threadId":"PRIVATE","run":{
+           "eventName":"sessionStart","scope":"thread","id":"PRIVATE","displayOrder":1,
+           "handlerType":"command","executionMode":"sync","source":"user","sourcePath":"/PRIVATE/hooks.json",
+           "startedAt":1,"status":status,"entries":[{"kind":"error","text":"hook exited with code 5"}]}}});
+        writeln!(input, "{msg}").unwrap();
+    }
+    let first = rx.recv_timeout(std::time::Duration::from_secs(5));
+    drop(input);
+    assert!(child.wait().unwrap().success());
+    worker.join().unwrap();
+    let line = first.unwrap();
+    assert!(line.contains("reported_exit 5") && !line.contains("PRIVATE"));
+    assert!(rx.recv().unwrap().contains("1 paired"));
+}

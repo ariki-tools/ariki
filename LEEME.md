@@ -4,6 +4,8 @@
 
 [Versión 0.13.0](CHANGELOG.md) · Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks. [Diagnóstico de fallos de hooks](https://ariki.tools/es/docs/troubleshooting/)
 
+Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
+
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.

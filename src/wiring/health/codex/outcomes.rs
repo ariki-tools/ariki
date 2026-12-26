@@ -4,6 +4,7 @@ use std::io::Read;
 
 mod candidate;
 mod position;
+pub(crate) mod stream;
 
 const INVALID: &str = "Supply one inventory and 1 to 256 hook/completed events.";
 const EVENTS: &[&str] = &[

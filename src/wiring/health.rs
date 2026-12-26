@@ -9,6 +9,7 @@ pub(super) use registration::{commands, events};
 mod codex;
 pub use codex::input::compare as compare_codex_inventory;
 pub use codex::outcomes::diagnose as diagnose_codex_events;
+pub use codex::outcomes::stream::follow as follow_codex_hooks;
 use report::{evidence, history, probe_agent};
 use std::{
     fs,

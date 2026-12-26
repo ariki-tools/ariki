@@ -36,3 +36,15 @@ pub(crate) fn cmd_codex_events() -> Result<u8, String> {
     println!("Review failed handlers in /hooks. Keep intentional policy blocks separate.");
     Ok(0)
 }
+
+pub(crate) fn cmd_codex_stream() -> Result<u8, String> {
+    let input = io::stdin();
+    if input.is_terminal() {
+        return Err(
+            "Pipe a current Codex inventory followed by synchronous hook notifications.".into(),
+        );
+    }
+    let output = io::stdout();
+    ariki::wiring::health::follow_codex_hooks(&root()?, input.lock(), output.lock())?;
+    Ok(0)
+}

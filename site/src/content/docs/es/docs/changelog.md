@@ -9,6 +9,8 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.
 
+Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
+
 ## 0.12.0 · Calidad progresiva del proyecto
 
 Activa por separado los controles de nota, complejidad y mantenibilidad para impedir que crezca la deuda heredada. La CI y el control de push usan el ancestro común. Los controles nuevos requieren mediciones recientes y se mantienen desactivados por defecto.

@@ -11,6 +11,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
 | `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
 | `ariki doctor --hooks` | Revisa hooks de Git sin ejecutarlos. Compara perfiles de usuario y proyecto en Claude Code y Codex. Muestra llamadas recientes. Repite `--retired-hook PATH` para rutas absolutas de usuario. `--fix` pide confirmación antes de quitar duplicados exactos del proyecto. |
+| `ariki doctor --hooks --codex-stream-stdin` | [Observar hooks síncronos de Codex](/es/docs/troubleshooting/) · JSONL |
 | `ariki doctor --hooks --codex-events-stdin` | [Diagnóstico de fallos de hooks](/es/docs/troubleshooting/) · JSON, 256 KiB |
 | `ariki doctor --hooks --codex-inventory-stdin` | [Compara una entrada actual de `hooks/list`](/es/docs/troubleshooting/#comparar-un-inventario-de-codex) con los hooks locales de Codex. Solo lee el inventario por la entrada estándar (JSON, máximo 256 KiB). Omite el diagnóstico habitual. |
 | `ariki doctor --hooks --approve-commands ID` | Confirma en una terminal la configuración de comandos externos de Git que revisaste. Usa el ID del diagnóstico. |
