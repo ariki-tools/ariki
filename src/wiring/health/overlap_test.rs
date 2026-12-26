@@ -18,3 +18,13 @@ fn matches_only_identical_commands_in_the_same_matcher() {
         ["project 0/1 and project 1/1"]
     );
 }
+
+#[test]
+fn absent_empty_and_invalid_matchers_stay_distinct() {
+    let group = json!({"hooks":[{"type":"command","command":"example"}]});
+    let mut other = group.clone();
+    for matcher in [json!(""), json!(true), Value::Null] {
+        other["matcher"] = matcher;
+        assert!(repeats(&json!([group]), &json!([other])).is_empty());
+    }
+}

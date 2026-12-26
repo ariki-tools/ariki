@@ -14,7 +14,7 @@ pub(super) fn decode(input: impl Read) -> Result<Value, String> {
         .read_to_end(&mut bytes)
         .map_err(|_| INVALID)?;
     if bytes.len() as u64 > LIMIT {
-        return Err("Codex inventory exceeds 256 KiB.".into());
+        return Err("Codex input exceeds 256 KiB.".into());
     }
     serde_json::from_slice(&bytes).map_err(|_| "Invalid Codex JSON input.".into())
 }

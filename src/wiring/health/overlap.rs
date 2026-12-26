@@ -14,6 +14,10 @@ const EVENTS: &[&str] = &[
     "PermissionRequest",
     "SubagentStart",
     "SubagentStop",
+    "Notification",
+    "Interrupt",
+    "PreModelRequest",
+    "PostModelRequest",
 ];
 
 fn indexed(data: &Value) -> impl Iterator<Item = (usize, &Value)> {
@@ -61,7 +65,7 @@ fn show(event: &str, hits: &[String]) {
     let Some(first) = hits.first() else { return };
     let count = hits.len();
     println!(
-        "  {event}: matching command and matcher at {first} ({count} repeated slots). Review the registrations before removing anything. Execution unknown."
+        "  {event}: matching command and matcher at {first} (additional registrations: {count}). Review the registrations before removing anything. Execution unknown."
     );
 }
 

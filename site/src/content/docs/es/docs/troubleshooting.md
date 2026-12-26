@@ -111,7 +111,19 @@ Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Env
 Ejemplo sintético en la raíz de un repositorio. El código 5 corresponde al fallo informado. Sin inventario de comandos, la posición queda como `unknown`.
 
 ```sh
-printf '{"inventory":{"cwd":"%s","hooks":[],"warnings":[],"errors":[]},"events":[{"method":"hook/completed","params":{"run":{"eventName":"preToolUse","source":"user","displayOrder":2,"status":"failed","durationMs":4,"entries":[{"kind":"error","text":"hook exited with code 5"}]}}}]}' "$(git rev-parse --show-toplevel)" | ariki doctor --hooks --codex-events-stdin
+python3 - <<'PYTHON' | ariki doctor --hooks --codex-events-stdin
+import json
+from pathlib import Path
+
+inventory = dict(cwd=str(Path.cwd()), hooks=[], warnings=[], errors=[])
+error = dict(kind="error", text="hook exited with code 5")
+run = dict(eventName="preToolUse", source="user", displayOrder=2,
+           status="failed", durationMs=4, entries=[error])
+event = dict(method="hook/completed", params=dict(run=run))
+print(json.dumps(dict(inventory=inventory, events=[event])))
+PYTHON
 ```
 
 El informe separa estado, duración y código de salida. Solo atribuye una posición tentativa a una coincidencia única, habilitada y de confianza en el inventario. Un bloqueo puede ser intencional. Revisa los fallos en `/hooks`. El código de salida cero del diagnóstico indica que generó el informe. No confirma que el cliente haya aplicado las decisiones.
+
+La comparación cubre eventos comunes. Puede omitir comandos equivalentes escritos de forma distinta. Sin `sourcePath`, `handlerType` y `displayOrder` en el evento, la posición queda sin determinar.

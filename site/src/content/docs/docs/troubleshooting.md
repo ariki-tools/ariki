@@ -111,7 +111,19 @@ If you already have Codex data, investigate a failure without replaying the acti
 Try this synthetic example at the repository root. The reported failure has exit code 5. An empty inventory leaves the candidate slot unknown.
 
 ```sh
-printf '{"inventory":{"cwd":"%s","hooks":[],"warnings":[],"errors":[]},"events":[{"method":"hook/completed","params":{"run":{"eventName":"preToolUse","source":"user","displayOrder":2,"status":"failed","durationMs":4,"entries":[{"kind":"error","text":"hook exited with code 5"}]}}}]}' "$(git rev-parse --show-toplevel)" | ariki doctor --hooks --codex-events-stdin
+python3 - <<'PYTHON' | ariki doctor --hooks --codex-events-stdin
+import json
+from pathlib import Path
+
+inventory = dict(cwd=str(Path.cwd()), hooks=[], warnings=[], errors=[])
+error = dict(kind="error", text="hook exited with code 5")
+run = dict(eventName="preToolUse", source="user", displayOrder=2,
+           status="failed", durationMs=4, entries=[error])
+event = dict(method="hook/completed", params=dict(run=run))
+print(json.dumps(dict(inventory=inventory, events=[event])))
+PYTHON
 ```
 
 The report separates status, duration and reported exit. Only a unique enabled, trusted or managed command in the inventory can yield a candidate slot. A block can be intentional. Review failed entries in `/hooks`. Exit zero means the report was produced. It cannot confirm enforcement.
+
+The comparison covers common events. Equivalent commands written differently can be missed. Missing `sourcePath`, `handlerType` or `displayOrder` in a notification leaves the candidate unknown.
