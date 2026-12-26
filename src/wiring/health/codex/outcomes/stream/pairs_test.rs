@@ -6,13 +6,13 @@ fn sample() -> Start {
 }
 
 #[test]
-fn completed_ids_cannot_be_reused_or_evicted() {
+fn repeated_stop_ids_count_against_the_total_capture_limit() {
     let mut pairs = Pairs::default();
-    for id in 0..256 {
-        let key = id.to_string();
-        assert!(!pairs.begin(&key, sample()).unwrap());
-        assert!(pairs.end(&key, sample()).unwrap());
-        assert!(pairs.begin(&key, sample()).is_err());
+    let key = "stop:0:/fixture/hooks.json";
+    for _ in 0..256 {
+        assert!(!pairs.begin(key, sample()).unwrap());
+        assert!(pairs.begin(key, sample()).is_err());
+        assert!(pairs.end(key, sample()).unwrap());
     }
     assert!(pairs.begin("extra", sample()).is_err());
     assert_eq!(pairs.finish().unwrap(), 256);

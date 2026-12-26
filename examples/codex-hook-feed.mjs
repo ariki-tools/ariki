@@ -15,10 +15,14 @@ function writer(pipe) {
   }
   function send(value) {
     const line = JSON.stringify(value) + "\n";
-    if (Buffer.byteLength(line) > 256 * 1024 || !pipe.write(line)) {
+    const bytes = Buffer.byteLength(line);
+    // write(false) still accepts the entire chunk. Bound queued bytes independently.
+    if (bytes > 256 * 1024 || pipe.writableLength + bytes > 1024 * 1024) {
       pipe.end("{}\n");
       active = false;
+      return;
     }
+    pipe.write(line);
   }
   pipe.on("error", () => { active = false; });
   return {send, close, active: () => active};

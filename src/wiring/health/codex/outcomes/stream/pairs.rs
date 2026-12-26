@@ -6,7 +6,8 @@ use std::collections::HashMap;
 #[derive(Default)]
 pub(super) struct Pairs {
     thread: Option<String>,
-    runs: HashMap<String, Option<Start>>,
+    runs: HashMap<String, Start>,
+    total: usize,
 }
 
 impl Pairs {
@@ -26,25 +27,26 @@ impl Pairs {
     }
 
     fn begin(&mut self, key: &str, value: Start) -> Result<bool, String> {
-        if self.runs.len() >= 256 || self.runs.contains_key(key) {
+        if self.total >= 256 || self.runs.contains_key(key) {
             return Err("Duplicate start or capture exceeds 256 runs. Start a new capture.".into());
         }
-        self.runs.insert(key.to_owned(), Some(value));
+        self.total += 1;
+        self.runs.insert(key.to_owned(), value);
         Ok(false)
     }
 
     fn end(&mut self, key: &str, value: Start) -> Result<bool, String> {
-        if self.runs.get_mut(key).and_then(Option::take) != Some(value) {
+        if self.runs.remove(key) != Some(value) {
             return Err("Unmatched Codex hook completion. Start a new capture.".into());
         }
         Ok(true)
     }
 
     pub(super) fn finish(self) -> Result<usize, String> {
-        if self.runs.is_empty() || self.runs.values().any(Option::is_some) {
+        if self.total == 0 || !self.runs.is_empty() {
             return Err(INCOMPLETE.into());
         }
-        Ok(self.runs.len())
+        Ok(self.total)
     }
 }
 

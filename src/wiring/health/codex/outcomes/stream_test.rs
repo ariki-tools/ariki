@@ -65,7 +65,6 @@ fn rejects_missing_duplicate_mismatched_and_unrelated_events() {
         "run/scope",
         "run/executionMode",
         "run/id",
-        "run/startedAt",
     ] {
         let mut changed = end.clone();
         let field = format!("/params/{key}");
@@ -74,4 +73,17 @@ fn rejects_missing_duplicate_mismatched_and_unrelated_events() {
         let (result, report) = read(&[start.clone(), changed]);
         assert!(result.is_err() && report.is_empty());
     }
+}
+
+#[test]
+fn repeated_stop_may_cross_a_clock_boundary() {
+    let mut begin = notification("stop:0:/fixture/hooks.json", "running");
+    begin["params"]["run"]["eventName"] = json!("stop");
+    let mut end = begin.clone();
+    end["method"] = json!("hook/completed");
+    end["params"]["run"]["startedAt"] = json!(13);
+    end["params"]["run"]["status"] = json!("blocked");
+    let (result, text) = read(&[begin.clone(), end.clone(), begin, end]);
+    result.unwrap();
+    assert_eq!(text.matches("Paired · stop").count(), 2);
 }

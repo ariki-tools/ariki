@@ -11,7 +11,6 @@ struct Position {
     scope: Scope,
     handler_type: String,
     display_order: u64,
-    started_at: i64,
 }
 
 #[derive(PartialEq, Deserialize)]
@@ -30,7 +29,7 @@ pub(super) struct Start {
 pub(super) fn id(value: &Value) -> Result<&str, String> {
     value
         .as_str()
-        .filter(|s| !s.is_empty() && s.len() <= 256)
+        .filter(|s| !s.is_empty() && s.len() <= 8192)
         .ok_or_else(|| INVALID.into())
 }
 

@@ -134,7 +134,7 @@ When building a Codex App Server client, opt in to `ariki doctor --hooks --codex
 
 Use a dedicated local pipe. Send the checkout entry from `hooks/list` first, then synchronous `hook/started` and `hook/completed` notifications for one thread, one JSON object per line. Use the [example filter](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) in your client. Pass the diagnostic process’s stdin, inventory entry and thread ID to `hookFeed`. Subscribe `observe` before the turn, unsubscribe and call `close()` at the end. Restart capture after configuration changes. Keep the feed in memory. Never pipe the full conversation or the entire Codex output.
 
-Each line is limited to 256 KiB including the newline. Capture at most 256 runs. Each matching pair is reported immediately. Incomplete input, duplicate IDs and thread changes return an error. Earlier lines describe only their individual pairs. Use candidate positions as hints for review in `/hooks`.
+Each line is limited to 256 KiB including the newline. Capture at most 256 runs. Each matching pair is reported immediately. Incomplete input, overlapping starts for the same ID and thread changes return an error. Earlier lines describe only their individual pairs. Use candidate positions as hints for review in `/hooks`.
 
 Synthetic check from the Ariki source checkout
 

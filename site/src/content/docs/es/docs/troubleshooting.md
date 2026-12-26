@@ -134,7 +134,7 @@ Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-
 
 Crea una tubería local exclusiva. Envía como primera línea la entrada de `hooks/list` del proyecto y después las notificaciones síncronas `hook/started` y `hook/completed` de un solo hilo, un objeto JSON por línea. Usa el [filtro de ejemplo](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) en el cliente. Pasa a `hookFeed` la entrada estándar del proceso de diagnóstico, el inventario y el ID del hilo. Registra `observe` en el cliente antes del turno, retíralo y llama a `close()` al terminar. Reinicia la captura si cambia la configuración. Evita enviar conversaciones, guardar el flujo o conectar la salida completa de Codex.
 
-Cada línea admite 256 KiB incluido el salto de línea. El máximo es de 256 ejecuciones. Cada par válido se muestra en cuanto termina. Un cierre incompleto, una repetición o un cambio de hilo producen un error. Los resultados anteriores solo representan esos pares. Una posición es una pista para revisar en `/hooks`.
+Cada línea admite 256 KiB incluido el salto de línea. El máximo es de 256 ejecuciones. Cada par válido se muestra en cuanto termina. Un cierre incompleto, dos inicios simultáneos con el mismo ID o un cambio de hilo producen un error. Los resultados anteriores solo representan esos pares. Una posición es una pista para revisar en `/hooks`.
 
 Prueba sintética desde el código fuente de Ariki
 
