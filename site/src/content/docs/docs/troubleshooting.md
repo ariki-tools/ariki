@@ -101,3 +101,46 @@ Run `km loc` to see which languages Kimün reads. Unsupported files cannot fail 
 ## My project already lints in pre-commit
 
 Nothing to configure: at commit, Ariki inspects `.pre-commit-config.yaml`, lefthook, husky, lint-staged, and simple-git-hooks and skips duplicate tools automatically. Set `checks.skip_duplicates = false` if you want both to run.
+
+## Diagnose hook failures
+
+Run `ariki doctor --hooks` to find identical event, command and matcher registrations in Claude Code and Codex user and project profiles. The first pair shows zero-based group and handler positions. Review both registrations in the client. A match cannot prove duplicate execution. Ariki does not inspect what a custom script does.
+
+If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.
+
+Try this synthetic example at the repository root. The reported failure has exit code 5. An empty inventory leaves the candidate slot unknown.
+
+```sh
+python3 - <<'PYTHON' | ariki doctor --hooks --codex-events-stdin
+import json
+from pathlib import Path
+
+inventory = dict(cwd=str(Path.cwd()), hooks=[], warnings=[], errors=[])
+error = dict(kind="error", text="hook exited with code 5")
+run = dict(eventName="preToolUse", source="user", displayOrder=2,
+           status="failed", durationMs=4, entries=[error])
+event = dict(method="hook/completed", params=dict(run=run))
+print(json.dumps(dict(inventory=inventory, events=[event])))
+PYTHON
+```
+
+The report separates status, duration and reported exit. Only a unique enabled, trusted or managed command in the inventory can yield a candidate slot. A block can be intentional. Review failed entries in `/hooks`. Exit zero means the report was produced. It cannot confirm enforcement.
+
+The comparison covers common events. Equivalent commands written differently can be missed. In batch mode, missing `sourcePath`, `handlerType` or `displayOrder` in a notification leaves the candidate unknown.
+
+## Observe synchronous Codex hooks
+
+When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
+
+Use a dedicated local pipe. Send the checkout entry from `hooks/list` first, then synchronous `hook/started` and `hook/completed` notifications for one thread, one JSON object per line. Use the [example filter](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) in your client. Pass the diagnostic process’s stdin, inventory entry and thread ID to `hookFeed`. Subscribe `observe` before the turn, unsubscribe and call `close()` at the end. Restart capture after configuration changes. Keep the feed in memory. Never pipe the full conversation or the entire Codex output.
+
+Streaming requires `sourcePath`, `handlerType` and `displayOrder` on both notifications to compare their positions. Missing fields end the stream with an error. Use batch mode for incomplete positions. Check `active()` after setup and writes. The example stops on a pipe error, an oversized line or more than 1 MiB queued. Monitor the diagnostic process exit status to detect rejected input.
+
+Each line is limited to 256 KiB including the newline. Capture at most 256 runs. Each matching pair is reported immediately. Incomplete input, overlapping starts for the same ID and thread changes return an error. Earlier lines describe only their individual pairs. Use candidate positions as hints for review in `/hooks`.
+
+Synthetic check from the Ariki source checkout
+
+```sh
+cargo build
+node tests/codex-hook-feed.mjs | target/debug/ariki doctor --hooks --codex-stream-stdin
+```

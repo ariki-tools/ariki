@@ -1,0 +1,55 @@
+//! Match only the same run in the same thread. Never retain entries or free-form output.
+use super::notification::{Start, id, is_completion, start};
+use super::{INCOMPLETE, INVALID, Value};
+use std::collections::HashMap;
+
+#[derive(Default)]
+pub(super) struct Pairs {
+    thread: Option<String>,
+    runs: HashMap<String, Start>,
+    total: usize,
+}
+
+impl Pairs {
+    pub(super) fn completed(&mut self, message: &Value) -> Result<bool, String> {
+        let params = &message["params"];
+        let thread = id(&params["threadId"])?;
+        let run = &params["run"];
+        if self.thread.get_or_insert_with(|| thread.to_owned()) != thread {
+            return Err(INVALID.into());
+        }
+        let key = id(&run["id"])?;
+        if is_completion(message, run)? {
+            self.end(key, start(params)?)
+        } else {
+            self.begin(key, start(params)?)
+        }
+    }
+
+    fn begin(&mut self, key: &str, value: Start) -> Result<bool, String> {
+        if self.total >= 256 || self.runs.contains_key(key) {
+            return Err("Duplicate start or capture exceeds 256 runs. Start a new capture.".into());
+        }
+        self.total += 1;
+        self.runs.insert(key.to_owned(), value);
+        Ok(false)
+    }
+
+    fn end(&mut self, key: &str, value: Start) -> Result<bool, String> {
+        if self.runs.remove(key) != Some(value) {
+            return Err("Unmatched Codex hook completion. Start a new capture.".into());
+        }
+        Ok(true)
+    }
+
+    pub(super) fn finish(self) -> Result<usize, String> {
+        if self.total == 0 || !self.runs.is_empty() {
+            return Err(INCOMPLETE.into());
+        }
+        Ok(self.total)
+    }
+}
+
+#[cfg(test)]
+#[path = "pairs_test.rs"]
+mod tests;

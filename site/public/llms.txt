@@ -2,7 +2,11 @@
 
 > Ariki is an open-source CLI that keeps code quality rising as your Git project grows on macOS and Linux. It coordinates local formatters, linters, security scanners, code-health checks, and tests for Git, Claude Code, Codex, Cursor, and Antigravity. No agent account is required for Git checks.
 
-Ariki 0.12.0 · Opt into score, complexity and maintainability checks independently to keep inherited debt from growing.
+When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
+
+Ariki 0.13.0 · Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.
+
+If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.
 
 Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` or `progressive_maintainability_min = 65`. Run `ariki ci --strict --base origin/main` on a clean checkout using the actual target branch. Read the baseline and target grade before interpreting a pass. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target.
 

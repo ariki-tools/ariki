@@ -20,3 +20,31 @@ pub(crate) fn cmd_codex_inventory() -> Result<u8, String> {
     }
     Ok(0)
 }
+
+pub(crate) fn cmd_codex_events() -> Result<u8, String> {
+    let input = io::stdin();
+    if input.is_terminal() {
+        return Err("Pipe one Codex inventory and events object to stdin.".into());
+    }
+    let lines = ariki::wiring::health::diagnose_codex_events(&root()?, input.lock())?;
+    println!(
+        "Codex reported outcomes. Candidate slots are hints only. Execution identity and enforcement unknown."
+    );
+    for line in lines {
+        println!("  {line}");
+    }
+    println!("Review failed handlers in /hooks. Keep intentional policy blocks separate.");
+    Ok(0)
+}
+
+pub(crate) fn cmd_codex_stream() -> Result<u8, String> {
+    let input = io::stdin();
+    if input.is_terminal() {
+        return Err(
+            "Pipe a current Codex inventory followed by synchronous hook notifications.".into(),
+        );
+    }
+    let output = io::stdout();
+    ariki::wiring::health::follow_codex_hooks(&root()?, input.lock(), output.lock())?;
+    Ok(0)
+}

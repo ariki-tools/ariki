@@ -22,6 +22,7 @@ test: site-check
     export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
     export GIT_AUTHOR_NAME=Tester GIT_COMMITTER_NAME=Tester
     export GIT_AUTHOR_EMAIL=test@example.org GIT_COMMITTER_EMAIL=test@example.org
+    node tests/codex-hook-feed.mjs > /dev/null
     HOME="$test_home" cargo test --quiet
 
 lint:

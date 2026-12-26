@@ -343,7 +343,9 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.12.0](CHANGELOG.md) · Opt into score, complexity and maintainability checks independently to keep inherited debt from growing. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target. [Configuration](https://ariki.tools/docs/reference/configuration/)
+[Version 0.13.0](CHANGELOG.md) · Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
+
+When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
