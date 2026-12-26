@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.14.0 · Observación opcional para clientes de Codex
+
+El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente.
+
 ## 0.13.0 · Diagnóstico de fallos de hooks
 
 Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.

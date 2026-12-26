@@ -132,7 +132,31 @@ The comparison covers common events. Equivalent commands written differently can
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 
-Use a dedicated local pipe. Send the checkout entry from `hooks/list` first, then synchronous `hook/started` and `hook/completed` notifications for one thread, one JSON object per line. Use the [example filter](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) in your client. Pass the diagnostic process’s stdin, inventory entry and thread ID to `hookFeed`. Subscribe `observe` before the turn, unsubscribe and call `close()` at the end. Restart capture after configuration changes. Keep the feed in memory. Never pipe the full conversation or the entire Codex output.
+### Optional Node.js integration
+
+Review and copy the three modules from [Ariki examples](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) into your client. Supply trusted absolute paths for the Ariki executable and local Git root. Never take the executable from repository settings. Pass the thread ID and a `request(method, params)` function that returns the RPC result on the same connection. Your client must emit each full notification as `notification` and disconnection as `close` on a Node.js EventEmitter.
+
+Start observation before the turn. Your client retains control of approvals and supplies the turn and display functions below.
+
+```js
+import {observeHooks} from "./codex-observer.mjs";
+
+const observer = await observeHooks({binary, cwd, threadId, request, events})
+  .catch(() => null);
+try {
+  await runTurn();
+} finally {
+  const result = await observer?.close();
+  if (result?.complete) showLocalReport(result.report);
+  else showUnavailable();
+}
+```
+
+The report arrives on close. Treat disconnection, missing pairs or reader failure as unavailable diagnostics. A complete capture does not prove enforcement. Restart after any configuration change. Inventory and shutdown each have a five-second timeout.
+
+### Manual integration
+
+Use a dedicated local pipe. Send the checkout entry from `hooks/list` first, then synchronous `hook/started` and `hook/completed` notifications for one thread, one JSON object per line. Use the [example filter](https://github.com/ariki-tools/ariki/blob/v0.14.0/examples/codex-hook-feed.mjs) in your client. Pass the diagnostic process’s stdin, inventory entry and thread ID to `hookFeed`. Subscribe `observe` before the turn, unsubscribe and call `close()` at the end. Restart capture after configuration changes. Keep the feed in memory. Never pipe the full conversation or the entire Codex output.
 
 Streaming requires `sourcePath`, `handlerType` and `displayOrder` on both notifications to compare their positions. Missing fields end the stream with an error. Use batch mode for incomplete positions. Check `active()` after setup and writes. The example stops on a pipe error, an oversized line or more than 1 MiB queued. Monitor the diagnostic process exit status to detect rejected input.
 
