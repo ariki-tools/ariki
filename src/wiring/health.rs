@@ -58,14 +58,17 @@ pub fn report(root: &Path, fix: bool, retired: &[PathBuf]) -> Result<u8, String>
     if problem && fix {
         return Err("Review Git hook warnings before repairing agent settings.".into());
     }
+    let same_root = home().canonicalize().ok().as_deref() == Some(root);
     for agent in Agent::ALL {
         let probe = probe_agent(agent);
         problem |= !probe;
         let (mut user, mut local) = (Value::Null, Value::Null);
         problem |= external::user(&home(), agent, retired, &mut user);
         problem |= project(root, agent, fix, &mut local)?;
-        overlap::report(agent, &local, &user);
-        problem |= scopes::inspect(agent, &local, &user, history.as_ref());
+        // One file cannot establish a cross-profile match.
+        let global = overlap::profile(same_root, &user);
+        overlap::report(agent, &local, global);
+        problem |= scopes::inspect(agent, &local, global, history.as_ref());
     }
     println!(
         "Client discovery and trust unknown. Review hooks in the client after edits. Third-party execution is unknown."

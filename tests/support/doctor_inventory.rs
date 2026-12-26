@@ -229,8 +229,14 @@ fn doctor_rejects_mixed_streams_and_repairs_before_printing() {
         assert!(!out.status.success() && out.stdout.is_empty());
         assert!(!String::from_utf8_lossy(&out.stderr).contains("PRIVATE"));
     }
-    for flag in ["--fix", "--forget-commands", "--codex-inventory-stdin"] {
-        let out = repo.run(&[OUTCOMES, &[flag]].concat(), None);
+    for flags in [
+        &["--fix"][..],
+        &["--forget-commands"],
+        &["--codex-inventory-stdin"],
+        &["--approve-commands", "example"],
+        &["--retired-hook", "/example"],
+    ] {
+        let out = repo.run(&[OUTCOMES, flags].concat(), None);
         assert_eq!(out.status.code(), Some(2));
     }
 }
@@ -255,4 +261,21 @@ fn doctor_reports_matching_custom_slots_without_printing_commands() {
         2
     );
     assert!(!text.contains("PRIVATE") && !repo.path("PRIVATE").exists());
+}
+
+#[test]
+fn doctor_does_not_compare_a_home_checkout_with_itself() {
+    let repo = Repo::new();
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_ariki"))
+        .args(["doctor", "--hooks"])
+        .current_dir(repo.dir.path())
+        .envs([
+            ("HOME", repo.dir.path()),
+            ("ARIKI_DATA_DIR", repo.data.path()),
+        ])
+        .output()
+        .unwrap();
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("stop: registered"), "{text}");
+    assert!(!text.contains("possible overlap") && !text.contains("matching command and matcher"));
 }

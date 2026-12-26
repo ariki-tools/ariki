@@ -65,6 +65,10 @@ fn show(event: &str, hits: &[String]) {
     );
 }
 
+pub(super) fn profile(same_root: bool, user: &Value) -> &Value {
+    if same_root { &Value::Null } else { user }
+}
+
 pub(super) fn report(agent: Agent, local: &Value, user: &Value) {
     if !matches!(agent, Agent::Claude | Agent::Codex) {
         return;
