@@ -63,9 +63,10 @@ await assert.rejects(start({binary:binary+"/unavailable"}));
 assert.deepEqual(events.eventNames(), []);
 
 // Node can return a child without pipes and emit EMFILE on the next tick.
+let signals = 0;
 const unavailable = mock.method(processes, "spawn", () => {
   const child = new EventEmitter();
-  child.kill = () => false;
+  child.kill = () => { signals++; };
   process.nextTick(() => child.emit("error", new Error("EMFILE")));
   return child;
 });
@@ -75,4 +76,5 @@ try {
   assert.deepEqual(events.eventNames(), []);
 } finally {
   unavailable.mock.restore();
+  assert.equal(signals, 0);
 }

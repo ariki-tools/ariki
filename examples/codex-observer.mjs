@@ -21,6 +21,12 @@ async function snapshot(request, cwd) {
   }
 }
 
+function stop(child) {
+  if (Number.isSafeInteger(child.pid) && child.pid > 0 && child.exitCode === null && !child.killed) {
+    child.kill("SIGKILL");
+  }
+}
+
 export async function observeHooks({binary, cwd, threadId, request, events}) {
   if (!isAbsolute(binary) || !isAbsolute(cwd) || !threadId || typeof threadId !== "string") {
     throw unavailable();
@@ -37,7 +43,7 @@ export async function observeHooks({binary, cwd, threadId, request, events}) {
   if (!child.stdin || !child.stdout) {
     // Spawn errors such as EMFILE can arrive after the caller handles rejection.
     child.on("error", () => {});
-    child.kill();
+    stop(child);
     throw unavailable();
   }
   return connect(child, events, row, threadId);
@@ -52,7 +58,7 @@ function connect(child, events, row, threadId) {
   function abort() {
     failed = true;
     detach();
-    child.kill("SIGKILL");
+    stop(child);
   }
   function receive(message) {
     try {
