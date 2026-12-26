@@ -134,7 +134,7 @@ Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-
 
 ### Integración opcional con Node.js
 
-Copia y revisa los tres módulos de [ejemplos de Ariki](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) en tu cliente. Usa rutas absolutas de confianza para el ejecutable de Ariki y la raíz Git local. Nunca aceptes el ejecutable desde la configuración del repositorio. Pasa el ID del hilo y una función `request(method, params)` que devuelva el resultado RPC de la misma conexión. El cliente debe emitir cada notificación completa como `notification` y la desconexión como `close` en un EventEmitter de Node.js.
+Copia y revisa los tres módulos de [ejemplos de Ariki](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) en tu cliente. El ejemplo busca Git en `/usr/bin` y `/bin`. Si Git solo está instalado en otra ubicación, adapta la ruta fija con un directorio de confianza del sistema. Usa rutas absolutas de confianza para el ejecutable de Ariki y la raíz Git local. Nunca aceptes el ejecutable desde la configuración del repositorio. Pasa el ID del hilo y una función `request(method, params)` que devuelva el resultado RPC de la misma conexión. El cliente debe emitir cada notificación completa como `notification` y la desconexión como `close` en un EventEmitter de Node.js.
 
 Inicia la observación antes del turno. El cliente mantiene el control de los permisos. Estas funciones de interfaz y de ejecución las proporciona tu aplicación.
 

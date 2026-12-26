@@ -134,7 +134,7 @@ When building a Codex App Server client, opt in to `ariki doctor --hooks --codex
 
 ### Optional Node.js integration
 
-Review and copy the three modules from [Ariki examples](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) into your client. Supply trusted absolute paths for the Ariki executable and local Git root. Never take the executable from repository settings. Pass the thread ID and a `request(method, params)` function that returns the RPC result on the same connection. Your client must emit each full notification as `notification` and disconnection as `close` on a Node.js EventEmitter.
+Review and copy the three modules from [Ariki examples](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) into your client. The example looks for Git in `/usr/bin` and `/bin`. If Git is only installed elsewhere, adapt the fixed search path using a trusted system directory. Supply trusted absolute paths for the Ariki executable and local Git root. Never take the executable from repository settings. Pass the thread ID and a `request(method, params)` function that returns the RPC result on the same connection. Your client must emit each full notification as `notification` and disconnection as `close` on a Node.js EventEmitter.
 
 Start observation before the turn. Your client retains control of approvals and supplies the turn and display functions below.
 
