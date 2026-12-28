@@ -1,41 +1,10 @@
 //! The files a repository starts with: `.ariki.toml`, `.kimun.toml`, AGENTS.md, CI.
 //! Each one is written only when missing; what the project already has is reported and kept.
 
-use crate::project::{self, Style};
+use crate::project::{self, Style, detect_test_command};
 use crate::util::{run, which};
-use crate::wiring::load_json;
 use std::io;
 use std::path::Path;
-
-const TEST_COMMANDS: [(&str, &str); 8] = [
-    ("Cargo.toml", "cargo test --quiet"),
-    ("go.mod", "go test ./..."),
-    ("pyproject.toml", "python3 -m pytest -q"),
-    ("pytest.ini", "python3 -m pytest -q"),
-    ("mix.exs", "mix test"),
-    ("pubspec.yaml", "dart test"),
-    ("bin/rails", "bin/rails test"),
-    ("Gemfile", "bundle exec rake test"),
-];
-
-fn node_test(root: &Path) -> Option<String> {
-    load_json(&root.join("package.json"))["scripts"]["test"].as_str()?;
-    Some(project::js::script(root, "test"))
-}
-
-/// The project's test command, guessed from its manifests.
-pub fn detect_test_command(root: &Path) -> String {
-    let by_marker = || {
-        TEST_COMMANDS
-            .iter()
-            .find(|(m, _)| root.join(m).is_file())
-            .map(|(_, c)| c.to_string())
-    };
-    project::just::recipe_command(root, "test")
-        .or_else(|| node_test(root))
-        .or_else(by_marker)
-        .unwrap_or_default()
-}
 
 fn ariki_toml(root: &Path) -> io::Result<Option<String>> {
     let target = root.join(".ariki.toml");
