@@ -116,6 +116,12 @@ Generic YAML never activates workflows, even with explicit on. These rules
 intentionally narrow today's file matching. A manifest, pin or Kimün count
 alone may explain a detected technology but cannot justify an install.
 
+The [test command detector](../../src/project/suite.rs) can suggest a
+command from a recipe, a package script or a manifest. A suggestion is
+not evidence that a tool is installed or that a suite passed. Keep this
+advice separate from profile activation. A blank or placeholder npm
+script must leave other detected suites eligible for a suggestion.
+
 ### One decision per path
 
 1. List eligible regular files in the requested snapshot.
