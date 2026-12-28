@@ -24,6 +24,7 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 ## Testing installation and updates
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
+When editing `src/project/suite.rs`, test the missing test command notice with code, with documentation only and with an unreadable configuration. In mixed projects, verify that a blank npm test script or the default placeholder still allows discovery of a real suite. Never print the configured command in doctor. Keep the notice aligned in both assistant guides.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Keep both assistant guides aligned on invalid handler shapes, ambiguous commands and the limits of inventory evidence.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
@@ -54,6 +55,9 @@ regression smaller than the displayed score precision. Use synthetic repositorie
 When isolating scanners, keep the runner Git on PATH for committed snapshots. The system Git may lack `--no-lazy-fetch`.
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
+The cache key covers the effective config, `.kimun.toml` and installed scanners
+(`src/ci/fingerprint.rs`, covered in `fingerprint_test.rs`). Keep `Config` formatting order
+stable and add new scanners there. Out-of-tree input cases are in `tests/support/ci_inputs.rs`.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
@@ -104,6 +108,8 @@ the version being tagged. Check both assistant guides against the public release
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
   limit and the fixed duplication check in `templates/ci.yml`.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
+  The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
+  shallow clones. Keep partial-clone detection working on Git older than 2.45.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

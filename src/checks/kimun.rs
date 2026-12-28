@@ -2,7 +2,7 @@
 
 use super::Findings;
 use crate::config::Config;
-use crate::util::{git, read_json, run, state_dir, which};
+use crate::util::{git, read_json, run_data, state_dir, which};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::path::Path;
@@ -11,7 +11,7 @@ pub(super) type Functions = HashMap<(String, String), u64>;
 
 fn km_json(args: &[&str], cwd: &Path) -> Value {
     let cmd: Vec<&str> = ["km"].iter().chain(args).copied().collect();
-    let out = run(&cmd, cwd, 120);
+    let out = run_data(&cmd, cwd, None, 120);
     let parsed = out
         .ok()
         .then(|| serde_json::from_str(&out.text).ok())

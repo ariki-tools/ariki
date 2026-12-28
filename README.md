@@ -67,7 +67,7 @@ changes, a commit the base lacks, or no commit yet.
 
 `ariki ci` (or `just ci`) is the CI on your machine: the health gates against the base, the
 secrets of the commits being shipped, `just lint`, `just test` and any `[ci] steps`, in parallel,
-on HEAD. Results can be reused for the same tree and base. Use `ariki ci --fresh` to repeat the checks. `ariki ci --signoff` sets the `ariki/ci` commit
+on HEAD. Results can be reused while the tree, base, settings and scanners stay the same. Use `ariki ci --fresh` to repeat the checks. `ariki ci --signoff` sets the `ariki/ci` commit
 status on GitHub with `gh`, so branch protection can require it and hosted CI keeps only what
 must run there (in the spirit of Rails 8.1's `bin/ci` and basecamp's gh-signoff).
 
@@ -237,6 +237,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
   reads the project's own config.
 - **Commands**: `checks.lint` becomes your `npm run lint`, `make lint` or `just lint`, else the
   ecosystem's usual (`cargo clippy`, `go vet`); `checks.test` is your test script.
+  If it is empty and the repository has code, the push and `ariki doctor` say that no tests run.
 - **Agent settings**. `ariki init` appends missing commands, preserves hook order, matchers and timeouts, and names events to review with `ariki doctor --hooks`. Installation stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Ariki leaves invalid JSON untouched without making a backup. An Ariki handler with the wrong nesting or a missing required type also stops installation.
 - **Files** you have (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) are kept.
 - **Status line**: `ariki statusline --install` keeps yours on top and adds ariki's lines below;
@@ -343,7 +344,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.14.0](CHANGELOG.md) · The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
+[Version 0.14.0](CHANGELOG.md) · The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged. Ariki also warns about missing test commands and rechecks the working tree and configuration before reporting a local CI pass. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 

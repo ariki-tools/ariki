@@ -31,7 +31,7 @@ test runner separately for skipped tests.
 
 - **Policy checks.** With `--policy`, Ariki runs fresh checks against the commit that passed the policy. If HEAD has moved before those checks start, Ariki stops before running project commands.
 - **HEAD only:** Uncommitted changes are refused so what passes and gets signed off is strictly the commit.
-- **Cache.** Ariki can reuse a complete pass for the same Git tree, base and ordered steps. Gitleaks still scans the commit range on a cache hit. An incomplete run saves no new pass, so lint and tests may run again.
+- **Cache.** Ariki can reuse a complete pass for the same Git tree, base, ordered steps, settings and installed scanners. Gitleaks still scans the commit range on a cache hit. An incomplete run saves no new pass, so lint and tests may run again. Before reporting success, CI checks the working tree, `.ariki.toml`, `.kimun.toml` and scanner metadata again. Changes require a fresh run. If a check failed, CI keeps its diagnostic. On Unix the cache tracks changes to executable permissions and file identity across the scanner search path. It cannot detect every change behind a shim. Use strict CI for a fresh run.
 - **GitHub signoff:** Requires `gh` and a pushed `HEAD`. Branch protection can require `ariki/ci`, keeping hosted CI focused on DCO, release builds, and external contributors.
 
 ## Project tasks with `just`

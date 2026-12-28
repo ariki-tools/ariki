@@ -4,23 +4,37 @@
 use super::push::kimun_gates;
 use crate::checks::{self, Findings};
 use crate::config::{Config, Gate};
-use crate::util::{has_head, run, which};
+use crate::util::{Output, has_head, run_data, which};
 use std::path::Path;
+
+// A failed short report can end with metrics after Kimün has explained the failure.
+fn failure_reason(out: &Output) -> String {
+    let error = out
+        .text
+        .lines()
+        .rev()
+        .find(|line| line.trim_start().starts_with("error:"));
+    let reason = error.unwrap_or_else(|| out.last_line());
+    if reason.is_empty() {
+        format!("exit {}", out.code)
+    } else {
+        reason.to_owned()
+    }
+}
 
 /// Run one km gate: its last line when it passed; the failure is recorded otherwise.
 fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) {
     let mut cmd = vec!["km"];
     cmd.extend(args.iter().map(String::as_str));
     cmd.extend(["--format", "short"]);
-    let out = run(&cmd, root, 300);
+    let out = run_data(&cmd, root, None, 300);
     if out.ok() {
         if label == "score" {
             res.note(out.last_line().to_string());
         }
         return;
     }
-    let last = Some(out.last_line()).filter(|l| !l.is_empty());
-    let why = last.map_or_else(|| format!("exit {}", out.code), str::to_string);
+    let why = failure_reason(&out);
     res.fail(format!(
         "[km {label}] {why}\n  reproduce: {}",
         cmd.join(" ")
@@ -50,7 +64,7 @@ fn dispatch(res: &mut Findings, root: &Path, g: &Gate, base: &str, label: &str, 
 /// The blast radius of the push, as a note.
 fn impact(res: &mut Findings, root: &Path, base: &str) {
     let argv = ["km", "impact", "--since-ref", base, "--format", "short"];
-    let out = run(&argv, root, 300);
+    let out = run_data(&argv, root, None, 300);
     if out.ok() && !out.text.is_empty() {
         res.note(out.last_line().to_string());
     }
@@ -81,3 +95,7 @@ fn unavailable(res: &mut Findings, gate: &Gate) {
         res.note("km not installed: health gate skipped".into());
     }
 }
+
+#[cfg(test)]
+#[path = "health_test.rs"]
+mod tests;

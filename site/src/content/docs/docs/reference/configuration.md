@@ -30,6 +30,12 @@ agents = ["claude", "codex"]
 models.codex = { deep = "gpt-6" }
 ```
 
+## Setting the test command
+
+Set `test` under `[checks]` to the command that runs your tests before a push and in `ariki ci`. If it is empty and the repository has code, the push gate reports `no tests ran` and `ariki doctor` shows a warning. Both suggest a command when they detect one. Review it before you set it, because Ariki will run it.
+
+The notice does not fail the push. It covers only this setting. Tests that run in hosted CI or another hook manager do not count.
+
 ## Requiring a SAST scanner
 
 Set `required_sast = "opengrep"` or `required_sast = "semgrep"` under `[checks]` and commit `.opengrep.yml` or `.semgrep.yml` at the repository root. With a required scanner configured, `ariki push-check`, the pre-push hook, and `ariki ci` scan from a clean checkout and block on missing tools, missing rules, errors, or findings.

@@ -37,6 +37,9 @@ struct Repo {
     data: tempfile::TempDir,
 }
 
+#[path = "support/ci_inputs.rs"]
+mod ci_inputs;
+
 #[path = "support/doctor_inventory.rs"]
 mod doctor_inventory;
 
@@ -179,8 +182,12 @@ fn init_wires_every_agent_and_is_idempotent() {
             .len(),
         1
     );
+    // `git hook list` and named hooks need a recent Git. Older ones get hook files.
     let listed = repo.git(&["hook", "list", "pre-commit"]);
-    assert!(String::from_utf8_lossy(&listed.stdout).contains("ariki-stage"));
+    let named = String::from_utf8_lossy(&listed.stdout).contains("ariki-stage");
+    let classic = std::fs::read_to_string(repo.path(".git/hooks/pre-commit"))
+        .is_ok_and(|hook| hook.contains("managed by ariki"));
+    assert!(named || classic, "{listed:?}");
 }
 
 #[test]
@@ -1111,6 +1118,30 @@ fn approvals_are_interactive_checkout_specific_and_revocable() {
 }
 
 #[test]
+fn a_push_without_a_test_command_says_so_without_failing() {
+    let repo = Repo::new();
+    let seen = |config: &str, command: &[&str]| {
+        repo.write(".ariki.toml", config);
+        let out = repo.run(command, None);
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let push = ["ariki", "push-check", "--base", "HEAD"];
+    let doctor = ["ariki", "doctor"];
+    let missing = seen("[checks]\ntest = \"\"\n", &push);
+    assert!(missing.contains("· no tests ran: `test`"), "{missing}");
+    assert!(!missing.contains("✗ no tests"), "{missing}");
+    let warned = seen("[checks]\ntest = \"\"\n", &doctor);
+    assert!(warned.contains("⚠ no tests before push"), "{warned}");
+    let ran = "[checks]\ntest = \"true private-argument\"\n";
+    assert!(!seen(ran, &push).contains("no tests ran"));
+    let quiet = seen(ran, &doctor);
+    assert!(quiet.contains("✓ tests before push"), "{quiet}");
+    assert!(!quiet.contains("private-argument"), "{quiet}");
+    let broken = seen("[checks\n", &doctor);
+    assert!(broken.contains("tests before push: unknown"), "{broken}");
+}
+
+#[test]
 fn progressive_duplication_checks_the_push_and_ci_range() {
     if !has_km() {
         return;
@@ -1194,8 +1225,8 @@ fn git_only(repo: &Repo) -> PathBuf {
     bin
 }
 
-#[test]
-fn strict_ci_rechecks_optional_scanner_before_signoff() {
+// A committed change, a configured scanner and stand-ins for it and km.
+fn scanner_repo() -> (Repo, PathBuf) {
     use std::os::unix::fs::symlink;
     let repo = Repo::new();
     repo.write(
@@ -1212,8 +1243,14 @@ fn strict_ci_rechecks_optional_scanner_before_signoff() {
     );
     let bin = git_only(&repo);
     symlink("/usr/bin/true", bin.join("km")).unwrap();
+    symlink("/usr/bin/true", bin.join("semgrep")).unwrap();
+    (repo, bin)
+}
+
+#[test]
+fn strict_ci_rechecks_optional_scanner_before_signoff() {
+    let (repo, bin) = scanner_repo();
     let engine = bin.join("semgrep");
-    symlink("/usr/bin/true", &engine).unwrap();
     let path = format!("PATH={}", bin.display());
     let run = || {
         repo.run(

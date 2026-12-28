@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.14.0](CHANGELOG.md) · El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente. [Diagnóstico de fallos de hooks](https://ariki.tools/es/docs/troubleshooting/)
+[Versión 0.14.0](CHANGELOG.md) · El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente. Ariki también avisa si falta el comando de pruebas y vuelve a comprobar los archivos y la configuración antes de aprobar la CI local. [Diagnóstico de fallos de hooks](https://ariki.tools/es/docs/troubleshooting/)
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
@@ -78,7 +78,7 @@ un commit que la base no tiene, o todavía sin commits.
 
 `ariki ci` (o `just ci`) es la CI en tu máquina: los gates de salud contra la base, los secretos de
 los commits que se suben, `just lint`, `just test` y cualquier `[ci] steps`, en paralelo, sobre
-HEAD. Se pueden reutilizar resultados con los mismos archivos y base. Usa `ariki ci --fresh` para repetir los controles. `ariki ci --signoff` marca el estado `ariki/ci` del
+HEAD. Se pueden reutilizar resultados mientras no cambien los archivos, la base, la configuración ni los escáneres. Usa `ariki ci --fresh` para repetir los controles. `ariki ci --signoff` marca el estado `ariki/ci` del
 commit en GitHub con `gh`, para que la protección de ramas lo exija y la CI hospedada quede solo
 con lo que debe correr ahí (en la línea de `bin/ci` de Rails 8.1 y gh-signoff de Basecamp).
 
@@ -204,6 +204,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
   linter lee la configuración del propio proyecto.
 - **Comandos**: `checks.lint` pasa a ser tu `npm run lint`, `make lint` o `just lint`; si no hay,
   el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
+  Si está vacío y el repositorio tiene código, el push y `ariki doctor` avisan que no se ejecutan tests.
 - **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
 - **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki

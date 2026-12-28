@@ -4,7 +4,7 @@
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
-Ariki 0.14.0 · El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente.
+Ariki 0.14.0 · El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente. Ariki también avisa si falta el comando de pruebas y vuelve a comprobar los archivos y la configuración antes de aprobar la CI local.
 
 Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
 
@@ -46,7 +46,7 @@ Trabaja en una copia de confianza e inspecciona los comandos del proyecto antes 
 
 1. Ejecuta `ariki doctor` para revisar las herramientas y `ariki guide` para elegir el siguiente paso.
 2. Usa `git diff` y `ariki check` para cambios sin guardar. Revisa el primer aviso, haz una corrección pequeña y repite.
-3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte.
+3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte. Si un push indica `no tests ran`, avisa al usuario. Sugiere el comando detectado, pero configura `test` en `[checks]` solo con su permiso. Las versiones hasta 0.13.0 no muestran este aviso.
 4. Ejecuta `ariki init` solo cuando el usuario quiera cambiar la configuración de hooks. Comprueba `git hook list pre-commit` y confirma la confianza de hooks en el agente.
 
 Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecuta `git status --porcelain` en la misma sesión. Desde 0.5.2, un aviso por sí solo no indica cambios pendientes. Investiga cualquier código de salida distinto de cero antes de reintentar.

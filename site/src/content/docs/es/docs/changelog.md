@@ -9,6 +9,14 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente.
 
+`progressive_duplication` ya funciona en clones completos con versiones de Git anteriores a 2.45, como la 2.43 de Ubuntu 24.04. Antes fallaba con `Cannot read committed files`. Un clon parcial sigue requiriendo Git 2.45 y ahora Ariki lo indica.
+
+Los clones superficiales, el checkout predeterminado de GitHub Actions, ya no hacen fallar el control de documentación ni pierden resultados de salud y riesgo. Ariki ahora lee los resultados de Kimün separados de sus advertencias. Cuando Kimün informa un error y también emite métricas, el control muestra la causa del bloqueo.
+
+`ariki ci` local ya no reutiliza un resultado aprobado si cambia la configuración efectiva, `.kimun.toml` o los metadatos observados de un escáner. Si cambia la herramienta detrás de un intermediario estable, usa la CI estricta. Antes, los ajustes fuera de Git, como un `.ariki.toml` ignorado, podían dar por válidas reglas más estrictas. Después de actualizar, la primera ejecución será completa.
+
+Ahora Ariki avisa cuando un push no ejecuta tests. Si el repositorio tiene código y `test` está vacío en `[checks]`, el control de push y `ariki doctor` indican qué opción falta y sugieren un comando si lo detectan. El aviso nunca bloquea el push. En repositorios de documentación no aparece.
+
 ## 0.13.0 · Diagnóstico de fallos de hooks
 
 Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.

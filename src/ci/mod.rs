@@ -4,6 +4,7 @@
 
 mod cache;
 mod execute;
+mod fingerprint;
 mod health;
 mod plan;
 mod range;
@@ -60,7 +61,8 @@ fn run(
 ) -> Result<Report, String> {
     let tree = range::tree(root, &head)?;
     let started = now();
-    let path = cache::path(root, &tree, &base);
+    let inputs = fingerprint::fingerprint(root, cfg);
+    let path = cache::path(root, &tree, &base, inputs);
     let hit = reuse::can_read(cfg, fresh)
         .then(|| reuse::load(root, cfg, &base, &head, &path))
         .flatten();
@@ -68,6 +70,13 @@ fn run(
     let steps = hit.unwrap_or_else(|| steps::run_all(root, cfg, &base, &head));
     // Even a cache hit can run the scanner against a changing checkout.
     range::check_head(root, &head, &git(&["rev-parse", "HEAD"], root))?;
+    // Preserve the failing check's diagnosis, including a scanner that dirtied the tree.
+    // A failed report can never be signed or reused as a pass.
+    if !steps.iter().any(Step::failed) {
+        range::require_clean(root)
+            .and_then(|()| fingerprint::verify(root, cfg, inputs))
+            .inspect_err(|_| gates::clear_status(root, "ci"))?;
+    }
     if reuse::can_save(cfg) && !cached {
         cache::save(&path, &steps);
     }
