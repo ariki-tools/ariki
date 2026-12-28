@@ -89,6 +89,11 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: git config --global user.name ci && git config --global user.email ci@example.com && cargo test
+      - name: Exercise Codex diagnostics with synthetic notifications
+        run: |
+          cargo build --locked --quiet
+          node tests/codex-hook-feed.mjs > /dev/null
+          node --unhandled-rejections=strict tests/codex-observer.mjs target/debug/ariki
 
   dco:
     runs-on: ubuntu-latest

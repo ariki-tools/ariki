@@ -344,7 +344,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.13.0](CHANGELOG.md) · Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
+[Version 0.14.0](CHANGELOG.md) · The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged. Ariki also warns about missing test commands and rechecks the working tree and configuration before reporting a local CI pass. [Diagnose hook failures](https://ariki.tools/docs/troubleshooting/)
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 

@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.13.0](CHANGELOG.md) · Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks. [Diagnóstico de fallos de hooks](https://ariki.tools/es/docs/troubleshooting/)
+[Versión 0.14.0](CHANGELOG.md) · El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente. Ariki también avisa si falta el comando de pruebas y vuelve a comprobar los archivos y la configuración antes de aprobar la CI local. [Diagnóstico de fallos de hooks](https://ariki.tools/es/docs/troubleshooting/)
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 

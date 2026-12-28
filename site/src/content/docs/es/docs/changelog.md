@@ -5,11 +5,13 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## Sin publicar
+## 0.14.0 · Observación opcional para clientes de Codex
+
+El ejemplo de Node.js consulta el inventario de hooks y empareja los eventos de un hilo de Codex App Server. No cambia la configuración del cliente.
 
 `progressive_duplication` ya funciona en clones completos con versiones de Git anteriores a 2.45, como la 2.43 de Ubuntu 24.04. Antes fallaba con `Cannot read committed files`. Un clon parcial sigue requiriendo Git 2.45 y ahora Ariki lo indica.
 
-Los clones superficiales, el checkout predeterminado de GitHub Actions, ya no hacen fallar el control de documentación ni pierden resultados de salud y riesgo. Ariki ahora lee los resultados de Kimün separados de sus advertencias.
+Los clones superficiales, el checkout predeterminado de GitHub Actions, ya no hacen fallar el control de documentación ni pierden resultados de salud y riesgo. Ariki ahora lee los resultados de Kimün separados de sus advertencias. Cuando Kimün informa un error y también emite métricas, el control muestra la causa del bloqueo.
 
 `ariki ci` local ya no reutiliza un resultado aprobado si cambia la configuración efectiva, `.kimun.toml` o los metadatos observados de un escáner. Si cambia la herramienta detrás de un intermediario estable, usa la CI estricta. Antes, los ajustes fuera de Git, como un `.ariki.toml` ignorado, podían dar por válidas reglas más estrictas. Después de actualizar, la primera ejecución será completa.
 

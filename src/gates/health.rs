@@ -4,8 +4,23 @@
 use super::push::kimun_gates;
 use crate::checks::{self, Findings};
 use crate::config::{Config, Gate};
-use crate::util::{has_head, run_data, which};
+use crate::util::{Output, has_head, run_data, which};
 use std::path::Path;
+
+// A failed short report can end with metrics after Kimün has explained the failure.
+fn failure_reason(out: &Output) -> String {
+    let error = out
+        .text
+        .lines()
+        .rev()
+        .find(|line| line.trim_start().starts_with("error:"));
+    let reason = error.unwrap_or_else(|| out.last_line());
+    if reason.is_empty() {
+        format!("exit {}", out.code)
+    } else {
+        reason.to_owned()
+    }
+}
 
 /// Run one km gate: its last line when it passed; the failure is recorded otherwise.
 fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) {
@@ -19,8 +34,7 @@ fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) {
         }
         return;
     }
-    let last = Some(out.last_line()).filter(|l| !l.is_empty());
-    let why = last.map_or_else(|| format!("exit {}", out.code), str::to_string);
+    let why = failure_reason(&out);
     res.fail(format!(
         "[km {label}] {why}\n  reproduce: {}",
         cmd.join(" ")
@@ -81,3 +95,7 @@ fn unavailable(res: &mut Findings, gate: &Gate) {
         res.note("km not installed: health gate skipped".into());
     }
 }
+
+#[cfg(test)]
+#[path = "health_test.rs"]
+mod tests;

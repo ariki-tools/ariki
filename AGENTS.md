@@ -36,6 +36,7 @@ Exercise Git command approvals with `cargo test --test e2e approvals_are_interac
 `tests/command_approval.py` in a disposable repository and HOME with the built binary. The script refuses direct execution to protect your checkout.
 Never approve commands on a user’s behalf. Test that the shell guard denies approval changes but allows diagnostics.
 Cover approved Git LFS settings and rejection of checkout interpreters. Test directory links with trailing separators. Use inert fixture values for repository Git commands. Check startup pauses before the baseline and keeps the Stop quality retry budget intact.
+Run the [Node observer tests](tests/codex-observer.mjs) against the local binary with `just test`. Verify that startup errors without process pipes do not signal an unstarted child. Assert that synchronous launch exceptions also hide private paths.
 Test the optional Codex stream with reordered completions and interrupted input.
 Run `node tests/codex-hook-feed.mjs | target/debug/ariki doctor --hooks --codex-stream-stdin` after `cargo build`.
 Use synthetic notifications for `--codex-events-stdin`. Test ambiguous slots and mixed outcomes without logging commands or paths.
