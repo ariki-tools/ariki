@@ -23,9 +23,19 @@ pub(super) fn take() -> i32 {
     PENDING.swap(0, Ordering::Relaxed)
 }
 
+// Preserve inherited ignores such as nohup. sigaction is async-signal-safe.
+fn ignored(signal: i32) -> bool {
+    // SAFETY: query only, with a valid output buffer.
+    unsafe {
+        let mut old = std::mem::zeroed();
+        libc::sigaction(signal, std::ptr::null(), &mut old) == 0
+            && old.sa_sigaction == libc::SIG_IGN
+    }
+}
+
 /// Called exclusively after fork and before the launch grant.
 pub(super) unsafe fn reset_child() {
-    for signal in FORWARD {
+    for signal in FORWARD.into_iter().filter(|s| !ignored(*s)) {
         // SAFETY: signal changes the child's disposition only.
         unsafe { libc::signal(signal, libc::SIG_DFL) };
     }

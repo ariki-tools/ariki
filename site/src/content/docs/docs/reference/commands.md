@@ -53,3 +53,5 @@ These settings allow two simultaneous jobs. Starting a job requires a free slot 
 Use a local home matching your OS account. Ariki stores the queue in `~/.ariki-resources`. If the database is missing inside that directory, check active processes before recovery. Never delete the directory to free slots. Supervision covers the process group. Descendants that leave it are outside its scope. If Ariki cannot confirm that workers have exited, it retains the slot.
 
 Before launch, 125 indicates a queue or supervision problem, 126 means the program cannot execute and 127 means the program or its interpreter is missing. A launched program can return those codes itself.
+
+When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.

@@ -20,9 +20,11 @@ impl Attempt<'_> {
         let ticket = queue
             .enqueue(|| self.now(), initial.wait_ms, LEASE_MS.try_into().unwrap())
             .map_err(entry_error)?;
-        let result = self.poll(queue, &ticket, &mut policy);
+        let result = self.poll(queue, &ticket, initial.wait_ms.get(), &mut policy);
         if result.is_err() {
-            queue.cancel(&ticket)?;
+            // Preserve the original signal or failure. A missed cancellation
+            // expires with the waiting lease and can never grant a launch.
+            let _ = queue.cancel(&ticket);
         }
         result
     }
@@ -35,9 +37,10 @@ impl Attempt<'_> {
         &mut self,
         queue: &mut Queue,
         ticket: &Ticket,
+        wait_ms: u32,
         policy: &mut impl FnMut() -> std::result::Result<Policy, &'static str>,
     ) -> Result<Reservation> {
-        let mut cycle = Cycle::new(queue, ticket);
+        let mut cycle = Cycle::new(queue, ticket, wait_ms);
         loop {
             interrupted()?;
             let current = policy().map_err(|_| Error::Policy)?;
@@ -46,6 +49,20 @@ impl Attempt<'_> {
                 return Ok(slot);
             }
         }
+    }
+
+    fn waiting(
+        &mut self,
+        ticket: &Ticket,
+        wait: crate::resources::status::Wait,
+        uncertain: Option<usize>,
+    ) -> Result<()> {
+        self.timing.depth = wait.depth;
+        self.timing.active = wait.active;
+        if let Some(uncertain) = uncertain {
+            (self.report)(Observation::Uncertain { uncertain });
+        }
+        self.pause(ticket, wait.deadline_remaining_ms)
     }
 
     fn observe(&mut self, poll: &super::super::admission::Poll) {
@@ -69,7 +86,7 @@ impl Attempt<'_> {
     fn pause(&mut self, ticket: &Ticket, remaining: u32) -> Result<()> {
         let begin = Instant::now();
         let jitter = u32::from(ticket.owner[0]) % 75;
-        let result = sleep(remaining.min(125 + jitter));
+        let result = sleep(remaining.min(500 + jitter));
         self.timing.wait_ms += begin.elapsed().as_millis();
         result
     }

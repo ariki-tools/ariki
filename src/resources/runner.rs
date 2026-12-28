@@ -41,6 +41,7 @@ pub enum Observation {
     Completion(Completion),
     Uncertain { uncertain: usize },
     Timing(Timing),
+    Draining { waiting_for_workers: bool },
 }
 
 #[derive(Debug, Default, serde::Serialize)]
@@ -101,7 +102,7 @@ impl Attempt<'_> {
     fn supervise(&mut self, job: &mut Job<'_>) -> Result<ExitStatus> {
         let mut monitor = Monitor::default();
         loop {
-            if let Some(status) = monitor.step(job.poll(), self.report)? {
+            if let Some(status) = monitor.step(job, self.report)? {
                 return Ok(status);
             }
             std::thread::sleep(Duration::from_millis(20));
@@ -127,6 +128,15 @@ impl Attempt<'_> {
 #[path = "monitor.rs"]
 mod monitor;
 use monitor::Monitor;
+
+fn launch_error(reason: Launch) -> Error {
+    match reason {
+        Launch::Missing => Error::Missing,
+        Launch::Spawn => Error::CannotExecute,
+        Launch::Cancelled(signal) => Error::Cancelled { signal },
+        _ => Error::Supervision,
+    }
+}
 
 impl From<rusqlite::Error> for Error {
     fn from(_: rusqlite::Error) -> Self {

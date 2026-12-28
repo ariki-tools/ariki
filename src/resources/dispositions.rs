@@ -14,7 +14,7 @@ impl Guard {
         let mut guard = Guard(Vec::new());
         PENDING.store(0, Ordering::Relaxed);
         guard.set(libc::SIGCHLD, libc::SIG_DFL)?;
-        for signal in FORWARD {
+        for signal in FORWARD.into_iter().filter(|s| !super::ignored(*s)) {
             guard.set(signal, record as *const () as libc::sighandler_t)?;
         }
         Some(guard)

@@ -63,8 +63,8 @@ exercise the leader and a worker remaining in its group after the leader exits.
 ## Personal limits and queue feedback
 
 The [account adapter](personal.rs) requires HOME to match the effective
-account. Use a local home outside Git checkouts. The first caller creates
-`~/.ariki-resources` with mode 0700. Later callers open the existing database.
+account. Use a local home outside Git checkouts. The [initializer](personal/initialize.rs) publishes a complete
+`~/.ariki-resources` directory with mode 0700 in a single exclusive rename. Later callers open the existing database.
 If initialization is incomplete or the database is missing, check for active
 jobs before recovery. Never remove the directory to reset capacity.
 
@@ -300,7 +300,9 @@ Never infer job completion from a background handle.
 
 [Signals](signals.rs) cancel a pending ticket or reach the supervised group
 while its unreaped leader pins the group ID. After reaping, a late signal
-reports uncertainty and the slot remains held until the group disappears.
+ends the wrapper without signaling a potentially reused group. Recovery
+retains the slot until the group disappears. The wrapper reports surviving
+workers once and reclaims its terminal as soon as the leader exits.
 [Terminal control](terminal.rs) transfers foreground ownership only when the
 wrapper itself owns the controlling terminal. On a stopped child the wrapper
 reclaims the terminal, stops itself and resumes the child on continuation.
@@ -313,6 +315,7 @@ result is confirmed. After a lost acknowledgement it accepts an absent row
 only if the same operation previously matched a deletion. A missing row
 without that evidence or a row with a changed identity is ambiguous. A
 failed commit can be retried without probing a reused group or relaunching.
+If cleanup fails repeatedly, report uncertainty and preserve the known exit status.
 
 ## Recovering capacity after a supervisor exits
 

@@ -1,6 +1,7 @@
 use super::*;
 use std::os::unix::fs::{PermissionsExt, symlink};
 use std::{fs, path::PathBuf};
+use std::{fs::DirBuilder, os::unix::fs::DirBuilderExt};
 
 const GOOD: &str = "[resources.tests]\nmax_concurrent=1\nmin_idle_percent=0\nmax_wait_seconds=8\n";
 
@@ -104,4 +105,23 @@ fn reject_missing_account_home() {
         .status()
         .unwrap();
     assert!(status.success());
+}
+
+#[test]
+fn simultaneous_initializers_publish_one_complete_database() {
+    use std::os::unix::fs::MetadataExt;
+    let (_dir, home, cwd) = fixture();
+    let start = std::sync::Barrier::new(2);
+    std::thread::scope(|scope| {
+        let join = || {
+            start.wait();
+            let _queue = open_at(&home, &cwd).unwrap();
+            fs::metadata(home.join(ROOT).join("capacity.sqlite3"))
+                .unwrap()
+                .ino()
+        };
+        let first = scope.spawn(join);
+        let second = scope.spawn(join);
+        assert_eq!(first.join().unwrap(), second.join().unwrap());
+    });
 }

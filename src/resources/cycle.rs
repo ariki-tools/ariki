@@ -1,13 +1,11 @@
-//! Keep sample freshness, recovery cadence and feedback per ticket.
 use super::Schedule;
 use super::{Attempt, Error, Policy, Queue, Reservation, Result, Ticket};
-use crate::resources::{
-    Admission,
-    admission::{Interval, Poll},
-    status::Wait,
-};
-use Admission::{AlreadyReserved, Gone, Reserved, Waiting};
+use crate::resources::Admission::{AlreadyReserved, Gone, Reserved, Waiting};
+use crate::resources::admission::{Interval, Poll};
 use Poll::{Busy, Degraded, Measure, Queue as State, Refresh};
+
+#[path = "contention.rs"]
+mod contention;
 
 const FRESH_MS: u32 = 1_000;
 
@@ -16,15 +14,17 @@ pub(super) struct Cycle<'a> {
     ticket: &'a Ticket,
     interval: Option<Interval>,
     recovery: Schedule,
+    contention: contention::Budget,
 }
 
 impl<'a> Cycle<'a> {
-    pub(super) fn new(queue: &'a mut Queue, ticket: &'a Ticket) -> Self {
+    pub(super) fn new(queue: &'a mut Queue, ticket: &'a Ticket, wait_ms: u32) -> Self {
         Self {
             queue,
             ticket,
             interval: None,
             recovery: Schedule::new(),
+            contention: contention::Budget::new(wait_ms),
         }
     }
 
@@ -32,13 +32,13 @@ impl<'a> Cycle<'a> {
         let snapshot = || Ok((attempt.now()?, policy));
         let sample = self.interval.take();
         let age = FRESH_MS.try_into().unwrap();
-        let poll = self
-            .queue
-            .poll(self.ticket, snapshot, sample.as_ref(), age)?;
+        let reading = self.queue.poll(self.ticket, snapshot, sample.as_ref(), age);
+        let poll = self.contention.resolve(reading, Poll::Refresh)?;
         attempt.observe(&poll);
         Ok(poll)
     }
-
+}
+impl Cycle<'_> {
     pub(super) fn advance(
         &mut self,
         attempt: &mut Attempt<'_>,
@@ -55,12 +55,13 @@ impl<'a> Cycle<'a> {
         Ok(None)
     }
 
-    fn wait(&mut self, attempt: &mut Attempt<'_>, wait: Wait) -> Result<()> {
-        attempt.timing.depth = wait.depth;
-        attempt.timing.active = wait.active;
-        if let Some(uncertain) = self.recovery.check(wait.position, self.queue)? {
-            (attempt.report)(super::Observation::Uncertain { uncertain });
-        }
-        attempt.pause(self.ticket, wait.deadline_remaining_ms)
+    fn wait(
+        &mut self,
+        attempt: &mut Attempt<'_>,
+        wait: crate::resources::status::Wait,
+    ) -> Result<()> {
+        let result = self.recovery.check(wait.position, self.queue);
+        let uncertain = self.contention.resolve(result, None)?;
+        attempt.waiting(self.ticket, wait, uncertain)
     }
 }

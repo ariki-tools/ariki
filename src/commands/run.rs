@@ -54,6 +54,10 @@ fn observe(event: Observation) {
     use std::io::{IsTerminal, Write};
     let mut err = std::io::stderr();
     let message = match event {
+        Observation::Draining { .. } => {
+            "Waiting for workers. Ctrl-C exits the wrapper and keeps the slot until recovery."
+                .into()
+        }
         Observation::Uncertain { .. } => {
             "Cannot verify worker exit. Test capacity retained.".into()
         }

@@ -117,6 +117,10 @@ impl<'q> Job<'q> {
         Ok(state)
     }
 
+    pub(super) fn completed(&self) -> Option<State> {
+        self.terminal
+    }
+
     fn observe(&mut self) -> Result<State, Failure> {
         match &mut self.session {
             Ok(session) => session.poll(),

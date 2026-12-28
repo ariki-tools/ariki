@@ -29,7 +29,8 @@ impl Terminal {
     pub fn restore(&mut self) {
         if let Some(tty) = self.tty.take() {
             // SAFETY: the descriptor remains open during the ownership check.
-            if unsafe { libc::tcgetpgrp(tty.as_raw_fd()) } == self.child {
+            let foreground = unsafe { libc::tcgetpgrp(tty.as_raw_fd()) };
+            if foreground == self.child || foreground == 0 {
                 transfer(&tty, unsafe { libc::getpgrp() });
             }
         }

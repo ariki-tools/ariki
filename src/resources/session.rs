@@ -48,13 +48,14 @@ impl Session {
     }
 
     fn drain(&mut self, status: ExitStatus) -> SessionResult<State> {
+        self.terminal.restore();
         let Some(id) = &self.binding else {
             return Ok(State::NotStarted(Failure::Identity));
         };
         match id.leader.group() {
             Group::Present => return Ok(self.draining()),
             Group::Unknown => return Ok(State::Uncertain),
-            Group::Empty => self.terminal.restore(),
+            Group::Empty => (),
         }
         let launch = self.grant.and_then(|_| self.child.outcome());
         Self::outcome(launch, status)

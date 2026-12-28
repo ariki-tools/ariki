@@ -365,3 +365,75 @@ fn a_new_limit_can_admit_a_waiter_without_restarting_the_first_job() {
     finish(first, 143);
     assert_eq!(count(root), 0);
 }
+
+#[test]
+fn cancellation_after_leader_exit_retains_capacity() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut wrapper = fixture(
+        root,
+        &["sh", "-c", "sleep 3 </dev/null >/dev/null 2>&1 & exit 0"],
+    )
+    .spawn()
+    .unwrap();
+    wait_until(|| {
+        fs::read_to_string(root.join("events")).is_ok_and(|s| s.contains("waiting_for_workers"))
+    });
+    signal(&mut wrapper, libc::SIGTERM);
+    finish(wrapper, 143);
+    assert_eq!(count(root), 1);
+}
+
+#[test]
+fn failed_cleanup_preserves_a_completed_test_result() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let child = fixture(
+        root,
+        &[
+            "sh",
+            "-c",
+            "touch started; while test ! -e finish; do sleep 0.05; done; exit 23",
+        ],
+    )
+    .spawn()
+    .unwrap();
+    wait_until(|| root.join("started").exists());
+    let db = Connection::open(root.join("queue.db")).unwrap();
+    db.execute_batch("CREATE TRIGGER reject_cleanup BEFORE DELETE ON tickets BEGIN SELECT RAISE(ABORT, 'fixture'); END;").unwrap();
+    fs::write(root.join("finish"), []).unwrap();
+    finish(child, 23);
+    assert_eq!(count(root), 1);
+}
+
+#[test]
+fn waiter_survives_transient_write_contention() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut first = holder(root);
+    let second = fixture(root, &["touch", "admitted"]).spawn().unwrap();
+    wait_until(|| count(root) == 2);
+    let db = Connection::open(root.join("queue.db")).unwrap();
+    db.execute_batch("BEGIN IMMEDIATE").unwrap();
+    std::thread::sleep(Duration::from_millis(1800));
+    db.execute_batch("COMMIT").unwrap();
+    signal(&mut first, libc::SIGTERM);
+    finish(first, 143);
+    finish(second, 0);
+    assert!(root.join("admitted").exists());
+    assert_eq!(count(root), 0);
+}
+
+#[test]
+fn ignored_hangup_survives_launch() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut cmd = fixture(dir.path(), &["sh", "-c", "kill -HUP $$; exit 17"]);
+    // SAFETY: change the disposable fixture's disposition only.
+    unsafe {
+        cmd.pre_exec(|| {
+            libc::signal(libc::SIGHUP, libc::SIG_IGN);
+            Ok(())
+        });
+    }
+    finish(cmd.spawn().unwrap(), 17);
+}

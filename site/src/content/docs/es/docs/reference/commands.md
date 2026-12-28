@@ -53,3 +53,5 @@ Con estos valores pueden correr dos trabajos a la vez. Para iniciar otro debe qu
 Usa un directorio personal local que coincida con la cuenta del sistema. Ariki guarda la cola en `~/.ariki-resources`. Si falta la base dentro del directorio, comprueba los procesos activos antes de intentar recuperarla. No borres el directorio para liberar cupos. La supervisión cubre el grupo del proceso. Los descendientes que se separan quedan fuera. Si Ariki no puede confirmar la salida de los trabajadores, conserva el cupo.
 
 Antes de iniciar el programa, 125 indica un problema de cola o supervisión, 126 indica que el programa no se puede ejecutar y 127 que falta el programa o su intérprete. Un programa iniciado puede devolver esos mismos códigos.
+
+Si el proceso principal termina primero, Ariki devuelve el terminal y avisa si quedan trabajadores. Ctrl+C detiene la espera y deja el cupo pendiente de recuperación.

@@ -6,14 +6,12 @@ use super::{
 };
 mod account;
 mod config;
+mod initialize;
 mod paths;
 
 use account::home;
 use config::{defaults, read};
 use paths::{absent, outside_git, validate};
-use std::fs::DirBuilder;
-use std::io::ErrorKind;
-use std::os::unix::fs::DirBuilderExt;
 use std::path::Path;
 use std::time::Duration;
 
@@ -33,23 +31,12 @@ pub fn policy() -> Result<Policy> {
 pub(super) fn open_at(home: &Path, cwd: &Path) -> Result<Queue> {
     validate(home, cwd)?;
     let root = home.join(ROOT);
-    let created = create(&root)?;
+    initialize::ensure(home, &root, cwd)?;
     let store = Store::new(&root, cwd).map_err(|_| UNSAFE)?;
     if !outside_git(&root) {
         return Err(UNSAFE);
     }
-    if created {
-        store.initialize().map_err(|_| STATE)?;
-    }
-    store.open(Duration::from_millis(500)).map_err(|_| STATE)
-}
-
-fn create(root: &Path) -> Result<bool> {
-    match DirBuilder::new().mode(0o700).create(root) {
-        Ok(()) => Ok(true),
-        Err(e) if e.kind() == ErrorKind::AlreadyExists => Ok(false),
-        Err(_) => Err(STATE),
-    }
+    store.open(Duration::from_secs(2)).map_err(|_| STATE)
 }
 
 pub(super) fn policy_at(home: &Path, cwd: &Path) -> Result<Policy> {
