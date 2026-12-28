@@ -7,6 +7,12 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 ## Unreleased
 
+`progressive_duplication` now works in full clones with Git older than 2.45, such as 2.43 on Ubuntu 24.04. It used to fail with `Cannot read committed files`. A partial clone still needs Git 2.45, and Ariki now says so.
+
+Shallow clones, the default checkout in GitHub Actions, no longer fail the documentation check or drop health and risk results. Ariki now reads Kimün results separately from its warnings.
+
+Local `ariki ci` no longer reuses a pass after the effective policy, `.kimun.toml` or tracked scanner metadata changes. Changes behind a stable shim can still require strict CI. Settings kept out of Git, such as an ignored `.ariki.toml`, could previously certify stricter rules. Expect one fresh run after upgrading.
+
 A push that runs no tests now says so. When a repository has code and `test` under `[checks]` is empty, the push gate and `ariki doctor` name the setting and suggest a command if they detect one. The notice never fails the push. Documentation repositories stay quiet.
 
 ## 0.13.0 · Diagnose hook failures

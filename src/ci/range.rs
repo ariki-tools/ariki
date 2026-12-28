@@ -28,11 +28,16 @@ pub(crate) fn resolve_commit(root: &Path, reference: &str) -> Result<String, Str
     resolve(root, reference, "commit")
 }
 
-pub(crate) fn snapshot(root: &Path, base: &str) -> Result<(String, String), String> {
+pub(super) fn require_clean(root: &Path) -> Result<(), String> {
     let status = git_output(&["status", "--porcelain"], root, 60);
     if !status.ok() || !status.text.is_empty() {
         return Err(DIRTY.into());
     }
+    Ok(())
+}
+
+pub(crate) fn snapshot(root: &Path, base: &str) -> Result<(String, String), String> {
+    require_clean(root)?;
     Ok((resolve_commit(root, base)?, resolve_commit(root, "HEAD")?))
 }
 

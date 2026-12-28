@@ -1,6 +1,6 @@
 //! Tools selected by the repository style and detected languages.
 use crate::project::Style;
-use crate::util::{run, which};
+use crate::util::{run_data, which};
 use std::path::Path;
 
 /// A tool: the binary to look for, why, and how each installer provides it.
@@ -65,7 +65,7 @@ pub(super) fn linter_for(language: &str) -> Option<Tool> {
 
 /// Languages of the repository, by lines of code.
 fn languages(root: &Path) -> Vec<String> {
-    let out = run(&["km", "loc", "--format", "json"], root, 60);
+    let out = run_data(&["km", "loc", "--format", "json"], root, None, 60);
     let data: serde_json::Value = serde_json::from_str(&out.text).unwrap_or_default();
     let names = data["languages"].as_array().into_iter().flatten();
     names

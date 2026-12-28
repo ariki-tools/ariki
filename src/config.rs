@@ -3,13 +3,13 @@
 //! so a typo never silently turns a gate off.
 
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 use std::path::Path;
 use toml::Table;
 
 const DEFAULTS: &str = include_str!("../templates/ariki.toml");
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
     pub gate: Gate,
@@ -24,14 +24,14 @@ pub struct Config {
     pub telemetry: Telemetry,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub enum ProgressiveLinter {
     #[serde(rename = "rubocop")]
     Rubocop,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Gate {
     pub progressive_lint: Vec<ProgressiveLinter>,
@@ -51,7 +51,7 @@ pub struct Gate {
     pub stale_docs: bool,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Hooks {
     pub post_edit: bool,
@@ -61,7 +61,7 @@ pub struct Hooks {
     pub max_feedback_lines: usize,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Guard {
     pub block_no_verify: bool,
@@ -73,7 +73,7 @@ pub struct Guard {
     pub extra_deny: Vec<String>,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Commit {
     pub conventional: bool,
@@ -81,7 +81,7 @@ pub struct Commit {
     pub types: Vec<String>,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Checks {
     pub linters: bool,
@@ -112,14 +112,14 @@ impl Scanner {
     }
 }
 
-#[derive(Deserialize, Clone, Default)]
+#[derive(Debug, Deserialize, Clone, Default)]
 #[serde(deny_unknown_fields, default)]
 pub struct Models {
     pub fast: String,
     pub deep: String,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Review {
     pub mode: String,
@@ -130,7 +130,7 @@ pub struct Review {
     pub timeout: u64,
     pub max_diff_chars: usize,
     pub sensitive_paths: Vec<String>,
-    pub models: HashMap<String, Models>,
+    pub models: BTreeMap<String, Models>,
 }
 
 impl Review {
@@ -141,7 +141,7 @@ impl Review {
     }
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Worktree {
     pub dir: String,
@@ -151,20 +151,20 @@ pub struct Worktree {
     pub update: String,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Ci {
     pub steps: Vec<String>,
     pub status_context: String,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Index {
     pub tools: Vec<String>,
 }
 
-#[derive(Deserialize, Clone)]
+#[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Telemetry {
     pub enabled: bool,
