@@ -82,6 +82,11 @@ python = "on"
   duplicate keys, wrong types and invalid paths with the offending key.
   Never silently broaden a typo to auto. Older binaries reject this table.
   Upgrade all readers before committing it. Removing the table restores auto.
+- Keep profile maps in deterministic key order, as Ariki does for
+  `Review.models`. Two processes loading the same configuration must
+  agree on the effective policy fingerprint. Changing a selected provider
+  must invalidate a cached pass. CI also checks the configuration file
+  itself, so even a formatting change can require a fresh run.
 
 ### Built-in IDs and evidence
 

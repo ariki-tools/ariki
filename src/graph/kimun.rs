@@ -6,7 +6,7 @@ mod coverage;
 use super::altered::Kind;
 use super::impact::Effect;
 use super::scan::Caller;
-use crate::util::{git, run_with, which};
+use crate::util::{git, run_data, which};
 use coverage::covered;
 use serde_json::Value;
 use std::path::Path;
@@ -81,7 +81,7 @@ pub fn removed(root: &Path, base: &str, files: &[String]) -> Told {
     let km = ["km", "impact", "--diff", "-", "--format", "json"];
     match patch.trim().is_empty() {
         true => Told::default(),
-        false => parse(&run_with(&km, Some(root), Some(&patch), 30).text),
+        false => parse(&run_data(&km, root, Some(&patch), 30).text),
     }
 }
 

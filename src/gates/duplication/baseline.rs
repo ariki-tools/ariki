@@ -2,6 +2,7 @@
 use super::{Report, report};
 use crate::util::git_output;
 mod batch;
+mod clone;
 mod objects;
 use std::path::Path;
 
