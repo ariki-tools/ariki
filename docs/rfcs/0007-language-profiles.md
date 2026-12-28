@@ -226,7 +226,13 @@ agree on selection before tier filtering. A developer's untracked file or
 a different PATH can explain different inventory or readiness. Neither
 should change the provider chosen for a shared path.
 
-### Interaction with 0.10.0 gates
+### Interaction with quality gates
+
+Ariki 0.12.0 added progressive project health. Keep `progressive_score`,
+`progressive_complexity` and `progressive_maintainability_min` independent
+of language selection. Disabling a profile must preserve the configured
+health comparison and its requirement for fresh CI measurements. Keep the
+maintainability threshold within the existing 0 to 100 range.
 
 Apply [progressive lint](../../src/checks/progressive.rs) only to selected
 RuboCop actions after `checks.linters` and duplicate suppression. Setting
