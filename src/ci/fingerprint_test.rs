@@ -21,7 +21,7 @@ fn model_order_is_stable_and_a_changed_selection_invalidates_the_pass() {
     cfg.review.models.insert("a".into(), models("first"));
     cfg.review.models.insert("b".into(), models("second"));
     let before = fingerprint(dir.path(), &cfg);
-    cfg.review.models.clear();
+    let mut cfg = Config::default();
     cfg.review.models.insert("b".into(), models("second"));
     cfg.review.models.insert("a".into(), models("first"));
     assert_eq!(before, fingerprint(dir.path(), &cfg));
