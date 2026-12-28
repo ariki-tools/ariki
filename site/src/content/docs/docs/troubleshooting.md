@@ -152,7 +152,7 @@ try {
 }
 ```
 
-The report arrives on close. Treat disconnection, missing pairs or reader failure as unavailable diagnostics. A complete capture does not prove enforcement. Restart after any configuration change. Inventory and shutdown each have a five-second timeout.
+The report arrives on close. If starting the observer throws an exception, the example hides the executable path and reports that diagnostics are unavailable. Treat disconnection, missing pairs or reader failure as unavailable diagnostics. A complete capture does not prove enforcement. Restart after any configuration change. Inventory and shutdown each have a five-second timeout.
 
 ### Manual integration
 

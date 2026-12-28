@@ -152,7 +152,7 @@ try {
 }
 ```
 
-El informe se entrega al cerrar. Si se pierde la conexión, faltan pares o falla el lector, muestra un diagnóstico no disponible. Una captura completa no demuestra que se haya aplicado una regla. Reinicia la observación si cambia la configuración. La espera del inventario y la del cierre tienen límites separados de cinco segundos.
+El informe se entrega al cerrar. Si se pierde la conexión, faltan pares o falla el lector, muestra un diagnóstico no disponible. Una captura completa no demuestra que se haya aplicado una regla. Reinicia la observación si cambia la configuración. La espera del inventario y la del cierre tienen límites separados de cinco segundos. Si el inicio del observador lanza una excepción, el ejemplo oculta la ruta del ejecutable e indica que el diagnóstico no está disponible.
 
 ### Integración manual
 
