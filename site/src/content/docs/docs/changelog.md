@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.15.0 · Local test queue
+
+Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. [Configure the queue](https://ariki.tools/docs/reference/commands/#test-queue).
+
 ## 0.14.0 · Opt-in observation for Codex clients
 
 The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged.

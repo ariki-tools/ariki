@@ -5,6 +5,7 @@ description: Complete reference for every Ariki subcommand.
 
 | Command | Description |
 |---|---|
+| `ariki run --resource tests -- <program> [args]` | [Share test slots](#test-queue) |
 | `ariki guide` | Suggest one next step for this repository without installing anything or running tests |
 | `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
 | `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
@@ -31,3 +32,24 @@ description: Complete reference for every Ariki subcommand.
 | `ariki stats [--days N] [--json]` | Inspect hook counts, latency, top firing rules, and session spend from local SQLite |
 | `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
 | `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |
+
+## Test queue
+
+When several sessions run tests at once, use `ariki run --resource tests -- cargo test` in each terminal. Replace `cargo test` with your program and arguments. The `--` separator is required. Ariki preserves the program's input, output and exit status without adding a shell.
+
+The local queue is shared by one macOS or Linux account. Only explicit invocations participate. Existing hooks and ordinary test commands stay unchanged. Requests wait in arrival order. If CPU measurements are unavailable, the slot limit still applies. Avoid nesting queue invocations in the same process group.
+
+These are the defaults. To change them, save all three settings in `~/.config/ariki/resources.toml` outside any checkout.
+
+```toml
+[resources.tests]
+max_concurrent = 2
+min_idle_percent = 35
+max_wait_seconds = 780
+```
+
+These settings allow two simultaneous jobs. Starting a job requires a free slot and at least 35% idle CPU. Requests wait up to 13 minutes. Lowering the limit lets active jobs finish. Press Ctrl+C to cancel a wait.
+
+Use a local home matching your OS account. Ariki stores the queue in `~/.ariki-resources`. If the database is missing inside that directory, check active processes before recovery. Never delete the directory to free slots. Supervision covers the process group. Descendants that leave it are outside its scope. If Ariki cannot confirm that workers have exited, it retains the slot.
+
+Before launch, 125 indicates a queue or supervision problem, 126 means the program cannot execute and 127 means the program or its interpreter is missing. A launched program can return those codes itself.

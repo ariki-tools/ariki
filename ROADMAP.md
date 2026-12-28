@@ -2,7 +2,9 @@
 
 A first-time contributor should understand why a check failed and what to do next. A team adopting Ariki should be able to verify the same result in a terminal, an editor and CI. See [who Ariki serves](docs/architecture/vision.md) and the [installation guide](README.md).
 
-## Available in 0.14.0
+## Available in 0.15.0
+
+- [Local test queues](src/resources/README.md) share slots across worktrees on macOS and Linux. Each caller opts in with `ariki run --resource tests -- <program> [args]` under the same OS account.
 
 - [Hook diagnostics](docs/rfcs/0006-hook-outcomes.md) separate hook failures from policy decisions. The optional Node.js observer pairs events for one Codex thread. A successful observation alone cannot prove enforcement.
 - [Progressive health](docs/PROGRESSIVE_QUALITY.md) compares score, complexity and maintainability independently. Opt in to each measure and keep the absolute targets visible.

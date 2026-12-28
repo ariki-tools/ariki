@@ -26,6 +26,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Wait for local capacity, then run a program once without a shell
+    Run(RunArgs),
     /// Show the next step for your project without installing anything
     Guide,
     /// Wire this repository: git hooks, agent hooks, AGENTS.md, config
@@ -204,6 +206,7 @@ enum WtAction {
 
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
+        Cmd::Run(args) => cmd_run(args),
         Cmd::Guide => cmd_guide(),
         Cmd::Init {
             agents,

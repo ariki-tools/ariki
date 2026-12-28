@@ -1,0 +1,367 @@
+//! All process-wide changes live in disposable subprocesses.
+#![cfg(any(target_os = "linux", target_os = "macos"))]
+use ariki::resources::{
+    Queue,
+    policy::Policy,
+    runner::{self, Error},
+};
+use rusqlite::Connection;
+use std::{
+    fs,
+    io::Write,
+    os::unix::{
+        fs::PermissionsExt,
+        process::{CommandExt, ExitStatusExt},
+    },
+    path::Path,
+    process::{Child, Command, Stdio},
+    time::{Duration, Instant},
+};
+
+const LIMIT: Duration = Duration::from_secs(10);
+
+fn fixture(root: &Path, args: &[&str]) -> Command {
+    let mut cmd = Command::new(std::env::current_exe().unwrap());
+    cmd.arg0("resource-fixture")
+        .args(["--exact", "fixture_entry", "--nocapture"])
+        .current_dir(root)
+        .env_clear()
+        .envs([
+            ("PATH", "/usr/bin:/bin"),
+            ("HOME", root.to_str().unwrap()),
+            ("INPUT", &serde_json::to_string(args).unwrap()),
+            ("VALUE", "synthetic-marker"),
+        ])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
+    // SAFETY: setsid is async-signal-safe. No test can take the developer's TTY.
+    unsafe {
+        cmd.pre_exec(|| {
+            if libc::setsid() < 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    cmd
+}
+
+#[test]
+fn fixture_entry() {
+    if std::env::args().next().as_deref() != Some("resource-fixture") {
+        return;
+    }
+    let args: Vec<String> = serde_json::from_str(&std::env::var("INPUT").unwrap()).unwrap();
+    let mut queue = Queue::open(
+        Connection::open("queue.db").unwrap(),
+        Duration::from_secs(1),
+    )
+    .unwrap();
+    let policy = || {
+        let table = fs::read_to_string("policy")
+            .unwrap_or_else(|_| "max_concurrent=1\nmin_idle_percent=0\nmax_wait_seconds=5".into());
+        Policy::read(toml::from_str(&table).map_err(|_| "invalid")?)
+    };
+    let record = |event| {
+        if matches!(
+            event,
+            runner::Observation::Admission(ariki::resources::feedback::Event::Reserved)
+        ) && Path::new("cancel-on-reservation").exists()
+        {
+            // SAFETY: interrupt only this synthetic wrapper, before its grant.
+            unsafe { libc::raise(libc::SIGTERM) };
+        }
+        let mut log = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("events")
+            .unwrap();
+        writeln!(log, "{}", serde_json::to_string(&event).unwrap()).unwrap();
+    };
+    let result = runner::run(
+        &mut queue,
+        args.into_iter().map(Into::into).collect(),
+        policy,
+        record,
+    );
+    // SAFETY: descriptor zero is inherited from the disposable fixture.
+    if unsafe { libc::isatty(0) } == 1 {
+        assert_eq!(unsafe { libc::tcgetpgrp(0) }, unsafe { libc::getpgrp() });
+    }
+    let code = match result {
+        Ok(status) => status
+            .code()
+            .unwrap_or_else(|| 128 + status.signal().unwrap()),
+        Err(Error::Cancelled { signal }) => 128 + signal,
+        Err(Error::Missing) => 127,
+        Err(Error::CannotExecute) => 126,
+        Err(Error::Expired) => 124,
+        Err(_) => 125,
+    };
+    std::process::exit(code)
+}
+
+fn wait_until(mut ready: impl FnMut() -> bool) {
+    let deadline = Instant::now() + LIMIT;
+    while !ready() {
+        assert!(Instant::now() < deadline, "fixture timeout");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+fn finish(mut child: Child, code: i32) {
+    wait_until(|| child.try_wait().unwrap().is_some());
+    let result = child.wait_with_output().unwrap();
+    assert_eq!(
+        result.status.code(),
+        Some(code),
+        "{:?}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+
+fn signal(child: &mut Child, number: i32) {
+    assert!(child.try_wait().unwrap().is_none());
+    // SAFETY: only signal this test's own unreaped wrapper.
+    assert_eq!(unsafe { libc::kill(child.id() as i32, number) }, 0);
+}
+
+fn count(dir: &Path) -> i64 {
+    Connection::open(dir.join("queue.db"))
+        .unwrap()
+        .query_row("SELECT count(*) FROM tickets", [], |row| row.get(0))
+        .unwrap()
+}
+
+#[test]
+fn literal_argv_streams_and_exit_are_preserved_without_logging_inputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut child = fixture(
+        root,
+        &[
+            "sh",
+            "-c",
+            r#"read -r line; printf '%s|%s|%s' "$line" "$VALUE" "$1"; printf 'err' >&2; exit 23"#,
+            "fixture",
+            "$(touch surprise); *",
+        ],
+    )
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .spawn()
+    .unwrap();
+    child.stdin.take().unwrap().write_all(b"data\n").unwrap();
+    wait_until(|| child.try_wait().unwrap().is_some());
+    let result = child.wait_with_output().unwrap();
+    assert_eq!(result.status.code(), Some(23));
+    assert!(
+        result
+            .stdout
+            .ends_with(b"data|synthetic-marker|$(touch surprise); *")
+    );
+    assert_eq!(result.stderr, b"err");
+    assert!(!root.join("surprise").exists());
+    assert_eq!(count(root), 0);
+    for path in ["events", "queue.db"] {
+        let data = fs::read(root.join(path)).unwrap();
+        let text = String::from_utf8_lossy(&data);
+        assert!(!text.contains("synthetic-marker") && !text.contains("surprise"));
+    }
+    let events = fs::read_to_string(root.join("events")).unwrap();
+    assert_eq!(
+        events.lines().last(),
+        Some(r#"{"status":"exited","code":23}"#)
+    );
+}
+
+#[test]
+fn missing_program_and_unrecognized_format_never_start_a_shell() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let plain = root.join("plain");
+    fs::write(&plain, "touch unintended").unwrap();
+    fs::set_permissions(&plain, fs::Permissions::from_mode(0o700)).unwrap();
+    for (name, code) in [("./plain", 126), ("./absent", 127)] {
+        finish(fixture(root, &[name]).spawn().unwrap(), code);
+        assert_eq!(count(root), 0);
+    }
+    assert!(!root.join("unintended").exists());
+}
+
+fn holder(root: &Path) -> Child {
+    let child = fixture(root, &["sh", "-c", "touch active; exec sleep 8"])
+        .spawn()
+        .unwrap();
+    wait_until(|| root.join("active").exists());
+    child
+}
+
+#[test]
+fn cancelling_a_waiter_or_terminating_a_running_job_releases_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut first = holder(root);
+    let mut second = fixture(root, &["touch", "unexpected"]).spawn().unwrap();
+    wait_until(|| count(root) == 2);
+    signal(&mut second, libc::SIGINT);
+    finish(second, 130);
+    assert_eq!(count(root), 1);
+    signal(&mut first, libc::SIGTERM);
+    finish(first, 143);
+    assert_eq!(count(root), 0);
+    assert!(!root.join("unexpected").exists());
+    assert!(
+        fs::read_to_string(root.join("events"))
+            .unwrap()
+            .contains(r#"{"status":"signaled","signal":15}"#)
+    );
+}
+
+#[test]
+fn suspended_waiter_never_launches_after_its_deadline() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut first = holder(root);
+    fs::write(
+        root.join("policy"),
+        "max_concurrent=1\nmin_idle_percent=0\nmax_wait_seconds=1",
+    )
+    .unwrap();
+    let mut second = fixture(root, &["touch", "unexpected"]).spawn().unwrap();
+    wait_until(|| count(root) == 2);
+    signal(&mut second, libc::SIGSTOP);
+    std::thread::sleep(Duration::from_millis(1100));
+    signal(&mut first, libc::SIGTERM);
+    finish(first, 143);
+    finish(fixture(root, &["touch", "next"]).spawn().unwrap(), 0);
+    signal(&mut second, libc::SIGCONT);
+    finish(second, 124);
+    assert!(root.join("next").exists());
+    assert!(!root.join("unexpected").exists());
+    assert_eq!(count(root), 0);
+}
+
+#[test]
+fn parser_requires_a_known_resource_separator_and_program() {
+    let dir = tempfile::tempdir().unwrap();
+    for args in [
+        "run --resource tests",
+        "run --resource tests true",
+        "run --resource other -- true",
+        "run -- true",
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_ariki"))
+            .env_clear()
+            .envs([("HOME", dir.path())])
+            .current_dir(dir.path())
+            .args(args.split_whitespace())
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2), "{args}");
+    }
+}
+
+#[test]
+fn foreground_terminal_is_returned_after_stop_resume_and_input() {
+    use std::os::fd::FromRawFd;
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let (mut master, mut slave) = (-1, -1);
+    // SAFETY: openpty initializes both descriptors. Only the fixture gets
+    // the slave as its controlling terminal after creating its own session.
+    let result = unsafe {
+        libc::openpty(
+            &mut master,
+            &mut slave,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
+    };
+    assert_eq!(result, 0);
+    // The parent alone owns the master. Do not inherit either original descriptor.
+    for fd in [master, slave] {
+        assert_eq!(
+            unsafe { libc::fcntl(fd, libc::F_SETFD, libc::FD_CLOEXEC) },
+            0
+        );
+    }
+    // This test writes to the master without reading it. Pending echo can
+    // block the session leader on exit while macOS drains the terminal.
+    let mut mode = unsafe { std::mem::zeroed() };
+    assert_eq!(unsafe { libc::tcgetattr(slave, &mut mode) }, 0);
+    mode.c_lflag &= !libc::ECHO;
+    assert_eq!(unsafe { libc::tcsetattr(slave, libc::TCSANOW, &mode) }, 0);
+    let mut input = unsafe { fs::File::from_raw_fd(master) };
+    let tty = unsafe { fs::File::from_raw_fd(slave) };
+    let mut cmd = fixture(
+        root,
+        &[
+            "sh",
+            "-c",
+            "test -t 0 || exit 1; kill -STOP $$; read -r response; test \"$response\" = hello || exit 2; exit 29",
+        ],
+    );
+    cmd.stdin(tty);
+    // SAFETY: stdin is the test's new PTY. ioctl is confined to the child.
+    unsafe {
+        cmd.pre_exec(|| {
+            if libc::ioctl(0, libc::TIOCSCTTY as _, 0) != 0
+                || libc::tcsetpgrp(0, libc::getpgrp()) != 0
+            {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let mut child = cmd.spawn().unwrap();
+    let pid = child.id() as i32;
+    let mut raw = 0;
+    wait_until(|| {
+        // SAFETY: observe only our own unreaped process.
+        let result = unsafe { libc::waitpid(pid, &mut raw, libc::WUNTRACED | libc::WNOHANG) };
+        assert!(result >= 0);
+        result == pid
+    });
+    assert!(libc::WIFSTOPPED(raw));
+    signal(&mut child, libc::SIGCONT);
+    input.write_all(b"hello\n").unwrap();
+    finish(child, 29);
+    assert_eq!(count(root), 0);
+}
+
+#[test]
+fn cancellation_after_admission_preserves_the_signal_and_denies_the_grant() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    fs::write(root.join("cancel-on-reservation"), []).unwrap();
+    finish(
+        fixture(root, &["touch", "unexpected"]).spawn().unwrap(),
+        143,
+    );
+    assert_eq!(count(root), 0);
+    assert!(!root.join("unexpected").exists());
+}
+
+#[test]
+fn a_new_limit_can_admit_a_waiter_without_restarting_the_first_job() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut first = holder(root);
+    let second = fixture(root, &["touch", "second"]).spawn().unwrap();
+    wait_until(|| count(root) == 2);
+    fs::write(
+        root.join("next-policy"),
+        "max_concurrent=2\nmin_idle_percent=0\nmax_wait_seconds=780",
+    )
+    .unwrap();
+    fs::rename(root.join("next-policy"), root.join("policy")).unwrap();
+    finish(second, 0);
+    assert!(root.join("second").exists());
+    assert_eq!(count(root), 1);
+    signal(&mut first, libc::SIGTERM);
+    finish(first, 143);
+    assert_eq!(count(root), 0);
+}

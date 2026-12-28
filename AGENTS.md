@@ -21,6 +21,12 @@ Edit the English and Spanish Starlight trees under `site/src/content/docs/` and 
 assistant guides under `site/public/`. Run `just site-check` (Bun, Node.js and Python 3.9+) before review. Confirm the automatic Cloudflare
 beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 
+## Testing local test queues
+Use synthetic roots for queue and policy tests. See the [resource fixtures](src/resources/README.md).
+Run `cargo test --lib resources::` and `cargo test --test resource_fifo --test resource_runner -- --test-threads=1`.
+Verify both forms of the resource option and the required separator with `cargo test --lib guard::tests`.
+Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
+
 ## Testing installation and updates
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.

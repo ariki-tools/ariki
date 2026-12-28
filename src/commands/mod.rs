@@ -13,6 +13,8 @@ pub(crate) use policy_cmd::cmd_policy;
 mod graph_cmd;
 mod index_cmd;
 mod push;
+mod run;
+pub(crate) use run::{RunArgs, cmd_run};
 mod work;
 
 pub(crate) use gate_cmds::*;

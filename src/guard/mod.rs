@@ -4,6 +4,7 @@
 //! such as Sage): it is to keep it from skipping the quality gates or destroying work.
 
 mod git;
+mod queued;
 mod shell;
 
 use crate::config::Config;
@@ -108,7 +109,11 @@ fn evaluate(command: &str, cfg: &Config) -> Verdict {
         .split(command)
         .map(str::trim)
         .filter(|s| !s.is_empty());
-    let per_segment = segments.filter_map(|seg| one_segment(command, seg, cfg));
+    let per_segment = segments.flat_map(|seg| {
+        one_segment(command, seg, cfg)
+            .into_iter()
+            .chain(queued::check(seg, cfg))
+    });
     per_segment
         .chain(shell::whole_line(command, cfg))
         .max_by_key(|v| v.decision)

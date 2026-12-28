@@ -5,6 +5,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 
 | Comando | Descripción |
 |---|---|
+| `ariki run --resource tests -- <program> [args]` | [Comparte cupos de pruebas](#cola-de-pruebas) |
 | `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
@@ -31,3 +32,24 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki stats [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |
+
+## Cola de pruebas
+
+Si varias sesiones lanzan pruebas a la vez, ejecuta `ariki run --resource tests -- cargo test` en cada terminal. Sustituye `cargo test` por tu programa y sus argumentos. El separador `--` es obligatorio. Ariki conserva la entrada, la salida y el resultado del programa. No añade un intérprete de comandos.
+
+La cola es local y compartida por cuenta de macOS o Linux. Solo participan las ejecuciones explícitas. Los hooks y los comandos habituales siguen igual. Las solicitudes esperan por orden de llegada. Si falta la medición de CPU, sigue vigente el límite de cupos. Evita ejecutar otra cola dentro del mismo grupo de procesos.
+
+Estos son los valores predeterminados. Para cambiarlos, guarda los tres en `~/.config/ariki/resources.toml` fuera de cualquier repositorio.
+
+```toml
+[resources.tests]
+max_concurrent = 2
+min_idle_percent = 35
+max_wait_seconds = 780
+```
+
+Con estos valores pueden correr dos trabajos a la vez. Para iniciar otro debe quedar al menos un 35 % de CPU libre y un cupo disponible. La espera máxima es de 13 minutos. Reducir los cupos deja terminar a los trabajos activos. Usa Ctrl+C para cancelar la espera.
+
+Usa un directorio personal local que coincida con la cuenta del sistema. Ariki guarda la cola en `~/.ariki-resources`. Si falta la base dentro del directorio, comprueba los procesos activos antes de intentar recuperarla. No borres el directorio para liberar cupos. La supervisión cubre el grupo del proceso. Los descendientes que se separan quedan fuera. Si Ariki no puede confirmar la salida de los trabajadores, conserva el cupo.
+
+Antes de iniciar el programa, 125 indica un problema de cola o supervisión, 126 indica que el programa no se puede ejecutar y 127 que falta el programa o su intérprete. Un programa iniciado puede devolver esos mismos códigos.
