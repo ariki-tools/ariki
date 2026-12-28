@@ -24,6 +24,8 @@ test: site-check
     export GIT_AUTHOR_EMAIL=test@example.org GIT_COMMITTER_EMAIL=test@example.org
     node tests/codex-hook-feed.mjs > /dev/null
     HOME="$test_home" cargo test --quiet
+    cargo build --quiet
+    HOME="$test_home" node tests/codex-observer.mjs "${CARGO_TARGET_DIR:-target}/debug/ariki"
 
 lint:
     cargo fmt --check

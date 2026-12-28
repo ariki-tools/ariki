@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.14.0 · Opt-in observation for Codex clients
+
+The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged.
+
 ## 0.13.0 · Diagnose hook failures
 
 Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.

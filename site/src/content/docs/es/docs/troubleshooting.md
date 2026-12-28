@@ -132,7 +132,31 @@ La comparación cubre eventos comunes. Puede omitir comandos equivalentes escrit
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
-Crea una tubería local exclusiva. Envía como primera línea la entrada de `hooks/list` del proyecto y después las notificaciones síncronas `hook/started` y `hook/completed` de un solo hilo, un objeto JSON por línea. Usa el [filtro de ejemplo](https://github.com/ariki-tools/ariki/blob/v0.13.0/examples/codex-hook-feed.mjs) en el cliente. Pasa a `hookFeed` la entrada estándar del proceso de diagnóstico, el inventario y el ID del hilo. Registra `observe` en el cliente antes del turno, retíralo y llama a `close()` al terminar. Reinicia la captura si cambia la configuración. Evita enviar conversaciones, guardar el flujo o conectar la salida completa de Codex.
+### Integración opcional con Node.js
+
+Copia y revisa los tres módulos de [ejemplos de Ariki](https://github.com/ariki-tools/ariki/tree/v0.14.0/examples) en tu cliente. El ejemplo busca Git en `/usr/bin` y `/bin`. Si Git solo está instalado en otra ubicación, adapta la ruta fija con un directorio de confianza del sistema. Usa rutas absolutas de confianza para el ejecutable de Ariki y la raíz Git local. Nunca aceptes el ejecutable desde la configuración del repositorio. Pasa el ID del hilo y una función `request(method, params)` que devuelva el resultado RPC de la misma conexión. El cliente debe emitir cada notificación completa como `notification` y la desconexión como `close` en un EventEmitter de Node.js.
+
+Inicia la observación antes del turno. El cliente mantiene el control de los permisos. Estas funciones de interfaz y de ejecución las proporciona tu aplicación.
+
+```js
+import {observeHooks} from "./codex-observer.mjs";
+
+const observer = await observeHooks({binary, cwd, threadId, request, events})
+  .catch(() => null);
+try {
+  await runTurn();
+} finally {
+  const result = await observer?.close();
+  if (result?.complete) showLocalReport(result.report);
+  else showUnavailable();
+}
+```
+
+El informe se entrega al cerrar. Si se pierde la conexión, faltan pares o falla el lector, muestra un diagnóstico no disponible. Una captura completa no demuestra que se haya aplicado una regla. Reinicia la observación si cambia la configuración. La espera del inventario y la del cierre tienen límites separados de cinco segundos.
+
+### Integración manual
+
+Crea una tubería local exclusiva. Envía como primera línea la entrada de `hooks/list` del proyecto y después las notificaciones síncronas `hook/started` y `hook/completed` de un solo hilo, un objeto JSON por línea. Usa el [filtro de ejemplo](https://github.com/ariki-tools/ariki/blob/v0.14.0/examples/codex-hook-feed.mjs) en el cliente. Pasa a `hookFeed` la entrada estándar del proceso de diagnóstico, el inventario y el ID del hilo. Registra `observe` en el cliente antes del turno, retíralo y llama a `close()` al terminar. Reinicia la captura si cambia la configuración. Evita enviar conversaciones, guardar el flujo o conectar la salida completa de Codex.
 
 Para comparar posiciones en vivo se requieren `sourcePath`, `handlerType` y `displayOrder` en ambas notificaciones. Si falta alguno, la captura termina con error. Usa el modo por lotes para posiciones incompletas. Consulta `active()` al iniciar y después de cada envío. El ejemplo se detiene ante un error de conexión, una línea demasiado grande o más de 1 MiB en cola. Revisa el código de salida del proceso de diagnóstico para detectar entradas rechazadas.
 

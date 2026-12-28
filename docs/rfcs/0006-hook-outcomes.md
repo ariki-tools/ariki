@@ -171,3 +171,14 @@ exit codes and marker files with diagnostics on and off. Reject any change
 in enforcement or duplicate dispatch. Measure added latency before enabling
 any integration on a critical path. Publish the unsupported cases alongside
 the verified combinations.
+
+### Three-handler capture with Ariki 0.13.0
+
+A disposable Codex 0.179.0 client on macOS completed a loopback turn with
+three untrusted handlers. There were no runs and the reader reported an
+incomplete capture. After manual review, a fresh inventory and a new local
+turn produced three synchronous SessionStart pairs. All took 5 ms. The
+successful handler had no reported exit. The other two reported 5 and 255
+at positions 0/1 and 0/2 respectively. The fixture used the stream reader
+and filter, before the reusable Node observer existed. It establishes
+neither enforcement nor the cause of failures in other sessions.
