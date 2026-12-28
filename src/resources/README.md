@@ -304,7 +304,8 @@ ends the wrapper without signaling a potentially reused group. Recovery
 retains the slot until the group disappears. The wrapper reports surviving
 workers once and reclaims its terminal as soon as the leader exits.
 [Terminal control](terminal.rs) transfers foreground ownership only when the
-wrapper itself owns the controlling terminal. On a stopped child the wrapper
+wrapper itself owns the controlling terminal and stdout is not a pipe.
+A downstream pager needs the original foreground group. On a stopped child the wrapper
 reclaims the terminal, stops itself and resumes the child on continuation.
 The runner preserves child status, including signals. Diagnostics distinguish
 wrapper errors (125), execution failures (126) and missing executables (127).

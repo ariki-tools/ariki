@@ -1,7 +1,18 @@
 //! Transfer the controlling terminal only if the shell put us in front.
 //! Never steal it from an unrelated foreground job.
 use std::fs::{File, OpenOptions};
-use std::os::fd::AsRawFd;
+use std::os::fd::{AsFd, AsRawFd};
+use std::os::unix::fs::FileTypeExt;
+
+// A downstream pager shares the wrapper's foreground group. Transferring
+// the terminal would suspend that reader and eventually block the writer.
+fn piped(output: impl AsFd) -> bool {
+    output
+        .as_fd()
+        .try_clone_to_owned()
+        .and_then(|fd| File::from(fd).metadata())
+        .is_ok_and(|meta| meta.file_type().is_fifo())
+}
 
 #[derive(Default)]
 pub(super) struct Terminal {
@@ -11,6 +22,9 @@ pub(super) struct Terminal {
 
 impl Terminal {
     pub fn give(&mut self, group: i32) -> bool {
+        if piped(std::io::stdout()) {
+            return true;
+        }
         let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else {
             return true;
         };
@@ -58,4 +72,12 @@ fn transfer(tty: &File, target: i32) -> bool {
         libc::pthread_sigmask(libc::SIG_SETMASK, &old, std::ptr::null_mut());
         ok
     }
+}
+
+#[cfg(test)]
+#[test]
+fn distinguish_pipelines_from_file_redirection() {
+    let (_reader, writer) = std::io::pipe().unwrap();
+    assert!(piped(writer));
+    assert!(!piped(tempfile::tempfile().unwrap()));
 }

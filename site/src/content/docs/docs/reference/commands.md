@@ -55,3 +55,5 @@ Use a local home matching your OS account. Ariki stores the queue in `~/.ariki-r
 Before launch, 125 indicates a queue or supervision problem, 126 means the program cannot execute and 127 means the program or its interpreter is missing. A launched program can return those codes itself.
 
 When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.
+
+If you pipe output to a pager, the pager keeps the terminal. Run interactive tests without a pipe.
