@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+`progressive_duplication` now works in full clones with Git older than 2.45, such as 2.43 on Ubuntu 24.04. It used to fail with `Cannot read committed files`. A partial clone still needs Git 2.45, and Ariki now says so.
+
+Shallow clones, the default checkout in GitHub Actions, no longer fail the documentation check or drop health and risk results. Ariki now reads Kimün results separately from its warnings.
+
+Local `ariki ci` no longer reuses a pass after the effective policy, `.kimun.toml` or tracked scanner metadata changes. Changes behind a stable shim can still require strict CI. Settings kept out of Git, such as an ignored `.ariki.toml`, could previously certify stricter rules. Expect one fresh run after upgrading. Rust library users: `Review.models` is now a `BTreeMap`.
+
 ## 0.13.0 · Diagnose hook failures
 
 Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.

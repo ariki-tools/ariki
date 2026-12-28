@@ -31,7 +31,7 @@ Comprueba por separado los tests omitidos dentro del runner del proyecto.
 
 - **Política externa.** Con `--policy`, Ariki repite las verificaciones sobre el commit que superó la política. Si HEAD cambia antes de empezar, Ariki se detiene sin ejecutar comandos del proyecto.
 - **Solo `HEAD`:** rechaza cambios sin confirmar para que lo que pasa y se firma sea exactamente el commit.
-- **Caché.** Ariki puede reutilizar un resultado completo y satisfactorio para el mismo árbol, base y secuencia de pasos. Gitleaks vuelve a revisar el rango de commits. Una ejecución incompleta no guarda una nueva aprobación, por lo que lint y los tests pueden repetirse.
+- **Caché.** Ariki puede reutilizar un resultado completo y satisfactorio para el mismo árbol, base, secuencia de pasos, configuración y escáneres instalados. Gitleaks vuelve a revisar el rango de commits. Una ejecución incompleta no guarda una nueva aprobación, por lo que lint y los tests pueden repetirse. Antes de comunicar un éxito, la CI vuelve a comprobar el árbol de trabajo, `.ariki.toml`, `.kimun.toml` y los metadatos de los escáneres. Si hay cambios, pide repetir los controles. Si un control falló, conserva su diagnóstico. En Unix, la caché sigue los cambios de permisos e identidad de los ejecutables en las rutas de búsqueda. Si un intermediario cambia de herramienta sin cambiar su propio archivo, usa la CI estricta para repetir los controles.
 - **Firma en GitHub:** requiere `gh` y un `HEAD` publicado. La protección de rama puede exigir `ariki/ci`, dejando en la CI remota solo DCO, builds de lanzamiento y contribuciones externas.
 
 ## Tareas del proyecto con `just`

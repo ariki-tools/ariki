@@ -166,10 +166,10 @@ fn a_project_command_that_moves_head_cannot_record_a_pass() {
     git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
     let (base, head) = snapshot(root, "HEAD").unwrap();
     let tree = git(&["rev-parse", "HEAD^{tree}"], root);
-    let path = cache::path(root, &tree, &base);
     let cfg = config(
         "git -c user.name=t -c user.email=t@example.org commit --allow-empty -qm 'chore: move'",
     );
+    let path = cache::path(root, &tree, &base, fingerprint::fingerprint(root, &cfg));
     gates::save_status(root, "ci", &Findings::default(), now());
     let error = run_ci(root, &cfg, "HEAD", false).err().unwrap();
     assert_eq!(error, "HEAD changed during CI");
@@ -187,7 +187,7 @@ fn a_cached_pass_cannot_replace_a_required_scan() {
     git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
     let mut cfg = config("true");
     let tree = git(&["rev-parse", "HEAD^{tree}"], root);
-    let path = cache::path(root, &tree, "HEAD");
+    let path = cache::path(root, &tree, "HEAD", 0);
     cache::save(
         &path,
         &[
@@ -257,4 +257,64 @@ fn progressive_health_requires_fresh_evidence() {
     }
     assert!(crate::config::parse("[gate]\nprogressive_maintainability_min=101").is_err());
     assert!(!crate::config::Config::default().gate.progressive_health());
+}
+
+#[test]
+fn a_policy_outside_the_tree_cannot_reuse_an_earlier_pass() {
+    if !crate::util::which("km") {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
+    assert!(run_ci(root, &config("true"), "HEAD", false).unwrap().ok());
+    assert!(run_ci(root, &config("true"), "HEAD", false).unwrap().cached);
+    let stricter = run_ci(root, &config("false"), "HEAD", false).unwrap();
+    assert!(!stricter.cached && stricter.failed());
+}
+
+#[test]
+fn changes_to_ignored_policy_during_ci_cannot_certify_the_original_inputs() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    git_in(root, &["commit", "--allow-empty", "-qm", "chore: start"]);
+    std::fs::write(root.join(".git/info/exclude"), ".kimun.toml\n").unwrap();
+    let cfg = config("touch .kimun.toml");
+    for _ in 0..2 {
+        let result = run_ci(root, &cfg, "HEAD", false);
+        assert!(result.is_err_and(|message| message.contains("inputs changed")));
+        std::fs::remove_file(root.join(".kimun.toml")).unwrap();
+    }
+}
+
+fn check_invalidated_run(file: &str, message: &str) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    git_in(root, &["init", "-q", "-b", "main"]);
+    std::fs::write(root.join(".gitignore"), ".ariki.toml\n").unwrap();
+    std::fs::write(root.join("tracked.txt"), "original").unwrap();
+    git_in(root, &["add", "."]);
+    git_in(root, &["commit", "-qm", "chore: start"]);
+    let (base, head) = snapshot(root, "HEAD").unwrap();
+    let tree = range::tree(root, &head).unwrap();
+    let cfg = config(&format!("echo '# changed' > {file}"));
+    let path = cache::path(root, &tree, &base, fingerprint::fingerprint(root, &cfg));
+    gates::save_status(root, "ci", &Findings::default(), now());
+    let result = run_ci(root, &cfg, "HEAD", false);
+    assert!(result.is_err_and(|err| err.contains(message)), "{file}");
+    assert!(!path.exists());
+    let status = crate::util::state_dir(root).join("status.json");
+    assert!(crate::util::read_json(&status).get("ci").is_none());
+}
+
+#[test]
+fn invalidated_run_with_ignored_config() {
+    check_invalidated_run(".ariki.toml", "inputs changed");
+}
+
+#[test]
+fn invalidated_run_with_tracked_edit() {
+    check_invalidated_run("tracked.txt", "uncommitted changes");
 }
