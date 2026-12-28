@@ -122,6 +122,11 @@ not evidence that a tool is installed or that a suite passed. Keep this
 advice separate from profile activation. A blank or placeholder npm
 script must leave other detected suites eligible for a suggestion.
 
+Ariki's [CI workflow](../../.github/workflows/ci.yml) runs the Codex
+observer tests with Node.js. Classify the workflow file under `workflows`
+and its tracked `.mjs` test files under `javascript`. Invoking Node.js in
+a workflow must never install a formatter or select one for the YAML file.
+
 ### One decision per path
 
 1. List eligible regular files in the requested snapshot.
