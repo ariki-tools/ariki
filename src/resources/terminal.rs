@@ -18,11 +18,13 @@ fn piped(output: impl AsFd) -> bool {
 pub(super) struct Terminal {
     tty: Option<File>,
     child: i32,
+    pipeline: bool,
 }
 
 impl Terminal {
     pub fn give(&mut self, group: i32) -> bool {
-        if piped(std::io::stdout()) {
+        self.pipeline = piped(std::io::stdout());
+        if self.pipeline {
             return true;
         }
         let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else {
@@ -38,6 +40,10 @@ impl Terminal {
         self.tty = Some(tty);
         self.child = group;
         true
+    }
+
+    pub fn cannot_resume(&self, signal: i32) -> bool {
+        self.pipeline && matches!(signal, libc::SIGTTIN | libc::SIGTTOU)
     }
 
     pub fn restore(&mut self) {

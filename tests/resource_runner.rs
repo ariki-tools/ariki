@@ -265,6 +265,15 @@ fn parser_requires_a_known_resource_separator_and_program() {
 
 #[test]
 fn foreground_terminal_is_returned_after_stop_resume_and_input() {
+    terminal_fixture(false);
+}
+
+#[test]
+fn piped_terminal_reader_does_not_suspend_its_wrapper() {
+    terminal_fixture(true);
+}
+
+fn terminal_fixture(piped: bool) {
     use std::os::fd::FromRawFd;
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
@@ -296,14 +305,15 @@ fn foreground_terminal_is_returned_after_stop_resume_and_input() {
     assert_eq!(unsafe { libc::tcsetattr(slave, libc::TCSANOW, &mode) }, 0);
     let mut input = unsafe { fs::File::from_raw_fd(master) };
     let tty = unsafe { fs::File::from_raw_fd(slave) };
-    let mut cmd = fixture(
-        root,
-        &[
-            "sh",
-            "-c",
-            "test -t 0 || exit 1; kill -STOP $$; read -r response; test \"$response\" = hello || exit 2; exit 29",
-        ],
-    );
+    let script = if piped {
+        "read -r response"
+    } else {
+        "test -t 0 || exit 1; kill -STOP $$; read -r response; test \"$response\" = hello || exit 2; exit 29"
+    };
+    let mut cmd = fixture(root, &["sh", "-c", script]);
+    if piped {
+        cmd.stdout(Stdio::piped());
+    }
     cmd.stdin(tty);
     // SAFETY: stdin is the test's new PTY. ioctl is confined to the child.
     unsafe {
@@ -317,6 +327,11 @@ fn foreground_terminal_is_returned_after_stop_resume_and_input() {
         });
     }
     let mut child = cmd.spawn().unwrap();
+    if piped {
+        finish(child, 128 + libc::SIGKILL);
+        assert_eq!(count(root), 0);
+        return;
+    }
     let pid = child.id() as i32;
     let mut raw = 0;
     wait_until(|| {

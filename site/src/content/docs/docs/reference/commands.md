@@ -56,4 +56,4 @@ Before launch, 125 indicates a queue or supervision problem, 126 means the progr
 
 When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.
 
-If you pipe output to a pager, the pager keeps the terminal. Run interactive tests without a pipe.
+If you pipe output to a pager, the pager keeps the terminal. Run interactive tests without a pipe. If terminal I/O stops a piped test, Ariki terminates its process group to prevent a stalled pipeline.

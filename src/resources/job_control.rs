@@ -19,7 +19,7 @@ impl Child {
         }
         self.forward(crate::resources::signals::take());
         match self.observe()? {
-            Some(raw) if libc::WIFSTOPPED(raw) => self.suspend(tty),
+            Some(raw) if libc::WIFSTOPPED(raw) => self.stopped(tty, libc::WSTOPSIG(raw)),
             Some(raw) => self.status = Some(ExitStatus::from_raw(raw)),
             None => (),
         }
@@ -38,7 +38,16 @@ impl Child {
         }
     }
 
-    fn suspend(&self, tty: &mut Terminal) {
+    fn stopped(&self, tty: &mut Terminal, signal: i32) {
+        if tty.cannot_resume(signal) {
+            // Continuing without the foreground would immediately stop again.
+            // Only the dedicated, still-pinned job group may receive this signal.
+            self.forward(libc::SIGKILL);
+            eprintln!(
+                "ariki: piped job attempted terminal I/O. Run interactive tests without a pipe."
+            );
+            return;
+        }
         tty.restore();
         // SAFETY: suspend only this wrapper until the shell resumes it.
         unsafe { libc::raise(libc::SIGSTOP) };
