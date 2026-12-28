@@ -13,6 +13,8 @@ Los clones superficiales, el checkout predeterminado de GitHub Actions, ya no ha
 
 `ariki ci` local ya no reutiliza un resultado aprobado si cambia la configuración efectiva, `.kimun.toml` o los metadatos observados de un escáner. Si cambia la herramienta detrás de un intermediario estable, usa la CI estricta. Antes, los ajustes fuera de Git, como un `.ariki.toml` ignorado, podían dar por válidas reglas más estrictas. Después de actualizar, la primera ejecución será completa.
 
+Ahora Ariki avisa cuando un push no ejecuta tests. Si el repositorio tiene código y `test` está vacío en `[checks]`, el control de push y `ariki doctor` indican qué opción falta y sugieren un comando si lo detectan. El aviso nunca bloquea el push. En repositorios de documentación no aparece.
+
 ## 0.13.0 · Diagnóstico de fallos de hooks
 
 Detecta comandos repetidos en Claude Code y Codex. Distingue fallos de bloqueos en eventos de Codex sin ejecutar hooks.

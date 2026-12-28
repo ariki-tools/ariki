@@ -13,6 +13,8 @@ Shallow clones, the default checkout in GitHub Actions, no longer fail the docum
 
 Local `ariki ci` no longer reuses a pass after the effective policy, `.kimun.toml` or tracked scanner metadata changes. Changes behind a stable shim can still require strict CI. Settings kept out of Git, such as an ignored `.ariki.toml`, could previously certify stricter rules. Expect one fresh run after upgrading.
 
+A push that runs no tests now says so. When a repository has code and `test` under `[checks]` is empty, the push gate and `ariki doctor` name the setting and suggest a command if they detect one. The notice never fails the push. Documentation repositories stay quiet.
+
 ## 0.13.0 · Diagnose hook failures
 
 Spot repeated commands in Claude Code and Codex. Distinguish failures from policy blocks in Codex events without running hooks.

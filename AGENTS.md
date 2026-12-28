@@ -24,6 +24,7 @@ beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 ## Testing installation and updates
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
+When editing `src/project/suite.rs`, test the missing test command notice with code, with documentation only and with an unreadable configuration. In mixed projects, verify that a blank npm test script or the default placeholder still allows discovery of a real suite. Never print the configured command in doctor. Keep the notice aligned in both assistant guides.
 Test status line snippets with isolated homes. Keep Codex on native fields.
 Keep both assistant guides aligned on invalid handler shapes, ambiguous commands and the limits of inventory evidence.
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.

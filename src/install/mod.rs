@@ -12,7 +12,8 @@ mod template;
 
 pub use doctor::doctor;
 pub use hook_review::approval::manage_commands;
-pub use scaffold::detect_test_command;
+
+pub use crate::project::detect_test_command;
 
 use crate::adapters::Agent;
 use crate::util::now;

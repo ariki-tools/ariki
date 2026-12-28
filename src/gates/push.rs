@@ -123,6 +123,9 @@ fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
             res.fail(format!("[{key}] `{cmd}` failed:\n{}", tail(&out.text, 25)));
         }
     }
+    if let Some(why) = crate::project::missing_tests(root, &cfg.checks.test) {
+        res.note(format!("no tests ran: {why}"));
+    }
 }
 
 /// Full kimün against the base of the push, plus the project's own lint and tests.

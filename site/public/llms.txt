@@ -46,7 +46,7 @@ Use a trusted checkout. Inspect project commands before running them. Install wi
 
 1. Run `ariki doctor` to inspect tools and `ariki guide` to choose a next step.
 2. Use `git diff` and `ariki check` for uncommitted work. Review the first finding, make a small correction, and repeat.
-3. Use `git diff --cached` and `ariki check --stage` before committing. A linter may read the working copy. Report skipped checks and test the intended behavior separately.
+3. Use `git diff --cached` and `ariki check --stage` before committing. A linter may read the working copy. Report skipped checks and test the intended behavior separately. If a push reports `no tests ran`, tell the user. Suggest the detected command, but set `test` under `[checks]` only with permission. Releases up to 0.13.0 do not show this notice.
 4. Run `ariki init` only when the user wants to change hook configuration. Check `git hook list pre-commit` and confirm agent trust in the client. Configuration alone does not prove that an event fired.
 
 For Git warnings in a sandbox, check `ariki --version` and run `git status --porcelain` in the same session. Since 0.5.2, diagnostics alone do not indicate a dirty checkout. Investigate a nonzero exit before retrying.
