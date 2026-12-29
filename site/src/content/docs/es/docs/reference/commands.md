@@ -26,7 +26,8 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
 | `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas. Los códigos desconocidos de Kimün conservan la búsqueda por nombre |
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
-| `ariki guard "CMD"` | Prueba un comando de shell contra las reglas de guard |
+| `ariki explain RULE [--json]` | Explica una regla sin cargar el proyecto |
+| `ariki guard [--json] "CMD"` | Prueba un comando de shell contra las reglas de guard |
 | `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |
 | `ariki statusline --config CLIENT` | Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos. |
 | `ariki stats [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local |

@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.17.0 · Decisiones del guard
+
+Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. [Decisiones del guard](https://ariki.tools/es/docs/reference/guard-rules/)
+
+Los errores de configuración pueden identificar una línea o un ajuste sin repetir líneas del archivo ni valores rechazados.
+
 ## 0.16.1 · Tiempos de los gates de Git
 
 Los gates de Git ahora registran cuánto tardan, así que `ariki stats` muestra tiempos p50 y p95 reales para `git:pre-commit`, `git:commit-msg` y `git:pre-push`. El de un push incluye su revisión. Antes esas filas guardaban 0. Las ejecuciones anteriores a la actualización se siguen contando, pero ya no bajan los tiempos.

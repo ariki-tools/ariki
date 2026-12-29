@@ -345,9 +345,11 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.17.0](CHANGELOG.md) · Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. https://ariki.tools/docs/reference/guard-rules/
+
 [Version 0.16.1](CHANGELOG.md) · `ariki stats` now shows how long Git gates take. The time of a push includes its review.
 
-By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
+[Version 0.16.0](CHANGELOG.md) · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
 
 Local CI reports every unavailable scanner and catches blank commands. Progressive health also works on full clones with Git older than 2.45.
 
@@ -403,5 +405,9 @@ human review still matter.
 See [docs/WHY.md](docs/WHY.md) for the case in five claims, [docs/STATE_OF_THE_ART.md](docs/STATE_OF_THE_ART.md) and [docs/TOOLING_RESEARCH.md](docs/TOOLING_RESEARCH.md) for the research
 behind each decision and the tools ariki could add next and [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
 
-Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·
+Contributions are welcome. Sign off each commit under the DCO (`git commit -s`). No CLA is required.
+Each change requires independent AI review, passing checks and explicit maintainer
+approval. There is no minimum wait. Changes affecting every user require an RFC.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) · [GOVERNANCE.md](GOVERNANCE.md) ·
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md). License: MIT.

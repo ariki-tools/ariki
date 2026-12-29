@@ -1520,3 +1520,74 @@ fn progressive_lint_compares_the_pushed_commit_with_its_base() {
         assert!(!ok && report.contains("Style/Example"), "{report}");
     }
 }
+
+#[test]
+fn guard_diagnostics_separate_project_decisions_from_static_help() {
+    let repo = Repo::new();
+    repo.write(
+        ".ariki.toml",
+        "[guard]\nextra_deny = ['other','private_marker']\n",
+    );
+    let call = |args: &[&str], status| {
+        let out = repo.run(args, None);
+        assert_eq!(out.status.code(), Some(status));
+        assert!(!String::from_utf8_lossy(&out.stdout).contains("private_marker"));
+        serde_json::from_slice::<Value>(&out.stdout).unwrap()
+    };
+    let blocked = call(&["ariki", "guard", "touch private_marker", "--json"], 1);
+    assert_eq!(blocked["source"], "project");
+    assert_eq!(blocked["requires_human"], true);
+    assert!(blocked["message"].as_str().unwrap().contains("#2"));
+    assert_eq!(blocked["next_action"], "review_policy");
+    assert_eq!(blocked["decision"], "deny");
+    assert!(!repo.path("private_marker").exists());
+    let allowed = call(&["ariki", "guard", "--json", "touch public_marker"], 0);
+    assert_eq!(allowed["decision"], "allow");
+    assert!(allowed["code"].is_null() && !repo.path("public_marker").exists());
+    let ask = call(&["ariki", "guard", "--json", "sudo -v"], 1);
+    assert_eq!(ask["requires_human"], true);
+    repo.write(".ariki.toml", "invalid = [");
+    let help = call(&["ariki", "explain", "guard.extra-deny", "--json"], 0);
+    assert_eq!(help["code"], blocked["code"]);
+    assert!(!help["message"].as_str().unwrap().contains("#2"));
+    let unknown = repo.run(&["ariki", "explain", "private_marker"], None);
+    assert!(!unknown.status.success());
+    assert!(!String::from_utf8_lossy(&unknown.stderr).contains("private_marker"));
+}
+
+#[test]
+fn guard_configuration_errors_keep_project_patterns_private() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[guard]\nextra_deny = ['private_marker'\n");
+    for args in [
+        &["ariki", "guard", "git status"][..],
+        &["ariki", "guard", "--json", "git status"][..],
+    ] {
+        let out = repo.run(args, None);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains("No guard decision"));
+        assert!(error.contains(".ariki.toml"));
+        assert!(!error.contains("private_marker"));
+    }
+}
+
+#[test]
+fn hook_warns_privately_and_keeps_default_rules_on_bad_config() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[guard]\nextra_deny = 'private_marker'\n");
+    let payload = json!({
+        "cwd": repo.dir.path(), "tool_name": "Bash",
+        "tool_input": {"command": "git push --force origin topic"}
+    });
+    let out = repo.run(
+        &["ariki", "hook", "codex", "pre-tool"],
+        Some(&payload.to_string()),
+    );
+    let response = String::from_utf8_lossy(&out.stdout);
+    assert!(response.contains("deny"));
+    assert!(stderr(&out).contains("using defaults"));
+    assert!(!response.contains("private_marker"));
+    assert!(!stderr(&out).contains("private_marker"));
+}

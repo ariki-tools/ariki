@@ -13,7 +13,10 @@ fn partial_file_keeps_the_other_defaults() {
 
 #[test]
 fn typos_are_errors() {
-    let err = parse("[gate]\ncognitive_maxx = 10\n").err().unwrap();
+    let err = parse("[gate]\ncognitive_maxx = 'private_marker'\n")
+        .err()
+        .unwrap();
+    assert!(!err.contains("private_marker"));
     assert!(err.contains("cognitive_maxx"), "{err}");
 }
 
@@ -41,4 +44,17 @@ fn progressive_lint_is_explicit_and_rejects_typos() {
     assert!(parse("").unwrap().gate.progressive_lint.is_empty());
     assert!(parse("[gate]\nprogressive_lint = [\"rubocop\"]").is_ok());
     assert!(parse("[gate]\nprogressive_lint = [\"rubocp\"]").is_err());
+}
+
+#[test]
+fn errors_omit_private_values_from_invalid_guard_settings() {
+    for (setting, hint) in [
+        ("['private_marker'", "line 2"),
+        ("'private_marker'", "guard.extra_deny"),
+    ] {
+        let input = format!("[guard]\nextra_deny = {setting}");
+        let error = parse(&input).err().unwrap();
+        assert!(!error.contains("private_marker"));
+        assert!(error.contains(hint), "{error}");
+    }
 }

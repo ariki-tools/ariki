@@ -95,7 +95,17 @@ enum Cmd {
         action: GraphAction,
     },
     /// Test a shell command against the guard rules
-    Guard { command: String },
+    Guard {
+        command: String,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Explain a guard rule without running a command or reading project configuration
+    Explain {
+        rule: String,
+        #[arg(long)]
+        json: bool,
+    },
     /// Render client status or print a configuration snippet
     Statusline {
         /// Print client settings without changing any files
@@ -238,7 +248,8 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             }
         },
         Cmd::Graph { action } => cmd_graph(action),
-        Cmd::Guard { command } => cmd_guard(&command),
+        Cmd::Guard { command, json } => cmd_guard(&command, json),
+        Cmd::Explain { rule, json } => cmd_explain(&rule, json),
         Cmd::Statusline {
             install: true,
             replace,

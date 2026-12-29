@@ -89,16 +89,31 @@ pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool, no_git_hooks: bool) -> Resu
     Ok(0)
 }
 
-pub(crate) fn cmd_guard(command: &str) -> Result<u8, String> {
-    let cfg = config::load(repo_root(&cwd()).as_deref())?;
+pub(crate) fn cmd_guard(command: &str, json: bool) -> Result<u8, String> {
+    let cfg = config::load(repo_root(&cwd()).as_deref())
+        .map_err(|err| format!("No guard decision. {err}"))?;
     let v = guard::check_command(command, &cfg);
+    render_guard(&v, json);
+    Ok(code(v.decision == guard::Decision::Allow))
+}
+
+pub(crate) fn cmd_explain(rule: &str, json: bool) -> Result<u8, String> {
+    let v = guard::explain(rule).ok_or("Unknown guard rule. Use the code shown by Ariki.")?;
+    render_guard(&v, json);
+    Ok(0)
+}
+
+fn render_guard(v: &guard::Verdict, json: bool) {
+    if json {
+        println!("{}", v.diagnostic());
+        return;
+    }
     let detail = if v.rule.is_empty() {
         String::new()
     } else {
         format!("  [{}] {}", v.rule, v.reason)
     };
     println!("{}{detail}", v.decision.as_str());
-    Ok(code(v.decision == guard::Decision::Allow))
 }
 
 pub(crate) fn cmd_stats(days: u32, json: bool) -> Result<u8, String> {

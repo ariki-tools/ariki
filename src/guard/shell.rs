@@ -1,6 +1,6 @@
 //! Shell rules: catastrophes are refused, destructive commands and secrets need a human.
 
-use super::{Decision, Verdict, re};
+use super::{Decision, Verdict, catalog, re};
 use crate::config::Config;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -11,7 +11,7 @@ static READER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"\b(cat|less|more|head|tail|bat|grep|rg|cp|scp|curl|base64|xxd|strings|open)\b")
 });
 
-type Rule = (Regex, Decision, &'static str, &'static str);
+type Rule = (Regex, catalog::Rule);
 
 static DESTRUCTIVE: LazyLock<Vec<Rule>> = LazyLock::new(|| {
     let discard = r"^git\s+(reset\s+--hard|clean\s+-[a-zA-Z]*f|checkout\s+--\s+\.|restore\s+(--\S+\s+)*\.(\s|$)|stash\s+(drop|clear))";
@@ -21,28 +21,11 @@ static DESTRUCTIVE: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             re(
                 r"(?i)(\bariki\b.*--(approve|forget)-commands\b|/\.ariki-command-approvals\b|\.ariki-command-approvals/)",
             ),
-            Decision::Deny,
-            "guard.command-approval",
-            "Leave Git command approvals to the user in a separate terminal.",
+            catalog::COMMAND_APPROVAL,
         ),
-        (
-            re(discard),
-            Decision::Ask,
-            "guard.discard-work",
-            "This discards uncommitted work.",
-        ),
-        (
-            re(r"^(sudo|doas)\s"),
-            Decision::Ask,
-            "guard.sudo",
-            "Runs with root privileges.",
-        ),
-        (
-            re(system),
-            Decision::Deny,
-            "guard.system",
-            "System-level destructive command refused.",
-        ),
+        (re(discard), catalog::DISCARD_WORK),
+        (re(r"^(sudo|doas)\s"), catalog::SUDO),
+        (re(system), catalog::SYSTEM),
     ]
 });
 
@@ -80,22 +63,16 @@ pub(super) fn rm_precious(seg: &str) -> Option<Verdict> {
         .map(|t| t.trim_matches(['\'', '"']))
         .any(|t| PRECIOUS.contains(&t));
     let refuse = *first == "rm" && args.iter().any(|t| recursive_flag(t)) && precious;
-    refuse.then(|| {
-        Verdict::new(
-            Decision::Deny,
-            "guard.rm-root",
-            "Recursive delete of /, ~, ., .git or *: refused.",
-        )
-    })
+    refuse.then(|| catalog::RM_ROOT.verdict())
 }
 
 pub(super) fn destructive(seg: &str, cfg: &Config) -> Option<Verdict> {
-    let enabled = |r: &&Rule| r.1 == Decision::Deny || cfg.guard.ask_destructive;
-    let (_, decision, rule, reason) = DESTRUCTIVE
+    let enabled = |r: &&Rule| r.1.decision == Decision::Deny || cfg.guard.ask_destructive;
+    let (_, rule) = DESTRUCTIVE
         .iter()
         .filter(enabled)
         .find(|r| r.0.is_match(seg))?;
-    Some(Verdict::new(*decision, rule, reason))
+    Some(rule.verdict())
 }
 
 fn env_file(name: &str) -> bool {
@@ -124,17 +101,8 @@ pub fn is_secret_path(token: &str) -> bool {
 /// Rules that read the whole line, pipes included.
 pub(super) fn whole_line(command: &str, cfg: &Config) -> Option<Verdict> {
     if PIPE_TO_SHELL.is_match(command) {
-        return Verdict::deny(
-            "guard.pipe-to-shell",
-            "Piping a download into a shell runs unreviewed code. Download, read, then run.",
-        );
+        return Some(catalog::PIPE_TO_SHELL.verdict());
     }
     let reads_secret = READER.is_match(command) && command.split_whitespace().any(is_secret_path);
-    (cfg.guard.ask_secrets && reads_secret).then(|| {
-        Verdict::new(
-            Decision::Ask,
-            "guard.secret-read",
-            "Reads a credentials file; its contents would enter the model context.",
-        )
-    })
+    (cfg.guard.ask_secrets && reads_secret).then(|| catalog::SECRET_READ.verdict())
 }

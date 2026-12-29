@@ -5,9 +5,11 @@ description: Haz que tu código mejore mientras tu proyecto crece — controles 
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-La IA hace fácil generar la primera versión de un proyecto. Mantener ese código limpio, rápido y mantenible a lo largo de cientos de commits es el verdadero desafío.
+Ariki revisa tus cambios en Git con las herramientas de tu proyecto y te indica qué corregir antes de compartirlos. [Instala Ariki](/es/docs/getting-started/install/) si aún no lo tienes.
 
-Ariki coordina el formateador, los linters, el escáner de secretos, el analizador de salud del código y las pruebas de tu propio proyecto en niveles rápidos de revisión — tanto si trabajas solo con Git como junto a agentes de código.
+Empieza con un cambio en un proyecto Git de confianza. Ejecuta `ariki guide` en la carpeta del proyecto para saber qué hacer a continuación. Este comando no instala herramientas ni ejecuta las pruebas del proyecto.
+
+Puedes trabajar en la terminal sin una cuenta de IA. Si conectas un agente, revisa los hooks antes de activarlos. Los controles del proyecto pueden ejecutar código en tu equipo.
 
 ## Empieza según tu objetivo
 
@@ -32,11 +34,21 @@ Ariki coordina el formateador, los linters, el escáner de secretos, el analizad
     description="Ejecuta controles obligatorios fijados en varios repositorios con políticas de Ariki."
     href="/es/docs/guides/policies/"
   />
+  <LinkCard
+    title="Entender un comando bloqueado"
+    description="Identifica la regla y decide cuándo detenerte o pedir ayuda."
+    href="/es/docs/reference/guard-rules/"
+  />
+  <LinkCard
+    title="Investigar una revisión incompleta"
+    description="Comprueba qué controles se ejecutaron y qué herramientas faltaron."
+    href="/es/docs/guides/local-ci/"
+  />
 </CardGrid>
 
 ## Referencias principales
 
-- [Comandos CLI](/es/docs/reference/commands/) — todos los subcomandos y opciones
+- [Comandos CLI](/es/docs/reference/commands/) — comandos y opciones habituales
 - <a id="config" href="/es/docs/reference/configuration/">Configuración</a> — claves de `.ariki.toml` y valores por defecto
 - [Reglas de guard](/es/docs/reference/guard-rules/) — comandos bloqueados o confirmados antes de ejecutarse
 - [Historial de cambios](/es/docs/changelog/) — todas las versiones desde el inicio hasta hoy

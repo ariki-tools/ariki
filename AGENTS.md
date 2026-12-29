@@ -25,11 +25,22 @@ rule IDs only. Run `python3 -IBS tests/test_knowledge.py` and
 or reader comprehension.
 
 ## Website updates
+Keep the first section of both assistant guides focused on checking a change.
+The next section links to every published documentation page in that language.
+Group each topic once. Keep test queues and graph impact under separate task headings.
+When updating guard examples, state the limits of local branch detection in both references.
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.
 Update both languages together, including the assistant guides when commands change.
 Edit the English and Spanish Starlight trees under `site/src/content/docs/` and the
 assistant guides under `site/public/`. Run `just site-check` (Bun, Node.js and Python 3.9+) before review. Confirm the automatic Cloudflare
 beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
+
+## Testing guard diagnostics
+Keep both assistant guides aligned with the guard reference. Check the rule code and the
+one-based project rule number without printing the pattern. Test the four client responses
+in src/adapters_test.rs and the CLI in tests/e2e.rs. Confirm Codex still denies an approval request.
+
+Test malformed TOML and incorrect value types with synthetic patterns. Check both output streams for leaks. An empty `ariki guard` result is unknown. Test client hooks separately because configuration errors fall back to defaults.
 
 ## Testing local test queues
 Use synthetic roots for queue and policy tests. See the [resource fixtures](src/resources/README.md).

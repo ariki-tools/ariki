@@ -77,6 +77,7 @@ python = "on"
   slashes. Reject empty components, dot components, absolute paths, drive
   prefixes, backslashes, globs and control characters. A missing directory
   is inert. Never follow links to discover a scope. No nested Ariki files.
+- Keep profile errors consistent with [configuration diagnostics](../../src/config/diagnostics.rs). Report a line number or setting path when available without copying source lines or values.
 - Extend [config parsing](../../src/config.rs) with typed modes and validated
   keys after the existing recursive table merge. Reject unknown IDs,
   duplicate keys, wrong types and invalid paths with the offending key.

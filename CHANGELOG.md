@@ -3,6 +3,12 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.17.0 · Guard decisions
+
+Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. [Guard decisions](https://ariki.tools/docs/reference/guard-rules/)
+
+Configuration errors can identify a line or setting without repeating source lines or rejected values.
+
 ## 0.16.1 · Git gate times
 
 Git gates now record how long they took, so `ariki stats` shows real p50 and p95 times for `git:pre-commit`, `git:commit-msg` and `git:pre-push`. A push includes the time of its review. These rows used to hold 0. Runs recorded before the upgrade still count, but no longer lower the times.

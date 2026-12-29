@@ -5,9 +5,11 @@ description: Keep your codebase getting better as it grows — tiered local qual
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-AI makes it easy to generate a first version of software. Keeping that software clean, fast, and maintainable as it grows over hundreds of commits is the harder problem.
+Ariki checks Git changes with your project's tools and shows what to fix before you share your work. [Install Ariki](/docs/getting-started/install/) if you need it.
 
-Ariki orchestrates your project’s own formatter, linters, secret scanner, code-health analyzer, and tests in fast feedback tiers — whether you work alone in Git or alongside coding agents.
+Start with one change in a Git project you trust. Run `ariki guide` in the project folder to see what to do next. It does not install tools or run project tests.
+
+You can work in a terminal without an AI account. If you connect an agent, review the hooks before enabling them. Project checks can execute code on your machine.
 
 ## Start with your goal
 
@@ -32,11 +34,21 @@ Ariki orchestrates your project’s own formatter, linters, secret scanner, code
     description="Run pinned mandatory checks across repositories with Ariki team policies."
     href="/docs/guides/policies/"
   />
+  <LinkCard
+    title="Understand a blocked command"
+    description="Find the rule and decide when to stop or ask for help."
+    href="/docs/reference/guard-rules/"
+  />
+  <LinkCard
+    title="Investigate an incomplete check"
+    description="Find out which checks ran and which tools were unavailable."
+    href="/docs/guides/local-ci/"
+  />
 </CardGrid>
 
 ## Popular references
 
-- [CLI commands](/docs/reference/commands/) — every subcommand and flag
+- [CLI commands](/docs/reference/commands/) — commands and common options
 - <a id="config" href="/docs/reference/configuration/">Configuration</a> — `.ariki.toml` keys and commented defaults
 - [Guard rules](/docs/reference/guard-rules/) — shell commands blocked or confirmed before execution
 - [Full changelog](/docs/changelog/) — every release from v0.1.0 to the latest version

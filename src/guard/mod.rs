@@ -3,6 +3,8 @@
 //! The point is not to sandbox the agent (that is the CLI's sandbox, or a security layer
 //! such as Sage): it is to keep it from skipping the quality gates or destroying work.
 
+mod catalog;
+pub use catalog::explain;
 mod git;
 mod queued;
 mod shell;
@@ -49,10 +51,6 @@ impl Verdict {
             reason: reason.into(),
         }
     }
-
-    fn deny(rule: &str, reason: &str) -> Option<Self> {
-        Some(Self::new(Decision::Deny, rule, reason))
-    }
 }
 
 fn re(pattern: &str) -> Regex {
@@ -62,12 +60,15 @@ fn re(pattern: &str) -> Regex {
 static SEGMENTS: LazyLock<Regex> = LazyLock::new(|| re(r"\|\||&&|;|\n|\|"));
 
 fn extra_rule(command: &str, cfg: &Config) -> Option<Verdict> {
-    let matches = |p: &&String| Regex::new(p).is_ok_and(|r| r.is_match(command));
-    let pattern = cfg.guard.extra_deny.iter().find(matches)?;
-    Verdict::deny(
-        "guard.extra-deny",
-        &format!("Blocked by .ariki.toml rule: {pattern}"),
-    )
+    cfg.guard
+        .extra_deny
+        .iter()
+        .position(|p| Regex::new(p).is_ok_and(|r| r.is_match(command)))
+        .map(|index| {
+            let mut v = catalog::EXTRA_DENY.verdict();
+            v.reason = format!("Project rule #{}. {}", index + 1, v.reason);
+            v
+        })
 }
 
 /// Rules for one command of the line (between ;, &&, || and pipes).

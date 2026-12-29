@@ -2,6 +2,7 @@
 //! repository's `.ariki.toml` is merged over them, key by key. Unknown keys are errors,
 //! so a typo never silently turns a gate off.
 
+mod diagnostics;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -203,11 +204,8 @@ pub(crate) fn parse(user: &str) -> Result<Config, String> {
     let mut table: Table = DEFAULTS
         .parse()
         .map_err(|e| format!("built-in defaults: {e}"))?;
-    merge(
-        &mut table,
-        user.parse().map_err(|e| format!(".ariki.toml: {e}"))?,
-    );
-    let cfg = Config::deserialize(table).map_err(|e| format!(".ariki.toml: {e}"))?;
+    merge(&mut table, diagnostics::settings(user)?);
+    let cfg = Config::deserialize(table).map_err(diagnostics::setting_error)?;
     if !(0.0..=100.0).contains(&cfg.gate.max_dup_ratio) {
         return Err(".ariki.toml: max_dup_ratio must be between 0 and 100".into());
     }

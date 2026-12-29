@@ -1,6 +1,6 @@
 //! Git rules: never skip the hooks, never rewrite shared history.
 
-use super::{Decision, Verdict, re};
+use super::{Verdict, catalog, re};
 use crate::config::Config;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -31,12 +31,20 @@ pub(super) fn subcommand(seg: &str) -> Sub {
     if tokens.next()? != "git" {
         return None;
     }
-    let rest: Vec<&str> = tokens.collect();
-    let mut i = 0;
-    while rest.get(i).is_some_and(|t| t.starts_with('-')) {
-        i += if takes_value(rest[i]) { 2 } else { 1 };
+    let name = next_subcommand(&mut tokens)?;
+    Some((name.to_string(), tokens.collect::<Vec<_>>().join(" ")))
+}
+
+fn next_subcommand<'a>(tokens: &mut impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    loop {
+        let token = tokens.next()?;
+        if !token.starts_with('-') {
+            return Some(token);
+        }
+        if takes_value(token) {
+            tokens.next()?;
+        }
     }
-    Some((rest.get(i)?.to_string(), rest.get(i + 1..)?.join(" ")))
 }
 
 pub(super) fn no_verify(command: &str, seg: &str, sub: &Sub) -> Option<Verdict> {
@@ -49,21 +57,14 @@ pub(super) fn no_verify(command: &str, seg: &str, sub: &Sub) -> Option<Verdict> 
         return None;
     }
     if TAMPER.is_match(command) {
-        return Verdict::deny(
-            "guard.hooks-tamper",
-            "Do not disable or redirect git hooks; they are the quality gate.",
-        );
+        return Some(catalog::HOOKS_TAMPER.verdict());
     }
     let (name, args) = sub.as_ref()?;
     let short_n = name == "commit" && SHORT_N.is_match(&strip_quoted(args));
     if !seg.contains("--no-verify") && !short_n {
         return None;
     }
-    Verdict::deny(
-        "guard.no-verify",
-        "Quality gates are mandatory: do not skip the hooks (--no-verify, commit -n). \
-         Fix what the hook reports, then commit again.",
-    )
+    Some(catalog::NO_VERIFY.verdict())
 }
 
 fn targets_protected(args: &str, cfg: &Config) -> bool {
@@ -79,23 +80,11 @@ pub(super) fn force_push(sub: &Sub, cfg: &Config) -> Option<Verdict> {
     let forced = FORCE.is_match(&format!(" {args}"));
     let protected = targets_protected(&args, cfg);
     if forced && !lease && cfg.guard.block_force_push {
-        return Verdict::deny(
-            "guard.force-push",
-            "Force push rewrites shared history. Use --force-with-lease on your own branch, or ask the user.",
-        );
+        return Some(catalog::FORCE_PUSH.verdict());
     }
     if (forced || lease) && protected {
-        return Verdict::deny(
-            "guard.force-push-protected",
-            "Never rewrite a protected branch.",
-        );
+        return Some(catalog::FORCE_PUSH_PROTECTED.verdict());
     }
     let ask = protected && cfg.guard.block_push_to_protected;
-    ask.then(|| {
-        Verdict::new(
-            Decision::Ask,
-            "guard.push-protected",
-            "Pushing straight to a protected branch: open a pull request instead?",
-        )
-    })
+    ask.then(|| catalog::PUSH_PROTECTED.verdict())
 }
