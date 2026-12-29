@@ -1532,3 +1532,21 @@ fn guard_diagnostics_separate_project_decisions_from_static_help() {
     assert!(!unknown.status.success());
     assert!(!String::from_utf8_lossy(&unknown.stderr).contains("private_marker"));
 }
+
+#[test]
+fn guard_configuration_errors_keep_project_patterns_private() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[guard]\nextra_deny = ['private_marker'\n");
+    for args in [
+        &["ariki", "guard", "git status"][..],
+        &["ariki", "guard", "--json", "git status"][..],
+    ] {
+        let out = repo.run(args, None);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains("No guard decision"));
+        assert!(error.contains(".ariki.toml"));
+        assert!(!error.contains("private_marker"));
+    }
+}

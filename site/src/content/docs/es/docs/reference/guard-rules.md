@@ -45,6 +45,8 @@ ariki guard --json "git status"
 
 En el esquema JSON 1 usa `decision`, `code` y `next_action` para automatizar. `reason` y `guidance` son para lectura. `source` distingue `builtin` de `project`. Si se permite el comando, el código, la acción, el mensaje, el motivo, la orientación y el origen son nulos. `retryable` es falso porque repetir la misma solicitud no cambia la política. Un patrón del proyecto que coincide con la línea de comandos se informa antes que las reglas integradas. El campo `message` indica la posición de la primera entrada del proyecto que coincide, contando desde 1 en el orden de la configuración, sin mostrar el patrón. `requires_human` indica que se necesita la intervención de una persona. Solo `ask` solicita confirmación. Un `deny` sigue bloqueado. En Codex, Ariki bloquea también las solicitudes de confirmación y explica el motivo. Cursor recibe mensajes separados para la persona y el agente.
 
+Si Ariki no puede cargar la configuración, escribe un error breve en stderr sin repetir líneas del archivo ni valores rechazados. Si stdout está vacío, no hay decisión. Detente y revisa los permisos, la sintaxis y los ajustes de `.ariki.toml`.
+
 :::note[No reemplaza un sandbox]
 Ariki cuida el proceso de calidad; combínalo con el sandbox de tu agente y una capa de seguridad dedicada para código no confiable.
 :::

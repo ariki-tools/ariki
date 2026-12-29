@@ -42,3 +42,16 @@ fn progressive_lint_is_explicit_and_rejects_typos() {
     assert!(parse("[gate]\nprogressive_lint = [\"rubocop\"]").is_ok());
     assert!(parse("[gate]\nprogressive_lint = [\"rubocp\"]").is_err());
 }
+
+#[test]
+fn errors_omit_private_values_from_invalid_guard_settings() {
+    for (setting, hint) in [
+        ("['private_marker'", "line 2"),
+        ("'private_marker'", "types"),
+    ] {
+        let input = format!("[guard]\nextra_deny = {setting}");
+        let error = parse(&input).err().unwrap();
+        assert!(!error.contains("private_marker"));
+        assert!(error.contains(hint), "{error}");
+    }
+}
