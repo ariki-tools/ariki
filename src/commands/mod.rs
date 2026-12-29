@@ -90,7 +90,8 @@ pub(crate) fn cmd_init(agents: Vec<Agent>, ci: bool, no_git_hooks: bool) -> Resu
 }
 
 pub(crate) fn cmd_guard(command: &str, json: bool) -> Result<u8, String> {
-    let cfg = config::load(repo_root(&cwd()).as_deref())?;
+    let cfg = config::load(repo_root(&cwd()).as_deref())
+        .map_err(|err| format!("No guard decision. {err}"))?;
     let v = guard::check_command(command, &cfg);
     render_guard(&v, json);
     Ok(code(v.decision == guard::Decision::Allow))

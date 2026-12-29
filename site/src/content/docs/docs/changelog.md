@@ -9,6 +9,8 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. [Guard decisions](https://ariki.tools/docs/reference/guard-rules/)
 
+Configuration errors can identify a line or setting without repeating source lines or rejected values.
+
 ## 0.16.0 · Agent attribution
 
 By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. [`agent_attribution`](https://ariki.tools/docs/reference/configuration/#agent-attribution)

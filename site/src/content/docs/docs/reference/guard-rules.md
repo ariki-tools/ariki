@@ -47,6 +47,10 @@ ariki guard --json "git status"
 
 In JSON schema 1, use `decision`, `code` and `next_action` for automation. Read `reason` and `guidance` for context. `source` distinguishes `builtin` from `project`. An allowed command has null code, action, message, reason, guidance and source. `retryable` is false because repeating the same request cannot change policy. A project pattern that matches the command line is reported ahead of built-in rules. The display `message` gives the position of the first matching project entry, counting from 1 in configuration order, and hides the pattern. `requires_human` flags confirmation or a handoff to a person. Only `ask` requests confirmation. A denial stays blocked. On Codex, Ariki also blocks confirmation requests and explains why. Cursor receives separate human and agent messages.
 
+If `ariki guard` cannot load the configuration, it writes a brief error to stderr without repeating source lines or rejected values. An empty stdout means there is no decision. Stop and check the permissions, syntax and settings in `.ariki.toml`.
+
+Client hooks behave differently. If they cannot load the configuration, they warn on stderr and use built-in defaults. Project rules such as `extra_deny` will be missing. Fix the configuration before continuing.
+
 :::note[Not a sandbox]
 Ariki guards the quality process; pair it with your agent’s sandbox and a dedicated security layer for untrusted code execution.
 :::
