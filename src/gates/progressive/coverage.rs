@@ -1,5 +1,5 @@
 //! A rename carries a measurement obligation, never a debt allowance.
-use crate::util::git_output;
+use crate::util::OfflineGit;
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -37,8 +37,8 @@ impl Changes {
 }
 
 fn revisions(root: &Path, base: &str, head: &str) -> Result<String, String> {
+    let git = OfflineGit::new(root).map_err(|error| format!("{INVALID} {error}"))?;
     let args = [
-        "--no-lazy-fetch",
         "diff",
         "--no-ext-diff",
         "--no-textconv",
@@ -51,7 +51,7 @@ fn revisions(root: &Path, base: &str, head: &str) -> Result<String, String> {
         head,
         "--",
     ];
-    let out = git_output(&args, root, 60);
+    let out = git.output(&args);
     if !out.ok() {
         return Err(format!(
             "{INVALID} Fetch both revisions with complete history and blobs."

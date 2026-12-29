@@ -10,6 +10,8 @@ If you already have Codex data, investigate a failure without replaying the acti
 
 Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` or `progressive_maintainability_min = 65`. Run `ariki ci --strict --base origin/main` on a clean checkout using the actual target branch. Read the baseline and target grade before interpreting a pass. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target.
 
+For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
+
 Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
 
 With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.

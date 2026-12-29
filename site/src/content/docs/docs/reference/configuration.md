@@ -67,6 +67,8 @@ progressive_complexity = true
 progressive_maintainability_min = 65
 ```
 
+For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
+
 - **Project grade.** A base meeting the floor must stay at or above it. Below target, neither the grade nor the unrounded score may drop. Kimün trend checks and independent project limits still apply.
 - **Cognitive complexity.** Functions match by path and name. An existing function above the limit can hold or improve. If the list of values for same-name functions changes while any still exceeds the limit, the check blocks for review.
 - **Maintainability.** The optional minimum (0 to 100) applies to each file’s Kimün maintainability index (`km miv`). A file below the floor can hold or improve. New paths, including renames, inherit no allowance.

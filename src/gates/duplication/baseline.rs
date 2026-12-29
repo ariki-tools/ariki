@@ -1,10 +1,11 @@
 //! Measure committed bytes without checking out branches, running filters or following links.
 use super::{Report, report};
-use crate::util::git_output;
+use crate::util::{OfflineGit, git_output};
 mod batch;
-mod clone;
 mod objects;
+mod tree;
 use std::path::Path;
+pub(in crate::gates) use tree::committed;
 
 pub(super) fn fork(root: &Path, target: &str) -> Result<String, String> {
     let target = crate::ci::resolve_commit(root, target)?;
@@ -15,69 +16,25 @@ pub(super) fn fork(root: &Path, target: &str) -> Result<String, String> {
     Ok(out.text)
 }
 
-// Invalid path encoding can also yield empty output. Confirm the tree size.
-fn empty_tree(root: &Path, base: &str) -> bool {
-    let tree = format!("{base}^{{tree}}");
-    crate::util::git(&["cat-file", "-s", &tree], root) == "0"
-}
-
-pub(super) fn measure(root: &Path, base: &str) -> Result<Report, String> {
-    let Some(tmp) = committed(root, base)? else {
+pub(super) fn measure(git: &OfflineGit, base: &str) -> Result<Report, String> {
+    let Some(tmp) = tree::read(git, base)? else {
         return Ok(Report::default());
     };
     report(tmp.path())
 }
 
-pub(in crate::gates) fn committed(
-    root: &Path,
-    base: &str,
-) -> Result<Option<tempfile::TempDir>, String> {
-    let listing = git_output(&["ls-tree", "-rz", "--full-tree", base], root, 60);
-    if !listing.ok() {
-        return Err("Cannot list committed files for duplication.".into());
-    }
-    if listing.text.is_empty() && empty_tree(root, base) {
-        return Ok(None);
-    }
-    if !listing.text.ends_with('\0') {
-        return Err("Cannot read the duplication baseline tree.".into());
-    }
-    snapshot(root, &listing.text)
-        .map(Some)
-        .map_err(snapshot_error)
-}
-
-fn snapshot(root: &Path, records: &str) -> std::io::Result<tempfile::TempDir> {
-    let tmp = tempfile::tempdir()?;
-    batch::materialize(root, tmp.path(), records)?;
-    // Kimün needs a repository boundary to honor tracked .gitignore rules.
-    // Never copy repository metadata or initialize hooks in the snapshot.
-    std::fs::create_dir(tmp.path().join(".git"))?;
-    Ok(tmp)
-}
-
-fn snapshot_error(error: std::io::Error) -> String {
-    if error.kind() == std::io::ErrorKind::AlreadyExists {
-        return "Git paths collide. Use a case-sensitive filesystem for temporary files.".into();
-    }
-    format!("Cannot read committed files: {error}")
-}
-
-pub(super) fn current(root: &Path) -> Result<Report, String> {
-    let status = git_output(
-        &["status", "--porcelain", "--untracked-files=normal"],
-        root,
-        60,
-    );
+pub(super) fn current(git: &OfflineGit) -> Result<Report, String> {
+    let args = ["status", "--porcelain", "--untracked-files=normal"];
+    let status = git.output(&args);
     if !status.ok() {
         return Err("Cannot determine the duplication scope.".into());
     }
     // Keep dirty push checks and independently enforced local Kimün limits.
-    let live = report(root)?;
+    let live = report(git.root)?;
     if !status.text.is_empty() {
         return Ok(live);
     }
-    let committed = measure(root, "HEAD")?;
+    let committed = measure(git, "HEAD")?;
     if live.metrics != committed.metrics {
         return Err("Working tree and HEAD duplication counts differ. Check generated files, filters and local settings.".into());
     }

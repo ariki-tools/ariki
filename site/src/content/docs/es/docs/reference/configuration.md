@@ -67,6 +67,8 @@ progressive_complexity = true
 progressive_maintainability_min = 65
 ```
 
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
+
 - **Nota del proyecto.** Si la base ya cumple el mínimo, el cambio debe mantenerlo. Por debajo de la meta, ni la nota ni el puntaje sin redondear pueden bajar. Siguen vigentes los controles de tendencia de Kimün y los límites independientes del proyecto.
 - **Complejidad cognitiva.** Se compara cada función por ruta y nombre. Si supera el límite, puede conservar o reducir su complejidad. Cuando cambia la lista de valores de funciones homónimas y queda alguna por encima del límite, se exige revisión.
 - **Mantenibilidad.** El mínimo opcional (0 a 100) se aplica al índice de Kimün (`km miv`) de cada archivo. Un archivo por debajo del mínimo puede mantener o mejorar su índice. Las rutas nuevas, incluidos los archivos renombrados, no heredan excepciones.

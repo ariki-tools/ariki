@@ -353,6 +353,8 @@ Projects with existing debt can prevent regressions while cleaning up gradually.
 
 With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
 
+For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
+
 Use `ariki ci --strict --json` in automation. Strict CI and signoff require fresh results. When a tool is unavailable, local CI can return 0 with status `incomplete`. Strict mode exits 1 and Ariki refuses signoff. Review `skipped` for disabled or unconfigured checks.
 
 Read every `unavailable` step in `ariki ci --json`. A failing health check can also report several scanners that could not run.

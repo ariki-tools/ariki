@@ -103,7 +103,9 @@ the version being tagged. Check both assistant guides against the public release
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
   For progressive duplication compare raw Git objects at the unique merge base.
-  Verify HEAD and the baseline on regular Git blobs without filters, links or lazy fetches.
+  Verify HEAD and the baseline on regular Git blobs without filters or links.
+  Disable lazy fetching before [listing snapshot trees](src/gates/duplication/baseline/tree.rs), probing an empty tree,
+  streaming blobs or diffing for duplicate blocks. Test with a missing subtree.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
   With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
@@ -121,7 +123,9 @@ the version being tagged. Check both assistant guides against the public release
   limit and the fixed duplication check in `templates/ci.yml`.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
   The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
-  shallow clones. Keep partial-clone detection working on Git older than 2.45.
+  shallow clones. Exercise the old Git fixture with duplication and complexity
+  enabled together. Keep `src/util/offline.rs` shared between blob reads and rename detection.
+  A partial clone needs protection against lazy fetching. Cover true and false promisor flags.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

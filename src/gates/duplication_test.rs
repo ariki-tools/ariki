@@ -51,7 +51,7 @@ fn check_branch(diverged: bool) -> Result<(), String> {
     let report = parse(
         r#"{"metrics":{"duplicated_lines":2,"total_code_lines":200,"duplicate_groups":1,"duplication_percentage":1},"groups":[{"locations":[{"file_path":"a.py","start_line":1,"end_line":1},{"file_path":"b.py","start_line":1,"end_line":1}]}]}"#,
     )?;
-    changes::changed_blocks(root, "upstream", report)
+    changes::changed_blocks(&OfflineGit::new(root).unwrap(), "upstream", report)
 }
 
 #[test]
@@ -82,7 +82,51 @@ fn a_verified_empty_git_tree_has_no_debt() {
     assert!(crate::util::git_output(&["init", "-q"], root, 10).ok());
     let tree = crate::util::git_output(&["write-tree"], root, 10);
     assert!(tree.ok());
-    let empty = baseline::measure(root, &tree.text).unwrap();
+    let git = OfflineGit::new(root).unwrap();
+    let empty = baseline::measure(&git, &tree.text).unwrap();
     assert_eq!(empty.metrics.ratio(), 0.0);
-    assert!(baseline::measure(root, "missing").is_err());
+    assert!(baseline::committed(root, "missing").is_err());
+}
+
+#[test]
+fn missing_subtrees_do_not_trigger_lazy_fetches() {
+    use crate::util::git_output;
+    let tmp = tempfile::tempdir().unwrap();
+    let origin = tmp.path().join("origin");
+    let clone = tmp.path().join("clone");
+    std::fs::create_dir(&origin).unwrap();
+    let git = |args: &[&str]| assert!(git_output(args, &origin, 10).ok(), "{args:?}");
+    git(&["init", "-q"]);
+    git(&["config", "user.name", "test"]);
+    git(&["config", "user.email", "test@example.org"]);
+    git(&["config", "uploadpack.allowFilter", "true"]);
+    git(&["config", "uploadpack.allowAnySHA1InWant", "true"]);
+    std::fs::create_dir(origin.join("src")).unwrap();
+    std::fs::write(origin.join("src/app.py"), "VALUE = 1\n").unwrap();
+    git(&["add", "."]);
+    git(&["commit", "-qm", "base"]);
+    git(&[
+        "clone",
+        "-q",
+        "--no-local",
+        "--no-checkout",
+        "--filter=tree:1",
+        ".",
+        clone.to_str().unwrap(),
+    ]);
+
+    let packs = || {
+        std::fs::read_dir(clone.join(".git/objects/pack"))
+            .unwrap()
+            .count()
+    };
+    let before = packs();
+    let error = baseline::committed(&clone, "HEAD").unwrap_err();
+    assert_eq!(packs(), before, "{error}");
+    let expected = if git_output(&["--no-lazy-fetch", "version"], &clone, 10).ok() {
+        "Cannot list committed files"
+    } else {
+        "needs Git 2.45"
+    };
+    assert!(error.contains(expected), "{error}");
 }

@@ -10,6 +10,8 @@ Los proyectos con deuda pueden impedir regresiones sin corregir todo el código 
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
+
 Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
 
 Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud fallido también puede informar de varios escáneres que no pudieron ejecutarse.

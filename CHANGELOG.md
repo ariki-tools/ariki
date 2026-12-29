@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 ## Unreleased
 
+Progressive complexity and maintainability checks now work on full clones with Git older than 2.45. Setting `remote.origin.promisor=false` alone no longer makes a full clone look partial.
+
 `ariki ci` reports every unavailable scanner, even when another health check fails. The terminal and JSON reports keep both the failure and the missing tools.
 
 Local CI lists blank lint and test commands as `not_configured`. An explicit blank entry in `ci.steps` fails and identifies its position. Push and doctor also warn about missing tests for tracked `.sh` and `.bash` scripts.

@@ -7,6 +7,8 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 ## Sin publicar
 
+Los controles progresivos de complejidad y mantenibilidad ya funcionan en clones completos con Git anterior a 2.45. El ajuste `remote.origin.promisor=false` por sí solo ya no hace que un clon completo se trate como parcial.
+
 `ariki ci` informa de todos los escáneres no disponibles, incluso cuando falla otro control de salud. El informe en texto y el JSON conservan el fallo y las herramientas pendientes.
 
 La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados.

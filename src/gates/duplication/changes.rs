@@ -1,12 +1,11 @@
 //! Intersect Kimün locations with added lines in the working tree.
 use super::{Location, Report};
 use crate::checks::added_ranges;
-use crate::util::git_output;
+use crate::util::OfflineGit;
 use std::collections::HashSet;
-use std::path::Path;
 
-fn paths(root: &Path, args: &[&str]) -> Result<HashSet<String>, String> {
-    let out = git_output(args, root, 60);
+fn paths(git: &OfflineGit, args: &[&str]) -> Result<HashSet<String>, String> {
+    let out = git.output(args);
     if !out.ok() {
         return Err("Cannot list changes for duplication check.".into());
     }
@@ -19,8 +18,8 @@ pub(super) fn overlaps(loc: &Location, ranges: &[(usize, usize)]) -> bool {
         .any(|&(start, end)| start <= loc.end_line && end >= loc.start_line)
 }
 
-fn additions(root: &Path, base: &str, file: &str) -> Result<Vec<(usize, usize)>, String> {
-    let options = [
+fn additions(git: &OfflineGit, base: &str, file: &str) -> Result<Vec<(usize, usize)>, String> {
+    let args = [
         "--literal-pathspecs",
         "diff",
         "--no-color",
@@ -34,7 +33,7 @@ fn additions(root: &Path, base: &str, file: &str) -> Result<Vec<(usize, usize)>,
         "--",
         file,
     ];
-    let diff = git_output(&options, root, 60);
+    let diff = git.output(&args);
     if !diff.ok() {
         return Err(format!("Cannot compare {file:?}."));
     }
@@ -51,26 +50,25 @@ fn check_file(file: &str, locations: &[Location], ranges: &[(usize, usize)]) -> 
     Ok(())
 }
 
-pub(super) fn changed_blocks(root: &Path, base: &str, report: Report) -> Result<(), String> {
-    let tracked = paths(
-        root,
-        &[
-            "diff",
-            "--merge-base",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            base,
-            "--",
-        ],
-    )?;
-    let untracked = paths(root, &["ls-files", "--others", "--exclude-standard", "-z"])?;
+pub(super) fn changed_blocks(git: &OfflineGit, base: &str, report: Report) -> Result<(), String> {
+    let args = [
+        "diff",
+        "--merge-base",
+        "--name-only",
+        "-z",
+        "--no-renames",
+        base,
+        "--",
+    ];
+    let tracked = paths(git, &args)?;
+    let args = ["ls-files", "--others", "--exclude-standard", "-z"];
+    let untracked = paths(git, &args)?;
     let files = report.by_file();
     for file in untracked.iter().filter(|file| files.contains_key(*file)) {
         check_file(file, &files[file], &[(1, usize::MAX)])?;
     }
     for file in tracked.iter().filter(|file| files.contains_key(*file)) {
-        check_file(file, &files[file], &additions(root, base, file)?)?;
+        check_file(file, &files[file], &additions(git, base, file)?)?;
     }
     Ok(())
 }

@@ -10,6 +10,8 @@ Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Env
 
 En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
 
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
+
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
