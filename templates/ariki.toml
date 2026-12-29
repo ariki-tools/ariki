@@ -38,6 +38,7 @@ ask_secrets = true                # reading .env, keys, credentials needs a huma
 extra_deny = []                   # your own regexes, e.g. ["terraform\\s+destroy"]
 
 [commit]
+agent_attribution = "omit" # init: omit automatic AI credits, client restores defaults, preserve leaves settings alone
 conventional = true         # Conventional Commits: `type(scope): summary`
 signoff = false             # require `Signed-off-by:` (Developer Certificate of Origin)
 types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert", "bump"]

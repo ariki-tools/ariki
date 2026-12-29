@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.15.1](CHANGELOG.md) · La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
+[Versión 0.16.0](CHANGELOG.md) · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
+
+La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
 
 Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
 
@@ -213,7 +215,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
   Si está vacío y el repositorio tiene código, el push y `ariki doctor` avisan que no se ejecutan tests.
   La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados.
 - **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
-- **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
+- **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `CLAUDE.md`, CI) se respetan. Ariki añade una instrucción sobre créditos de IA en `AGENTS.md` para Codex, Cursor y Antigravity. Para Claude Code usa `.claude/settings.json`.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki
   debajo; `--replace` deja solo las de ariki.
 

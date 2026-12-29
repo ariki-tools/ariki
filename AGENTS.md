@@ -28,6 +28,11 @@ Verify both forms of the resource option and the required separator with `cargo 
 Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
 
 ## Testing installation and updates
+- Exercise `[commit].agent_attribution` from `templates/ariki.toml` with disposable projects.
+  Check Claude Code settings separately from the shared instruction. Preserve human credits,
+  required disclosures and DCO sign-offs. Test reinstall, client defaults and preserve mode.
+  In `tests/e2e.rs`, check that the credit instruction has its own heading outside the prohibitions.
+
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.
 When editing `src/project/suite.rs`, test the missing test command notice with code, with documentation only and with an unreadable configuration. In mixed projects, verify that a blank npm test script or the default placeholder still allows discovery of a real suite. Never print the configured command in doctor. Keep the notice aligned in both assistant guides.

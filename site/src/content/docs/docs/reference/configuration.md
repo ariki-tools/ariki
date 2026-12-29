@@ -15,6 +15,7 @@ stale_docs = true            # flag code changes without linked doc updates
 push_scope = "changed"       # or "project" to compare whole-project score
 
 [commit]
+agent_attribution = "omit"
 signoff = true               # require Developer Certificate of Origin (git commit -s)
 
 [checks]
@@ -94,3 +95,15 @@ The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percenta
 With this option on, duplication limits in `.kimun.toml` apply too, including its `[dups]` `max_dup_ratio`. With it off, the push passes `--max-dup-ratio` from `.ariki.toml`, which overrides that percentage. `ariki init` can create `.kimun.toml` through `km init`, so check the limit there before enabling the option. If Kimün rejects a measurement, run `km dups --show-all --format json` to see why. For example, a steady 8% can pass Ariki’s progressive check and still exceed an independent 2% Kimün limit.
 
 The GitHub workflow written by `ariki init --ci` does not read this option. It runs `km dups --max-dup-ratio 5.0`, fails on debt above 5% and does not block added lines. Change that step before enabling the option.
+
+## Agent attribution
+
+By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact.
+
+Set `agent_attribution` under `[commit]` in `.ariki.toml`. Rerun `ariki init` with the same agents and review the diff. Use `--no-git-hooks` if another tool manages your Git hooks.
+
+- `"omit"` is the default. For Claude Code, Ariki fills missing `attribution.commit` and `attribution.pr` fields with empty strings in `.claude/settings.json`. It also sets a missing `attribution.sessionUrl` to `false` to omit the session link. Project settings take precedence over personal defaults. Ariki keeps custom project text and leaves attribution alone when the legacy `includeCoAuthoredBy` key is present. For Codex, Cursor or Antigravity it adds a marked instruction to `AGENTS.md`. Other agents reading that file see it too. Ariki skips linked `AGENTS.md` files and reports the skip without modifying the link or its target. If only `CLAUDE.md` exists, Ariki waits for you to create the shared guide. Edited or moved attribution sections are left for review.
+- `"preserve"` leaves attribution settings as they are. Choose this before installing to manage credits yourself.
+- `"client"` removes the exact Ariki instruction and empty Claude Code fields and a false `attribution.sessionUrl`, including manually set values. The client's other settings determine what it adds.
+
+An instruction cannot prevent a client or organization policy from inserting credits. Ariki leaves personal profiles, existing messages and Git history alone. Upgrade all readers to 0.16.0 before committing the key.

@@ -1,5 +1,6 @@
 //! Append missing hook commands without moving or rewriting reviewed handlers.
 
+pub(crate) mod attribution;
 mod defaults;
 pub mod health;
 use crate::adapters::Agent;
@@ -73,6 +74,9 @@ fn update(agent: Agent, root: &Path, apply: bool) -> io::Result<Vec<String>> {
     let original = read_settings(&path)?;
     let mut data = original.clone();
     let review = plan::merge(agent, &mut data)?;
+    if agent == Agent::Claude {
+        attribution::claude(&mut data, attribution::policy(root)?)?;
+    }
     if !apply {
         return Ok(review);
     }

@@ -36,6 +36,7 @@ pub fn configure(
     let mut log = vec![];
     hook_review::before_install(root, git_hooks)?;
     wiring::preflight(agents, root)?;
+    let policy = wiring::attribution::preflight(root, agents)?;
     scaffold::config(root, &mut log)?;
     if git_hooks {
         githooks::install(root, &mut log)?;
@@ -46,6 +47,7 @@ pub fn configure(
         log.push(wiring::install(*agent, root)?);
     }
     scaffold::context(root, &mut log)?;
+    log.extend(wiring::attribution::instructions(root, agents, policy)?);
     if ci {
         scaffold::ci(root, &mut log)?;
     }
