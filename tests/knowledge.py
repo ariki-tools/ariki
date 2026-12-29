@@ -25,34 +25,39 @@ EXPECTED = {
     "guard.sudo": ("ask", "confirm_privileges"),
     "guard.system": ("deny", "stop"),
 }
-ROW = re.compile(r"^\|\s*`(guard\.[a-z-]+)`\s*\|\s*\*\*(ask|deny|allow)\*\*\s*\|\s*[^|\s].*\|\s*$")
+RULE_ID = re.compile(r"guard\.[a-z-]+")
 
 
 def visible_lines(text):
-    fence = None
-    for line in re.sub(r"<!--.*?(?:-->|\Z)", "", text, flags=re.DOTALL).splitlines():
-        if fence:
-            if re.fullmatch(fence, line):
-                fence = None
+    """Ignore fenced examples and HTML comment blocks in this reference layout."""
+    end = None
+    for line in text.splitlines():
+        if end:
+            if end.search(line):
+                end = None
         elif marker := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
             token = marker.group(1)
-            fence = r" {0,3}" + token[0] + "{%d,}" % len(token) + r"\s*"
+            end = re.compile(r"^ {0,3}" + token[0] + "{%d,}" % len(token) + r"\s*$")
+        elif line.lstrip().startswith("<!--"):
+            if "-->" not in line:
+                end = re.compile("-->")
         else:
-            yield line
+            yield line.strip()
 
 
 def reference(text):
     """Check decision rows without interpreting examples as commands."""
     rows = {}
     for line in visible_lines(text):
-        if not line.startswith("|"):
+        cells = line.lstrip("|").split("|", 2)
+        if "guard." not in cells[0] or len(cells) == 1:
             continue
-        match = ROW.fullmatch(line)
-        if match:
-            code, decision = match.groups()
-            rows.setdefault(code, []).append(decision)
-        elif line.startswith("| `guard."):
+        code, decision = (cell.strip(" *\t`") for cell in cells[:2])
+        if not RULE_ID.fullmatch(code) or decision not in ("ask", "deny", "allow"):
             return ["malformed_row"]
+        if len(cells) != 3 or not cells[2].strip(" |\t"):
+            return ["malformed_row"]
+        rows.setdefault(code, []).append(decision)
     errors = [code for code, (decision, _) in EXPECTED.items() if rows.get(code) != [decision]]
     if rows.keys() - EXPECTED.keys():
         errors.append("unexpected_rule")

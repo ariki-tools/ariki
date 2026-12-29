@@ -16,10 +16,13 @@ Tasks live in the justfile (`just --list`).
 
 ## Checking the guard reference
 
-When changing a guard decision, run the [knowledge experiment](docs/rfcs/0012-knowledge-quality.md)
-with `python3 -IBS tests/test_knowledge.py` and `python3 -IBS tests/knowledge.py`.
-Explain the next safe step and verify both languages. The comparison checks
-individual decisions. It cannot establish that a reader understood the guidance.
+When a guard decision changes, exercise the behavior with Rust tests and
+review the expected decisions in tests/knowledge.py. Explain the next safe
+step in both languages. The [knowledge experiment](docs/rfcs/0012-knowledge-quality.md)
+compares documentation with reviewed expectations and scans the source for
+rule IDs only. Run `python3 -IBS tests/test_knowledge.py` and
+`python3 -IBS tests/knowledge.py`. A pass cannot establish runtime behavior
+or reader comprehension.
 
 ## Website updates
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.

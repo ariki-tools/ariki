@@ -33,7 +33,7 @@ Use this short instruction when drafting or reviewing guidance. Test it before a
 
 > Identify the reader and what they need to do. Lead with the outcome and the next safe step. Explain why it matters. Keep exact identifiers and conditions. Show how to verify the result. Separate observed facts, assumptions and unknowns. If a change leaves the instructions correct, leave them alone.
 
-For a first-time user, explain that a project policy stopped the operation and identify who can resolve it. For a maintainer, add the setting and rule number. For an agent, provide a stable decision and next action. Keep sensitive patterns and command arguments out of all three.
+For a first-time user, explain that a project policy stopped the operation and identify who can resolve it. For a maintainer, add the setting and the one-based position of the matching project pattern. For an agent, provide a stable decision and next action. Keep sensitive patterns and command arguments out of all three. Ariki 0.16.0 still includes the matching pattern in the project denial. Use only synthetic examples until the redaction change has been verified.
 
 ### Share a reference, preserve independent evidence
 

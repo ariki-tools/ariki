@@ -30,6 +30,16 @@ class KnowledgeTests(unittest.TestCase):
         for text in (rest, first + "\n" + table()):
             self.assertEqual(probe.reference(text), ["guard.command-approval"])
 
+    def test_alternate_row_format_cannot_hide_a_contradiction(self):
+        for extra in ("   | **`guard.sudo`** | deny | Conflict |", "|`guard.sudo`|deny|Conflict|",
+                      "guard.sudo | **deny** | Conflict"):
+            self.assertEqual(probe.reference(table() + "\n" + extra), ["guard.sudo"])
+        self.assertEqual(probe.reference(table() + "\n|**guard.sudo**|??|x|"), ["malformed_row"])
+
+    def test_comment_marker_in_an_example_cannot_hide_the_table(self):
+        for example in ("```html\n<!--\n```", "Example `<!--`"):
+            self.assertEqual(probe.reference(example + "\n" + table()), [])
+
     def test_even_identical_wrong_translations_fail(self):
         wrong = table().replace("**deny**", "**ask**", 1)
         self.assertEqual(probe.reference(wrong), ["guard.command-approval"])
@@ -89,7 +99,9 @@ class KnowledgeTests(unittest.TestCase):
         with patch.object(probe.subprocess, "run", side_effect=respond):
             self.assertEqual(probe.catalog(Path("/fixture")), probe.result([]))
 
-    def test_exit_codes_keep_mismatch_ahead_of_unknown(self):
+    @patch.object(probe, "inventory", return_value={"status": "pass"})
+    @patch.object(probe, "catalog", return_value={"status": "unmeasured"})
+    def test_exit_codes_keep_mismatch_ahead_of_unknown(self, _catalog, _inventory):
         for page, code in (("pass", 0), ("unknown", 2), ("mismatch", 1)):
             checks = [{"status": page}, {"status": "unknown" if code else "pass"}]
             with patch.object(sys, "argv", ["knowledge"]), patch.object(probe, "page", side_effect=checks):
