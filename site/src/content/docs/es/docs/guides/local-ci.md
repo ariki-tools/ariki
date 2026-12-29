@@ -27,6 +27,14 @@ y `cached`. El tiempo reutilizado corresponde a la ejecución original. Los extr
 sobre una omisión. Si falla la preparación, comprueba el código de salida y stderr.
 Comprueba por separado los tests omitidos dentro del runner del proyecto.
 
+Revisa cada paso con estado `unavailable` para identificar todas las herramientas
+pendientes. Si Kimün falla y Trivy no puede analizar el proyecto, `health`
+conserva el estado `failed` y `health.trivy` indica `unavailable`. Sin fallos,
+`health` identifica la primera herramienta no disponible. Cada herramienta
+restante tiene su propia fila con cero segundos porque `health` incluye el
+tiempo total. Consulta los pasos por nombre y estado. Las tareas del proyecto
+conservan sus índices.
+
 ## Cómo funciona la CI local
 
 - **Política externa.** Con `--policy`, Ariki repite las verificaciones sobre el commit que superó la política. Si HEAD cambia antes de empezar, Ariki se detiene sin ejecutar comandos del proyecto.

@@ -119,6 +119,19 @@ fn reuse_requires_every_project_step_even_when_named_secrets() {
 }
 
 #[test]
+fn blank_extra_steps_keep_their_position_and_disable_reuse() {
+    let mut cfg = config("");
+    cfg.ci.steps = vec!["  true  ".into(), " \t ".into()];
+    let steps = plan::plan(&cfg, "base", "head");
+    assert!(matches!(&steps[0].1, plan::Check::Command(cmd) if cmd == "  true  "));
+    let (name, check) = &steps[1];
+    assert_eq!(name, "ci.steps[1]");
+    assert!(matches!(check, plan::Check::Command(cmd) if cmd == " \t "));
+    assert!(!reuse::can_read(&cfg, false));
+    assert!(!reuse::can_save(&cfg));
+}
+
+#[test]
 fn runs_caches_and_refuses_dirty_trees() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();

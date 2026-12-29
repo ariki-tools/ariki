@@ -35,6 +35,8 @@ models.codex = { deep = "gpt-6" }
 
 Set `test` under `[checks]` to the command that runs your tests before a push and in `ariki ci`. If it is empty and the repository has code, the push gate reports `no tests ran` and `ariki doctor` shows a warning. Both suggest a command when they detect one. Review it before you set it, because Ariki will run it.
 
+A command made up of whitespace counts as empty. In `ariki ci --json`, look for `lint` or `test` in `skipped` with reason `not_configured`. The missing test notice also covers tracked `.sh` and `.bash` scripts. A blank item explicitly listed in `[ci] steps` fails the run, even if an earlier version cached a pass. For example, `ci.steps[0]` identifies the first item. Supply its command or remove that entry.
+
 The notice does not fail the push. It covers only this setting. Tests that run in hosted CI or another hook manager do not count.
 
 ## Requiring a SAST scanner
@@ -65,6 +67,8 @@ cognitive_max = 15
 progressive_complexity = true
 progressive_maintainability_min = 65
 ```
+
+For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
 
 - **Project grade.** A base meeting the floor must stay at or above it. Below target, neither the grade nor the unrounded score may drop. Kimün trend checks and independent project limits still apply.
 - **Cognitive complexity.** Functions match by path and name. An existing function above the limit can hold or improve. If the list of values for same-name functions changes while any still exceeds the limit, the check blocks for review.

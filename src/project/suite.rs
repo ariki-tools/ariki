@@ -17,10 +17,10 @@ const TEST_COMMANDS: [(&str, &str); 8] = [
 ];
 
 /// Tracked files that make a test command worth asking for. Documentation and settings do not.
-const SOURCES: [&str; 22] = [
-    "*.c", "*.cc", "*.cpp", "*.cs", "*.dart", "*.ex", "*.go", "*.java", "*.js", "*.jsx", "*.kt",
-    "*.mjs", "*.php", "*.py", "*.rb", "*.rs", "*.scala", "*.svelte", "*.swift", "*.ts", "*.tsx",
-    "*.vue",
+const SOURCES: [&str; 24] = [
+    "*.bash", "*.c", "*.cc", "*.cpp", "*.cs", "*.dart", "*.ex", "*.go", "*.java", "*.js", "*.jsx",
+    "*.kt", "*.mjs", "*.php", "*.py", "*.rb", "*.rs", "*.scala", "*.sh", "*.svelte", "*.swift",
+    "*.ts", "*.tsx", "*.vue",
 ];
 
 fn node_test(root: &Path) -> Option<String> {

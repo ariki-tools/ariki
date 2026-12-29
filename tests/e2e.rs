@@ -1150,6 +1150,62 @@ fn a_push_without_a_test_command_says_so_without_failing() {
 }
 
 #[test]
+fn blank_project_commands_never_count_as_completed_checks() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[checks]\nlint = '  '\ntest = '  '\n");
+    assert!(repo.git(&["add", ".ariki.toml"]).status.success());
+    let commit = repo.git(&["commit", "-qm", "test: blank commands"]);
+    assert!(commit.status.success(), "{commit:?}");
+    let push = repo.run(&["ariki", "push-check", "--base", "HEAD"], None);
+    assert!(String::from_utf8_lossy(&push.stdout).contains("no tests ran"));
+    let doctor = repo.run(&["ariki", "doctor"], None);
+    assert!(String::from_utf8_lossy(&doctor.stdout).contains("no tests before push"));
+    let ci = repo.run(
+        &["ariki", "ci", "--base", "HEAD", "--strict", "--json"],
+        None,
+    );
+    let report: Value = serde_json::from_slice(&ci.stdout).unwrap();
+    for name in ["lint", "test"] {
+        let skipped = report["skipped"].as_array().unwrap();
+        assert!(
+            skipped.contains(&json!({"name": name, "reason": "not_configured"})),
+            "{report}"
+        );
+        assert!(
+            !report["steps"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|s| s["name"] == name)
+        );
+    }
+}
+
+#[test]
+fn blank_extra_step_fails_at_its_original_position() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[ci]\nsteps = ['true', '  ']\n");
+    assert!(repo.git(&["add", ".ariki.toml"]).status.success());
+    let commit = repo.git(&["commit", "-qm", "test: blank extra step"]);
+    assert!(commit.status.success(), "{commit:?}");
+    let ci = repo.run(&["ariki", "ci", "--base", "HEAD", "--json"], None);
+    assert_eq!(ci.status.code(), Some(1), "{ci:?}");
+    let report: Value = serde_json::from_slice(&ci.stdout).unwrap();
+    assert_eq!(report["status"], "failed");
+    let last = report["steps"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["name"], "ci.steps[1]");
+    assert_eq!(last["status"], "failed");
+    assert_eq!(last["cached"], false);
+    let text = repo.run(&["ariki", "ci", "--base", "HEAD"], None);
+    assert_eq!(text.status.code(), Some(1));
+    let message = String::from_utf8_lossy(&text.stdout);
+    assert!(
+        message.contains("[ci.steps[1]]") && message.contains("Blank command"),
+        "{message}"
+    );
+}
+
+#[test]
 fn progressive_duplication_checks_the_push_and_ci_range() {
     if !has_km() {
         return;
@@ -1253,6 +1309,60 @@ fn scanner_repo() -> (Repo, PathBuf) {
     symlink("/usr/bin/true", bin.join("km")).unwrap();
     symlink("/usr/bin/true", bin.join("semgrep")).unwrap();
     (repo, bin)
+}
+
+#[test]
+fn ci_keeps_missing_scanners_alongside_a_health_failure() {
+    use std::os::unix::fs::symlink;
+    let (repo, bin) = scanner_repo();
+    repo.write("trivy.yaml", "{}\n");
+    repo.write("Dockerfile", "FROM scratch\n");
+    repo.git(&["add", "."]);
+    assert!(
+        repo.git(&["commit", "-qm", "test: include Trivy"])
+            .status
+            .success()
+    );
+    std::fs::remove_file(bin.join("semgrep")).unwrap();
+    let path = format!("PATH={}", bin.display());
+    let run = |flag: &str| {
+        let cmd = [
+            "env",
+            &path,
+            env!("CARGO_BIN_EXE_ariki"),
+            "ci",
+            "--strict",
+            "--base",
+            "HEAD~2",
+            flag,
+        ];
+        let out = repo.run(&cmd, None);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let incomplete: Value = serde_json::from_str(&run("--json")).unwrap();
+    assert_eq!(incomplete["status"], "incomplete");
+    assert_eq!(incomplete["steps"][0]["tool"], "opengrep/semgrep");
+    assert_eq!(incomplete["steps"][1]["tool"], "trivy");
+
+    std::fs::remove_file(bin.join("km")).unwrap();
+    symlink("/usr/bin/false", bin.join("km")).unwrap();
+    let failed: Value = serde_json::from_str(&run("--json")).unwrap();
+    assert_eq!(failed["schema_version"], 1);
+    assert_eq!(failed["status"], "failed");
+    assert_eq!(failed["steps"][0]["status"], "failed");
+    assert!(failed["steps"][0]["tool"].is_null());
+    for (index, tool) in [(1, "opengrep/semgrep"), (2, "trivy")] {
+        let step = &failed["steps"][index];
+        assert_eq!(step["status"], "unavailable");
+        assert_eq!(step["tool"], tool);
+        assert_eq!(step["cached"], false);
+    }
+    let text = run("--fresh");
+    assert!(
+        text.contains("FAILED") && text.contains("opengrep/semgrep") && text.contains("trivy"),
+        "{text}"
+    );
 }
 
 #[test]

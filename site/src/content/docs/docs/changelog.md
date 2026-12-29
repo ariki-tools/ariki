@@ -9,6 +9,14 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. [`agent_attribution`](https://ariki.tools/docs/reference/configuration/#agent-attribution)
 
+## 0.15.1 · CI results and Git compatibility
+
+Progressive complexity and maintainability checks now work on full clones with Git older than 2.45. Setting `remote.origin.promisor=false` alone no longer makes a full clone look partial. Ariki stops if a tree needed for a progressive snapshot is missing locally. In a partial clone, fetch the required objects before retrying.
+
+`ariki ci` reports every unavailable scanner, even when another health check fails. The terminal and JSON reports keep both the failure and the missing tools. JSON schema 1 keeps the existing fields. Look up steps by name and status because additional diagnostic rows can shift later checks.
+
+Local CI lists blank lint and test commands as `not_configured`. An explicit blank entry in `ci.steps` fails and identifies its position. Push and doctor also warn about missing tests for tracked `.sh` and `.bash` scripts. If a blank `ci.steps` entry fails, set a command or remove the entry.
+
 ## 0.15.0 · Local test queue
 
 Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. [Configure the queue](https://ariki.tools/docs/reference/commands/#test-queue).

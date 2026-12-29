@@ -66,9 +66,15 @@ regression smaller than the displayed score precision. Use synthetic repositorie
 When isolating scanners, keep the runner Git on PATH for committed snapshots. The system Git may lack `--no-lazy-fetch`.
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
+Test [health reporting](src/ci/health.rs) with two unavailable scanners and a failing gate.
+Keep the primary result first. Check the tool names and extra task indices in [the fixture](src/ci/health_test.rs).
 The cache key covers the effective config, `.kimun.toml` and installed scanners
 (`src/ci/fingerprint.rs`, covered in `fingerprint_test.rs`). Keep `Config` formatting order
 stable and add new scanners there. Out-of-tree input cases are in `tests/support/ci_inputs.rs`.
+Compare push and CI with whitespace-only lint and test commands. The plan and JSON
+must agree on skipped checks. Test blank entries in `ci.steps` separately, including
+cache reuse and the failing step index in both text and JSON. Verify the CLI
+explains how to fix the entry. Cover tracked shell scripts in the push notice.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
@@ -80,7 +86,9 @@ Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
 installed binaries and the public site unchanged. Group unreleased changes under
-the version being tagged. Check both assistant guides against the public release history.
+the version being tagged. Compare both assistant guides with the release notes.
+When CI output changes, check examples against a strict JSON run with missing
+scanners and use check names instead of positions in the steps array.
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
@@ -102,7 +110,10 @@ the version being tagged. Check both assistant guides against the public release
   fixture repositories from personal Git configuration. Keep Git diagnostics enabled
   in the staged documentation and progressive command tests (`GIT_TRACE=1`).
   For progressive duplication compare raw Git objects at the unique merge base.
-  Verify HEAD and the baseline on regular Git blobs without filters, links or lazy fetches.
+  Verify HEAD and the baseline on regular Git blobs without filters or links.
+  Disable lazy fetching before [listing snapshot trees](src/gates/duplication/baseline/tree.rs), probing an empty tree,
+  streaming blobs or diffing for duplicate blocks. Test with a missing subtree.
+  Keep snapshot errors independent of the gate that requested the files.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
   With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
@@ -120,7 +131,9 @@ the version being tagged. Check both assistant guides against the public release
   limit and the fixed duplication check in `templates/ci.yml`.
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
   The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
-  shallow clones. Keep partial-clone detection working on Git older than 2.45.
+  shallow clones. Exercise the old Git fixture with duplication and complexity
+  enabled together. Keep `src/util/offline.rs` shared between blob reads and rename detection.
+  A partial clone needs protection against lazy fetching. Cover true and false promisor flags.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

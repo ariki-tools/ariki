@@ -2,7 +2,7 @@
 pub(super) mod baseline;
 mod changes;
 mod metrics;
-use crate::util::run_data;
+use crate::util::{OfflineGit, run_data};
 use metrics::Metrics;
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -92,15 +92,17 @@ fn check(
     base: &str,
     limit: f64,
 ) -> Result<(), String> {
-    let current = baseline::current(root)?;
+    let git = OfflineGit::new(root)
+        .map_err(|error| format!("Cannot verify duplication offline: {error}"))?;
+    let current = baseline::current(&git)?;
     let head = &current.metrics;
-    let before = baseline::measure(root, base)?.metrics;
+    let before = baseline::measure(&git, base)?.metrics;
     res.note(head.summary(base, &before, limit));
     if head.ratio() > limit {
         trend(root, base, head.ratio(), limit)?;
     }
     let regression = head.regression(&before, limit);
-    changes::changed_blocks(root, base, current)?;
+    changes::changed_blocks(&git, base, current)?;
     regression
 }
 
