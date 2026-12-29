@@ -4,7 +4,6 @@
 use crate::config::Config;
 
 pub(super) enum Check {
-    Health(String),
     Secrets(String),
     Command(String),
 }
@@ -15,14 +14,24 @@ fn secrets(cfg: &Config, base: &str, head: &str) -> Option<(String, Check)> {
         .then(|| ("secrets".into(), Check::Secrets(format!("{base}..{head}"))))
 }
 
+// A missing command still needs a useful label in the human report.
+fn extra_name(index: usize, cmd: &str) -> String {
+    if cmd.trim().is_empty() {
+        format!("ci.steps[{index}]")
+    } else {
+        cmd.to_owned()
+    }
+}
+
 pub(super) fn plan(cfg: &Config, base: &str, head: &str) -> Vec<(String, Check)> {
     let mut steps = Vec::new();
     steps.extend(secrets(cfg, base, head));
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
-    for (name, cmd) in commands.into_iter().filter(|(_, c)| !c.is_empty()) {
+    for (name, cmd) in commands.into_iter().filter(|(_, c)| !c.trim().is_empty()) {
         steps.push((name.into(), Check::Command(cmd.clone())));
     }
-    let extra = cfg.ci.steps.iter();
-    steps.extend(extra.map(|cmd| (cmd.clone(), Check::Command(cmd.clone()))));
+    for (index, cmd) in cfg.ci.steps.iter().enumerate() {
+        steps.push((extra_name(index, cmd), Check::Command(cmd.clone())));
+    }
     steps
 }

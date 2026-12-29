@@ -1,22 +1,27 @@
 //! The steps of the local CI and how each one runs: in parallel, one thread per step.
 
 use super::execute::execute;
+use super::health::health;
 use super::plan::{Check, plan};
 use super::{Outcome, Step};
 use crate::config::Config;
 use std::path::Path;
 
 pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<Step> {
-    let mut checks = plan(cfg, base, head);
-    let health = Check::Health(base.into());
-    if super::reuse::can_save(cfg) {
-        checks.insert(0, ("health".into(), health));
-        return parallel(root, cfg, checks);
+    let checks = plan(cfg, base, head);
+    if !super::reuse::can_save(cfg) {
+        // Project commands may generate files. Measure the clean revision first.
+        let mut steps = health(root, cfg, base);
+        steps.extend(parallel(root, checks));
+        return steps;
     }
-    // Project commands may generate files. Measure the clean revision first.
-    let mut steps = vec![execute(root, cfg, "health".into(), &health)];
-    steps.extend(parallel(root, cfg, checks));
-    steps
+    std::thread::scope(|scope| {
+        let worker = scope.spawn(|| health(root, cfg, base));
+        let rest = parallel(root, checks);
+        let mut steps = worker.join().unwrap_or_else(|err| vec![worker_failed(err)]);
+        steps.extend(rest);
+        steps
+    })
 }
 
 fn worker_failed(_: Box<dyn std::any::Any + Send>) -> Step {
@@ -29,11 +34,11 @@ fn worker_failed(_: Box<dyn std::any::Any + Send>) -> Step {
     }
 }
 
-fn parallel(root: &Path, cfg: &Config, checks: Vec<(String, Check)>) -> Vec<Step> {
+fn parallel(root: &Path, checks: Vec<(String, Check)>) -> Vec<Step> {
     std::thread::scope(|scope| {
         let handles: Vec<_> = checks
             .into_iter()
-            .map(|(name, check)| scope.spawn(move || execute(root, cfg, name, &check)))
+            .map(|(name, check)| scope.spawn(move || execute(root, name, &check)))
             .collect();
         handles
             .into_iter()

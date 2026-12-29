@@ -121,6 +121,8 @@ command from a recipe, a package script or a manifest. A suggestion is
 not evidence that a tool is installed or that a suite passed. Keep this
 advice separate from profile activation. A blank or placeholder npm
 script must leave other detected suites eligible for a suggestion.
+A tracked shell script can trigger the missing tests notice without
+activating a language profile or authorizing an install.
 
 Ariki's [CI workflow](../../.github/workflows/ci.yml) runs the Codex
 observer tests with Node.js. Classify the workflow file under `workflows`
@@ -264,6 +266,14 @@ skipped. An unavailable tool for a planned CI step can leave local CI
 incomplete. A measured failure takes precedence. Preserve fresh results
 for strict CI and signoff. Check `ariki ci --strict --json` against
 the selected plan. A missing prerequisite must never become a cached pass.
+
+Read [health results](../../src/ci/health.rs) by name and status. A single
+health check can report more than one unavailable scanner, including when
+the check fails. Compare the [planned tasks](../../src/ci/plan.rs) with the
+[executed steps](../../src/ci/steps.rs) by task identity. Extra diagnostics
+must neither renumber project tasks nor qualify for [reuse](../../src/ci/reuse.rs).
+Only [project commands and the secret scan](../../src/ci/execute.rs) run
+as individual tasks outside the health check.
 
 ### Installation contract
 

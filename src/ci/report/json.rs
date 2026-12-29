@@ -44,8 +44,8 @@ fn skipped(cfg: &Config) -> Vec<Value> {
     [
         ("secrets", !cfg.checks.secrets, "disabled"),
         ("security", !cfg.checks.security, "disabled"),
-        ("lint", cfg.checks.lint.is_empty(), "not_configured"),
-        ("test", cfg.checks.test.is_empty(), "not_configured"),
+        ("lint", cfg.checks.lint.trim().is_empty(), "not_configured"),
+        ("test", cfg.checks.test.trim().is_empty(), "not_configured"),
     ]
     .into_iter()
     .filter(|(_, skip, _)| *skip)

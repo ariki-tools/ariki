@@ -60,7 +60,10 @@ fn older_git_checks_a_full_clone_and_explains_a_partial_one() {
         return;
     }
     let repo = setup();
-    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    repo.write(
+        ".ariki.toml",
+        "[gate]\nprogressive_duplication = true\nprogressive_complexity = true\nprogressive_maintainability_min = 65\n",
+    );
     commit(&repo);
     git(&repo, &["switch", "-qc", "feature"]);
     repo.write("note.py", "VALUE = 1\n");
@@ -72,6 +75,9 @@ fn older_git_checks_a_full_clone_and_explains_a_partial_one() {
         let log = String::from_utf8_lossy(&out.stdout).into_owned();
         (out.status.success(), log)
     };
+    let (ok, log) = ci();
+    assert!(ok, "{log}");
+    git(&repo, &["config", "remote.origin.promisor", "false"]);
     let (ok, log) = ci();
     assert!(ok, "{log}");
     git(&repo, &["config", "remote.origin.promisor", "true"]);

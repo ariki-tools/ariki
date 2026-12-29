@@ -1,10 +1,37 @@
 //! Report scanner coverage alongside the progressive health trends.
-use super::Outcome;
-use crate::{config::Config, gates, util::which};
+use super::{Outcome, Step};
+use crate::checks::Findings;
+use crate::util::{now, which};
+use crate::{config::Config, gates};
 use std::path::Path;
-pub(super) fn health(root: &Path, cfg: &Config, base: &str) -> Outcome {
+
+pub(super) fn health(root: &Path, cfg: &Config, base: &str) -> Vec<Step> {
     // Security and mandatory documentation checks must run even without km.
-    let res = gates::health(root, cfg, base);
+    let started = now();
+    let mut res = gates::health(root, cfg, base);
+    if !which("km") {
+        res.unavailable.insert("km");
+    }
+    results(res, ((now() - started) * 10.0).round() / 10.0)
+}
+
+fn results(mut res: Findings, seconds: f64) -> Vec<Step> {
+    let mut steps = vec![Step {
+        name: "health".into(),
+        outcome: verdict(&mut res),
+        seconds,
+    }];
+    // The health row already includes the time spent on all scanners.
+    steps.extend(res.unavailable.into_iter().map(|tool| Step {
+        name: format!("health.{tool}"),
+        outcome: Outcome::Unavailable(tool),
+        seconds: 0.0,
+    }));
+    steps
+}
+
+// Keep the original health verdict and first tool for schema 1 readers.
+fn verdict(res: &mut Findings) -> Outcome {
     let mut notes: Vec<_> = res
         .notes
         .iter()
@@ -12,11 +39,11 @@ pub(super) fn health(root: &Path, cfg: &Config, base: &str) -> Outcome {
         .cloned()
         .collect();
     if !res.ok() {
-        notes.extend(res.problems);
+        notes.append(&mut res.problems);
         Outcome::Failed(notes.join("\n"))
-    } else if !which("km") {
+    } else if res.unavailable.remove("km") {
         Outcome::Unavailable("km")
-    } else if let Some(tool) = res.unavailable.first() {
+    } else if let Some(tool) = res.unavailable.pop_first() {
         Outcome::Unavailable(tool)
     } else {
         summary(notes)
@@ -34,3 +61,7 @@ fn summary(notes: Vec<String>) -> Outcome {
         Outcome::Summary(notes.join("\n"))
     }
 }
+
+#[cfg(test)]
+#[path = "health_test.rs"]
+mod tests;

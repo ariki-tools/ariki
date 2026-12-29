@@ -4,17 +4,25 @@
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
-Ariki 0.15.0 · Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
+Ariki 0.15.1 · La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
+
+Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
 
 Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
 
 En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
+
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
 
 Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
 
 Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
 Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
+
+Considera sin configurar los valores en blanco de `checks.lint` y `checks.test`. Informa por separado los controles omitidos. Si falla una entrada en blanco de `ci.steps`, revisa la posición indicada antes de cambiarla.
+
+Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud fallido también puede informar de varios escáneres que no pudieron ejecutarse.
 
 Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
 

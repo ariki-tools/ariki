@@ -34,6 +34,8 @@ models.codex = { deep = "gpt-6" }
 
 Define `test` en `[checks]` con el comando que ejecuta tus tests antes de un push y en `ariki ci`. Si está vacío y el repositorio tiene código, el control de push informa `no tests ran` y `ariki doctor` muestra una advertencia. Ambos sugieren un comando si lo detectan. Revísalo antes de configurarlo, porque Ariki lo ejecutará.
 
+Un comando que solo contiene espacios en blanco cuenta como vacío. En `ariki ci --json`, busca `lint` o `test` en `skipped` con el motivo `not_configured`. El aviso de tests ausentes también cubre los scripts `.sh` y `.bash` versionados. Una entrada en blanco en `[ci] steps` hace fallar la ejecución aunque una versión anterior haya guardado un resultado exitoso. Por ejemplo, `ci.steps[0]` indica la primera entrada. Configura su comando o elimina esa entrada.
+
 El aviso no bloquea el push y solo considera esta opción. No cuenta los tests que se ejecutan en la CI remota o en otro gestor de hooks.
 
 ## Exigir un escáner SAST
@@ -64,6 +66,8 @@ cognitive_max = 15
 progressive_complexity = true
 progressive_maintainability_min = 65
 ```
+
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
 
 - **Nota del proyecto.** Si la base ya cumple el mínimo, el cambio debe mantenerlo. Por debajo de la meta, ni la nota ni el puntaje sin redondear pueden bajar. Siguen vigentes los controles de tendencia de Kimün y los límites independientes del proyecto.
 - **Complejidad cognitiva.** Se compara cada función por ruta y nombre. Si supera el límite, puede conservar o reducir su complejidad. Cuando cambia la lista de valores de funciones homónimas y queda alguna por encima del límite, se exige revisión.
