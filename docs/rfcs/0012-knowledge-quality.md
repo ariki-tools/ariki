@@ -25,6 +25,20 @@ A link can resolve, a page can change with the code and two translations can agr
 | [DoGBench](https://arxiv.org/abs/2609.39909) | Test completeness, accuracy, placement and correct decisions to leave docs alone. | Include unchanged behavior as a negative control. |
 | [Agent Experience research](https://arxiv.org/abs/2611.33480) | Investigate clarity, actionability, fidelity and efficiency separately. | Exploratory model ratings cannot block a change. Security remains an independent constraint. |
 
+### Priorities for the pilot
+
+P0 means use the practice in the next reviewed example. P1 means test it before wider adoption. Neither priority creates a blocking gate or a claim of certification.
+
+| Priority | Practice | Evidence to collect |
+| --- | --- | --- |
+| P0 | Use ISO 24495-1:2023 and ISO/IEC/IEEE 26514:2022 to write for a specific reader and maintain the instructions with the software. | Compare the stated outcome, prerequisites and next step with a reviewed command result. |
+| P0 | Use Diátaxis to separate the first task from the reference. Apply KCS when resolving a problem. | Link to the existing topic. Record what was missing and verify the correction with a synthetic example. |
+| P1 | Use ISO 9241-11:2018 and W3C COGA to test a task with readers. | Record completion, effort, satisfaction and where readers needed help. Report agent results separately. |
+| P1 | Use [ISO 24495-3:2026](https://www.iso.org/standard/86938.html) for technical explanations and the [Google developer documentation style guide](https://developers.google.com/style/procedures) for steps. | Ask a newcomer and an expert to explain the result and its limits, then try the procedure. |
+| P1 | Use DITA topic principles for reusable knowledge. | Check that a stable topic ID retrieves the right guidance in both languages without loading the entire manual. |
+
+Watch [ISO/DIS 24495-4](https://www.iso.org/obp/ui?_escaped_fragment_=iso%3Astd%3Aiso%3A24495%3A-4%3Adis%3Aed-1%3Av1%3Aen) for organizational adoption. Revisit it after publication before recommending any policy.
+
 ## Design
 
 ### Write for the task
