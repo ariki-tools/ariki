@@ -19,8 +19,11 @@ recognizes a narrow subset of redirects, assignments and literal wrappers.
 Simple commands retain their program and later siblings when an argument
 or redirection is unresolved. Only an explicit `ariki run` can contribute
 a queue child. Literal paths and numeric descriptor copies such as `2>&1`
-are recognized. Path-qualified programs retain their spelling but remain unresolved. Dynamic sources and indirect launchers such as `eval` and
-`xargs` leave the observation unresolved. Compound commands and substitutions
+are recognized. Path-qualified programs retain their spelling but remain unresolved. The visitor flags a finite list of indirect launchers including `eval` and
+`xargs`. It flags every `find` invocation without interpreting its options.
+Unrecognized launchers may still look direct. Assignment arguments are
+checked for substitutions. Prefix assignments and redirection targets
+with expansions can remain unresolved without visiting their contents. Compound commands and substitutions
 share an eight-level traversal budget. Only subshells and substitutions
 advance the scope label.
 

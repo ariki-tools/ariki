@@ -97,6 +97,11 @@ fn prompt_and_denial_survive_uncertainty() {
 fn redirects_and_wrappers_preserve_siblings() {
     for (source, incomplete, expected) in [
         ("build > out.log 2>&1", false, "ask"),
+        ("ariki run --resource tests -- inspect > $log", true, "deny"),
+        ("ariki run --resource=tests -- inspect 2>&$fd", true, "deny"),
+        ("ariki run --resource tests -- inspect X=1", false, "deny"),
+        ("export X=$(inspect)", false, "deny"),
+        ("make V=1", false, "allow"),
         ("build 2>&$fd", true, "ask"),
         ("build > $file", true, "ask"),
         ("scan > $file; inspect", true, "deny"),
@@ -130,7 +135,7 @@ fn redirects_and_wrappers_preserve_siblings() {
 fn indirect_commands_remain_unresolved() {
     for cmd in [
         "eval", "source", ".", "xargs", "exec", "command", "nohup", "timeout", "sudo", "trap",
-        "/bin/sh",
+        "/bin/sh", "nice", "setsid", "stdbuf", "builtin", "doas", "su", "busybox", "find",
     ] {
         let mut v = Visitor::default();
         v.parse(&format!("{cmd} inspect"), 0, "command", 0).unwrap();

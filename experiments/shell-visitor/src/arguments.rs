@@ -2,9 +2,8 @@ use super::*;
 use CommandPrefixOrSuffixItem as Item;
 fn argument(item: &Item) -> Option<Result<&Word, Stop>> {
     match item {
-        Item::Word(w) => Some(Ok(w)),
-        Item::IoRedirect(IoRedirect::HereDocument(_, _)) => None,
-        Item::IoRedirect(io) if literal_redirect(io) => None,
+        Item::Word(w) | Item::AssignmentWord(_, w) => Some(Ok(w)),
+        Item::IoRedirect(_) => None,
         _ => Some(Err(Stop::Unsupported)),
     }
 }

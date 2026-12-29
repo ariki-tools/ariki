@@ -3,7 +3,7 @@ use CommandPrefixOrSuffixItem as Item;
 use WordPiece::*;
 fn expandable(item: &Item) -> Result<Option<(&Word, bool)>, Stop> {
     match item {
-        Item::Word(w) => Ok(Some((w, false))),
+        Item::Word(w) | Item::AssignmentWord(_, w) => Ok(Some((w, false))),
         Item::IoRedirect(IoRedirect::HereDocument(_, h)) if h.requires_expansion => heredoc(h),
         _ => Ok(None),
     }
@@ -17,6 +17,7 @@ fn heredoc(h: &IoHereDocument) -> Result<Option<(&Word, bool)>, Stop> {
 
 impl Visitor {
     pub(super) fn expand(&mut self, item: &Item, base: usize, depth: usize) -> Visit {
+        self.incomplete |= literals::unresolved_target(item);
         let Some((w, is_doc)) = expandable(item)? else {
             return Ok(());
         };
