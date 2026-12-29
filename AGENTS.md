@@ -14,6 +14,13 @@ Tasks live in the justfile (`just --list`).
 - Health: `just health` (the project holds A++; the push gate enforces it)
 - The whole CI, locally: `just ci`
 
+## Checking the guard reference
+
+When changing a guard decision, run the [knowledge experiment](docs/rfcs/0012-knowledge-quality.md)
+with `python3 -IBS tests/test_knowledge.py` and `python3 -IBS tests/knowledge.py`.
+Explain the next safe step and verify both languages. The comparison checks
+individual decisions. It cannot establish that a reader understood the guidance.
+
 ## Website updates
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.
 Update both languages together, including the assistant guides when commands change.
