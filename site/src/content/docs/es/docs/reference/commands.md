@@ -56,4 +56,4 @@ Antes de iniciar el programa, 125 indica un problema de cola o supervisión, 126
 
 Si el proceso principal termina primero, Ariki devuelve el terminal y avisa si quedan trabajadores. Ctrl+C detiene la espera y deja el cupo pendiente de recuperación.
 
-Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería o cuando un proceso padre como `make` comparte el grupo de procesos, Ariki deja el terminal en manos de ese grupo. Si el acceso al terminal suspende una prueba en segundo plano, Ariki termina el grupo de la prueba para evitar un bloqueo. Ctrl+Z pausa el trabajo supervisado. Usa `fg` para reanudarlo en una shell con control de trabajos.
+Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería o cuando un proceso padre como `make` comparte el grupo de procesos, Ariki deja el terminal en manos de ese grupo. En esos casos, si el acceso al terminal suspende el proceso principal de la prueba, Ariki termina el grupo de la prueba para evitar un bloqueo. Ctrl+Z pausa el trabajo supervisado. Usa `fg` para reanudarlo en una shell con control de trabajos.

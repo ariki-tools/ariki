@@ -15,6 +15,7 @@ impl Child {
 
     pub fn try_wait(&mut self, tty: &mut Terminal) -> io::Result<Option<ExitStatus>> {
         if self.status.is_some() {
+            crate::resources::signals::pause_if_requested();
             return Ok(self.status);
         }
         let request = crate::resources::signals::take();

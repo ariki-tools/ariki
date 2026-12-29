@@ -60,10 +60,16 @@ pub(super) unsafe fn reset_child() {
     unsafe { libc::signal(libc::SIGPIPE, libc::SIG_DFL) };
 }
 
-pub(super) fn interrupted() -> Result<(), Error> {
+// Once the leader is reaped, pause this wrapper only. Leave the pending
+// cancellation for the drain monitor and never signal a reused group ID.
+pub(super) fn pause_if_requested() {
     if PAUSE.swap(false, Ordering::Relaxed) && pending().is_none() {
         suspend();
     }
+}
+
+pub(super) fn interrupted() -> Result<(), Error> {
+    pause_if_requested();
     match pending() {
         Some(signal) => Err(Error::Cancelled { signal }),
         None => Ok(()),

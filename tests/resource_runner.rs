@@ -524,7 +524,7 @@ fn suspend_in_a_pipeline_pauses_the_job_until_resume() {
         &[
             "sh",
             "-c",
-            "touch ready; for i in 1 2 3 4 5 6 7 8 9 10; do test ! -e resume || break; sleep 0.05; done; touch continued",
+            "touch ready; i=0; while test ! -e resume; do i=$((i+1)); test $i -lt 150 || exit 1; sleep 0.05; done; touch continued",
         ],
     )
     .process_group(0).stdout(Stdio::piped())
@@ -563,4 +563,27 @@ fn orphaned_wrapper_does_not_turn_ctrl_z_into_an_unconditional_stop() {
     }
     finish(child, 21);
     assert!(!stopped);
+}
+
+#[test]
+fn draining_wrapper_can_pause_and_cancel_without_signalling_workers() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut wrapper = base_fixture(
+        root,
+        &["sh", "-c", "sleep 3 </dev/null >/dev/null 2>&1 & exit 0"],
+    )
+    .process_group(0)
+    .spawn()
+    .unwrap();
+    wait_until(|| {
+        fs::read_to_string(root.join("events")).is_ok_and(|s| s.contains("waiting_for_workers"))
+    });
+    signal(&mut wrapper, libc::SIGTSTP);
+    wait_for_stop(&wrapper);
+    assert_eq!(count(root), 1);
+    signal(&mut wrapper, libc::SIGCONT);
+    signal(&mut wrapper, libc::SIGTERM);
+    finish(wrapper, 143);
+    assert_eq!(count(root), 1);
 }
