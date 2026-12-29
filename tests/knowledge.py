@@ -28,21 +28,37 @@ EXPECTED = {
 RULE_ID = re.compile(r"guard\.[a-z-]+")
 
 
+def strip_comments(line, hidden):
+    """Keep inline code intact and carry open comments across lines."""
+    if hidden:
+        _, close, line = line.partition("-->")
+        if not close:
+            return "", True
+    parts = []
+    for match in re.finditer(r"`+[^`]*`+|<!--.*?(?:-->|$)|[^`<]+|.", line):
+        token = match.group()
+        if not token.startswith("<!--"):
+            parts.append(token)
+        elif not token.endswith("-->"):
+            return "".join(parts), True
+    return "".join(parts), False
+
+
 def visible_lines(text):
     """Ignore fenced examples and HTML comment blocks in this reference layout."""
     end = None
+    hidden = False
     for line in text.splitlines():
         if end:
             if end.search(line):
                 end = None
-        elif marker := re.match(r"^ {0,3}(`{3,}|~{3,})", line):
+            continue
+        if not hidden and (marker := re.match(r"^ {0,3}(`{3,}|~{3,})", line)):
             token = marker.group(1)
             end = re.compile(r"^ {0,3}" + token[0] + "{%d,}" % len(token) + r"\s*$")
-        elif line.lstrip().startswith("<!--"):
-            if "-->" not in line:
-                end = re.compile("-->")
-        else:
-            yield line.strip()
+            continue
+        line, hidden = strip_comments(line, hidden)
+        yield line.strip()
 
 
 def reference(text):

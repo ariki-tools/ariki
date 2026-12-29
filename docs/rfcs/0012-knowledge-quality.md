@@ -47,11 +47,11 @@ Use this short instruction when drafting or reviewing guidance. Test it before a
 
 > Identify the reader and what they need to do. Lead with the outcome and the next safe step. Explain why it matters. Keep exact identifiers and conditions. Show how to verify the result. Separate observed facts, assumptions and unknowns. If a change leaves the instructions correct, leave them alone.
 
-For a first-time user, explain that a project policy stopped the operation and identify who can resolve it. For a maintainer, add the setting and the one-based position of the matching project pattern. For an agent, provide a stable decision and next action. Keep sensitive patterns and command arguments out of all three. Ariki 0.16.0 still includes the matching pattern in the project denial. Use only synthetic examples until the redaction change has been verified.
+For a first-time user, explain that a project policy stopped the operation and identify who can resolve it. For a maintainer, add the setting and the one-based position of the matching project pattern. For an agent, provide a stable decision and next action. Keep sensitive patterns and command arguments out of all three. Ariki 0.16.0 included the matching pattern in project denials. Ariki 0.17.0 identifies its position instead. Keep using synthetic examples to verify this behavior.
 
 ### Share a reference, preserve independent evidence
 
-Keep the authoritative interface in code. Link a small Markdown topic to it. Reuse existing headings, project metadata and tests before asking maintainers to add fields. A conceptual record for [the guard diagnostics proposal](https://github.com/ariki-tools/ariki/pull/79) could look like this.
+Keep the authoritative interface in code. Link a small Markdown topic to it. Reuse existing headings, project metadata and tests before asking maintainers to add fields. A conceptual record for [the 0.17.0 guard diagnostics](https://github.com/ariki-tools/ariki/pull/79) could look like this.
 
 ```yaml
 id: guard.extra-deny
@@ -94,7 +94,7 @@ python3 -IBS tests/knowledge.py
 
 The [probe](../../tests/knowledge.py) compares rule IDs and decisions in both language tables against 13 reviewed expectations. Only the optional binary check compares action codes. An independent scan compares literal IDs in the guard source with the inventory. It can miss generated IDs or count commented literals. Replace it with an exported list before considering enforcement. The reader recognizes Ariki's Markdown rows and skips ordinary code fences and HTML comments. It cannot validate rendered visibility. The [controls](../../tests/test_knowledge.py) include a missing row, a duplicate, matching errors in both languages, malformed data and changed actions. A deliberately incorrect prose description still passes the structural check. This is a limit of the experiment.
 
-To compare an existing reviewed binary that supports the proposed JSON interface, supply its absolute path explicitly.
+To compare an existing reviewed binary that supports the 0.17.0 JSON interface, supply its absolute path explicitly.
 
 ```sh
 python3 -IBS tests/knowledge.py --binary /absolute/path/to/ariki

@@ -67,9 +67,12 @@ class KnowledgeTests(unittest.TestCase):
             self.assertFalse(probe.conforms(code, {**good, field: value}))
 
     def test_hidden_examples_do_not_count(self):
-        for text in ("<!--\n" + table() + "\n-->", "```md\n" + table() + "\n```", "~~~\n" + table()):
+        for text in ("Intro <!--\n" + table() + "\n-->", "<!--\n" + table() + "\n-->", "```md\n" + table() + "\n```", "~~~\n" + table()):
             self.assertEqual(len(probe.reference(text)), len(probe.EXPECTED))
             self.assertFalse(probe.reference(table() + "\n" + text))
+
+    def test_inline_comment_marker_in_code_keeps_the_table_visible(self):
+        self.assertFalse(probe.reference("Write `<!--` here.\n" + table()))
 
     def test_new_source_literal_cannot_disappear_from_both_translations(self):
         with tempfile.TemporaryDirectory() as folder:
