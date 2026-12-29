@@ -50,7 +50,7 @@ class MacBuildTest(unittest.TestCase):
         workflows = self.root / ".github/workflows"
         workflows.mkdir(parents=True)
         (workflows / "ci.yml").write_text("name: ci")
-        self.assertEqual(self.select(base, self.revision()), ["macos-15", "macos-26-intel"])
+        self.assertEqual(self.select(base, self.revision()), ["macos-26", "macos-26-intel"])
 
     def test_docs_code_and_renames(self):
         self.git("init", "-q")
@@ -64,10 +64,10 @@ class MacBuildTest(unittest.TestCase):
         self.assertEqual(self.select(initial, docs), ["macos-26-intel"])
         source.rename(self.root / "docs/example.rs")
         moved = self.revision()
-        self.assertEqual(self.select(initial, moved), ["macos-15"])
+        self.assertEqual(self.select(initial, moved), ["macos-26"])
         (self.root / "docs/example.rs").rename(source)
         restored = self.revision()
-        self.assertEqual(self.select(moved, restored), ["macos-15"])
+        self.assertEqual(self.select(moved, restored), ["macos-26"])
         with self.assertRaises(subprocess.CalledProcessError):
             self.select("missing", docs)
 

@@ -7,6 +7,13 @@ fn decision(cmd: &str) -> Decision {
 fn all(cmds: &[&str], expected: Decision) {
     for cmd in cmds {
         assert_eq!(decision(cmd), expected, "{cmd}");
+        for prefix in [
+            "ariki run --resource tests --",
+            "ariki run --resource=tests --",
+        ] {
+            let wrapped = format!("{prefix} {cmd}");
+            assert_eq!(decision(&wrapped), expected, "{wrapped}");
+        }
     }
 }
 
@@ -142,4 +149,43 @@ fn continuation_inside_comment_preserves_raw_denials() {
         ],
         Decision::Deny,
     );
+}
+
+#[test]
+fn anchored_project_rules_apply_to_queued_programs() {
+    let mut cfg = Config::default();
+    cfg.guard.extra_deny = vec!["^restricted-task$".into()];
+    for prefix in [
+        "env MODE=test /opt/bin/ariki run --resource 'tests' --",
+        "ariki run --resource=tests -- ariki run --resource tests --",
+        "echo ready && ariki run --resource tests --",
+    ] {
+        let line = format!("{prefix} restricted-task");
+        assert_eq!(
+            check_command(&line, &cfg).decision,
+            Decision::Deny,
+            "{line}"
+        );
+    }
+    for line in [
+        "echo 'ariki run --resource tests -- restricted-task'",
+        "ariki run --resource tests -- printf restricted-task",
+    ] {
+        assert_eq!(check_command(line, &cfg).decision, Decision::Allow);
+    }
+}
+
+#[test]
+fn queued_program_paths_and_outer_rules_are_checked() {
+    let mut cfg = Config::default();
+    cfg.guard.extra_deny = vec!["^ariki run .*forbidden".into()];
+    for line in [
+        "ariki run --resource tests -- forbidden",
+        "ariki run --resource=tests -- '/usr/bin/git' push --force",
+        "sudo test && ariki run --resource tests -- git push --force",
+        "ariki run --resource tests -- cargo test && git push --force",
+        "HUSKY=0 ariki run --resource tests -- git config --get core.hooksPath",
+    ] {
+        assert_eq!(check_command(line, &cfg).decision, Decision::Deny, "{line}");
+    }
 }

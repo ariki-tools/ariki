@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.15.0 · Local test queue
+
+Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. [Configure the queue](https://ariki.tools/docs/reference/commands/#test-queue).
+
 ## 0.14.0 · Opt-in observation for Codex clients
 
 The Node.js example fetches the hook inventory and pairs events from one Codex App Server thread. Client settings stay unchanged.

@@ -134,7 +134,7 @@ The following sections record the original launch of version 0.3.0.
 ## Hosted runner capacity
 
 Every PR runs the full suite on Ubuntu and macOS. Both platforms test the Node.js feed and observer with synthetic Codex events against the local build. Changes limited to docs, site, brand
-or top-level Markdown use Intel macOS. Other changes use native Apple Silicon.
+or top-level Markdown use Intel macOS. Other changes use native Apple Silicon on `macos-26`. The required check name stays stable across runner image updates.
 Changes to CI scripts or workflows also run the full Intel suite and ARM64 build.
 The required `test (macos-latest)` always runs on a Mac. A failed comparison
 blocks the matrix. A new push cancels older CI runs for the same PR only.

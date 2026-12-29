@@ -25,6 +25,8 @@ pub mod index;
 pub mod install;
 pub mod policy;
 pub mod project;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+pub mod resources;
 pub mod review;
 pub mod session;
 pub mod setup;
