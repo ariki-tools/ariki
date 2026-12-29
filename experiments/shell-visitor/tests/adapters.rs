@@ -8,14 +8,9 @@ use ariki::{
 use serde_json::{Value, json};
 use shell_visitor_experiment::shadow;
 
-fn event(agent: Agent, line: &str) -> Value {
-    match agent {
-        Agent::Claude => json!({"tool_name":"Bash","tool_input":{"command":line}}),
-        Agent::Codex => json!({"tool_name":"exec_command","tool_input":{"cmd":line}}),
-        Agent::Cursor => json!({"command":line}),
-        Agent::Agy => json!({"toolCall":{"name":"run_command","args":{"CommandLine":line}}}),
-    }
-}
+#[path = "../examples/observe/input.rs"]
+mod input;
+use input::event;
 
 fn claude_reply(action: &str, reason: &str) -> Value {
     json!({"hookSpecificOutput":{
@@ -78,35 +73,28 @@ fn compare(line: &str, decisions: (Decision, Decision), unresolved: bool) {
 #[test]
 fn corpus_with_the_denial_only_policy() {
     use Decision::*;
-    let rows: Value =
-        serde_json::from_str(include_str!("../../../docs/rfcs/0011-shell-cases.json")).unwrap();
-    let rows = rows.as_array().unwrap();
-    assert_eq!(rows.len(), 22);
-    for (index, row) in rows.iter().enumerate() {
+    let rows = input::samples();
+    assert_eq!(rows.len(), 28);
+    for (index, (line, _)) in rows[..22].iter().enumerate() {
         let id = index + 1;
-        assert_eq!(row["id"], id);
         let decisions = match id {
             18 => (Deny, Deny),
             9 | 11 | 21 => (Allow, Deny),
             _ => (Allow, Allow),
         };
-        compare(
-            row["input"].as_str().unwrap(),
-            decisions,
-            (14..=16).contains(&id),
-        );
+        compare(line, decisions, (14..=16).contains(&id));
     }
 }
 
 #[test]
 fn unresolved_commands_preserve_prompts_and_stronger_findings() {
     use Decision::*;
-    compare("sudo example", (Ask, Ask), true);
-    compare("sudo example; inspect", (Ask, Deny), true);
-    compare("sudo example; a | b | c", (Ask, Ask), true);
-    compare("echo '$(inspect)'", (Allow, Allow), false);
-    compare("cat <<'END'\n$(inspect)\nEND\n", (Allow, Allow), false);
-    compare("echo 'build && inspect'", (Allow, Allow), false);
+    compare(input::PROMPTS[0], (Ask, Ask), true);
+    compare(input::PROMPTS[1], (Ask, Deny), true);
+    compare(input::PROMPTS[2], (Ask, Ask), true);
+    for line in input::QUOTED {
+        compare(line, (Allow, Allow), false);
+    }
 }
 
 #[test]

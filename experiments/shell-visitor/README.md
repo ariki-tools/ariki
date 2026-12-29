@@ -210,3 +210,49 @@ Antigravity adapter would encode that baseline as an explicit allow.
 Do not interpret that response as proof of complete analysis. These
 tests establish neither client dispatch nor enforcement. Keep the
 candidate offline until unresolved behavior has a reviewed policy.
+
+### Observe decisions without changing replies
+
+From this directory, run the opt-in experiment and its tests.
+
+```sh
+cargo run --quiet --release --locked --example observe
+cargo test --release --locked --all-targets
+```
+
+The example replays the 28 synthetic inputs above through each adapter.
+It returns the current dispatcher's outcome to the harness, including its
+original rule, reason and JSON. The candidate can only update counters.
+The harness discards the replies and writes one JSON summary to stdout.
+No hook is installed. It ignores stdin and does not read agent profiles
+or save observations to Ariki's event database.
+
+The report has `schema: 1`, `source: synthetic` and four fixed agent keys
+under `agents`. Each value contains counts only. The same 28 inputs run
+four times, so 112 comparisons represent 28 distinct scenarios.
+
+| Counts per agent | How to read them |
+| --- | --- |
+| `compared`, `unmeasured` | Empty commands, commands over 4,096 bytes and unknown baseline decisions are excluded from comparisons. |
+| `unchanged`, `allow_to_ask`, `allow_to_deny`, `ask_to_deny`, `weaker` | These add up to `compared`. Any weaker decision requires investigation. Compare policy decisions before client encoding. |
+| `unresolved` | Overlaps the decision counts. A command may have a known finding and incomplete traversal. |
+| `controls`, `restricted_controls`, `unresolved_controls` | 15 RFC negative controls and three quoted inputs should remain allowed. Count restrictions and incomplete analyses independently. |
+| `shadow_over_20ms` | Counts comparisons taking more than 20 ms inside the process, including the candidate's baseline recheck. It excludes startup, input decoding and the original dispatcher. |
+
+Control labels come from the independent RFC verdicts. Both `allow` and
+the toy `ask` for `build` are negative controls for the denial-only replay.
+Rows 14–16 have an `unknown` label and remain outside that denominator.
+The three quoted examples are negative by construction. The candidate
+starts from the raw guard and takes the stronger verdict. Thus `weaker`
+checks an invariant against the dispatcher. It cannot detect a missed
+action by itself. Tests check that both baseline paths agree on each input.
+
+Each adapter should report 24 unchanged decisions, three
+allow-to-deny changes, one ask-to-deny change and six incomplete analyses.
+None of the 18 negative controls should be restricted or unresolved.
+A change in severity alone does not establish a false positive.
+
+The probe runs synchronously in its own example process. It has no
+production timeout or crash containment. Keep it out of client hook
+configuration. Live traffic needs a separate review of process isolation,
+resource limits and consent before any collection.
