@@ -1,72 +1,19 @@
 # Ariki
 
-> Ariki es una herramienta CLI de código abierto que mantiene la calidad del código al alza mientras tu proyecto Git crece en macOS y Linux. Coordina formateadores, linters, escáneres de seguridad, salud del código y pruebas para Git, Claude Code, Codex, Cursor y Antigravity. No hace falta una cuenta de IA para los controles de Git.
-
-Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
-
-Ariki 0.17.0 · Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. https://ariki.tools/es/docs/reference/guard-rules/
-
-Para automatizar, usa `decision`, `code` y `next_action`. No reintentes un bloqueo. Si falta una decisión válida, el resultado es desconocido.
-
-Ariki 0.16.0 · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
-
-La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
-
-Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
-
-Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
-
-En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
-
-Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
-
-Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
-
-Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
-
-Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
-
-Considera sin configurar los valores en blanco de `checks.lint` y `checks.test`. Informa por separado los controles omitidos. Si falla una entrada en blanco de `ci.steps`, revisa la posición indicada antes de cambiarla.
-
-Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud fallido también puede informar de varios escáneres que no pudieron ejecutarse.
-
-Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
-
-Ariki 0.8.1 · `ariki graph impact` · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
-
-Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
-
-Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
-
-Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`. Deja la aprobación en manos de la persona. Nunca simules su confirmación. Solo se ofrece un ID si todos los comandos detectados coinciden con filtros reconocidos de Git LFS, ssh o gpg sin argumentos. El guard de shell bloquea las solicitudes directas de aprobación que el cliente del agente envía a Ariki.
-
-Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
-
-Comprueba primero que la versión instalada anuncia estas opciones en `ariki ci --help`. Usa `ariki ci --strict --json` en una copia limpia y de confianza. Si falta Kimün o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como `unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
-
-Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
-
-`ariki init` conserva los filtros y tiempos de espera e indica qué eventos tienen ajustes personalizados o duplicados. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, se detiene. Revisa el archivo indicado y conserva el original. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
-
-Para `ariki doctor --hooks --codex-inventory-stdin`, envía por la entrada estándar un solo objeto de la lista `data` de `hooks/list` para el directorio actual (JSON, máximo 256 KiB). Usa un inventario nuevo si cambia la configuración. Si falta `command`, `command unverified` limita la confianza a la posición del inventario. Si difiere del comando local, se muestra `discovery and trust unknown`. Una salida con código 0 no demuestra confianza, ejecución ni aplicación de reglas. Mantén el inventario en privado y deja las decisiones de confianza al usuario.
-
-Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.
-
-Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.
+> Ariki revisa cambios en proyectos Git en macOS y Linux. Puedes usar la terminal a solas o con Claude Code, Codex, Cursor o Antigravity. Para las revisiones de Git no necesitas una cuenta de IA.
 
 ## Primera revisión
 
-Trabaja en una copia de confianza e inspecciona los comandos del proyecto antes de ejecutarlos. Instala con `brew install ariki-tools/tap/ariki`. Usa `ariki --version` y `ariki --help` para ver los comandos disponibles en tu máquina.
+Trabaja en un proyecto de confianza. Inspecciona sus comandos antes de ejecutarlos. Si necesitas instalar Ariki, consulta la guía de inicio rápido o usa `brew install ariki-tools/tap/ariki` con autorización.
 
-1. Ejecuta `ariki doctor` para revisar las herramientas y `ariki guide` para elegir el siguiente paso.
-2. Usa `git diff` y `ariki check` para cambios sin guardar. Revisa el primer aviso, haz una corrección pequeña y repite.
-3. Usa `git diff --cached` y `ariki check --stage` antes de hacer commit. Algún linter puede leer la copia de trabajo. Informa controles omitidos y prueba el comportamiento esperado aparte. Si un push indica `no tests ran`, avisa al usuario. Sugiere el comando detectado, pero configura `test` en `[checks]` solo con su permiso. Las versiones hasta 0.13.0 no muestran este aviso.
-4. Ejecuta `ariki init` solo cuando el usuario quiera cambiar la configuración de hooks. Comprueba `git hook list pre-commit` y confirma la confianza de hooks en el agente.
-
-Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecuta `git status --porcelain` en la misma sesión. Desde 0.5.2, un aviso por sí solo no indica cambios pendientes. Investiga cualquier código de salida distinto de cero antes de reintentar.
+1. Usa `ariki guide` para elegir el siguiente paso y `ariki doctor` para revisar herramientas. Comprueba `ariki --version` y `ariki --help` antes de usar opciones nuevas.
+2. Revisa los cambios sin confirmar con `git diff` y `ariki check`. Corrige el primer problema, repite la revisión y prueba el comportamiento.
+3. Antes del commit, usa `git diff --cached` y `ariki check --stage`. Un analizador puede leer la copia de trabajo. Informa qué controles se omitieron.
+4. Cambia los hooks con `ariki init` solo si el usuario lo pide. Inspecciona `git hook list pre-commit`. El usuario decide en el cliente qué hooks autoriza. El registro por sí solo no demuestra que se ejecutaran.
 
 ## Referencia
 
+- [Inicio de la documentación](https://ariki.tools/es/docs/)
 - [Inicio rápido](https://ariki.tools/es/docs/getting-started/quickstart/)
 - [Instalación y herramientas](https://ariki.tools/es/docs/getting-started/install/)
 - [Activar hooks y configuración existente](https://ariki.tools/es/docs/getting-started/enable-hooks/)
@@ -74,10 +21,13 @@ Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecu
 - [Niveles de revisión](https://ariki.tools/es/docs/guides/tiers/)
 - [Worktrees](https://ariki.tools/es/docs/guides/worktrees/)
 - [CI local y tareas](https://ariki.tools/es/docs/guides/local-ci/)
+- [Revisar una rama](https://ariki.tools/es/docs/guides/review/)
+- [Detectar documentación desactualizada](https://ariki.tools/es/docs/guides/stale-docs/)
 - [Políticas de equipo](https://ariki.tools/es/docs/guides/policies/)
 - [Comandos CLI](https://ariki.tools/es/docs/reference/commands/)
 - [Configuración](https://ariki.tools/es/docs/reference/configuration/)
 - [Reglas de guard](https://ariki.tools/es/docs/reference/guard-rules/)
+- [Configurar la línea de estado](https://ariki.tools/es/docs/reference/statusline/)
 - [Datos y privacidad](https://ariki.tools/es/docs/reference/data-and-privacy/)
 - [Solución de problemas](https://ariki.tools/es/docs/troubleshooting/)
 - [Historial completo de cambios](https://ariki.tools/es/docs/changelog/)
@@ -85,9 +35,73 @@ Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecu
 - [Historial, correcciones y límites de las mediciones](https://ariki.tools/es/#dogfood)
 - [English guide](https://ariki.tools/llms.txt)
 
-## Duplicación progresiva
+## Entender un bloqueo
+
+Ariki 0.17.0 · Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. https://ariki.tools/es/docs/reference/guard-rules/
+
+Para automatizar, usa `decision`, `code` y `next_action`. No reintentes un bloqueo. Si falta una decisión válida, el resultado es desconocido.
+
+## Verificar los resultados de CI
+
+Consulta `ariki ci --help` para confirmar las opciones disponibles. Usa `ariki ci --strict --json` en una copia limpia y de confianza. La CI estricta y la firma exigen resultados nuevos. Si falta Kimün o se habilitó el escaneo de secretos y falta Gitleaks, el paso figura como `unavailable`. Sin otros fallos el informe indica `incomplete`. El comando local conserva el código 0 en ese caso. Con `--strict` devuelve 1 y `--signoff` siempre rechaza un informe incompleto. Una tarea exitosa solo acredita su código de salida.
+
+Consulta `skipped` para identificar controles desactivados o sin configurar. Considera sin configurar los valores en blanco de `checks.lint` y `checks.test`. Informa por separado los controles omitidos. Si falla una entrada en blanco de `ci.steps`, revisa la posición indicada antes de cambiarla.
+
+Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud fallido también puede informar de varios escáneres que no pudieron ejecutarse.
+
+Si un push indica `no tests ran`, avisa al usuario. Sugiere el comando detectado. Configura `test` en `[checks]` solo con permiso. Las versiones hasta 0.13.0 no muestran este aviso.
+
+Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
+
+## Revisar permisos y ejecución de hooks
+
+Con `ariki doctor --hooks` revisa los comandos configurados en Git y los archivos de hooks sin ejecutarlos. Si aparece una alerta, revisa su origen antes de instalar. Ariki conserva los archivos existentes.
+
+Ariki comprueba cada directorio de la ruta de hooks para detectar enlaces simbólicos. Si reconoces una configuración local de Git, como Git LFS, revisa primero todos sus comandos. Usa `ariki doctor --hooks --approve-commands ID` en tu terminal para aprobar esa combinación exacta en este directorio de trabajo. Revoca la aprobación con `ariki doctor --hooks --forget-commands`. Deja la aprobación en manos de la persona. Nunca simules su confirmación. Solo se ofrece un ID si todos los comandos detectados coinciden con filtros reconocidos de Git LFS, ssh o gpg sin argumentos. El guard de shell bloquea las solicitudes directas de aprobación que el cliente del agente envía a Ariki.
+
+Ariki repite la revisión estática al iniciar una sesión del agente y antes del control de cierre. Una alerta pausa las tareas de inicio, incluidas las actualizaciones programadas. Revisa los hooks en un entorno aislado y abre otra sesión tras resolver la alerta. Git y otras herramientas pueden ejecutar hooks por su cuenta.
+
+Ejecuta `ariki doctor --hooks` para revisar la configuración, simular una decisión de política en cuatro clientes y ver qué hooks llegaron a Ariki en este directorio de trabajo. Pide autorización antes de usar `--fix`. Un hook sin actividad puede estar esperando su primer evento.
+
+`ariki init` conserva los filtros y tiempos de espera e indica qué eventos tienen ajustes personalizados o duplicados. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, se detiene. Revisa el archivo indicado y conserva el original. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
+
+Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros del cliente determinan si se ejecutan ambos. Las llamadas sin registro directo pueden venir de un script intermediario, una prueba o una configuración anterior. El historial separa entradas inválidas, bloqueos de políticas y fallos de controles tras una edición. Ariki verifica rutas absolutas simples de ejecutables, incluso con argumentos, sin ejecutar los comandos. No puede confirmar si un proceso externo se cayó antes de registrar una llamada.
+
+## Diagnosticar un hook en Codex
+
+Para `ariki doctor --hooks --codex-inventory-stdin`, envía por la entrada estándar un solo objeto de la lista `data` de `hooks/list` para el directorio actual (JSON, máximo 256 KiB). Usa un inventario nuevo si cambia la configuración. Si falta `command`, `command unverified` limita la confianza a la posición del inventario. Si difiere del comando local, se muestra `discovery and trust unknown`. Una salida con código 0 no demuestra confianza, ejecución ni aplicación de reglas. Mantén el inventario en privado y deja las decisiones de confianza al usuario.
+
+Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.
+
+Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
+
+## Configurar las herramientas
+
+Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
+
+Ariki 0.16.0 · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
+
+Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.
+
+Si Git muestra avisos en un entorno aislado, comprueba `ariki --version` y ejecuta `git status --porcelain` en la misma sesión. Desde 0.5.2, un aviso por sí solo no indica cambios pendientes. Investiga cualquier código de salida distinto de cero antes de reintentar.
+
+## Incorporar controles en un proyecto existente
+
+Los proyectos con deuda pueden impedir regresiones sin corregir todo el código anterior de una vez. Los controles progresivos se activan por proyecto. El límite predeterminado de duplicación sigue en 5 %.
+
+En `[gate]`, configura `progressive_score = true`, `progressive_complexity = true` o `progressive_maintainability_min = 65`. Usa `ariki ci --strict --base origin/main` con la rama de destino real y el árbol limpio. Revisa la nota base y el objetivo antes de interpretar el resultado. Cada control de complejidad o mantenibilidad exige una nueva medición para cada archivo que midió en la base y que aún existe. Los archivos eliminados quedan fuera. Si Git detecta un cambio de nombre, la ruta nueva debe tener una medición y cumplir la meta completa.
+
+Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
+
+Ariki 0.8.1 · `ariki graph impact` · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
+
+## Comparar los hallazgos de RuboCop
 
 Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby sin tener que resolver todos los avisos anteriores del archivo. Ariki bloquea las infracciones nuevas y las métricas que empeoran. El valor predeterminado es `[]`. Instala RuboCop y Ruby con Prism solo al activar este control. El análisis compara la clase, el módulo y el método de cada aviso. Una infracción idéntica en otro método cuenta como nueva. Si RuboCop excluye un archivo solicitado o no se puede verificar su origen, el control se detiene. Las declaraciones repetidas se distinguen por orden. Los bloques dinámicos de un método pueden compartir identidad. Con los linters activos, Ariki compara archivos `.rb` con las mismas reglas actuales. Al editar y terminar una sesión compara el archivo local con HEAD. `ariki check --stage` compara el contenido preparado en Git con HEAD. El push y `ariki ci` comparan HEAD con el ancestro común de HEAD y la base indicada. Los comandos de lint del proyecto siguen ejecutándose completos.
+
+## Duplicación progresiva
+
+Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
 
