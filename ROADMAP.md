@@ -16,7 +16,42 @@ A first-time contributor should understand why a check failed and what to do nex
 
 See the [changelog](CHANGELOG.md) for configuration and upgrade notes.
 
-## Next steps and acceptance criteria
+## Proposed order of work
+
+### First, prove what the client and guard actually did
+
+- Continue [hook verification](https://github.com/ariki-tools/ariki/issues/50).
+  Run one allowed and one blocked action in a disposable profile. Record
+  discovery, trust, dispatch and enforcement independently for each client.
+  A paired event alone cannot establish which rule stopped an action.
+- In parallel, compare shell parsers using the [offline corpus](docs/rfcs/0011-shell-analysis.md).
+  The first milestone is a reviewable comparison of command boundaries
+  and decisions. Keep the current guard in production. An approved design,
+  a measured performance budget and adapter tests must precede enforcement.
+
+### Next, remove avoidable friction without hiding missing checks
+
+- Reproduce [unmatched Biome inputs](https://github.com/ariki-tools/ariki/issues/72)
+  for excluded-only, mixed and invalid sources. Distinguish intentional
+  exclusions from a missing tool, bad configuration or genuine lint failure.
+- Separate [historical records and formatting changes](https://github.com/ariki-tools/ariki/issues/73)
+  from current documentation. Verify that a behavior change still requires
+  its guide to change. Keep an active guide linked to a historical note in the tests.
+- Evaluate [review reuse before a push](https://github.com/ariki-tools/ariki/issues/71)
+  with a slow synthetic reviewer. Change the base, target, policy or reviewer
+  independently and require new evidence. Do not reuse approvals as review evidence.
+- Agree on [language selection](docs/rfcs/0007-language-profiles.md) before
+  changing installation defaults. Test scoped lint and coverage on projects
+  with existing debt. Keep the test queue opt-in while clients are evaluated.
+
+### Later, expand analysis where evidence is sufficient
+
+Evaluate [unreferenced symbols](https://github.com/ariki-tools/ariki/issues/74)
+as advisory findings first. Exercise public entry points, dynamic calls and
+missing or stale indexes. A missing reference alone cannot prove dead code.
+Keep handoff, cycle detection and proof of fixes independent of parser selection.
+
+## Acceptance criteria by workstream
 
 These are proposals. Each row describes a result a contributor can verify.
 
