@@ -94,3 +94,53 @@ wants whole-input rules applied to individual commands.
 These measurements include startup on a warm filesystem. A single local
 series cannot isolate the parser cost from scheduling noise. Neither
 example includes a real client, hook dispatch or production configuration.
+
+### Replaying the expanded corpus
+
+First run `cargo test --release --locked` for the full RFC oracle. Its
+fixture test compares names, byte spans, roles, scopes and the toy verdict
+including prompts for `build` on rows 3, 4, 17 and 22.
+
+Build the three release examples together in a trusted checkout with
+`cargo build --release --locked --examples`. Run
+`cargo run --release --locked --example replay` after that build.
+The replay launches the sibling `current` and `shadow` binaries with an
+empty environment and a numeric fixture ID. It checks the expected reply
+of each process for the separate denial-only policy. The four prompt
+rows are negative controls here. Rows 14–16 retain the baseline allow
+decision with an unresolved flag. Timing checks alone cannot verify
+traversal or prompt preservation. Use a fresh build
+directory to avoid mixing revisions. Timing starts just before launch and
+ends after output capture. The harness assumes the fixtures terminate.
+
+For an independent syntax comparison, run `python3 -IB compare_tree.py`
+in an isolated Python environment with tree-sitter 0.27.0 and
+tree-sitter-bash 0.25.1. These optional research packages are separate
+from Ariki installation. The script checks literal command names and
+UTF-8 byte ranges. It keeps the dynamic name on row 14 as `?`. A queue
+child is an argument to the shell, so only the Ariki visitor checks that
+child and its role. Recovered trees with errors count as rejected.
+
+On macOS ARM64, Tree-sitter matched all shell spans on 18 rows and
+rejected both malformed rows. A successful script exit means the recorded results are unchanged. It also rejected valid rows 4 and 5.
+The separate Brush fixture test matched the RFC facts, including roles and scopes,
+and expected syntax results on all 22 rows in both environments below.
+Keep Brush as the candidate for further offline testing. Tree-sitter
+would need a way to retain evidence when those valid inputs are rejected.
+
+### ARM64 replay of the visitor at 36f6173
+
+| Environment | Example | Median | p95 | File (bytes) |
+| --- | --- | ---: | ---: | ---: |
+| macOS, Rust 1.101.0 | Current | 4.864 ms | 6.268 ms | 2,814,704 |
+| macOS, Rust 1.101.0 | Shadow | 5.023 ms | 6.575 ms | 3,402,256 |
+| Linux container, Rust 1.91.1 | Current | 2.650 ms | 3.938 ms | 3,467,968 |
+| Linux container, Rust 1.91.1 | Shadow | 2.740 ms | 4.149 ms | 4,090,512 |
+
+Each row covers 220 fresh processes after warm-up. The Linux container
+had two CPUs and no network. Compare variants within each environment.
+Both runs reproduced the four expected shadow denials, the single baseline
+denial and zero false positives on the 15 negative controls. Rows 14–16
+remained unresolved in shadow mode. This small corpus cannot estimate a
+production false-positive rate. Peak memory, cancellation, resource bounds
+and end-to-end adapter behavior remain open before enforcement.
