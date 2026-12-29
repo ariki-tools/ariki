@@ -54,7 +54,8 @@ fn aggregate(
         let slot = events.entry(format!("{agent}:{event}")).or_default();
         slot.count += 1;
         slot.blocked += u64::from(BLOCKING.contains(&decision.as_str()));
-        slot.durations.push(dur);
+        // 0 means not recorded: Git gates before this was measured.
+        slot.durations.extend((dur > 0).then_some(dur));
         if !rule.is_empty() {
             *rules.entry(rule).or_default() += 1;
         }
