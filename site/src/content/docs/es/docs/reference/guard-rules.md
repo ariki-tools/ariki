@@ -7,19 +7,29 @@ Ariki solo evalúa los comandos que el cliente le envía. Si ves un bloqueo, bus
 
 | Regla | Decisión | Detecta |
 |---|---|---|
-| `guard.no-verify` | **deny** | `--no-verify`, `git commit -n` |
-| `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS` |
+| `guard.no-verify` | **deny** | `--no-verify` en un comando `git`, `git commit -n` |
+| `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS`, `ARIKI_SKIP`. Se permiten las consultas exactas de solo lectura `git config --get core.hooksPath` |
 | `guard.command-approval` | **deny** | `ariki` con `--approve-commands` o `--forget-commands`, y rutas que nombran el directorio de aprobaciones junto a una `/`. No detecta el nombre del directorio sin barra |
-| `guard.force-push` | **deny** | `push --force`, `-f`, `+rama` sin `--force-with-lease` |
-| `guard.force-push-protected` | **deny** | Cualquier force push a `guard.protected_branches` |
+| `guard.force-push` | **deny** | `push --force`, `-f`, `+rama` sin `--force-with-lease` ni `--force-if-includes` |
+| `guard.force-push-protected` | **deny** | Un force push, también con lease, que nombra una rama de `guard.protected_branches`. No detecta un push que no nombra la rama. Con `block_force_push` activo, un push sin lease informa `guard.force-push` |
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` y tuberías similares hacia shell |
-| `guard.rm-root` | **deny** | `rm` recursivo sobre `/`, `~`, `.`, `..`, `.git`, `*` |
-| `guard.system` | **deny** | `chmod 777`, `mkfs`, `dd of=/dev/…` |
-| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `stash drop` |
+| `guard.rm-root` | **deny** | `rm` recursivo sobre `/`, `~`, `$HOME`, `.`, `..`, `.git`, `*` |
+| `guard.system` | **deny** | `chmod 777`, `mkfs.<tipo>`, `dd if=… of=/dev/…` |
+| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, cuando el subcomando va justo después de `git` |
 | `guard.sudo` | **ask** | `sudo`, `doas` |
-| `guard.secret-read` | **ask** | Lectura de `.env` (no `.env.example`), claves privadas y credenciales cloud |
-| `guard.push-protected` | **ask** | Push directo a `main` (con `block_push_to_protected`) |
-| `guard.extra-deny` | **deny** | Tus expresiones regulares en `guard.extra_deny` |
+| `guard.secret-read` | **ask** | `.env` (no `.env.example`), claves privadas y credenciales cloud o de registros pasadas a lectores comunes como `cat`, `head`, `grep`, `cp` o `curl`. No detecta otros programas |
+| `guard.push-protected` | **ask** | Un push que nombra una rama de `guard.protected_branches`, como `main` (con `block_push_to_protected`). No detecta un `git push` sin argumentos |
+| `guard.extra-deny` | **deny** | Tus expresiones regulares en `guard.extra_deny`. Un patrón que no es una expresión regular válida se omite |
+
+Cada una de estas reglas depende de un ajuste en `[guard]`.
+
+| Ajuste | Reglas |
+|---|---|
+| `block_no_verify` | `guard.no-verify`, `guard.hooks-tamper` |
+| `block_force_push` | `guard.force-push` |
+| `block_push_to_protected` | `guard.push-protected` |
+| `ask_destructive` | `guard.discard-work`, `guard.sudo` |
+| `ask_secrets` | `guard.secret-read` |
 
 ## Interpretar una decisión
 
@@ -31,7 +41,7 @@ ariki guard --json "git status"
 
 `explain` consulta el catálogo integrado. Devuelve 0 para reglas conocidas, aunque estén desactivadas. `guard` usa la configuración actual sin ejecutar el comando. Devuelve 0 para `allow` y 1 para `ask` o `deny`. Un error sin decisión válida deja el resultado sin verificar.
 
-En el esquema JSON 1 usa `decision`, `code` y `next_action` para automatizar. `reason` y `guidance` son para lectura. `source` distingue `builtin` de `project`. Si se permite el comando, el código, la acción, el motivo, la orientación y el origen son nulos. `retryable` es falso porque repetir la misma solicitud no cambia la política. El campo `message` identifica la regla por su posición en la lista, contando desde 1, sin mostrar el patrón. `requires_human` indica que se necesita la intervención de una persona. Solo `ask` solicita confirmación. Un `deny` sigue bloqueado. En Codex, Ariki bloquea también las solicitudes de confirmación y explica el motivo. Cursor recibe mensajes separados para la persona y el agente.
+En el esquema JSON 1 usa `decision`, `code` y `next_action` para automatizar. `reason` y `guidance` son para lectura. `source` distingue `builtin` de `project`. Si se permite el comando, el código, la acción, el mensaje, el motivo, la orientación y el origen son nulos. `retryable` es falso porque repetir la misma solicitud no cambia la política. Un patrón del proyecto que coincide con la línea de comandos se informa antes que las reglas integradas. El campo `message` indica la posición de la primera entrada del proyecto que coincide, contando desde 1 en el orden de la configuración, sin mostrar el patrón. `requires_human` indica que se necesita la intervención de una persona. Solo `ask` solicita confirmación. Un `deny` sigue bloqueado. En Codex, Ariki bloquea también las solicitudes de confirmación y explica el motivo. Cursor recibe mensajes separados para la persona y el agente.
 
 :::note[No reemplaza un sandbox]
 Ariki cuida el proceso de calidad; combínalo con el sandbox de tu agente y una capa de seguridad dedicada para código no confiable.
