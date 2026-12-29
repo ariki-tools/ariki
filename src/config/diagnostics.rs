@@ -1,3 +1,11 @@
+fn identifier(key: &str) -> bool {
+    !key.is_empty()
+        && key.len() <= 64
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+}
+
 // TOML errors can include the entire source line or a rejected private value.
 pub(super) fn setting_error(err: toml::de::Error) -> String {
     let key = err
@@ -5,11 +13,19 @@ pub(super) fn setting_error(err: toml::de::Error) -> String {
         .strip_prefix("unknown field `")
         .and_then(|text| text.split_once('`'))
         .map(|(key, _)| key)
-        .filter(|key| {
-            key.len() <= 64 && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-        });
-    match key {
-        Some(key) => format!(".ariki.toml: unknown field `{key}`"),
+        .filter(|key| identifier(key));
+    if let Some(key) = key {
+        return format!(".ariki.toml: unknown field `{key}`");
+    }
+    // Only accept the separate path suffix. The message itself can contain arbitrary values.
+    let text = err.to_string();
+    let path = text
+        .strip_prefix(err.message())
+        .and_then(|s| s.strip_prefix("\nin `"))
+        .and_then(|s| s.strip_suffix("`\n"))
+        .filter(|s| s.len() <= 128 && s.split('.').all(identifier));
+    match path {
+        Some(path) => format!(".ariki.toml: check the type and value of {path}"),
         None => ".ariki.toml: check setting names, types and values".into(),
     }
 }

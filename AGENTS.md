@@ -26,7 +26,7 @@ Keep both assistant guides aligned with the guard reference. Check the rule code
 one-based project rule number without printing the pattern. Test the four client responses
 in src/adapters_test.rs and the CLI in tests/e2e.rs. Confirm Codex still denies an approval request.
 
-Test malformed TOML and incorrect value types with synthetic patterns. Check both output streams for leaks. An empty guard response never authorizes a command.
+Test malformed TOML and incorrect value types with synthetic patterns. Check both output streams for leaks. An empty `ariki guard` result is unknown. Test client hooks separately because configuration errors fall back to defaults.
 
 ## Testing local test queues
 Use synthetic roots for queue and policy tests. See the [resource fixtures](src/resources/README.md).

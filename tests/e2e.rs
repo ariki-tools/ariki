@@ -1550,3 +1550,22 @@ fn guard_configuration_errors_keep_project_patterns_private() {
         assert!(!error.contains("private_marker"));
     }
 }
+
+#[test]
+fn hook_warns_privately_and_keeps_default_rules_on_bad_config() {
+    let repo = Repo::new();
+    repo.write(".ariki.toml", "[guard]\nextra_deny = 'private_marker'\n");
+    let payload = json!({
+        "cwd": repo.dir.path(), "tool_name": "Bash",
+        "tool_input": {"command": "git push --force origin topic"}
+    });
+    let out = repo.run(
+        &["ariki", "hook", "codex", "pre-tool"],
+        Some(&payload.to_string()),
+    );
+    let response = String::from_utf8_lossy(&out.stdout);
+    assert!(response.contains("deny"));
+    assert!(stderr(&out).contains("using defaults"));
+    assert!(!response.contains("private_marker"));
+    assert!(!stderr(&out).contains("private_marker"));
+}
