@@ -101,7 +101,8 @@ def probe(root):
     denied = adapter(repo, env, "probe_denied")
     if (denied.get("hookEventName") != "PreToolUse"
             or denied.get("permissionDecision") != "deny"
-            or "probe_denied" not in denied.get("permissionDecisionReason", "")):
+            or "[guard.extra-deny]" not in denied.get("permissionDecisionReason", "")
+            or "probe_denied" in denied.get("permissionDecisionReason", "")):
         raise RuntimeError("Missing rule-specific denial")
     print("Synthetic Bash input: no objection / rule-specific denial")
 

@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.17.0 · Guard decisions
+
+Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. [Guard decisions](https://ariki.tools/docs/reference/guard-rules/)
+
 ## 0.16.0 · Agent attribution
 
 By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. [`agent_attribution`](https://ariki.tools/docs/reference/configuration/#agent-attribution)

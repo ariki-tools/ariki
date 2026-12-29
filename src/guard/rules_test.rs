@@ -189,3 +189,15 @@ fn queued_program_paths_and_outer_rules_are_checked() {
         assert_eq!(check_command(line, &cfg).decision, Decision::Deny, "{line}");
     }
 }
+
+#[test]
+fn git_global_options_keep_values_out_of_the_subcommand() {
+    all(
+        &["git -C repo -c color.ui=false push -f origin topic"],
+        Decision::Deny,
+    );
+    all(
+        &["git --git-dir repo --work-tree work status", "git -C"],
+        Decision::Allow,
+    );
+}

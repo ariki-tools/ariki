@@ -102,3 +102,49 @@ fn stop_feedback() {
     );
     assert!(answer_feedback(Agent::Claude, Kind::Stop, "").is_none());
 }
+
+#[test]
+fn project_denials_keep_private_patterns_out_of_all_clients() {
+    let mut cfg = crate::config::Config::default();
+    cfg.guard.extra_deny = vec!["private_marker".into()];
+    let deny = crate::guard::check_command("touch private_marker", &cfg);
+    for agent in [Agent::Claude, Agent::Codex, Agent::Agy, Agent::Cursor] {
+        let out = answer_pre_tool(agent, &deny).unwrap();
+        let text = out.to_string();
+        assert!(text.contains("guard.extra-deny") && text.contains("project owner"));
+        assert!(!text.contains("private_marker"));
+    }
+    assert!(deny.reason.contains("#1"));
+    let cursor = answer_pre_tool(Agent::Cursor, &deny).unwrap();
+    assert_ne!(cursor["user_message"], cursor["agent_message"]);
+    assert!(
+        cursor["agent_message"]
+            .as_str()
+            .unwrap()
+            .contains("Do not retry")
+    );
+}
+
+#[test]
+fn codex_denies_pending_approval_without_suggesting_a_bypass() {
+    let ask = crate::guard::explain("guard.discard-work").unwrap();
+    let out = answer_pre_tool(Agent::Codex, &ask).unwrap();
+    let hook = &out["hookSpecificOutput"];
+    assert_eq!(hook["permissionDecision"], "deny");
+    assert!(
+        hook["permissionDecisionReason"]
+            .as_str()
+            .unwrap()
+            .contains("Only the user")
+    );
+    assert!(
+        hook["permissionDecisionReason"]
+            .as_str()
+            .unwrap()
+            .contains("Approval required")
+    );
+    assert_eq!(
+        answer_pre_tool(Agent::Cursor, &ask).unwrap()["permission"],
+        "ask"
+    );
+}

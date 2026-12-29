@@ -21,6 +21,11 @@ Edit the English and Spanish Starlight trees under `site/src/content/docs/` and 
 assistant guides under `site/public/`. Run `just site-check` (Bun, Node.js and Python 3.9+) before review. Confirm the automatic Cloudflare
 beacon on a preview using the [website checks](docs/LAUNCH.md#website-checks).
 
+## Testing guard diagnostics
+Keep both assistant guides aligned with the guard reference. Check the rule code and the
+one-based project rule number without printing the pattern. Test the four client responses
+in src/adapters_test.rs and the CLI in tests/e2e.rs. Confirm Codex still denies an approval request.
+
 ## Testing local test queues
 Use synthetic roots for queue and policy tests. See the [resource fixtures](src/resources/README.md).
 Run `cargo test --lib resources::` and `cargo test --test resource_fifo --test resource_runner -- --test-threads=1`.

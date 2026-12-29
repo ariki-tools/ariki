@@ -202,18 +202,24 @@ pub fn answer_pre_tool(agent: Agent, v: &Verdict) -> Option<Value> {
     if v.decision == Decision::Allow {
         return (agent == Agent::Agy).then(|| json!({"decision": "allow"}));
     }
-    let reason = format!("ariki [{}]: {}", v.rule, v.reason);
+    let reason = crate::util::cap(&format!("Ariki · {} [{}]", v.reason, v.rule), 1);
+    let instruction = match v.decision {
+        Decision::Ask => "Wait for user confirmation.",
+        _ => "Do not retry this command unchanged.",
+    };
     Some(match agent {
         Agent::Claude => claude_permission(v.decision.as_str(), &reason),
         // Codex hooks cannot ask: deny, and say who can run it.
         Agent::Codex if v.decision == Decision::Ask => claude_permission(
             "deny",
-            &format!("{reason} Ask the user to run it if it is really needed."),
+            &format!(
+                "Approval required. {reason} Codex cannot approve this here. Only the user can run it separately if needed."
+            ),
         ),
         Agent::Codex => claude_permission("deny", &reason),
         Agent::Agy => json!({"decision": v.decision.as_str(), "reason": reason}),
         Agent::Cursor => {
-            json!({"permission": v.decision.as_str(), "user_message": reason, "agent_message": reason})
+            json!({"permission": v.decision.as_str(), "user_message": reason, "agent_message": format!("{reason} {instruction}")})
         }
     })
 }

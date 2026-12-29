@@ -4,6 +4,10 @@
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 
+Ariki 0.17.0 · Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. https://ariki.tools/docs/reference/guard-rules/
+
+Automate with `decision`, `code` and `next_action`. Never retry a denial. Treat a missing valid decision as unknown.
+
 Ariki 0.16.0 · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
 
 Local CI reports every unavailable scanner and catches blank commands. Progressive health also works on full clones with Git older than 2.45.
