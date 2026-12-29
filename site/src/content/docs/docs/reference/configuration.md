@@ -34,6 +34,8 @@ models.codex = { deep = "gpt-6" }
 
 Set `test` under `[checks]` to the command that runs your tests before a push and in `ariki ci`. If it is empty and the repository has code, the push gate reports `no tests ran` and `ariki doctor` shows a warning. Both suggest a command when they detect one. Review it before you set it, because Ariki will run it.
 
+A command made up of whitespace counts as empty. In `ariki ci --json`, look for `lint` or `test` in `skipped` with reason `not_configured`. The missing test notice also covers tracked `.sh` and `.bash` scripts. A blank item explicitly listed in `[ci] steps` fails the run, even if an earlier version cached a pass. For example, `ci.steps[0]` identifies the first item. Supply its command or remove that entry.
+
 The notice does not fail the push. It covers only this setting. Tests that run in hosted CI or another hook manager do not count.
 
 ## Requiring a SAST scanner

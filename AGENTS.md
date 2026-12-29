@@ -61,9 +61,15 @@ regression smaller than the displayed score precision. Use synthetic repositorie
 When isolating scanners, keep the runner Git on PATH for committed snapshots. The system Git may lack `--no-lazy-fetch`.
 For CI changes, exercise a disposable checkout with and without the selected tools on PATH.
 Check `ariki ci --strict --json` against the unmodified plan, a cached run and missing tools.
+Test [health reporting](src/ci/health.rs) with two unavailable scanners and a failing gate.
+Keep the primary result first. Check the tool names and extra task indices in [the fixture](src/ci/health_test.rs).
 The cache key covers the effective config, `.kimun.toml` and installed scanners
 (`src/ci/fingerprint.rs`, covered in `fingerprint_test.rs`). Keep `Config` formatting order
 stable and add new scanners there. Out-of-tree input cases are in `tests/support/ci_inputs.rs`.
+Compare push and CI with whitespace-only lint and test commands. The plan and JSON
+must agree on skipped checks. Test blank entries in `ci.steps` separately, including
+cache reuse and the failing step index in both text and JSON. Verify the CLI
+explains how to fix the entry. Cover tracked shell scripts in the push notice.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
 For impact analysis, test both legacy Kimün explanations and structured cause codes.

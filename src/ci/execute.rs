@@ -1,7 +1,5 @@
 //! Execute one planned check and capture its diagnostics.
-use super::health::health;
 use super::{Outcome, Step, plan::Check};
-use crate::config::Config;
 use crate::util::{now, run_project, tail, which};
 use std::path::Path;
 
@@ -18,6 +16,11 @@ fn secrets(root: &Path, commits: &str) -> Outcome {
 }
 
 fn command(root: &Path, cmd: &str) -> Outcome {
+    if cmd.trim().is_empty() {
+        return Outcome::Failed(
+            "Blank command in [ci] steps. Set a command or remove the entry.".into(),
+        );
+    }
     let out = run_project(cmd, root, 3600);
     if out.ok() {
         Outcome::Passed
@@ -26,10 +29,9 @@ fn command(root: &Path, cmd: &str) -> Outcome {
     }
 }
 
-pub(super) fn execute(root: &Path, cfg: &Config, name: String, check: &Check) -> Step {
+pub(super) fn execute(root: &Path, name: String, check: &Check) -> Step {
     let started = now();
     let outcome = match check {
-        Check::Health(base) => health(root, cfg, base),
         Check::Secrets(base) => secrets(root, base),
         Check::Command(cmd) => command(root, cmd),
     };

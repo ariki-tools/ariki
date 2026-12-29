@@ -5,6 +5,12 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Unreleased
+
+`ariki ci` reports every unavailable scanner, even when another health check fails. The terminal and JSON reports keep both the failure and the missing tools.
+
+Local CI lists blank lint and test commands as `not_configured`. An explicit blank entry in `ci.steps` fails and identifies its position. Push and doctor also warn about missing tests for tracked `.sh` and `.bash` scripts.
+
 ## 0.15.0 · Local test queue
 
 Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. [Configure the queue](https://ariki.tools/docs/reference/commands/#test-queue).

@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Sin publicar
+
+`ariki ci` informa de todos los escáneres no disponibles, incluso cuando falla otro control de salud. El informe en texto y el JSON conservan el fallo y las herramientas pendientes.
+
+La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados.
+
 ## 0.15.0 · Cola local de pruebas
 
 Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. [Configura la cola](https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas).

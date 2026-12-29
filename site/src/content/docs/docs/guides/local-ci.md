@@ -27,6 +27,13 @@ subsequent indices to omit shell commands and logs. Failure takes precedence ove
 missing tools. For setup errors check the exit code and stderr. Check the project
 test runner separately for skipped tests.
 
+Read every step with status `unavailable` to find all missing tools. If
+Kimün fails and Trivy cannot scan, `health` stays `failed` and
+`health.trivy` reports `unavailable`. Without a failure, `health` names
+the first unavailable tool. Each remaining tool gets its own row. These
+rows have zero seconds because `health` includes the full duration.
+Look up steps by name and status. Project task indices stay the same.
+
 ## How local CI works
 
 - **Policy checks.** With `--policy`, Ariki runs fresh checks against the commit that passed the policy. If HEAD has moved before those checks start, Ariki stops before running project commands.

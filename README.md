@@ -238,6 +238,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 - **Commands**: `checks.lint` becomes your `npm run lint`, `make lint` or `just lint`, else the
   ecosystem's usual (`cargo clippy`, `go vet`); `checks.test` is your test script.
   If it is empty and the repository has code, the push and `ariki doctor` say that no tests run.
+  Local CI lists blank lint and test commands as `not_configured`. An explicit blank entry in `ci.steps` fails and identifies its position. Push and doctor also warn about missing tests for tracked `.sh` and `.bash` scripts.
 - **Agent settings**. `ariki init` appends missing commands, preserves hook order, matchers and timeouts, and names events to review with `ariki doctor --hooks`. Installation stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Ariki leaves invalid JSON untouched without making a backup. An Ariki handler with the wrong nesting or a missing required type also stops installation.
 - **Files** you have (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) are kept.
 - **Status line**: `ariki statusline --install` keeps yours on top and adds ariki's lines below;
@@ -353,6 +354,8 @@ Projects with existing debt can prevent regressions while cleaning up gradually.
 With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
 
 Use `ariki ci --strict --json` in automation. Strict CI and signoff require fresh results. When a tool is unavailable, local CI can return 0 with status `incomplete`. Strict mode exits 1 and Ariki refuses signoff. Review `skipped` for disabled or unconfigured checks.
+
+Read every `unavailable` step in `ariki ci --json`. A failing health check can also report several scanners that could not run.
 
 Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with Ruby, Prism and RuboCop. Ariki matches each finding within its class and method. Excluded files and incomplete comparisons fail the check. The full project lint command still runs.
 

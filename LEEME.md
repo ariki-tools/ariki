@@ -12,6 +12,8 @@ Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ances
 
 Usa `ariki ci --strict --json` en automatizaciones. La CI estricta y la firma exigen resultados nuevos. Si falta una herramienta necesaria, la CI local puede devolver 0 con estado `incomplete`. El modo estricto devuelve 1 y Ariki rechaza la firma. Revisa `skipped` para conocer los controles desactivados o sin configurar.
 
+Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud fallido también puede informar de varios escáneres que no pudieron ejecutarse.
+
 Activa `progressive_lint = ["rubocop"]` en `[gate]` solo en repositorios con Ruby, Prism y RuboCop. Ariki compara cada aviso dentro de su clase y método. Si el archivo queda excluido o la comparación no se puede completar, el control falla. El comando de lint del proyecto sigue ejecutándose completo.
 
 Consulta la [guía de adopción con deuda heredada](docs/PROGRESSIVE_QUALITY.md) (en inglés) para elegir la base y revisar ejemplos y límites.
@@ -205,6 +207,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
 - **Comandos**: `checks.lint` pasa a ser tu `npm run lint`, `make lint` o `just lint`; si no hay,
   el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
   Si está vacío y el repositorio tiene código, el push y `ariki doctor` avisan que no se ejecutan tests.
+  La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados.
 - **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
 - **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki

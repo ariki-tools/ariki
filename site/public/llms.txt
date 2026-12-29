@@ -16,6 +16,10 @@ With `progressive_duplication = true`, Ariki compares against the merge base and
 
 Use `ariki ci --strict --json` in automation. Strict CI and signoff require fresh results. When a tool is unavailable, local CI can return 0 with status `incomplete`. Strict mode exits 1 and Ariki refuses signoff. Review `skipped` for disabled or unconfigured checks.
 
+Treat blank `checks.lint` and `checks.test` as unconfigured. Report skipped checks separately. For a blank `ci.steps` failure, review the indicated entry before changing it.
+
+Read every `unavailable` step in `ariki ci --json`. A failing health check can also report several scanners that could not run.
+
 Enable `progressive_lint = ["rubocop"]` under `[gate]` only in repositories with Ruby, Prism and RuboCop. Ariki matches each finding within its class and method. Excluded files and incomplete comparisons fail the check. The full project lint command still runs.
 
 Ariki 0.8.1 · `ariki graph impact` · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.

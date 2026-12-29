@@ -9,7 +9,9 @@ use std::path::Path;
 
 // Required scans and documentation scope must be checked on every run.
 pub(super) fn can_save(cfg: &Config) -> bool {
-    cfg.gate.progressive_lint.is_empty()
+    // Older versions could save a pass for an explicit blank step.
+    cfg.ci.steps.iter().all(|cmd| !cmd.trim().is_empty())
+        && cfg.gate.progressive_lint.is_empty()
         && cfg.checks.required_sast.is_none()
         && !cfg.gate.stale_docs
         && !cfg.gate.progressive_duplication
@@ -39,7 +41,7 @@ pub(super) fn load(
     // can also be called "secrets".
     for (step, (name, check)) in after_health.iter_mut().zip(checks) {
         if matches!(check, Check::Secrets(_)) {
-            *step = execute(root, cfg, name, &check);
+            *step = execute(root, name, &check);
         }
     }
     Some(steps)

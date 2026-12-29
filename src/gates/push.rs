@@ -117,7 +117,10 @@ pub(super) fn kimun_gates(
 
 fn project_commands(res: &mut Findings, root: &Path, cfg: &Config) {
     let commands = [("lint", &cfg.checks.lint), ("test", &cfg.checks.test)];
-    for (key, cmd) in commands.into_iter().filter(|(_, cmd)| !cmd.is_empty()) {
+    for (key, cmd) in commands
+        .into_iter()
+        .filter(|(_, cmd)| !cmd.trim().is_empty())
+    {
         let out = run_project(cmd, root, 1800);
         if !out.ok() {
             res.fail(format!("[{key}] `{cmd}` failed:\n{}", tail(&out.text, 25)));

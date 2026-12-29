@@ -48,6 +48,14 @@ fn code_without_a_test_command_is_reported() {
 }
 
 #[test]
+fn a_shell_project_also_needs_a_test_command() {
+    for name in ["run.sh", "build.bash"] {
+        let dir = tracked(&[(name, "echo build")]);
+        assert!(missing_tests(dir.path(), "  ").is_some(), "{name}");
+    }
+}
+
+#[test]
 fn a_configured_command_or_a_repository_without_code_stays_quiet() {
     let dir = tracked(&[("main.go", "package main\n")]);
     assert_eq!(missing_tests(dir.path(), "go test ./..."), None);
