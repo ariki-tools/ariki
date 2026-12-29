@@ -5,6 +5,9 @@ impl Visitor {
         self.list(body, ctx.role("body"))
     }
     pub(super) fn compound(&mut self, c: &CompoundCommand, ctx: Context) -> Visit {
+        self.descend(|v| v.visit_compound(c, ctx))
+    }
+    fn visit_compound(&mut self, c: &CompoundCommand, ctx: Context) -> Visit {
         use CompoundCommand::*;
         match c {
             Subshell(s) => self.list(&s.list, ctx.nested(&scope_name(ctx.depth + 1)?)),

@@ -92,3 +92,48 @@ fn prompt_and_denial_survive_uncertainty() {
         assert_eq!(visitor.verdict(), expected);
     }
 }
+
+#[test]
+fn redirects_and_wrappers_preserve_siblings() {
+    for (source, incomplete, expected) in [
+        ("build > out.log 2>&1", false, "ask"),
+        ("build 2>&$fd", true, "ask"),
+        ("build > $file", true, "ask"),
+        ("scan > $file; inspect", true, "deny"),
+        ("ariki check; inspect", false, "deny"),
+        ("ariki run --bad; inspect", true, "deny"),
+        ("my_tool; python3.11", false, "allow"),
+        ("./my_tool", true, "unknown"),
+        (
+            "/bin/ariki run --resource tests -- inspect",
+            true,
+            "unknown",
+        ),
+        ("ariki 'run' --resource tests -- inspect", true, "unknown"),
+        (
+            "ariki --flag run --resource tests -- inspect",
+            true,
+            "unknown",
+        ),
+    ] {
+        let mut v = Visitor::default();
+        v.parse(source, 0, "command", 0).unwrap();
+        assert_eq!(
+            (v.incomplete, v.verdict()),
+            (incomplete, expected),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn indirect_commands_remain_unresolved() {
+    for cmd in [
+        "eval", "source", ".", "xargs", "exec", "command", "nohup", "timeout", "sudo", "trap",
+        "/bin/sh",
+    ] {
+        let mut v = Visitor::default();
+        v.parse(&format!("{cmd} inspect"), 0, "command", 0).unwrap();
+        assert_eq!(v.verdict(), "unknown", "{cmd}");
+    }
+}

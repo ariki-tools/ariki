@@ -22,8 +22,10 @@ mod compound;
 mod expansions;
 #[cfg(test)]
 mod fixtures;
+mod invocation;
 #[cfg(test)]
 mod limits;
+mod literals;
 mod words;
 pub use comparison::shadow;
 
@@ -61,14 +63,10 @@ struct Visitor {
     standalone: Vec<String>,
     deferred: bool,
     incomplete: bool,
+    nesting: usize,
 }
 
-fn literal_redirect(io: &IoRedirect) -> bool {
-    let IoRedirect::File(_, _, IoFileRedirectTarget::Filename(w)) = io else {
-        return false;
-    };
-    w.value.bytes().all(|c| c.is_ascii_alphanumeric())
-}
+use literals::literal_redirect;
 
 fn scope_name(depth: usize) -> Result<String, Stop> {
     match depth {
@@ -78,6 +76,15 @@ fn scope_name(depth: usize) -> Result<String, Stop> {
     }
 }
 impl Visitor {
+    fn descend(&mut self, visit: impl FnOnce(&mut Self) -> Visit) -> Visit {
+        if self.nesting >= 8 {
+            return Err(Stop::Limit);
+        }
+        self.nesting += 1;
+        let result = visit(self);
+        self.nesting -= 1;
+        result
+    }
     fn parse(&mut self, source: &str, base: usize, role: &str, depth: usize) -> Visit {
         if source.len() > 4096 {
             return Err(Stop::Limit);

@@ -36,11 +36,14 @@ impl Visitor {
             .iter()
             .try_for_each(|p| self.visit_piece(p, base, depth))
     }
+    fn substitution(&mut self, body: &str, start: usize, depth: usize) -> Visit {
+        self.descend(|v| v.parse(body, start + 2, "substitution", depth + 1))
+    }
     fn visit_piece(&mut self, p: &WordPieceWithSource, base: usize, depth: usize) -> Visit {
         let start = base + p.start_index;
         match &p.piece {
             DoubleQuotedSequence(inner) => self.pieces(inner, base, depth)?,
-            CommandSubstitution(body) => self.parse(body, start + 2, "substitution", depth + 1)?,
+            CommandSubstitution(body) => self.substitution(body, start, depth)?,
             Text(_) | SingleQuotedText(_) | EscapeSequence(_) => {}
             _ => self.incomplete = true,
         }

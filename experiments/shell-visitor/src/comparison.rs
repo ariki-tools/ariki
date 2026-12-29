@@ -1,4 +1,4 @@
-use super::{SimpleCommand, Visitor, Word, words::literal_name};
+use super::{SimpleCommand, Visitor, Word, literals::literal_name};
 use ariki::{
     config::Config,
     guard::{self, Decision},

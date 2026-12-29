@@ -16,7 +16,15 @@ A traversal stop preserves previously observed denials and prompts.
 An allow result means only that the fixture policy found no reason to object.
 The oracle uses depth labels, not unique scope identities. This prototype
 recognizes a narrow subset of redirects, assignments and literal wrappers.
-It cannot resolve function calls, evaluate variables, model a working directory,
+Simple commands retain their program and later siblings when an argument
+or redirection is unresolved. Only an explicit `ariki run` can contribute
+a queue child. Literal paths and numeric descriptor copies such as `2>&1`
+are recognized. Path-qualified programs retain their spelling but remain unresolved. Dynamic sources and indirect launchers such as `eval` and
+`xargs` leave the observation unresolved. Compound commands and substitutions
+share an eight-level traversal budget. Only subshells and substitutions
+advance the scope label.
+
+The visitor cannot resolve function calls, evaluate variables, model a working directory,
 or guarantee that it has found every nested action. Its limits do not bound
 parser memory or execution time. Never use this experiment to approve commands.
 
@@ -67,7 +75,7 @@ not the installed CLI. Keep only IDs, decisions, coverage and measurements.
 
 ### Local observation on macOS arm64
 
-Against the 0.15.0 guard on the RFC branch, the current example denied
+At experiment commit `81dd5c1` against the 0.15.0 guard, the current example denied
 row 18. The shadow example also denied 9, 11 and 21. Neither blocked
 any of the 15 negative controls. The shadow visitor flagged 14–16 as
 unresolved. Both returned the original decision on these rows. This

@@ -1,19 +1,16 @@
-use super::arguments::{arguments, child, unknown_prefix};
+use super::arguments::unknown_prefix;
+use super::literals::{indirect, literal_name};
 use super::*;
-pub(super) fn literal_name(name: &str) -> bool {
-    name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
-}
 impl Visitor {
     fn program_name(&mut self, w: &Word) -> String {
-        self.incomplete |= self.definitions.contains(&w.value)
-            || matches!(w.value.as_str(), "sh" | "bash" | "env" | "zsh");
+        self.incomplete |= self.definitions.contains(&w.value) || indirect(&w.value);
         if literal_name(&w.value) {
             return w.value.clone();
         }
         self.incomplete = true;
         "?".into()
     }
-    fn emit(&mut self, w: &Word, ctx: Context) -> Visit {
+    pub(super) fn emit(&mut self, w: &Word, ctx: Context) -> Visit {
         let loc = w.loc.as_ref().ok_or(Stop::Unsupported)?;
         let name = self.program_name(w);
         let start = ctx.base + loc.start.byte_offset;
@@ -27,19 +24,10 @@ impl Visitor {
 
         self.record_standalone(c, name);
         self.incomplete |= unknown_prefix(c);
-        self.program(name, arguments(c)?, ctx)?;
+        self.record_invocation(c, name, ctx)?;
         c.suffix
             .iter()
             .flat_map(|s| &s.0)
             .try_for_each(|item| self.expand(item, ctx.base, ctx.depth))
-    }
-    fn program(&mut self, name: &Word, args: Vec<&Word>, ctx: Context) -> Visit {
-        if name.value == "ariki" {
-            self.emit(name, ctx.role("wrapper"))?;
-            self.emit(child(args)?, ctx.at("child", "job1"))?;
-        } else {
-            self.emit(name, ctx)?;
-        }
-        Ok(())
     }
 }
