@@ -4,6 +4,8 @@
 
 [Versión 0.17.0](CHANGELOG.md) · Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. https://ariki.tools/es/docs/reference/guard-rules/
 
+[Versión 0.16.1](CHANGELOG.md) · `ariki stats` ahora muestra cuánto tardan los gates de Git. El tiempo de un push incluye su revisión.
+
 [Versión 0.16.0](CHANGELOG.md) · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
 
 La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.

@@ -11,6 +11,10 @@ Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --js
 
 Los errores de configuración pueden identificar una línea o un ajuste sin repetir líneas del archivo ni valores rechazados.
 
+## 0.16.1 · Tiempos de los gates de Git
+
+Los gates de Git ahora registran cuánto tardan, así que `ariki stats` muestra tiempos p50 y p95 reales para `git:pre-commit`, `git:commit-msg` y `git:pre-push`. El de un push incluye su revisión. Antes esas filas guardaban 0. Las ejecuciones anteriores a la actualización se siguen contando, pero ya no bajan los tiempos.
+
 ## 0.16.0 · Atribución de agentes
 
 Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. [`agent_attribution`](https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia)

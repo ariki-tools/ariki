@@ -81,6 +81,8 @@ Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-
 
 Desde Ariki 0.7.3 consulta `ariki updates` antes de cambiar preferencias. Solo con autorización usa `ariki updates daily`, `ariki updates session` o `ariki updates off`. Para mantener los hooks de Git usa `ariki init --no-git-hooks`.
 
+Ariki 0.16.1 · `ariki stats` ahora muestra cuánto tardan los gates de Git. El tiempo de un push incluye su revisión.
+
 Ariki 0.16.0 · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
 
 Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos.

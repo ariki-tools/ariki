@@ -8,6 +8,7 @@ use ariki::gates;
 use ariki::review::{self, Tier};
 use ariki::telemetry::{self, Record};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 /// The agentic review after the push gates pass, when the configuration asks for it.
 pub(super) fn agentic_review(root: &Path, cfg: &Config, base: &str, res: &mut Findings) {
@@ -49,7 +50,7 @@ fn git_gate(event: &str, root: &Path, cfg: &Config, rest: &[String]) -> Option<(
     })
 }
 
-fn record_git(root: &Path, cfg: &Config, event: &str, res: &Findings) {
+fn record_git(root: &Path, cfg: &Config, event: &str, res: &Findings, started: Instant) {
     let repo = root.to_string_lossy();
     let rule = format!("git.{event}");
     let record = Record {
@@ -58,12 +59,14 @@ fn record_git(root: &Path, cfg: &Config, event: &str, res: &Findings) {
         repo: &repo,
         decision: if res.ok() { "ok" } else { "fail" },
         rule: &rule,
+        duration_ms: started.elapsed().as_millis() as u64,
         ..Record::default()
     };
     telemetry::record(&record, cfg.telemetry.enabled);
 }
 
 pub(crate) fn cmd_git(event: &str, rest: &[String]) -> Result<u8, String> {
+    let started = Instant::now();
     let root = root()?;
     let cfg = load(&root)?;
     let Some((res, name)) = git_gate(event, &root, &cfg, rest) else {
@@ -72,6 +75,6 @@ pub(crate) fn cmd_git(event: &str, rest: &[String]) -> Result<u8, String> {
     if !res.problems.is_empty() || !res.notes.is_empty() {
         eprintln!("{}", gates::render(&name, &res, 40));
     }
-    record_git(&root, &cfg, event, &res);
+    record_git(&root, &cfg, event, &res, started);
     Ok(code(res.ok()))
 }

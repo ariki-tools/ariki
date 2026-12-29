@@ -413,6 +413,28 @@ fn telemetry_keeps_decisions_without_commands_or_commit_messages() {
 }
 
 #[test]
+fn git_gates_record_how_long_they_took() {
+    let repo = Repo::new();
+    repo.write("message.txt", "not conventional");
+    let blocked = repo.run(&["ariki", "git", "commit-msg", "message.txt"], None);
+    assert!(!blocked.status.success());
+    repo.run(&["ariki", "git", "pre-commit"], None);
+    repo.run(&["ariki", "git", "pre-push"], None);
+    let db = rusqlite::Connection::open(repo.data.path().join("ariki.db")).unwrap();
+    for event in ["commit-msg", "pre-commit", "pre-push"] {
+        let (runs, untimed): (i64, i64) = db
+            .query_row(
+                "SELECT count(*), sum(duration_ms <= 0) FROM events WHERE agent='git' AND event=?1",
+                [event],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert!(runs > 0, "{event} was not recorded");
+        assert_eq!(untimed, 0, "{event} has runs without a duration");
+    }
+}
+
+#[test]
 fn first_turn_reports_only_the_new_change() {
     if !has_km() {
         return;
