@@ -13,15 +13,17 @@ La tabla describe cada regla por separado. Los ejemplos son coincidencias habitu
 | `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS`, `ARIKI_SKIP`. Se permiten las consultas exactas de solo lectura `git config --get core.hooksPath` |
 | `guard.command-approval` | **deny** | `ariki` con `--approve-commands` o `--forget-commands`, y rutas que nombran el directorio de aprobaciones junto a una `/`. No detecta el nombre del directorio sin barra |
 | `guard.force-push` | **deny** | `push --force`, `-f`, `+rama` sin `--force-with-lease` ni `--force-if-includes` |
-| `guard.force-push-protected` | **deny** | Un force push, también con lease, que nombra una rama de `guard.protected_branches`. No detecta un push que no nombra la rama. Con `block_force_push` activo, un push sin lease informa `guard.force-push` |
+| `guard.force-push-protected` | **deny** | Un push forzado cuando Ariki reconoce una rama protegida, incluso con lease. La regla general `guard.force-push` puede actuar primero. |
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` y tuberías similares hacia shell |
 | `guard.rm-root` | **deny** | `rm` recursivo sobre `/`, `~`, `$HOME`, `.`, `..`, `.git`, `*` |
 | `guard.system` | **deny** | `chmod 777`, `mkfs.<tipo>`, `dd if=… of=/dev/…` |
 | `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, con el orden de argumentos indicado cuando el subcomando va justo después de `git` |
 | `guard.sudo` | **ask** | `sudo`, `doas` |
 | `guard.secret-read` | **ask** | `.env` (no `.env.example`), claves privadas y credenciales cloud o de registros pasadas a lectores comunes como `cat`, `head`, `grep`, `cp` o `curl`. La detección depende del lector y de la sintaxis de los argumentos |
-| `guard.push-protected` | **ask** | Un push que nombra una rama de `guard.protected_branches`, como `main` (con `block_push_to_protected`). No detecta un `git push` sin argumentos |
+| `guard.push-protected` | **ask** | Un push cuando Ariki reconoce una rama protegida y `block_push_to_protected` está activo. |
 | `guard.extra-deny` | **deny** | Tus expresiones regulares en `guard.extra_deny`. Un patrón que no es una expresión regular válida se omite |
+
+**Protege también las ramas en el servidor Git.** Ariki compara partes de los argumentos con `guard.protected_branches`. Puede pasar por alto destinos implícitos, nombres de rama con barras y algunas formas de indicar el destino. El resultado local no garantiza que el destino sea seguro.
 
 Cada una de estas reglas depende de un ajuste en `[guard]`.
 

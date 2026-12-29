@@ -15,6 +15,10 @@ Tasks live in the justfile (`just --list`).
 - The whole CI, locally: `just ci`
 
 ## Website updates
+Keep the first section of both assistant guides focused on checking a change.
+The next section links to every published documentation page in that language.
+Group each topic once. Keep test queues and graph impact under separate task headings.
+When updating guard examples, state the limits of local branch detection in both references.
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.
 Update both languages together, including the assistant guides when commands change.
 Edit the English and Spanish Starlight trees under `site/src/content/docs/` and the

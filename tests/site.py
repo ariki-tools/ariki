@@ -150,6 +150,21 @@ class PublishedSite(unittest.TestCase):
             for link in links:
                 self.check_link(route, link)
 
+    def test_guides_start_with_a_task_and_index_local_documentation(self):
+        for base in ("/", "/es/"):
+            guide = (ROOT / base[1:] / "llms.txt").read_text()
+            sections = guide.split("\n## ")
+            with self.subTest(base=base):
+                self.assertGreaterEqual(len(sections), 3)
+                for command in ("ariki guide", "ariki check --stage"):
+                    self.assertIn(command, sections[1])
+                links = set(re.findall(r"\]\(([^)]+)\)", sections[2]))
+                expected = {HOST + route for route in self.pages if route.startswith(base + "docs/")}
+                self.assertTrue(expected)
+                self.assertFalse(expected - links, sorted(expected - links))
+                for target in ("getting-started/install/", "reference/guard-rules/", "guides/local-ci/"):
+                    self.assertIn(base + "docs/" + target, self.pages[base + "docs/"].values("href"))
+
     def test_history_snapshot(self):
         self.assertTrue((ROOT / "assets/history-data.js").is_file())
         with (ROOT / "assets/history.csv").open() as source:

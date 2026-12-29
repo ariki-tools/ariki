@@ -57,6 +57,8 @@ The build installs dependencies from the frozen lockfile. The tests in `tests/si
 check translated routes, the legacy configuration anchor, and language-specific
 assistant links. Both home pages and release histories must match Cargo.toml. Both `just test` and `just site` run these checks. Keep canonical URLs,
 translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
+Check the first task and the complete localized index in both assistant guides
+with the published-site tests. Keep release-specific advice under the relevant task.
 Use the assistant guides as short entry points. Keep the complete instructions
 in the human guides. Check both languages on mobile and desktop.
 
