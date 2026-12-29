@@ -51,6 +51,8 @@ Read every `unavailable` step in `ariki ci --json`. A failing health check can a
 
 If a push reports `no tests ran`, notify the user. Suggest the detected command. Set `test` under `[checks]` only with permission. Versions up to 0.13.0 omit this notice.
 
+## Share test capacity
+
 Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
 
 ## Review hook trust and execution
@@ -93,6 +95,8 @@ Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` 
 
 For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
 
+## Check the impact of a change
+
 Ariki 0.8.1 · `ariki graph impact` · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
 
 ## Compare Ruby lint findings
@@ -101,9 +105,7 @@ Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without
 
 ## Progressive duplication
 
-With `progressive_duplication = true`, Ariki compares against the merge base and honors each snapshot’s `.gitignore`. Added lines in duplicate blocks fail even when the ratio falls. Independent Kimün limits still apply.
-
-Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
+Set `progressive_duplication = true` under `[gate]` to compare duplication on push and in `ariki ci`. Ariki uses the merge base and respects each revision’s `.gitignore`.
 
 Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.
 

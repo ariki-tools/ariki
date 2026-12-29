@@ -51,6 +51,8 @@ Revisa todos los pasos `unavailable` de `ariki ci --json`. Un control de salud f
 
 Si un push indica `no tests ran`, avisa al usuario. Sugiere el comando detectado. Configura `test` en `[checks]` solo con permiso. Las versiones hasta 0.13.0 no muestran este aviso.
 
+## Compartir cupos de pruebas
+
 Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
 
 ## Revisar permisos y ejecución de hooks
@@ -93,6 +95,8 @@ En `[gate]`, configura `progressive_score = true`, `progressive_complexity = tru
 
 Para los controles progresivos de duplicación, complejidad y mantenibilidad, un clon parcial necesita Git 2.45 o posterior. Con una versión anterior usa un clon completo. Ariki compara los archivos de los commits sin descargar objetos ausentes.
 
+## Revisar el impacto de un cambio
+
 Ariki 0.8.1 · `ariki graph impact` · Ariki usa los códigos de causa de Kimün 0.54 para distinguir qué archivos analizó al buscar llamadas a funciones eliminadas. Si el código es desconocido, Ariki conserva la búsqueda por nombre. Las versiones anteriores de Kimün siguen siendo compatibles.
 
 ## Comparar los hallazgos de RuboCop
@@ -101,9 +105,7 @@ Activa `progressive_lint = ["rubocop"]` en `[gate]` para corregir código Ruby s
 
 ## Duplicación progresiva
 
-Con `progressive_duplication = true`, Ariki mide ambas revisiones desde el ancestro común y aplica sus reglas de `.gitignore`. Bloquea las líneas duplicadas nuevas aunque baje el porcentaje. Los límites independientes de Kimün siguen vigentes.
-
-Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
+Activa `progressive_duplication = true` en `[gate]` para comparar la duplicación en el push y en `ariki ci`. Ariki usa el ancestro común y respeta el `.gitignore` de cada revisión.
 
 Usa la rama destino real de la solicitud de cambio. Por ejemplo, si la rama depende de otra, ejecuta `ariki ci --fresh --base origin/parent`. Se necesita un único ancestro común y suficiente historial. La comparación progresiva vuelve a medir ambas revisiones. Guarda las líneas de resumen del trabajo de CI para seguir la evolución. Un aumento de líneas duplicadas falla incluso cuando baja el porcentaje. Las líneas nuevas dentro de duplicados también fallan aunque se elimine otra copia.
 

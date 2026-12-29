@@ -13,15 +13,17 @@ The table describes individual rules and common matches. Options, command prefix
 | `guard.hooks-tamper` | **deny** | `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `SKIP_HOOKS`, `ARIKI_SKIP`. Exact read-only `git config --get core.hooksPath` queries are allowed |
 | `guard.command-approval` | **deny** | `ariki` with `--approve-commands` or `--forget-commands`, and paths naming the approval directory next to a `/`. A bare directory name without a slash is not matched |
 | `guard.force-push` | **deny** | `push --force`, `-f`, `+branch` without `--force-with-lease` or `--force-if-includes` |
-| `guard.force-push-protected` | **deny** | A force push, including with lease, that names a branch in `guard.protected_branches`. A push that does not name the branch is not matched. While `block_force_push` is on, a push without lease reports `guard.force-push` |
+| `guard.force-push-protected` | **deny** | A force push when Ariki recognizes a protected branch, including with lease. The general `guard.force-push` rule can match first. |
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` and similar remote-script pipes |
 | `guard.rm-root` | **deny** | Recursive `rm` of `/`, `~`, `$HOME`, `.`, `..`, `.git`, `*` |
 | `guard.system` | **deny** | `chmod 777`, `mkfs.<type>`, `dd if=… of=/dev/…` |
 | `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, with the matching argument order when the subcommand directly follows `git` |
 | `guard.sudo` | **ask** | `sudo`, `doas` |
 | `guard.secret-read` | **ask** | `.env` (not `.env.example`), private keys, cloud and registry credentials passed to common readers such as `cat`, `head`, `grep`, `cp` or `curl`. Detection depends on the reader and argument syntax |
-| `guard.push-protected` | **ask** | A push that names a branch in `guard.protected_branches`, such as `main` (when `block_push_to_protected` is set). A bare `git push` is not matched |
+| `guard.push-protected` | **ask** | A push when Ariki recognizes a protected branch and `block_push_to_protected` is enabled. |
 | `guard.extra-deny` | **deny** | Your custom regex patterns in `guard.extra_deny`. A pattern that is not a valid regex is skipped |
+
+**Enforce branch protection on the Git server too.** Ariki compares parts of the arguments with `guard.protected_branches`. It can miss implicit destinations, branch names containing slashes and some refspec forms. A local result cannot guarantee a safe destination.
 
 Each of these rules depends on a setting in `[guard]`.
 
