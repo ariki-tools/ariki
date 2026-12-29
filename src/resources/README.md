@@ -308,7 +308,9 @@ wrapper owns the controlling terminal, neither stdin nor stdout is a pipe
 and the parent does not share the foreground group. This keeps a producer,
 pager or build tool in the foreground. In these shared cases, if the leader stops on
 terminal I/O, terminate the pinned job group and reap it. Ctrl-Z received
-by the wrapper pauses its dedicated child group before the wrapper stops.
+by the wrapper first targets the leader. [Delivery](delivery.rs) pauses the
+group only after observing that leader stopped. If it already exited,
+workers can finish and the wrapper retains the request while draining.
 Once the leader exits, only the wrapper pauses during the wait for workers.
 The kernel can discard Ctrl-Z in an orphaned group. Never send signals to the parent's group.
 The supervisor caches the terminal state before attempting cleanup, so a

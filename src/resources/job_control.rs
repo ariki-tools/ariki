@@ -5,25 +5,18 @@ use std::os::unix::process::ExitStatusExt;
 use std::process::ExitStatus;
 
 impl Child {
-    fn forward(&self, signal: i32) {
-        if !self.grouped || self.pid <= 1 || signal <= 0 {
-            return;
-        }
-        // SAFETY: the dedicated group ID is pinned by our unreaped child.
-        unsafe { libc::kill(-self.pid, signal) };
-    }
-
     pub fn try_wait(&mut self, tty: &mut Terminal) -> io::Result<Option<ExitStatus>> {
         if self.status.is_some() {
             crate::resources::signals::pause_if_requested();
             return Ok(self.status);
         }
-        let request = crate::resources::signals::take();
-        self.forward(request);
-        self.pause_requested |= request == libc::SIGSTOP;
+        self.deliver(crate::resources::signals::take());
         match self.observe()? {
             Some(raw) if libc::WIFSTOPPED(raw) => self.stopped(tty, libc::WSTOPSIG(raw)),
-            Some(raw) => self.status = Some(ExitStatus::from_raw(raw)),
+            Some(raw) => {
+                self.status = Some(ExitStatus::from_raw(raw));
+                self.requests.reaped();
+            }
             None => (),
         }
         Ok(self.status)
@@ -57,7 +50,8 @@ impl Child {
         self.forward(libc::SIGCONT);
     }
     fn mirror_stop(&mut self, signal: i32) {
-        if std::mem::take(&mut self.pause_requested) || signal == libc::SIGTSTP {
+        if self.requests.consume_pause() || signal == libc::SIGTSTP {
+            self.forward(libc::SIGSTOP);
             crate::resources::signals::suspend();
         } else {
             // SAFETY: mirror an explicit stop of the child in this wrapper only.

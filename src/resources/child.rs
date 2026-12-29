@@ -3,6 +3,8 @@
 use super::{Failure, program::Program, terminal::Terminal};
 use std::io::{self, PipeReader, PipeWriter, Read};
 use std::os::fd::AsRawFd;
+#[path = "delivery.rs"]
+mod delivery;
 #[path = "job_control.rs"]
 mod job_control;
 use std::process::ExitStatus;
@@ -10,7 +12,7 @@ use std::process::ExitStatus;
 pub(super) struct Child {
     pub pid: i32,
     grouped: bool,
-    pause_requested: bool,
+    requests: delivery::Requests,
     status: Option<ExitStatus>,
     error: PipeReader,
 }
@@ -38,7 +40,7 @@ pub(super) fn spawn(program: &Program) -> io::Result<(Child, PipeWriter)> {
     let child = Child {
         pid,
         grouped,
-        pause_requested: false,
+        requests: delivery::Requests::default(),
         status: None,
         error,
     };

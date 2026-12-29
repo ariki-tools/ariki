@@ -33,6 +33,13 @@ pub(super) fn pending() -> Option<i32> {
     (signal != 0).then_some(signal)
 }
 
+pub(super) fn retain(cancel: i32, pause: bool) {
+    if pause {
+        PAUSE.store(true, Ordering::Relaxed);
+    }
+    let _ = PENDING.compare_exchange(0, cancel, Ordering::Relaxed, Ordering::Relaxed);
+}
+
 pub(super) fn take() -> i32 {
     let signal = PENDING.swap(0, Ordering::Relaxed);
     if PAUSE.swap(false, Ordering::Relaxed) && signal == 0 {
