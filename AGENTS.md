@@ -58,6 +58,7 @@ linked profiles are readable and repair leaves their targets untouched. Test set
 package manager. The repository helper in `tests/e2e.rs` gives each fixture its own
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.
+When a Git gate changes, check in `tests/e2e.rs` that its telemetry row has a duration. A duration of 0 means not recorded, and `ariki stats` leaves it out of p50 and p95.
 
 For progressive health, keep the grade target visible in both assistant guides.
 Cover missing file measurements, deletions and Git-detected renames in both metrics.
