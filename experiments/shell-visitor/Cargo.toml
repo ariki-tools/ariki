@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "shell-visitor-experiment"
+publish = false
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.91"
+
+[dependencies]
+ariki = { path = "../.." }
+brush-parser = "=0.5.0"
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

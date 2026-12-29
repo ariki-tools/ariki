@@ -1,0 +1,132 @@
+//! Offline comparison only. Never use this crate to authorize commands.
+use brush_parser::{
+    Parser, ParserOptions,
+    ast::*,
+    word::{self, WordPiece, WordPieceWithSource},
+};
+use std::io::Cursor;
+
+#[derive(Debug, PartialEq)]
+enum Stop {
+    Syntax,
+    Limit,
+    Unsupported,
+}
+
+type Visit = Result<(), Stop>;
+type Fact = (String, usize, usize, String, String);
+mod arguments;
+mod commands;
+mod comparison;
+mod compound;
+mod expansions;
+#[cfg(test)]
+mod fixtures;
+#[cfg(test)]
+mod limits;
+mod words;
+pub use comparison::shadow;
+
+#[derive(Clone, Copy)]
+struct Context<'a> {
+    base: usize,
+    role: &'a str,
+    scope: &'a str,
+    depth: usize,
+}
+impl<'a> Context<'a> {
+    fn role(self, role: &'a str) -> Self {
+        Self { role, ..self }
+    }
+    fn at(self, role: &'a str, scope: &'a str) -> Self {
+        Self {
+            role,
+            scope,
+            ..self
+        }
+    }
+    fn nested(self, scope: &'a str) -> Self {
+        Self {
+            scope,
+            depth: self.depth + 1,
+            ..self
+        }
+    }
+}
+
+#[derive(Default)]
+struct Visitor {
+    facts: Vec<Fact>,
+    definitions: Vec<String>,
+    standalone: Vec<String>,
+    deferred: bool,
+    incomplete: bool,
+}
+
+fn literal_redirect(io: &IoRedirect) -> bool {
+    let IoRedirect::File(_, _, IoFileRedirectTarget::Filename(w)) = io else {
+        return false;
+    };
+    w.value.bytes().all(|c| c.is_ascii_alphanumeric())
+}
+
+fn scope_name(depth: usize) -> Result<String, Stop> {
+    match depth {
+        0 => Ok("root".into()),
+        1..=8 => Ok(format!("sub{depth}")),
+        _ => Err(Stop::Limit),
+    }
+}
+impl Visitor {
+    fn parse(&mut self, source: &str, base: usize, role: &str, depth: usize) -> Visit {
+        if source.len() > 4096 {
+            return Err(Stop::Limit);
+        }
+        let scope = scope_name(depth)?;
+        let program = Parser::new(Cursor::new(source.as_bytes()), &ParserOptions::default())
+            .parse_program()
+            .map_err(|_| Stop::Syntax)?;
+        let ctx = Context {
+            base,
+            role,
+            scope: &scope,
+            depth,
+        };
+        program
+            .complete_commands
+            .iter()
+            .try_for_each(|list| self.list(list, ctx))
+    }
+    fn list(&mut self, list: &CompoundList, ctx: Context) -> Visit {
+        if ctx.depth > 8 {
+            return Err(Stop::Limit);
+        }
+        list.0.iter().try_for_each(|item| self.chain(item, ctx))
+    }
+    #[cfg(test)]
+    fn outcome(&self, result: &Visit) -> &'static str {
+        match self.verdict() {
+            "allow" if result.is_err() => "unknown",
+            other => other,
+        }
+    }
+    #[cfg(test)]
+    fn active(&self, name: &str) -> bool {
+        self.facts
+            .iter()
+            .any(|f| f.3 != "definition" && f.0 == name)
+    }
+    #[cfg(test)]
+    fn verdict(&self) -> &'static str {
+        if self.active("inspect") {
+            return "deny";
+        }
+        if self.active("build") {
+            return "ask";
+        }
+        if self.incomplete {
+            return "unknown";
+        }
+        "allow"
+    }
+}
