@@ -256,3 +256,10 @@ The probe runs synchronously in its own example process. It has no
 production timeout or crash containment. Keep it out of client hook
 configuration. Live traffic needs a separate review of process isolation,
 resource limits and consent before any collection.
+
+### Optional local pilot
+
+The [private pilot guide](pilot/README.md) describes a separate, temporary
+observer with a foreground collector. Start with the synthetic smoke test.
+The pilot is outside the Ariki binary, installer and normal hooks. Review
+the code and the client's behavior before connecting a personal session.

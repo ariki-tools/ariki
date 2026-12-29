@@ -18,3 +18,7 @@ serde_json = "1"
 [[example]]
 name = "observe"
 test = true
+
+[[example]]
+name = "pilot_worker"
+test = true
