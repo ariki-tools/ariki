@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.16.0](CHANGELOG.md) · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
+[Versión 0.16.1](CHANGELOG.md) · `ariki stats` ahora muestra cuánto tardan los gates de Git. El tiempo de un push incluye su revisión.
+
+Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
 
 La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
 

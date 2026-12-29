@@ -1,6 +1,6 @@
 # Governance
 
-ariki is a community project. This document says who decides what, and how to become one
+Ariki is a community project. This document says who decides what, and how to become one
 of them. It is short on purpose, and it changes through the same process it describes.
 
 ## Roles
@@ -17,15 +17,20 @@ inactive for six months move to emeritus and can return by asking.
 
 ## Decisions
 
-- **Lazy consensus.** Most changes are decided in the pull request: a maintainer's approval and
-  no unresolved objection for 48 hours (72 for anything that changes a default gate or a rule).
+- **Pull requests.** Merge when required checks pass (including Kimün and DCO),
+  an independent AI review is complete, maintainers have resolved objections and
+  a maintainer explicitly approves. Record the review outcome and approval in the PR.
+  The sole maintainer can approve their own work in a comment. With multiple maintainers,
+  someone other than the author must approve. AI reviewers advise. Maintainers decide.
+  No minimum wait applies, even for changes to defaults or rules.
 - **RFCs for what affects every user**: a new default gate or guard rule, a change to the hook
-  protocol, the configuration format or the data ariki records. Open a pull request adding
-  `docs/rfcs/NNNN-title.md` (motivation, design, alternatives, how we will measure it). It is
-  accepted by lazy consensus of the maintainers after at least seven days of discussion.
+  protocol, the configuration format or the data Ariki records. Open a pull request adding
+  `docs/rfcs/NNNN-title.md` (motivation, design, alternatives, how we will measure it). A maintainer must
+  explicitly accept the proposal in the pull request before implementation. The same
+  review requirements apply. Silence does not count as approval.
 - **Evidence over opinion.** Proposals to change thresholds or rules should bring data:
   `ariki stats --json` from real use, before and after.
-- **Voting** only when consensus fails: simple majority of maintainers; the lead maintainer
+- **Voting.** If discussion cannot resolve an objection, decide by a simple majority of maintainers; the lead maintainer
   breaks ties.
 
 ## Growing up

@@ -68,6 +68,7 @@ linked profiles are readable and repair leaves their targets untouched. Test set
 package manager. The repository helper in `tests/e2e.rs` gives each fixture its own
 HOME so session hooks cannot touch personal update settings. Never run real
 package upgrades as part of the test suite.
+When a Git gate changes, check in `tests/e2e.rs` that its telemetry row has a duration. A duration of 0 means not recorded, and `ariki stats` leaves it out of p50 and p95.
 
 For progressive health, keep the grade target visible in both assistant guides.
 Cover missing file measurements, deletions and Git-detected renames in both metrics.
@@ -97,6 +98,8 @@ READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
 installed binaries and the public site unchanged. Group unreleased changes under
 the version being tagged. Compare both assistant guides with the release notes.
+The version also appears in both READMEs, `site/public/llms.txt`, `site/public/es/llms.txt`
+and both `site/src/pages` home pages. Change them together with `Cargo.toml`.
 When CI output changes, check examples against a strict JSON run with missing
 scanners and use check names instead of positions in the steps array.
 
