@@ -7,6 +7,6 @@ fn main() {
         } else {
             "visited"
         };
-        (observed.decision, coverage)
+        (observed.verdict.decision, coverage)
     });
 }

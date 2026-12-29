@@ -1,38 +1,48 @@
 use super::{SimpleCommand, Visitor, Word, literals::literal_name};
 use ariki::{
     config::Config,
-    guard::{self, Decision},
+    guard::{self, Verdict},
 };
 
 /// Offline measurement only. An unchanged decision says nothing about coverage.
 pub struct Observation {
-    pub decision: Decision,
+    pub verdict: Verdict,
     pub unresolved: bool,
 }
 
 /// Only revisit literal, zero-argument commands without prefixes or redirects.
 /// Preserve the original input for every whole-line rule.
 pub fn shadow(input: &str, cfg: &Config) -> Observation {
-    let baseline = guard::check_command(input, cfg).decision;
+    let baseline = guard::check_command(input, cfg);
     let mut v = Visitor::default();
     let result = v.parse(input, 0, "command", 0);
-    let decision = v
+    let verdict = v
         .standalone
         .iter()
         .filter(|cmd| cmd.as_str() != input)
-        .map(|cmd| guard::check_command(cmd, cfg).decision)
-        .fold(baseline, Decision::max);
+        .map(|cmd| guard::check_command(cmd, cfg))
+        .fold(baseline, strongest);
     Observation {
-        decision,
+        verdict,
         unresolved: result.is_err() || v.incomplete,
     }
 }
+
+fn strongest(current: Verdict, candidate: Verdict) -> Verdict {
+    if candidate.decision > current.decision {
+        return candidate;
+    }
+    current
+}
+
+#[cfg(test)]
+use ariki::guard::Decision;
 
 #[cfg(test)]
 fn check_command(input: &str, cfg: &Config) -> guard::Verdict {
     let original = guard::check_command(input, cfg);
     assert_eq!(
-        shadow(input, cfg).decision,
+        shadow(input, cfg).verdict.decision,
         original.decision,
         "existing guard example changed"
     );
@@ -55,7 +65,7 @@ fn incomplete_traversal_retains_the_baseline() {
         assert_eq!(guard::check_command(line, &cfg).decision, expected);
         let observed = shadow(line, &cfg);
         assert!(observed.unresolved);
-        assert_eq!(observed.decision, expected);
+        assert_eq!(observed.verdict.decision, expected);
     }
 }
 
@@ -74,20 +84,23 @@ fn only_literal_actions_add_a_denial() {
         "inspect > report",
     ] {
         assert_eq!(guard::check_command(data, &cfg).decision, Decision::Allow);
-        assert_eq!(shadow(data, &cfg).decision, Decision::Allow);
+        assert_eq!(shadow(data, &cfg).verdict.decision, Decision::Allow);
     }
     let line = "sudo example; inspect";
     assert_eq!(guard::check_command(line, &cfg).decision, Decision::Ask);
-    assert_eq!(shadow(line, &cfg).decision, Decision::Deny);
+    assert_eq!(shadow(line, &cfg).verdict.decision, Decision::Deny);
 }
 
 #[test]
 fn comparison_is_independent_of_the_fixture_name() {
     let mut cfg = Config::default();
     cfg.guard.extra_deny = vec!["^review$".into()];
-    assert_eq!(shadow("scan && review", &cfg).decision, Decision::Deny);
     assert_eq!(
-        shadow("scan && review later", &cfg).decision,
+        shadow("scan && review", &cfg).verdict.decision,
+        Decision::Deny
+    );
+    assert_eq!(
+        shadow("scan && review later", &cfg).verdict.decision,
         Decision::Allow
     );
 }

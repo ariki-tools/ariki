@@ -176,3 +176,37 @@ a portable memory ceiling or a safe response to allocation failure.
 The repeated workload can be stopped between parser calls. This test
 does not prove that Brush supports interruption within a call. The
 supervisor exists only in this example. Production hooks remain unchanged.
+
+### Comparing pre-tool replies offline
+
+Run `cargo test --release --locked --test adapters`. The matrix feeds 28
+synthetic commands through each of the four input adapters. For each one
+it checks the decoded command, the current pre-tool dispatcher response,
+the shadow decision, traversal status and the full candidate JSON reply.
+An equal-severity finding keeps the original rule and explanation. A
+stronger finding supplies its own reason. No reply goes to a client.
+
+| Ariki adapter | Allow | Ask | Deny |
+| --- | --- | --- | --- |
+| Claude Code | No output | `permissionDecision: ask` | `permissionDecision: deny` |
+| Codex | No output | `permissionDecision: deny` with instructions for the user | `permissionDecision: deny` |
+| Cursor | No output | `permission: ask` | `permission: deny` |
+| Antigravity | `decision: allow` | `decision: ask` | `decision: deny` |
+
+The table describes the JSON Ariki produces. A missing reply leaves the
+client's permission flow in control. The Codex adapter can emit the same
+decision string for a prompt and a denial. Check the underlying policy
+decision and the reason separately when comparing results.
+
+The 22 RFC rows use the replay policy above. Six additional inputs cover
+a built-in prompt, a prompt followed by a stronger denial, an unsupported
+pipeline and three quoted data controls. Per adapter, rows 9, 11 and 21
+change from allow to deny. One additional case changes from ask to deny.
+The remaining 24 decisions stay the same. None decrease in severity.
+
+Unresolved traversal remains a separate signal. For instance, rows 14–16
+retain the baseline decision even though traversal is incomplete. The
+Antigravity adapter would encode that baseline as an explicit allow.
+Do not interpret that response as proof of complete analysis. These
+tests establish neither client dispatch nor enforcement. Keep the
+candidate offline until unresolved behavior has a reviewed policy.

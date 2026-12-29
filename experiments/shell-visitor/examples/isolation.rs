@@ -15,7 +15,7 @@ fn exercise() {
     let line = format!("inspect{}", ";x".repeat(256));
     let observed = shadow(&line, &cfg);
     assert!(observed.unresolved);
-    assert_eq!(observed.decision, Decision::Deny);
+    assert_eq!(observed.verdict.decision, Decision::Deny);
     let broken = format!("echo '{}", "é".repeat(2045));
     assert!(shadow(&broken, &cfg).unresolved);
 }
