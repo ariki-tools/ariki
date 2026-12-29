@@ -5,6 +5,7 @@ use super::Child;
 pub(super) struct Requests {
     pause: bool,
     cancel: i32,
+    last_sent: Option<i32>,
 }
 
 impl Requests {
@@ -25,8 +26,10 @@ impl Requests {
         cancel != 0 || crate::resources::signals::pending().is_some()
     }
 
-    pub(super) fn reaped(&self) {
-        crate::resources::signals::retain(self.cancel, self.pause);
+    pub(super) fn reaped(&self, cause: Option<i32>) {
+        // waitpid may report "running" before a delivered signal takes effect.
+        let matching = self.last_sent.filter(|sent| Some(*sent) == cause);
+        crate::resources::signals::retain(matching.unwrap_or(self.cancel), self.pause);
     }
 }
 
@@ -42,6 +45,7 @@ impl Child {
             self.send(self.pid, signal);
             return;
         }
+        self.requests.last_sent = Some(signal);
         self.requests.cancel = signal;
         self.forward(signal);
     }

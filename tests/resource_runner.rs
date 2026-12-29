@@ -609,3 +609,15 @@ fn handled_termination_is_not_replayed_when_the_leader_later_exits() {
     signal(&mut wrapper, libc::SIGTERM);
     finish(wrapper, 143);
 }
+
+#[test]
+fn terminated_leader_does_not_trap_wrapper_with_a_surviving_worker() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let script = "(trap '' TERM; touch ready; exec sleep 4) </dev/null >/dev/null 2>&1 & wait";
+    let mut wrapper = fixture(root, &["sh", "-c", script]).spawn().unwrap();
+    wait_until(|| root.join("ready").exists());
+    signal(&mut wrapper, libc::SIGTERM);
+    finish(wrapper, 143);
+    assert_eq!(count(root), 1, "the worker still owns its slot");
+}

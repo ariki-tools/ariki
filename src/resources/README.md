@@ -312,7 +312,9 @@ by the wrapper first targets the leader. [Delivery](delivery.rs) pauses the
 group only after observing that leader stopped. If it already exited,
 workers can finish and the wrapper retains the request while draining.
 A running leader may handle cancellation itself. Once the supervisor
-observes it running without an outstanding stop, the signal is consumed.
+observes it running without an outstanding stop, the request is consumed.
+If the leader later dies from the last forwarded signal, preserve that
+cancellation for draining. A clean exit never replays a handled signal.
 Once the leader exits, only the wrapper pauses during the wait for workers.
 The kernel can discard Ctrl-Z in an orphaned group. Never send signals to the parent's group.
 The supervisor caches the terminal state before attempting cleanup, so a

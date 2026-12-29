@@ -14,8 +14,9 @@ impl Child {
         match self.observe()? {
             Some(raw) if libc::WIFSTOPPED(raw) => self.stopped(tty, libc::WSTOPSIG(raw)),
             Some(raw) => {
-                self.status = Some(ExitStatus::from_raw(raw));
-                self.requests.reaped();
+                let status = ExitStatus::from_raw(raw);
+                self.status = Some(status);
+                self.requests.reaped(status.signal());
             }
             None => self.requests.running(),
         }
