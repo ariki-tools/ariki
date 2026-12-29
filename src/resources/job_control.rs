@@ -17,7 +17,7 @@ impl Child {
                 self.status = Some(ExitStatus::from_raw(raw));
                 self.requests.reaped();
             }
-            None => (),
+            None => self.requests.running(),
         }
         Ok(self.status)
     }
@@ -50,7 +50,11 @@ impl Child {
         self.forward(libc::SIGCONT);
     }
     fn mirror_stop(&mut self, signal: i32) {
-        if self.requests.consume_pause() || signal == libc::SIGTSTP {
+        let requested = self.requests.consume_pause();
+        if self.requests.cancelling() {
+            return;
+        }
+        if requested || signal == libc::SIGTSTP {
             self.forward(libc::SIGSTOP);
             crate::resources::signals::suspend();
         } else {

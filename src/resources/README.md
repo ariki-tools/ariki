@@ -311,6 +311,8 @@ terminal I/O, terminate the pinned job group and reap it. Ctrl-Z received
 by the wrapper first targets the leader. [Delivery](delivery.rs) pauses the
 group only after observing that leader stopped. If it already exited,
 workers can finish and the wrapper retains the request while draining.
+A running leader may handle cancellation itself. Once the supervisor
+observes it running without an outstanding stop, the signal is consumed.
 Once the leader exits, only the wrapper pauses during the wait for workers.
 The kernel can discard Ctrl-Z in an orphaned group. Never send signals to the parent's group.
 The supervisor caches the terminal state before attempting cleanup, so a

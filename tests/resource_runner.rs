@@ -587,3 +587,25 @@ fn draining_wrapper_can_pause_and_cancel_without_signalling_workers() {
     finish(wrapper, 143);
     assert_eq!(count(root), 1);
 }
+
+#[test]
+fn handled_termination_is_not_replayed_when_the_leader_later_exits() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let script = "trap 'touch handled' TERM; touch ready; while test ! -e handled; do sleep 0.05; done; sleep 0.3; sleep 3 </dev/null >/dev/null 2>&1 & exit 0";
+    let mut wrapper = fixture(root, &["sh", "-c", script]).spawn().unwrap();
+    wait_until(|| root.join("ready").exists());
+    signal(&mut wrapper, libc::SIGTERM);
+    wait_until(|| root.join("handled").exists());
+    wait_until(|| {
+        wrapper.try_wait().unwrap().is_some()
+            || fs::read_to_string(root.join("events"))
+                .is_ok_and(|s| s.contains("waiting_for_workers"))
+    });
+    assert!(
+        wrapper.try_wait().unwrap().is_none(),
+        "previously handled signal cancelled draining"
+    );
+    signal(&mut wrapper, libc::SIGTERM);
+    finish(wrapper, 143);
+}

@@ -12,6 +12,19 @@ impl Requests {
         std::mem::take(&mut self.pause)
     }
 
+    pub(super) fn running(&mut self) {
+        // A watcher may handle a signal and run indefinitely. Only a pending
+        // stop can still need cancellation when its acknowledgement arrives.
+        if !self.pause {
+            self.cancel = 0;
+        }
+    }
+
+    pub(super) fn cancelling(&mut self) -> bool {
+        let cancel = std::mem::take(&mut self.cancel);
+        cancel != 0 || crate::resources::signals::pending().is_some()
+    }
+
     pub(super) fn reaped(&self) {
         crate::resources::signals::retain(self.cancel, self.pause);
     }
