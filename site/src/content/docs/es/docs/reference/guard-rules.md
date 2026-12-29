@@ -5,6 +5,8 @@ description: Comandos de shell bloqueados o confirmados con una persona antes de
 
 Ariki solo evalúa los comandos que el cliente le envía. Si ves un bloqueo, busca el código entre corchetes. Por ejemplo, `guard.extra-deny` significa que una regla de `[guard].extra_deny` en `.ariki.toml` restringe la operación. Detente y consulta el procedimiento con quien mantiene el proyecto.
 
+La tabla describe cada regla por separado. Los ejemplos son coincidencias habituales. Las opciones, los prefijos y el orden de las reglas pueden cambiar el resultado. Dentro del grupo de operaciones destructivas se usa la primera coincidencia activa. Una solicitud de confirmación puede tener prioridad sobre una prohibición posterior. Comprueba siempre la orden completa con `ariki guard`.
+
 | Regla | Decisión | Detecta |
 |---|---|---|
 | `guard.no-verify` | **deny** | `--no-verify` en un comando `git`, `git commit -n` |
@@ -15,9 +17,9 @@ Ariki solo evalúa los comandos que el cliente le envía. Si ves un bloqueo, bus
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` y tuberías similares hacia shell |
 | `guard.rm-root` | **deny** | `rm` recursivo sobre `/`, `~`, `$HOME`, `.`, `..`, `.git`, `*` |
 | `guard.system` | **deny** | `chmod 777`, `mkfs.<tipo>`, `dd if=… of=/dev/…` |
-| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, cuando el subcomando va justo después de `git` |
+| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, con el orden de argumentos indicado cuando el subcomando va justo después de `git` |
 | `guard.sudo` | **ask** | `sudo`, `doas` |
-| `guard.secret-read` | **ask** | `.env` (no `.env.example`), claves privadas y credenciales cloud o de registros pasadas a lectores comunes como `cat`, `head`, `grep`, `cp` o `curl`. No detecta otros programas |
+| `guard.secret-read` | **ask** | `.env` (no `.env.example`), claves privadas y credenciales cloud o de registros pasadas a lectores comunes como `cat`, `head`, `grep`, `cp` o `curl`. La detección depende del lector y de la sintaxis de los argumentos |
 | `guard.push-protected` | **ask** | Un push que nombra una rama de `guard.protected_branches`, como `main` (con `block_push_to_protected`). No detecta un `git push` sin argumentos |
 | `guard.extra-deny` | **deny** | Tus expresiones regulares en `guard.extra_deny`. Un patrón que no es una expresión regular válida se omite |
 

@@ -5,6 +5,8 @@ description: Shell commands denied or gated for human confirmation before an age
 
 Ariki only checks commands the client forwards. If a command is blocked, look for the code in brackets. For example, `guard.extra-deny` means the operation matches a restriction under `[guard].extra_deny` in `.ariki.toml`. Stop and check the approved workflow with the project owner.
 
+The table describes individual rules and common matches. Options, command prefixes and rule order can change the result. Within the destructive command group, the first enabled match wins. A confirmation request can take precedence over a later denial. Check the complete command with `ariki guard`.
+
 | Rule | Decision | Catches |
 |---|---|---|
 | `guard.no-verify` | **deny** | `--no-verify` on a `git` command, `git commit -n` |
@@ -15,9 +17,9 @@ Ariki only checks commands the client forwards. If a command is blocked, look fo
 | `guard.pipe-to-shell` | **deny** | `curl … \| sh` and similar remote-script pipes |
 | `guard.rm-root` | **deny** | Recursive `rm` of `/`, `~`, `$HOME`, `.`, `..`, `.git`, `*` |
 | `guard.system` | **deny** | `chmod 777`, `mkfs.<type>`, `dd if=… of=/dev/…` |
-| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, when the subcommand directly follows `git` |
+| `guard.discard-work` | **ask** | `reset --hard`, `clean -f`, `checkout -- .`, `restore .`, `stash drop`, `stash clear`, with the matching argument order when the subcommand directly follows `git` |
 | `guard.sudo` | **ask** | `sudo`, `doas` |
-| `guard.secret-read` | **ask** | `.env` (not `.env.example`), private keys, cloud and registry credentials passed to common readers such as `cat`, `head`, `grep`, `cp` or `curl`. Other programs are not matched |
+| `guard.secret-read` | **ask** | `.env` (not `.env.example`), private keys, cloud and registry credentials passed to common readers such as `cat`, `head`, `grep`, `cp` or `curl`. Detection depends on the reader and argument syntax |
 | `guard.push-protected` | **ask** | A push that names a branch in `guard.protected_branches`, such as `main` (when `block_push_to_protected` is set). A bare `git push` is not matched |
 | `guard.extra-deny` | **deny** | Your custom regex patterns in `guard.extra_deny`. A pattern that is not a valid regex is skipped |
 
