@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import socket
+import signal
 import sys
 import tempfile
 import time
@@ -26,10 +27,18 @@ def record(totals, code):
         totals[{60: "unmeasured", 61: "timeout"}.get(code, "failed")] += 1
 
 
-def request(channel):
+def request(channel, totals):
     channel.settimeout(0.4)
     try:
         channel.sendall(b"+")
+    except OSError:
+        return 0
+    record(totals, response(channel))
+    return 1
+
+
+def response(channel):
+    try:
         result = channel.recv(1)
         return result[0] if result else 62
     except OSError:
@@ -39,28 +48,32 @@ def request(channel):
 def receive(server, totals, deadline):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        return False
+        raise TimeoutError
     server.settimeout(remaining)
-    try:
-        channel, _ = server.accept()
-    except socket.timeout:
-        return False
+    channel, _ = server.accept()
     with channel:
         if time.monotonic() >= deadline:
-            return False
-        record(totals, request(channel))
-    return True
+            raise TimeoutError
+        return request(channel, totals)
 
 
 def collect(server, totals):
     deadline = time.monotonic() + 600
-    try:
-        for _ in range(100):
-            if not receive(server, totals, deadline):
-                return "expired"
-    except KeyboardInterrupt:
-        return "stopped"
+    admitted = 0
+    while admitted < 100:
+        admitted += receive(server, totals, deadline)
     return "limit"
+
+
+def run(server, totals):
+    try:
+        return collect(server, totals)
+    except (TimeoutError, socket.timeout):
+        return "expired"
+    except OSError:
+        if server.fileno() != -1:
+            raise
+        return "stopped"
 
 
 def start(agent):
@@ -76,5 +89,11 @@ def listen(path, totals):
     with socket.socket(socket.AF_UNIX) as server:
         server.bind(str(path))
         server.listen(1)
-        print(str(path), file=sys.stderr, flush=True)
-        return collect(server, totals)
+        # Stop admitting senders without interrupting an accepted result or
+        # partially updating its counters. The active read has a deadline.
+        previous = signal.signal(signal.SIGINT, lambda *_: server.close())
+        try:
+            print(str(path), file=sys.stderr, flush=True)
+            return run(server, totals)
+        finally:
+            signal.signal(signal.SIGINT, previous)

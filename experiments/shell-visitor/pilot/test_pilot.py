@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -34,9 +35,23 @@ def start(root, agent="codex"):
 
 
 def sample(root, endpoint, payload):
-    run = subprocess.run(command(root, "sample"), cwd="/", timeout=3,
-                         env={"ARIKI_PILOT": endpoint}, input=payload, capture_output=True)
+    options = dict(cwd="/", timeout=3, env={"ARIKI_PILOT": endpoint}, capture_output=True)
+    if len(payload) > 4096 or not Path(endpoint).is_socket():
+        run = subprocess.run(command(root, "sample"), input=payload, **options)
+    else:
+        run = checked_sample(root, payload, options)
     return run.returncode, run.stdout, run.stderr
+
+
+def checked_sample(root, payload, options):
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(read_fd, "rb") as reader:
+        with os.fdopen(write_fd, "wb") as writer:
+            writer.write(payload)
+        run = subprocess.run(command(root, "sample"), stdin=reader, **options)
+        if reader.read(1):
+            raise AssertionError("sample was not read before the admission deadline")
+    return run
 
 
 def stop(process):
@@ -108,7 +123,7 @@ class Pilot(unittest.TestCase):
             self.assertEqual(sample(self.root, endpoint, json.dumps(event).encode()), (0,b"",b""))
             report = stop(process)
             self.assertEqual(report["agent"],agent)
-            self.assertEqual(report["counts"]["unchanged"],1)
+            self.assertEqual(report["counts"]["unchanged"],1, report)
             self.assertEqual(report["end"],"stopped")
 
     def test_limits(self):
@@ -117,7 +132,7 @@ class Pilot(unittest.TestCase):
             self.assertEqual(collector.collect(None, totals),"limit")
             self.assertEqual(receive.call_count,100)
         with patch.object(collector.time, "monotonic", side_effect=[5,605]):
-            self.assertEqual(collector.collect(None, totals),"expired")
+            self.assertEqual(collector.run(None, totals),"expired")
 
     def test_bad_permissions_and_untrusted_paths(self):
         self.root.chmod(0o755)
@@ -172,6 +187,29 @@ class Pilot(unittest.TestCase):
         run = subprocess.run(["/bin/sh","-c",invocation,"pilot",launcher],
                              capture_output=True,timeout=2)
         self.assertEqual((run.returncode, run.stdout, run.stderr), (0,b"",b""))
+
+    def test_stop_finishes_an_admitted_sample(self):
+        process, endpoint = self.begin()
+        with socket.socket(socket.AF_UNIX) as channel:
+            channel.settimeout(2)
+            channel.connect(endpoint)
+            self.assertEqual(channel.recv(1), b"+")
+            process.send_signal(signal.SIGINT)
+            channel.sendall(bytes([42]))
+        out, err = process.communicate(timeout=3)
+        self.assertEqual((process.returncode,err),(0,b""))
+        result = json.loads(out)
+        self.assertEqual(result["end"],"stopped")
+        self.assertEqual(result["counts"]["allow_to_deny"],1)
+        self.assertEqual(result["counts"]["compared"],1)
+
+    def test_abandoned_request_does_not_take_a_slot(self):
+        totals = collector.counters()
+        server, peer = socket.socketpair()
+        peer.close()
+        with server:
+            self.assertEqual(collector.request(server, totals),0)
+        self.assertEqual(totals,collector.counters())
 
     def test_result_bytes(self):
         totals = collector.counters()

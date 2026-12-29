@@ -70,7 +70,9 @@ export it in a startup file. Descendants may inherit that variable.
 A client which filters the variable will produce no observations.
 
 Stop with Ctrl+C. The collector also ends after 600 seconds or 100
-accepted connections. Already admitted work may finish. Remove the
+successful grants. A failed grant does not consume a slot. Stopping
+closes the listener and gives a granted sample up to 400 ms to reply
+before printing the report. Remove the
 supplementary entry and close the disposable profile before removing
 the kit. An installed entry still costs a shell launch when inactive.
 
