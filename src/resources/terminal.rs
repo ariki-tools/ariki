@@ -14,17 +14,27 @@ fn piped(output: impl AsFd) -> bool {
         .is_ok_and(|meta| meta.file_type().is_fifo())
 }
 
+// A producer may still be reading the TTY. A parent such as make also
+// needs to receive keyboard job control directly, never via a group kill.
+fn shared_foreground() -> bool {
+    // SAFETY: query only the current parent and process group.
+    let parent = unsafe { libc::getppid() };
+    // PID zero means the real parent is outside the PID namespace.
+    let nested = parent > 0 && unsafe { libc::getpgid(parent) == libc::getpgrp() };
+    nested || piped(std::io::stdin()) || piped(std::io::stdout())
+}
+
 #[derive(Default)]
 pub(super) struct Terminal {
     tty: Option<File>,
     child: i32,
-    pipeline: bool,
+    shared: bool,
 }
 
 impl Terminal {
     pub fn give(&mut self, group: i32) -> bool {
-        self.pipeline = piped(std::io::stdout());
-        if self.pipeline {
+        self.shared = shared_foreground();
+        if self.shared {
             return true;
         }
         let Ok(tty) = OpenOptions::new().read(true).write(true).open("/dev/tty") else {
@@ -43,7 +53,7 @@ impl Terminal {
     }
 
     pub fn cannot_resume(&self, signal: i32) -> bool {
-        self.pipeline && matches!(signal, libc::SIGTTIN | libc::SIGTTOU)
+        self.shared && matches!(signal, libc::SIGTTIN | libc::SIGTTOU)
     }
 
     pub fn restore(&mut self) {

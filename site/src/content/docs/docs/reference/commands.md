@@ -56,4 +56,4 @@ Before launch, 125 indicates a queue or supervision problem, 126 means the progr
 
 When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.
 
-If you pipe output to a pager, the pager keeps the terminal. Run interactive tests without a pipe. If terminal I/O stops a piped test, Ariki terminates its process group to prevent a stalled pipeline.
+Run interactive tests directly in a terminal. In a pipeline or when a parent such as `make` shares its process group, Ariki leaves the terminal with that group. If terminal I/O suspends a background test, Ariki ends the test group to avoid a stalled job. Ctrl+Z pauses the supervised job. Resume it with `fg` in a shell with job control.

@@ -10,6 +10,7 @@ use std::process::ExitStatus;
 pub(super) struct Child {
     pub pid: i32,
     grouped: bool,
+    pause_requested: bool,
     status: Option<ExitStatus>,
     error: PipeReader,
 }
@@ -37,6 +38,7 @@ pub(super) fn spawn(program: &Program) -> io::Result<(Child, PipeWriter)> {
     let child = Child {
         pid,
         grouped,
+        pause_requested: false,
         status: None,
         error,
     };

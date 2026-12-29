@@ -13,6 +13,7 @@ impl Guard {
         }
         let mut guard = Guard(Vec::new());
         PENDING.store(0, Ordering::Relaxed);
+        super::PAUSE.store(false, Ordering::Relaxed);
         guard.set(libc::SIGCHLD, libc::SIG_DFL)?;
         for signal in FORWARD.into_iter().filter(|s| !super::ignored(*s)) {
             guard.set(signal, record as *const () as libc::sighandler_t)?;
@@ -21,27 +22,32 @@ impl Guard {
     }
 
     fn set(&mut self, signal: i32, handler: libc::sighandler_t) -> Option<()> {
-        // SAFETY: initialize mask and handler before installation. Keep the
-        // returned previous action until this invocation finishes.
-        let mut action: libc::sigaction = unsafe { std::mem::zeroed() };
-        let mut old = unsafe { std::mem::zeroed() };
-        action.sa_sigaction = handler;
-        action.sa_flags = libc::SA_RESTART;
-        unsafe { libc::sigemptyset(&mut action.sa_mask) };
-        let result = unsafe { libc::sigaction(signal, &action, &mut old) };
-        if result != 0 {
-            return None;
-        }
+        let old = replace(signal, handler)?;
         self.0.push((signal, old));
         Some(())
+    }
+}
+
+#[path = "sigaction.rs"]
+mod sigaction;
+use sigaction::{replace, restore};
+
+// SIGTSTP with the default disposition lets the kernel discard a stop
+// when the process group is orphaned and no job-control shell can resume it.
+pub(in crate::resources) fn suspend() {
+    if let Some(previous) = replace(libc::SIGTSTP, libc::SIG_DFL) {
+        // SAFETY: restore our handler after the kernel resumes or discards the stop.
+        unsafe {
+            libc::raise(libc::SIGTSTP);
+        }
+        restore(libc::SIGTSTP, &previous);
     }
 }
 
 impl Drop for Guard {
     fn drop(&mut self) {
         for (signal, old) in self.0.iter().rev() {
-            // SAFETY: restore only dispositions we changed.
-            unsafe { libc::sigaction(*signal, old, std::ptr::null_mut()) };
+            restore(*signal, old);
         }
         ACTIVE.store(false, Ordering::SeqCst);
     }

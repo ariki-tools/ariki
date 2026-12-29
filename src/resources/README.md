@@ -304,9 +304,12 @@ ends the wrapper without signaling a potentially reused group. Recovery
 retains the slot until the group disappears. The wrapper reports surviving
 workers once and reclaims its terminal as soon as the leader exits.
 [Terminal control](terminal.rs) transfers foreground ownership only when the
-wrapper itself owns the controlling terminal and stdout is not a pipe.
-A downstream pager needs the original foreground group. If the piped
-leader stops on terminal I/O, terminate the pinned job group and reap it.
+wrapper owns the controlling terminal, neither stdin nor stdout is a pipe
+and the parent does not share the foreground group. This keeps a producer,
+pager or build tool in the foreground. If the background leader stops on
+terminal I/O, terminate the pinned job group and reap it. Ctrl-Z received
+by the wrapper pauses its dedicated child group before the wrapper stops.
+Never send signals to the parent's group.
 The supervisor caches the terminal state before attempting cleanup, so a
 retry never consumes the launch handshake twice. On a stopped child the wrapper
 reclaims the terminal, stops itself and resumes the child on continuation.

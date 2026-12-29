@@ -20,7 +20,7 @@ def platforms(base, head):
     docs = bool(paths) and all(map(content_only, paths))
     entries = [
         {"context": "ubuntu-latest", "os": "ubuntu-latest"},
-        {"context": "macos-latest", "os": "macos-26-intel" if docs else "macos-15"},
+        {"context": "macos-latest", "os": "macos-26-intel" if docs else "macos-26"},
     ]
     if any(p.startswith((b".github/scripts/", b".github/workflows/")) for p in paths):
         entries.append({"context": "macos-intel", "os": "macos-26-intel"})

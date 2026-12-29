@@ -1,18 +1,32 @@
 //! Only the single-purpose CLI owns process signal dispositions.
 use super::runner::Error;
-use std::sync::atomic::{AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 use std::time::{Duration, Instant};
 
-const FORWARD: [i32; 4] = [libc::SIGINT, libc::SIGTERM, libc::SIGHUP, libc::SIGQUIT];
+const FORWARD: [i32; 5] = [
+    libc::SIGTSTP,
+    libc::SIGINT,
+    libc::SIGTERM,
+    libc::SIGHUP,
+    libc::SIGQUIT,
+];
 static PENDING: AtomicI32 = AtomicI32::new(0);
 
+// A stop must never overwrite a pending cancellation. The supervisor waits
+// for the child's stopped status before suspending itself.
+static PAUSE: AtomicBool = AtomicBool::new(false);
+
 extern "C" fn record(signal: i32) {
+    if signal == libc::SIGTSTP {
+        PAUSE.store(true, Ordering::Relaxed);
+        return;
+    }
     PENDING.store(signal, Ordering::Relaxed);
 }
 
 #[path = "dispositions.rs"]
 mod dispositions;
-pub(super) use dispositions::Guard;
+pub(super) use dispositions::{Guard, suspend};
 
 pub(super) fn pending() -> Option<i32> {
     let signal = PENDING.load(Ordering::Relaxed);
@@ -20,7 +34,11 @@ pub(super) fn pending() -> Option<i32> {
 }
 
 pub(super) fn take() -> i32 {
-    PENDING.swap(0, Ordering::Relaxed)
+    let signal = PENDING.swap(0, Ordering::Relaxed);
+    if PAUSE.swap(false, Ordering::Relaxed) && signal == 0 {
+        return libc::SIGSTOP;
+    }
+    signal
 }
 
 // Preserve inherited ignores such as nohup. sigaction is async-signal-safe.
@@ -43,6 +61,9 @@ pub(super) unsafe fn reset_child() {
 }
 
 pub(super) fn interrupted() -> Result<(), Error> {
+    if PAUSE.swap(false, Ordering::Relaxed) && pending().is_none() {
+        suspend();
+    }
     match pending() {
         Some(signal) => Err(Error::Cancelled { signal }),
         None => Ok(()),

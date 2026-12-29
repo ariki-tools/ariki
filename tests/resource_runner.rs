@@ -21,6 +21,20 @@ use std::{
 const LIMIT: Duration = Duration::from_secs(10);
 
 fn fixture(root: &Path, args: &[&str]) -> Command {
+    let mut cmd = base_fixture(root, args);
+    // SAFETY: isolate all terminal operations from the developer session.
+    unsafe {
+        cmd.pre_exec(|| {
+            if libc::setsid() < 0 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    cmd
+}
+
+fn base_fixture(root: &Path, args: &[&str]) -> Command {
     let mut cmd = Command::new(std::env::current_exe().unwrap());
     cmd.arg0("resource-fixture")
         .args(["--exact", "fixture_entry", "--nocapture"])
@@ -35,15 +49,6 @@ fn fixture(root: &Path, args: &[&str]) -> Command {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped());
-    // SAFETY: setsid is async-signal-safe. No test can take the developer's TTY.
-    unsafe {
-        cmd.pre_exec(|| {
-            if libc::setsid() < 0 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
     cmd
 }
 
@@ -51,6 +56,15 @@ fn fixture(root: &Path, args: &[&str]) -> Command {
 fn fixture_entry() {
     if std::env::args().next().as_deref() != Some("resource-fixture") {
         return;
+    }
+    if std::env::var_os("NESTED_PARENT").is_some() {
+        let status = Command::new(std::env::current_exe().unwrap())
+            .arg0("resource-fixture")
+            .args(["--exact", "fixture_entry", "--nocapture"])
+            .env_remove("NESTED_PARENT")
+            .status()
+            .unwrap();
+        std::process::exit(status.code().unwrap());
     }
     let args: Vec<String> = serde_json::from_str(&std::env::var("INPUT").unwrap()).unwrap();
     let mut queue = Queue::open(
@@ -265,15 +279,35 @@ fn parser_requires_a_known_resource_separator_and_program() {
 
 #[test]
 fn foreground_terminal_is_returned_after_stop_resume_and_input() {
-    terminal_fixture(false);
+    terminal_fixture(TerminalCase::Interactive);
 }
 
 #[test]
 fn piped_terminal_reader_does_not_suspend_its_wrapper() {
-    terminal_fixture(true);
+    terminal_fixture(TerminalCase::Pager);
 }
 
-fn terminal_fixture(piped: bool) {
+#[test]
+fn upstream_terminal_reader_keeps_foreground_ownership() {
+    terminal_fixture(TerminalCase::Producer);
+}
+
+#[test]
+fn nested_wrapper_leaves_foreground_with_its_parent() {
+    terminal_fixture(TerminalCase::Nested);
+}
+
+enum TerminalCase {
+    Interactive,
+    Pager,
+    Producer,
+    Nested,
+}
+
+fn terminal_fixture(case: TerminalCase) {
+    let upstream = matches!(case, TerminalCase::Producer);
+    let piped = matches!(case, TerminalCase::Pager);
+    let nested = matches!(case, TerminalCase::Nested);
     use std::os::fd::FromRawFd;
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
@@ -305,21 +339,31 @@ fn terminal_fixture(piped: bool) {
     assert_eq!(unsafe { libc::tcsetattr(slave, libc::TCSANOW, &mode) }, 0);
     let mut input = unsafe { fs::File::from_raw_fd(master) };
     let tty = unsafe { fs::File::from_raw_fd(slave) };
-    let script = if piped {
+    let script = if upstream {
+        "read -r response </dev/tty"
+    } else if piped || nested {
         "read -r response"
     } else {
         "test -t 0 || exit 1; kill -STOP $$; read -r response; test \"$response\" = hello || exit 2; exit 29"
     };
     let mut cmd = fixture(root, &["sh", "-c", script]);
+    if nested {
+        cmd.env("NESTED_PARENT", "yes");
+    }
     if piped {
         cmd.stdout(Stdio::piped());
     }
-    cmd.stdin(tty);
-    // SAFETY: stdin is the test's new PTY. ioctl is confined to the child.
+    if upstream {
+        cmd.stdin(Stdio::piped()).stdout(tty);
+    } else {
+        cmd.stdin(tty);
+    }
+    let control = if upstream { 1 } else { 0 };
+    // SAFETY: the selected descriptor is the test's new PTY. ioctl is confined to the child.
     unsafe {
-        cmd.pre_exec(|| {
-            if libc::ioctl(0, libc::TIOCSCTTY as _, 0) != 0
-                || libc::tcsetpgrp(0, libc::getpgrp()) != 0
+        cmd.pre_exec(move || {
+            if libc::ioctl(control, libc::TIOCSCTTY as _, 0) != 0
+                || libc::tcsetpgrp(control, libc::getpgrp()) != 0
             {
                 return Err(std::io::Error::last_os_error());
             }
@@ -327,11 +371,33 @@ fn terminal_fixture(piped: bool) {
         });
     }
     let mut child = cmd.spawn().unwrap();
-    if piped {
+    if upstream {
+        // macOS waits for the PTY master to drain output at session exit.
+        use std::io::Read;
+        drop(cmd);
+        let reader = std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let _ = input.read_to_end(&mut bytes);
+            bytes.len()
+        });
+        finish(child, 128 + libc::SIGKILL);
+        reader.join().unwrap();
+        assert_eq!(count(root), 0);
+        return;
+    }
+    if piped || nested {
         finish(child, 128 + libc::SIGKILL);
         assert_eq!(count(root), 0);
         return;
     }
+    wait_for_stop(&child);
+    signal(&mut child, libc::SIGCONT);
+    input.write_all(b"hello\n").unwrap();
+    finish(child, 29);
+    assert_eq!(count(root), 0);
+}
+
+fn wait_for_stop(child: &Child) {
     let pid = child.id() as i32;
     let mut raw = 0;
     wait_until(|| {
@@ -341,10 +407,6 @@ fn terminal_fixture(piped: bool) {
         result == pid
     });
     assert!(libc::WIFSTOPPED(raw));
-    signal(&mut child, libc::SIGCONT);
-    input.write_all(b"hello\n").unwrap();
-    finish(child, 29);
-    assert_eq!(count(root), 0);
 }
 
 #[test]
@@ -451,4 +513,54 @@ fn ignored_hangup_survives_launch() {
         });
     }
     finish(cmd.spawn().unwrap(), 17);
+}
+
+#[test]
+fn suspend_in_a_pipeline_pauses_the_job_until_resume() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut wrapper = base_fixture(
+        root,
+        &[
+            "sh",
+            "-c",
+            "touch ready; for i in 1 2 3 4 5 6 7 8 9 10; do test ! -e resume || break; sleep 0.05; done; touch continued",
+        ],
+    )
+    .process_group(0).stdout(Stdio::piped())
+    .spawn()
+    .unwrap();
+    wait_until(|| root.join("ready").exists());
+    signal(&mut wrapper, libc::SIGTSTP);
+    wait_for_stop(&wrapper);
+    fs::write(root.join("resume"), []).unwrap();
+    std::thread::sleep(Duration::from_millis(250));
+    let early = root.join("continued").exists();
+    signal(&mut wrapper, libc::SIGCONT);
+    finish(wrapper, 0);
+    assert!(!early);
+    assert!(root.join("continued").exists());
+    assert_eq!(count(root), 0);
+}
+
+#[test]
+fn orphaned_wrapper_does_not_turn_ctrl_z_into_an_unconditional_stop() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let mut child = fixture(root, &["sh", "-c", "touch ready; sleep 0.6; exit 21"])
+        .spawn()
+        .unwrap();
+    wait_until(|| root.join("ready").exists());
+    signal(&mut child, libc::SIGTSTP);
+    let mut raw = 0;
+    std::thread::sleep(Duration::from_millis(250));
+    // SAFETY: inspect this isolated test process only.
+    let stopped =
+        unsafe { libc::waitpid(child.id() as i32, &mut raw, libc::WUNTRACED | libc::WNOHANG) } > 0
+            && libc::WIFSTOPPED(raw);
+    if stopped {
+        signal(&mut child, libc::SIGCONT);
+    }
+    finish(child, 21);
+    assert!(!stopped);
 }
