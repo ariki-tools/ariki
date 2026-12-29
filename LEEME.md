@@ -233,8 +233,11 @@ la guía. Una persona debe confirmar que la explicación sea correcta.
 Consulta el [ejemplo completo](README.md#keep-instructions-close-to-the-change).
 
 
-Licencia MIT. Los aportes se firman con DCO (`git commit -s`), sin CLA; las decisiones se
-toman por consenso perezoso entre mantenedores y los cambios grandes pasan por un RFC:
+Licencia MIT. Tus aportes son bienvenidos. Firma cada commit con DCO (`git commit -s`). No se exige un CLA.
+Cada cambio requiere revisión independiente por IA, controles automáticos en verde y la
+aprobación explícita de un mantenedor. No hay un plazo mínimo de espera.
+Los cambios que afectan a todos los usuarios requieren un RFC.
+
 [GOVERNANCE.md](GOVERNANCE.md), [CONTRIBUTING.md](CONTRIBUTING.md),
 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [SECURITY.md](SECURITY.md).
 
