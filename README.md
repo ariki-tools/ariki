@@ -345,7 +345,9 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.16.0](CHANGELOG.md) · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
+[Version 0.16.1](CHANGELOG.md) · `ariki stats` now shows how long Git gates take. The time of a push includes its review.
+
+By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
 
 Local CI reports every unavailable scanner and catches blank commands. Progressive health also works on full clones with Git older than 2.45.
 

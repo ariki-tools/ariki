@@ -88,6 +88,8 @@ READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
 installed binaries and the public site unchanged. Group unreleased changes under
 the version being tagged. Compare both assistant guides with the release notes.
+The version also appears in both READMEs, `site/public/llms.txt`, `site/public/es/llms.txt`
+and both `site/src/pages` home pages. Change them together with `Cargo.toml`.
 When CI output changes, check examples against a strict JSON run with missing
 scanners and use check names instead of positions in the steps array.
 

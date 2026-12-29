@@ -3,7 +3,7 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
-## Unreleased
+## 0.16.1 · Git gate times
 
 Git gates now record how long they took, so `ariki stats` shows real p50 and p95 times for `git:pre-commit`, `git:commit-msg` and `git:pre-push`. A push includes the time of its review. These rows used to hold 0. Runs recorded before the upgrade still count, but no longer lower the times.
 

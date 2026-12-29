@@ -5,7 +5,7 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## Unreleased
+## 0.16.1 · Git gate times
 
 Git gates now record how long they took, so `ariki stats` shows real p50 and p95 times for `git:pre-commit`, `git:commit-msg` and `git:pre-push`. A push includes the time of its review. These rows used to hold 0. Runs recorded before the upgrade still count, but no longer lower the times.
 

@@ -5,7 +5,7 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## Sin publicar
+## 0.16.1 · Tiempos de los gates de Git
 
 Los gates de Git ahora registran cuánto tardan, así que `ariki stats` muestra tiempos p50 y p95 reales para `git:pre-commit`, `git:commit-msg` y `git:pre-push`. El de un push incluye su revisión. Antes esas filas guardaban 0. Las ejecuciones anteriores a la actualización se siguen contando, pero ya no bajan los tiempos.
 
