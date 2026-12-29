@@ -144,3 +144,35 @@ denial and zero false positives on the 15 negative controls. Rows 14–16
 remained unresolved in shadow mode. This small corpus cannot estimate a
 production false-positive rate. Peak memory, cancellation, resource bounds
 and end-to-end adapter behavior remain open before enforcement.
+
+### Traversal limits and cancellation
+
+The visitor stops before processing item 257. Each command, suffix item
+and parsed word piece costs one unit. Nested substitutions share the
+counter. The 256-unit ceiling is an experimental choice. It bounds those
+visits only. Brush can allocate and parse the full input first. Prefixes,
+case patterns and argument collection also have work outside that count.
+The existing byte and nesting budgets still apply. The tests cover the
+last accepted unit, the next unit, a malformed 4096-byte UTF-8 input,
+and retention of earlier denials and prompts after exhaustion.
+
+After building the release examples, run the trusted `isolation` example
+without arguments. It starts only copies of itself with fixed synthetic
+cases and an empty environment. A worker checks that an earlier denial
+survives the visit limit and that malformed input remains unresolved.
+The parent waits up to five seconds for confirmation. It checks a normal
+exit, cancels a repeated workload 500 ms after readiness, waits for the
+worker to exit and checks another normal run. Unix cancellation requires
+a kill request and a reaped SIGKILL status. A missing confirmation fails
+the probe. The 500 ms interval exercises cleanup, not hook latency.
+
+The 27 release tests and the isolation probe passed on macOS and Linux
+ARM64. On Linux the probe ran under `prlimit --as=67108864 --core=0`
+with a 64 MiB virtual address limit per process. On macOS a single
+`/usr/bin/time -l` sample of `isolation once` peaked at 6,356,992 bytes
+of resident memory. These measure different things. Neither establishes
+a portable memory ceiling or a safe response to allocation failure.
+
+The repeated workload can be stopped between parser calls. This test
+does not prove that Brush supports interruption within a call. The
+supervisor exists only in this example. Production hooks remain unchanged.

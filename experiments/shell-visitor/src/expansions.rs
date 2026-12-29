@@ -17,6 +17,7 @@ fn heredoc(h: &IoHereDocument) -> Result<Option<(&Word, bool)>, Stop> {
 
 impl Visitor {
     pub(super) fn expand(&mut self, item: &Item, base: usize, depth: usize) -> Visit {
+        self.charge()?;
         self.incomplete |= literals::unresolved_target(item);
         let Some((w, is_doc)) = expandable(item)? else {
             return Ok(());
@@ -41,6 +42,7 @@ impl Visitor {
         self.descend(|v| v.parse(body, start + 2, "substitution", depth + 1))
     }
     fn visit_piece(&mut self, p: &WordPieceWithSource, base: usize, depth: usize) -> Visit {
+        self.charge()?;
         let start = base + p.start_index;
         match &p.piece {
             DoubleQuotedSequence(inner) => self.pieces(inner, base, depth)?,

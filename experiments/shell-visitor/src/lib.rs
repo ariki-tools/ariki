@@ -64,6 +64,7 @@ struct Visitor {
     deferred: bool,
     incomplete: bool,
     nesting: usize,
+    nodes: usize,
 }
 
 use literals::literal_redirect;
@@ -76,6 +77,13 @@ fn scope_name(depth: usize) -> Result<String, Stop> {
     }
 }
 impl Visitor {
+    fn charge(&mut self) -> Visit {
+        if self.nodes >= 256 {
+            return Err(Stop::Limit);
+        }
+        self.nodes += 1;
+        Ok(())
+    }
     fn descend(&mut self, visit: impl FnOnce(&mut Self) -> Visit) -> Visit {
         if self.nesting >= 8 {
             return Err(Stop::Limit);

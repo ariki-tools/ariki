@@ -44,6 +44,7 @@ impl Visitor {
         }
     }
     fn command(&mut self, cmd: &Command, ctx: Context) -> Visit {
+        self.charge()?;
         match cmd {
             Command::Simple(s) => self.simple(s, ctx),
             Command::Compound(c, redirects) => self.redirected(c, redirects, ctx),
