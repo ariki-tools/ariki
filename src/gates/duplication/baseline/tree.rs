@@ -20,13 +20,13 @@ pub(super) fn read(git: &OfflineGit, base: &str) -> Result<Option<TempDir>, Stri
     let args = ["ls-tree", "-rz", "--full-tree", base];
     let listing = git.output(&args);
     if !listing.ok() {
-        return Err("Cannot list committed files for duplication. Ensure the revision and its trees are available locally.".into());
+        return Err("Cannot list committed files. Check that the revision and its trees are available locally.".into());
     }
     if listing.text.is_empty() && empty_tree(git, base) {
         return Ok(None);
     }
     if !listing.text.ends_with('\0') {
-        return Err("Cannot read the duplication baseline tree.".into());
+        return Err("Cannot read the committed Git tree.".into());
     }
     snapshot(git, &listing.text)
         .map(Some)

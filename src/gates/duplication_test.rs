@@ -123,6 +123,7 @@ fn missing_subtrees_do_not_trigger_lazy_fetches() {
     let before = packs();
     let error = baseline::committed(&clone, "HEAD").unwrap_err();
     assert_eq!(packs(), before, "{error}");
+    assert!(!error.contains("duplication"), "{error}");
     let expected = if git_output(&["--no-lazy-fetch", "version"], &clone, 10).ok() {
         "Cannot list committed files"
     } else {

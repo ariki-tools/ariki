@@ -108,6 +108,7 @@ scanners and use check names instead of positions in the steps array.
   Verify HEAD and the baseline on regular Git blobs without filters or links.
   Disable lazy fetching before [listing snapshot trees](src/gates/duplication/baseline/tree.rs), probing an empty tree,
   streaming blobs or diffing for duplicate blocks. Test with a missing subtree.
+  Keep snapshot errors independent of the gate that requested the files.
   Exercise denominator growth, absolute line growth, incomplete reports, and
   a policy that stays strict after reaching its target. Never cache a pass for that comparison.
   With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
