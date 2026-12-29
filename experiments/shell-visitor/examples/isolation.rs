@@ -72,8 +72,9 @@ fn terminate(child: &mut Child) -> bool {
 fn supervise(mode: &str, timeout: Duration) -> bool {
     let mut child = spawn(mode);
     if !ready(&mut child) {
-        terminate(&mut child);
-        panic!("worker did not confirm its first observation");
+        let _ = child.kill();
+        let status = child.wait().unwrap();
+        panic!("worker did not confirm its first observation ({status})");
     }
     let end = Instant::now() + timeout;
     loop {
