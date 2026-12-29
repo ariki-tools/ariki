@@ -14,6 +14,16 @@ Tasks live in the justfile (`just --list`).
 - Health: `just health` (the project holds A++; the push gate enforces it)
 - The whole CI, locally: `just ci`
 
+## Checking the guard reference
+
+When a guard decision changes, exercise the behavior with Rust tests and
+review the expected decisions in tests/knowledge.py. Explain the next safe
+step in both languages. The [knowledge experiment](docs/rfcs/0012-knowledge-quality.md)
+compares documentation with reviewed expectations and scans the source for
+rule IDs only. Run `python3 -IBS tests/test_knowledge.py` and
+`python3 -IBS tests/knowledge.py`. A pass cannot establish runtime behavior
+or reader comprehension.
+
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
