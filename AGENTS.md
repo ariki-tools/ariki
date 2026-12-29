@@ -31,6 +31,7 @@ Keep the two CLI references and both assistant guides aligned with `ariki run --
 - Exercise `[commit].agent_attribution` from `templates/ariki.toml` with disposable projects.
   Check Claude Code settings separately from the shared instruction. Preserve human credits,
   required disclosures and DCO sign-offs. Test reinstall, client defaults and preserve mode.
+  In `tests/e2e.rs`, check that the credit instruction has its own heading outside the prohibitions.
 
 Keep the guide examples in `site/public/llms.txt` and `site/public/es/llms.txt`
 aligned with `ariki updates --help`, `ariki doctor --help` and `ariki statusline --help`.

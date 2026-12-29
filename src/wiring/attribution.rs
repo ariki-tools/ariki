@@ -3,7 +3,7 @@ use super::{Agent, Path, Value, fs, invalid, io, object};
 use crate::config::{self, Attribution};
 use io::Result;
 
-const RULE: &str = "- Omit automatic AI co-author trailers and generated-by footers from commits and PR/MR descriptions. Preserve human credits, required disclosures and sign-offs. <!-- ariki:attribution -->";
+const RULE: &str = "- Omit automatic AI co-author trailers and generated-by footers from commits and PR/MR descriptions. Preserve human credits, required disclosures and sign-offs.";
 
 pub(crate) fn policy(root: &Path) -> Result<Attribution> {
     let config = config::load(Some(root)).map_err(io::Error::other)?;
@@ -31,12 +31,12 @@ fn regular(meta: fs::Metadata) -> Result<fs::Metadata> {
     }
     Err(io::Error::other("expected a regular AGENTS.md file"))
 }
-fn read(root: &Path) -> Result<String> {
+fn read(root: &Path) -> Result<Option<String>> {
     let path = root.join("AGENTS.md");
     if metadata(&path)?.is_none() {
-        return Ok(String::new());
+        return Ok(None);
     }
-    fs::read_to_string(path)
+    fs::read_to_string(path).map(Some)
 }
 
 fn linked(root: &Path) -> bool {
@@ -59,16 +59,16 @@ pub(crate) fn instructions(
     if agents.is_empty() {
         return Ok(None);
     }
-    if manages_guide(agents, mode) {
-        if linked(root) {
-            return Ok(Some(
-                "Skipped attribution guidance for linked AGENTS.md. Review its target separately."
-                    .into(),
-            ));
-        }
-        update_guide(root, mode)?;
+    if !manages_guide(agents, mode) {
+        return Ok(Some(message(mode)));
     }
-    Ok(Some(message(mode)))
+    if linked(root) {
+        return Ok(Some(
+            "Skipped attribution guidance for linked AGENTS.md. Review its target separately."
+                .into(),
+        ));
+    }
+    update_guide(root, mode).map(Some)
 }
 
 fn message(mode: Attribution) -> String {
@@ -77,13 +77,22 @@ fn message(mode: Attribution) -> String {
     )
 }
 
-fn update_guide(root: &Path, mode: Attribution) -> Result<()> {
-    let original = read(root)?;
-    let next = guide::edit(&original, mode);
+fn update_guide(root: &Path, mode: Attribution) -> Result<String> {
+    let Some(original) = read(root)? else {
+        return Ok(
+            "Attribution guidance skipped. Create AGENTS.md with your project instructions first."
+                .into(),
+        );
+    };
+    let Some(next) = guide::edit(&original, mode) else {
+        return Ok(
+            "Review the edited or moved attribution section in AGENTS.md. Left unchanged.".into(),
+        );
+    };
     if next != original {
         guide::save(&root.join("AGENTS.md"), &next)?;
     }
-    Ok(())
+    Ok(message(mode))
 }
 
 #[cfg(test)]

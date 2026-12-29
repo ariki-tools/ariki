@@ -30,7 +30,9 @@ fn shared_instructions_are_reversible_and_idempotent() {
         }
         assert_eq!(
             fs::read_to_string(&path).unwrap(),
-            format!("Keep this.\r\n{RULE}\r\n")
+            format!(
+                "Keep this.\r\n\r\n\r\n## Commit attribution\r\n\r\n{RULE} <!-- ariki:attribution -->\r\n"
+            )
         );
         instructions(dir.path(), &[agent], Attribution::Client).unwrap();
         assert_eq!(fs::read_to_string(path).unwrap(), "Keep this.\r\n");
@@ -125,4 +127,26 @@ fn shared_claude_link_works_without_replacement() {
     crate::install::configure(dir, &[Agent::Claude], false, false).unwrap();
     assert!(link.is_symlink());
     assert_eq!(fs::read_to_string(link).unwrap(), "Keep me.\n");
+}
+
+#[test]
+fn preserves_existing_claude_only_guidance() {
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    fs::write(root.join("CLAUDE.md"), "Project instructions").unwrap();
+    fs::write(root.join(".kimun.toml"), "").unwrap();
+    let log = crate::install::configure(root, &[Agent::Codex], false, false).unwrap();
+    assert!(log.iter().any(|line| line.contains("Create AGENTS.md")));
+    assert!(!root.join("AGENTS.md").exists());
+}
+
+#[test]
+fn protect_edited_sections_and_restore_exact_bytes() {
+    let text = "## Do not\n- Rewrite history.";
+    let new = guide::edit(text, Attribution::Omit).unwrap();
+    assert!(new.contains("\n\n## Commit attribution\n\n- Omit"));
+    assert_eq!(guide::edit(&new, Attribution::Client).unwrap(), text);
+    let edited = new.replace("Omit", "Review");
+    assert_eq!(guide::edit(&edited, Attribution::Omit), None);
+    assert_eq!(guide::edit(&edited, Attribution::Client), None);
 }

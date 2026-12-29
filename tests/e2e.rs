@@ -159,6 +159,8 @@ fn init_wires_every_agent_and_is_idempotent() {
     );
     let guide = std::fs::read_to_string(repo.path("AGENTS.md")).unwrap();
     assert_eq!(guide.matches("<!-- ariki:attribution -->").count(), 1);
+    let section = guide.rsplit("## ").next().unwrap();
+    assert!(section.starts_with("Commit attribution\n\n- Omit"));
     assert!(repo.path(".codex/hooks.json").is_file());
     assert!(repo.json(".agents/hooks.json")["ariki-stop"].is_object());
     assert_eq!(repo.json(".cursor/hooks.json")["version"], 1);

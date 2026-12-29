@@ -1,25 +1,22 @@
 use super::*;
-pub(super) fn edit(text: &str, policy: Attribution) -> String {
-    if policy == Attribution::Client {
-        return text
-            .split_inclusive('\n')
-            .filter(|line| line.trim_end_matches(['\r', '\n']) != RULE)
-            .collect();
-    }
-    if text.lines().any(|line| line == RULE) {
-        return text.into();
-    }
-    append(text)
+
+const MARKER: &str = "<!-- ariki:attribution -->";
+
+fn block(text: &str) -> String {
+    let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    format!("{nl}{nl}## Commit attribution{nl}{nl}{RULE} {MARKER}{nl}")
 }
 
-fn append(text: &str) -> String {
-    let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let gap = if text.is_empty() || text.ends_with('\n') {
-        ""
-    } else {
-        newline
-    };
-    format!("{text}{gap}{RULE}{newline}")
+/// Only remove an intact final block. People may edit or move instructions.
+pub(super) fn edit(text: &str, mode: Attribution) -> Option<String> {
+    let section = block(text);
+    match (mode, text.strip_suffix(&section)) {
+        (Attribution::Client, Some(before)) => Some(before.into()),
+        (_, Some(_)) => Some(text.into()),
+        _ if text.contains(MARKER) => None,
+        (Attribution::Omit, None) => Some(format!("{text}{section}")),
+        _ => Some(text.into()),
+    }
 }
 
 pub(super) fn save(path: &Path, content: &str) -> io::Result<()> {
@@ -27,11 +24,8 @@ pub(super) fn save(path: &Path, content: &str) -> io::Result<()> {
     let parent = path.parent().ok_or_else(invalid)?;
     let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
     tmp.write_all(content.as_bytes())?;
-    if let Some(meta) = metadata(path)? {
-        tmp.as_file().set_permissions(meta.permissions())?;
-        tmp.persist(path)?;
-    } else {
-        tmp.persist_noclobber(path)?;
-    }
+    let meta = metadata(path)?.ok_or_else(invalid)?;
+    tmp.as_file().set_permissions(meta.permissions())?;
+    tmp.persist(path)?;
     Ok(())
 }
