@@ -7,6 +7,14 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use toml::Table;
 
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Attribution {
+    Omit,
+    Client,
+    Preserve,
+}
+
 const DEFAULTS: &str = include_str!("../templates/ariki.toml");
 
 #[derive(Debug, Deserialize, Clone)]
@@ -76,6 +84,7 @@ pub struct Guard {
 #[derive(Debug, Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Commit {
+    pub agent_attribution: Attribution,
     pub conventional: bool,
     pub signoff: bool,
     pub types: Vec<String>,

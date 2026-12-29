@@ -4,7 +4,9 @@
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 
-Ariki 0.15.0 · Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
+Ariki 0.16.0 · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
+
+Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
 
 If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.
 

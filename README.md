@@ -189,7 +189,7 @@ It stops with an error while the Git hook review has warnings. It writes, when m
 | `.codex/hooks.json` | yes | same events; review new or changed hooks in Codex with `/hooks` |
 | `.agents/hooks.json` | yes | Antigravity CLI, including a SessionStart baseline |
 | `.cursor/hooks.json` | yes | sessionStart, beforeShellExecution, afterFileEdit, stop |
-| `AGENTS.md`, `CLAUDE.md` | yes | only if missing: one source of truth, `CLAUDE.md` imports it |
+| `AGENTS.md`, `CLAUDE.md` | yes | Ariki adds one AI credit instruction to `AGENTS.md` for Codex, Cursor and Antigravity. For Claude Code it uses `.claude/settings.json`. |
 | `.github/workflows/ariki.yml` | yes | with `--ci`: tier 2 on every pull request |
 
 Each contributor runs `ariki init` once: the git hooks live in their own `.git/config`, never in
@@ -239,7 +239,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
   ecosystem's usual (`cargo clippy`, `go vet`); `checks.test` is your test script.
   If it is empty and the repository has code, the push and `ariki doctor` say that no tests run.
 - **Agent settings**. `ariki init` appends missing commands, preserves hook order, matchers and timeouts, and names events to review with `ariki doctor --hooks`. Installation stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Ariki leaves invalid JSON untouched without making a backup. An Ariki handler with the wrong nesting or a missing required type also stops installation.
-- **Files** you have (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) are kept.
+- **Files** you have (`.ariki.toml`, `.kimun.toml`, `CLAUDE.md`, CI) are kept. Ariki adds one AI credit instruction to `AGENTS.md` for Codex, Cursor and Antigravity. For Claude Code it uses `.claude/settings.json`.
 - **Status line**: `ariki statusline --install` keeps yours on top and adds ariki's lines below;
   `--replace` keeps only ariki's.
 
@@ -344,7 +344,9 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.15.0](CHANGELOG.md) · Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
+[Version 0.16.0](CHANGELOG.md) · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
+
+Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 

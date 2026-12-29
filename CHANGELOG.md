@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.16.0 · Agent attribution
+
+By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. [`agent_attribution`](https://ariki.tools/docs/reference/configuration/#agent-attribution)
+
 ## 0.15.0 · Local test queue
 
 Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. [Configure the queue](https://ariki.tools/docs/reference/commands/#test-queue).

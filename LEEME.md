@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.15.0](CHANGELOG.md) · Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
+[Versión 0.16.0](CHANGELOG.md) · Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos. https://ariki.tools/es/docs/reference/configuration/#firmas-de-ia
+
+Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 
@@ -206,7 +208,7 @@ Consulta el ejemplo de la [guía de configuración](https://ariki.tools/es/docs/
   el habitual del ecosistema (`cargo clippy`, `go vet`). `checks.test` es tu script de tests.
   Si está vacío y el repositorio tiene código, el push y `ariki doctor` avisan que no se ejecutan tests.
 - **Configuración de los agentes**. `ariki init` añade los comandos que faltan y conserva el orden, los filtros y los tiempos de espera de los hooks. Indica qué eventos requieren revisión con `ariki doctor --hooks`. Si detecta JSON inválido, un enlace simbólico en el archivo de hooks o su directorio inmediato, o un comando ambiguo, detiene la instalación. El JSON inválido queda intacto sin generar una copia de seguridad. Un handler de Ariki mal anidado o sin el tipo requerido también detiene la instalación.
-- **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `AGENTS.md`, `CLAUDE.md`, CI) se respetan.
+- **Archivos** que ya tienes (`.ariki.toml`, `.kimun.toml`, `CLAUDE.md`, CI) se respetan. Ariki añade una instrucción sobre créditos de IA en `AGENTS.md` para Codex, Cursor y Antigravity. Para Claude Code usa `.claude/settings.json`.
 - **Statusline**: `ariki statusline --install` deja la tuya arriba y agrega las líneas de ariki
   debajo; `--replace` deja solo las de ariki.
 

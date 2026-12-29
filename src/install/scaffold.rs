@@ -80,7 +80,10 @@ pub(super) fn config(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
 /// AGENTS.md is the one source; CLAUDE.md imports it.
 pub(super) fn context(root: &Path, log: &mut Vec<String>) -> io::Result<()> {
     let (agents, claude) = (root.join("AGENTS.md"), root.join("CLAUDE.md"));
-    match (agents.exists(), claude.exists()) {
+    match (
+        agents.is_symlink() || agents.exists(),
+        claude.is_symlink() || claude.exists(),
+    ) {
         (false, false) => {
             std::fs::write(&agents, include_str!("../../templates/AGENTS.md"))?;
             std::fs::write(&claude, "@AGENTS.md\n")?;

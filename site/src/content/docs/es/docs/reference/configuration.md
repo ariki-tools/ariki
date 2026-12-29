@@ -15,6 +15,7 @@ stale_docs = true            # avisar si cambia código sin actualizar guías vi
 push_scope = "changed"       # o "project" para comparar el puntaje global
 
 [commit]
+agent_attribution = "omit"
 signoff = true               # exigir Developer Certificate of Origin (git commit -s)
 
 [checks]
@@ -90,3 +91,15 @@ El límite predeterminado sigue en 5 %. Por encima del `max_dup_ratio` de `[gate
 Con esta opción activa, también se aplican los límites de duplicación de `.kimun.toml`, incluido su `max_dup_ratio` de `[dups]`. Sin ella, el push pasa `--max-dup-ratio` con el valor de `.ariki.toml`, que tiene prioridad sobre ese porcentaje. `ariki init` puede crear `.kimun.toml` con `km init`, así que revisa ese límite antes de activar la opción. Si Kimün rechaza la medición, ejecuta `km dups --show-all --format json` para revisar el motivo. Por ejemplo, una deuda estable del 8 % puede pasar el control progresivo de Ariki y superar un límite independiente del 2 % de Kimün.
 
 El workflow de GitHub que escribe `ariki init --ci` no lee esta opción. Ejecuta `km dups --max-dup-ratio 5.0`, falla con deuda superior al 5 % y no bloquea líneas añadidas. Cambia ese paso antes de activar la opción.
+
+## Firmas de IA
+
+Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos.
+
+Configura `agent_attribution` en la sección `[commit]` de `.ariki.toml`. Vuelve a ejecutar `ariki init` con los mismos agentes y revisa el diff. Si tienes otro gestor de hooks de Git, usa `--no-git-hooks`.
+
+- `"omit"` es el valor predeterminado. Para Claude Code, Ariki añade cadenas vacías en `attribution.commit` y `attribution.pr` en `.claude/settings.json` si faltan. También configura `attribution.sessionUrl` en `false` si falta para omitir el enlace de sesión. Los ajustes del proyecto tienen prioridad sobre los personales. Ariki conserva el texto personalizado del proyecto y deja intacta la atribución si existe la clave anterior `includeCoAuthoredBy`. Para Codex, Cursor o Antigravity añade una instrucción identificada en `AGENTS.md`. La leen también otros agentes que comparten ese archivo. Si `AGENTS.md` es un enlace simbólico, Ariki avisa y deja intactos el enlace y su destino.
+- `"preserve"` deja la configuración de atribución tal como está. Elige este modo antes de instalar si prefieres administrarla por tu cuenta.
+- `"client"` elimina la instrucción exacta de Ariki y los campos vacíos de Claude Code y el valor `false` de `attribution.sessionUrl`, aunque se hayan configurado a mano. El cliente decide qué añadir según sus demás ajustes.
+
+Una instrucción no puede impedir que el cliente o una política de la organización inserte créditos. Ariki no modifica perfiles personales, mensajes existentes ni el historial de Git. Actualiza todos los lectores a 0.16.0 antes de incluir esta clave en el repositorio.

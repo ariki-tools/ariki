@@ -16,6 +16,8 @@ git status --short
 
 Look for `ariki-stage` and `ariki-push` on Git 2.54+. Review each generated file before committing. Each clone registers its own local Git hooks.
 
+To keep your current credits, set [`agent_attribution = "preserve"`](/docs/reference/configuration/#agent-attribution) under `[commit]` before running `ariki init`.
+
 ## Generated files
 
 | File | Commit it? | What it does |
@@ -25,7 +27,7 @@ Look for `ariki-stage` and `ariki-push` on Git 2.54+. Review each generated file
 | `justfile` | yes | Ecosystem tasks (`just test`, `just lint`, `just fmt`, `just ci`); existing ones are only read |
 | `.kimun.toml` | yes | Code-health analyzer calibrated to your repository (`km init`) |
 | `.claude/settings.json`, `.codex/hooks.json`, `.agents/hooks.json`, `.cursor/hooks.json` | yes | Agent lifecycle hooks, merged with existing entries |
-| `AGENTS.md`, `CLAUDE.md` | yes | Created only if missing: single source of truth imported by `CLAUDE.md` |
+| `AGENTS.md`, `CLAUDE.md` | yes | Ariki adds one AI credit instruction to `AGENTS.md` for Codex, Cursor and Antigravity. For Claude Code it uses `.claude/settings.json`. |
 | `.github/workflows/ariki.yml` | yes | Written with `--ci`: push-tier checks on pull requests |
 
 :::note[Why Git hooks live in local `.git/config`]

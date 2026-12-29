@@ -153,6 +153,12 @@ fn init_wires_every_agent_and_is_idempotent() {
     }
     let repo = Repo::new();
     assert!(repo.json(".claude/settings.json")["hooks"]["Stop"].is_array());
+    assert_eq!(
+        repo.json(".claude/settings.json")["attribution"],
+        json!({"commit":"","pr":"","sessionUrl":false})
+    );
+    let guide = std::fs::read_to_string(repo.path("AGENTS.md")).unwrap();
+    assert_eq!(guide.matches("<!-- ariki:attribution -->").count(), 1);
     assert!(repo.path(".codex/hooks.json").is_file());
     assert!(repo.json(".agents/hooks.json")["ariki-stop"].is_object());
     assert_eq!(repo.json(".cursor/hooks.json")["version"], 1);

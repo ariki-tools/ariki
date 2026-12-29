@@ -9,7 +9,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
-| `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` |
+| `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` · [Atribución de agentes](/es/docs/reference/configuration/#firmas-de-ia) |
 | `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
 | `ariki doctor --hooks` | Revisa hooks de Git sin ejecutarlos. Compara perfiles de usuario y proyecto en Claude Code y Codex. Muestra llamadas recientes. Repite `--retired-hook PATH` para rutas absolutas de usuario. `--fix` pide confirmación antes de quitar duplicados exactos del proyecto. |
 | `ariki doctor --hooks --codex-stream-stdin` | [Observar hooks síncronos de Codex](/es/docs/troubleshooting/) · JSONL |
