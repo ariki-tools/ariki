@@ -345,7 +345,9 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.15.0](CHANGELOG.md) · Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
+[Version 0.15.1](CHANGELOG.md) · Local CI reports every unavailable scanner and catches blank commands. Progressive health also works on full clones with Git older than 2.45.
+
+Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
 
 When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
 

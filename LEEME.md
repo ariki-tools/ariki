@@ -2,7 +2,9 @@
 
 # Ariki
 
-[Versión 0.15.0](CHANGELOG.md) · Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
+[Versión 0.15.1](CHANGELOG.md) · La CI local informa de todos los escáneres no disponibles y detecta comandos en blanco. Los controles progresivos de salud también funcionan en clones completos con versiones de Git anteriores a 2.45.
+
+Comparte los cupos de pruebas entre terminales y proyectos en macOS y Linux. Solo participan los comandos que ejecutes con `ariki run --resource tests --`. https://ariki.tools/es/docs/reference/commands/#cola-de-pruebas
 
 Con un cliente de Codex App Server, activa `ariki doctor --hooks --codex-stream-stdin` para recibir diagnósticos durante una sesión. El cliente debe enviar los eventos. Ariki no se conecta a una terminal existente ni recupera el historial.
 

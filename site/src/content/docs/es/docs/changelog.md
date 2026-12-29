@@ -5,13 +5,13 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## Sin publicar
+## 0.15.1 · Evidencia de CI y compatibilidad con Git
 
-Los controles progresivos de complejidad y mantenibilidad ya funcionan en clones completos con Git anterior a 2.45. El ajuste `remote.origin.promisor=false` por sí solo ya no hace que un clon completo se trate como parcial.
+Los controles progresivos de complejidad y mantenibilidad ya funcionan en clones completos con Git anterior a 2.45. El ajuste `remote.origin.promisor=false` por sí solo ya no hace que un clon completo se trate como parcial. Si falta un árbol de Git para un control progresivo, Ariki detiene la comparación. En un clon parcial, descarga los objetos necesarios antes de reintentar.
 
-`ariki ci` informa de todos los escáneres no disponibles, incluso cuando falla otro control de salud. El informe en texto y el JSON conservan el fallo y las herramientas pendientes.
+`ariki ci` informa de todos los escáneres no disponibles, incluso cuando falla otro control de salud. El informe en texto y el JSON conservan el fallo y las herramientas pendientes. El esquema JSON 1 conserva los campos existentes. Busca los pasos por nombre y estado porque las filas de diagnóstico pueden desplazar otros controles.
 
-La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados.
+La CI local marca los comandos de lint y tests en blanco como `not_configured`. Si una entrada de `ci.steps` está en blanco, el control falla e identifica su posición. El push y doctor también avisan si faltan tests para scripts `.sh` y `.bash` versionados. Si falla una entrada vacía de `ci.steps`, configura el comando o elimina esa entrada.
 
 ## 0.15.0 · Cola local de pruebas
 

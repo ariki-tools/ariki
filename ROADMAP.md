@@ -2,7 +2,7 @@
 
 A first-time contributor should understand why a check failed and what to do next. A team adopting Ariki should be able to verify the same result in a terminal, an editor and CI. See [who Ariki serves](docs/architecture/vision.md) and the [installation guide](README.md).
 
-## Available in 0.15.0
+## Available in 0.15.1
 
 - [Local test queues](src/resources/README.md) share slots across worktrees on macOS and Linux. Each caller opts in with `ariki run --resource tests -- <program> [args]` under the same OS account.
 
@@ -12,7 +12,7 @@ A first-time contributor should understand why a check failed and what to do nex
 
 - [Progressive duplication](https://github.com/ariki-tools/ariki/issues/54) compares a branch with its merge base. New duplicated lines can fail even when the overall ratio falls. The default ceiling remains 5% and independent Kimün limits still apply.
 - [Progressive RuboCop](https://github.com/ariki-tools/ariki/pull/60) compares findings within their class and method. It is opt-in and the full project lint command still runs.
-- [Strict CI](https://github.com/ariki-tools/ariki/pull/59) requires fresh evidence. A missing required scanner can leave a local run incomplete even when it exits successfully. Use `ariki ci --strict --json` in automation.
+- [Strict CI](https://github.com/ariki-tools/ariki/pull/59) requires fresh evidence. A missing required scanner can leave a local run incomplete even when it exits successfully. Use `ariki ci --strict --json` in automation. Check every `unavailable` step, even when health fails. Blank optional commands are skipped and blank entries in `ci.steps` fail.
 
 See the [changelog](CHANGELOG.md) for configuration and upgrade notes.
 

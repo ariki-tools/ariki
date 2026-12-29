@@ -81,7 +81,9 @@ Every user-visible behavior change needs a release. Update the changelog, both
 READMEs and both languages of the site and guide. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
 installed binaries and the public site unchanged. Group unreleased changes under
-the version being tagged. Check both assistant guides against the public release history.
+the version being tagged. Compare both assistant guides with the release notes.
+When CI output changes, check examples against a strict JSON run with missing
+scanners and use check names instead of positions in the steps array.
 
 ## Rules the code does not show
 - Keep dependencies few and start-up fast: ariki runs inside every hook, on every machine.
