@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.19.1](CHANGELOG.md) · Ariki reports when Biome 2 excludes an entire lint batch. Errors in included files still block the change. If no files were checked, missing or oversized inputs still block it too.
+
 [Version 0.19.0](CHANGELOG.md) · Run `ariki knowledge check --against reference.md < guide.md` to compare IDs and values across two tables. You can translate descriptions and reorder rows. https://ariki.tools/docs/reference/commands/#knowledge
 
 [Version 0.18.0](CHANGELOG.md) · Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. https://ariki.tools/docs/reference/commands/#knowledge

@@ -124,3 +124,7 @@ El límite predeterminado sigue en 5 %. Por encima del `max_dup_ratio` de `[gate
 Con esta opción activa, también se aplican los límites de duplicación de `.kimun.toml`, incluido su `max_dup_ratio` de `[dups]`. Sin ella, el push pasa `--max-dup-ratio` con el valor de `.ariki.toml`, que tiene prioridad sobre ese porcentaje. `ariki init` puede crear `.kimun.toml` con `km init`, así que revisa ese límite antes de activar la opción. Si Kimün rechaza la medición, ejecuta `km dups --show-all --format json` para revisar el motivo. Por ejemplo, una deuda estable del 8 % puede pasar el control progresivo de Ariki y superar un límite independiente del 2 % de Kimün.
 
 El workflow de GitHub que escribe `ariki init --ci` no lee esta opción. Ejecuta `km dups --max-dup-ratio 5.0`, falla con deuda superior al 5 % y no bloquea líneas añadidas. Cambia ese paso antes de activar la opción.
+
+## Archivos excluidos en Biome
+
+Ariki 0.19.1 · Ariki avisa si Biome 2 excluye todo un lote de archivos. Los errores en archivos incluidos siguen bloqueando el cambio. Si no se analizó ningún archivo, también bloquean los archivos ausentes o demasiado grandes.
