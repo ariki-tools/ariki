@@ -14,10 +14,14 @@ pub(crate) fn cmd_codex_inventory() -> Result<u8, String> {
     );
     if lines.is_empty() {
         println!("No direct Ariki command slots found. Discovery and trust unknown.");
+        return Ok(0);
     }
     for line in lines {
         println!("  {line}");
     }
+    println!(
+        "Review the matching slot in /hooks. A configured timeout does not prove the hook timed out."
+    );
     Ok(0)
 }
 

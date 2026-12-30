@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.21.0](CHANGELOG.md) · Con `ariki doctor --hooks --codex-inventory-stdin` puedes ver el tiempo límite de cada hook de Ariki en su archivo local. Si falta o no es válido, verás `unknown`. Revisa el evento en Codex antes de atribuir un fallo al tiempo de espera.
+
 [Versión 0.20.0](CHANGELOG.md) · Usa `ariki sync --check` para detectar registros faltantes sin modificar el proyecto. Con `--json`, revisa `checked` y `not_detected` para conocer el alcance. El código 2 indica que falta evidencia.
 
 [Versión 0.19.1](CHANGELOG.md) · Ariki avisa si Biome 2 excluye todo un lote de archivos. Los errores en archivos incluidos siguen bloqueando el cambio. Si no se analizó ningún archivo, también bloquean los archivos ausentes o demasiado grandes.

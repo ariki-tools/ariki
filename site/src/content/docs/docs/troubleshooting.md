@@ -56,8 +56,10 @@ If you have a current Codex `hooks/list` result, pipe **one object** from its `d
 For example, a synthetic inventory might produce this line.
 
 ```text
-Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
+Configured timeout 10s · Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
 ```
+
+The 10-second limit comes from the local handler definition. The report shows `unknown` if this value is missing or is not a positive integer. This setting cannot tell you how long a hook ran or whether it timed out.
 
 `project 0/1` points to the second position in the first project group. Positions start at zero and can change on reload. This entry omits `command`, so `modified` describes only that position. Review the definition in Codex with `/hooks`.
 

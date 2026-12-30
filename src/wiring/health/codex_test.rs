@@ -39,7 +39,7 @@ fn mixed_group_uses_the_exact_slot_and_fixed_labels() {
     sibling["trustStatus"] = json!("untrusted");
     assert_eq!(
         inspect(&result(json!([sibling, hook()]))),
-        "Command safety (project 0/1): listed, enabled, command unverified, slot trust: trusted"
+        "Configured timeout unknown · Command safety (project 0/1): listed, enabled, command unverified, slot trust: trusted"
     );
     assert!(inspect(&result(json!([sibling]))).ends_with("discovery and trust unknown"));
     assert!(inspect(&result(json!([]))).ends_with("not listed, trust unknown"));
@@ -107,7 +107,9 @@ fn user_inventory_never_confirms_project_discovery() {
     );
     assert_eq!(
         lines,
-        ["Command safety (user 0/1): listed, enabled, command unverified, slot trust: trusted"]
+        [
+            "Configured timeout unknown · Command safety (user 0/1): listed, enabled, command unverified, slot trust: trusted"
+        ]
     );
 }
 
@@ -173,7 +175,7 @@ fn command_must_match_the_literal_manifest_even_when_both_resolve_to_ariki() {
     entry["command"] = json!("ariki hook codex pre-tool");
     assert_eq!(
         inspect(&result(json!([entry]))),
-        "Command safety (project 0/1): listed, enabled, trust: trusted"
+        "Configured timeout unknown · Command safety (project 0/1): listed, enabled, trust: trusted"
     );
     for different in [
         json!("/PRIVATE/ariki hook codex pre-tool"),
@@ -185,7 +187,47 @@ fn command_must_match_the_literal_manifest_even_when_both_resolve_to_ariki() {
         entry["command"] = different;
         assert_eq!(
             inspect(&result(json!([entry]))),
-            "Command safety (project 0/1): discovery and trust unknown"
+            "Configured timeout unknown · Command safety (project 0/1): discovery and trust unknown"
         );
+    }
+}
+
+#[test]
+fn timeout_is_local_to_the_handler_even_when_inventory_disagrees() {
+    let mut manifest = mixed();
+    let handlers = &mut manifest["hooks"]["PreToolUse"][0]["hooks"];
+    handlers[0]["timeout"] = json!(999);
+    handlers[1]["timeout"] = json!(17);
+    let mut row = hook();
+    row["timeoutSec"] = json!(1234);
+    row["timeout"] = json!(1234);
+    row["enabled"] = json!(false);
+    let inventory = result(json!([row]));
+    let lines = report(
+        Path::new("/repo"),
+        Scope::Project,
+        Path::new(FILE),
+        &manifest,
+        &inventory,
+    );
+    assert_eq!(
+        lines,
+        [
+            "Configured timeout 17s · Command safety (project 0/1): listed, disabled, command unverified, slot trust: trusted"
+        ]
+    );
+}
+
+#[test]
+fn invalid_timeouts_never_echo_the_manifest() {
+    for value in [
+        json!(null),
+        json!(false),
+        json!(0),
+        json!(-1),
+        json!(0.2),
+        json!("PRIVATE"),
+    ] {
+        assert_eq!(display::timeout(&json!({"timeout":value})), "unknown");
     }
 }
