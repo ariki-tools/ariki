@@ -14,6 +14,7 @@ pub(crate) fn cmd_codex_inventory() -> Result<u8, String> {
     );
     if lines.is_empty() {
         println!("No direct Ariki command slots found. Discovery and trust unknown.");
+        return Ok(0);
     }
     for line in lines {
         println!("  {line}");

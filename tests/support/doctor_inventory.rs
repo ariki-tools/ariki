@@ -37,6 +37,7 @@ fn doctor_inventory_reads_mixed_groups_without_disclosing_or_changing_them() {
     );
     assert!(text.contains("Execution and enforcement unknown"));
     assert!(!text.contains("555"));
+    assert!(text.contains("Review the matching slot in /hooks."));
     assert!(
         !text.contains("PRIVATE")
             && !text.contains("trusted")
@@ -353,4 +354,16 @@ fn doctor_stream_reports_each_pair_before_end_of_input() {
     let line = first.unwrap();
     assert!(line.contains("reported_exit 5") && !line.contains("PRIVATE"));
     assert!(rx.recv().unwrap().contains("1 paired"));
+}
+
+#[test]
+fn doctor_inventory_without_slots_omits_slot_advice() {
+    let repo = Repo::new();
+    repo.write(PROFILE, "{}");
+    let out = repo.run(ARGS, Some(&row(&repo).to_string()));
+    assert!(out.status.success());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("No direct Ariki command slots found."));
+    assert!(!text.contains("Review the matching slot"));
+    assert!(!text.contains("configured timeout"));
 }
