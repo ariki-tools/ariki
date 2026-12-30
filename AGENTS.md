@@ -47,6 +47,7 @@ JSON and YAML with nested JavaScript providers and root workflow files. Include
 a pin without mise. Never run a real package installer for these fixtures.
 
 ## Website updates
+In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
 Group each topic once. Keep test queues and graph impact under separate task headings.

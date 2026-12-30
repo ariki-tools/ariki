@@ -140,3 +140,7 @@ Use `--json`. Check `checked`. Exit 2 means incomplete evidence. Keep trust deci
 ## Choose language tools from project files
 
 Ariki 0.22.0 · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent.
+
+## Check a CI report when resuming work
+
+Ariki 0.23.0 · Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.

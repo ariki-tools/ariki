@@ -6,6 +6,7 @@ description: Complete reference for every Ariki subcommand.
 | Command | Description |
 |---|---|
 | `ariki run --resource tests -- <program> [args]` | [Share test slots](#test-queue) |
+| `ariki handoff --base <ref> [--json]` | Compare the Git revisions in a local CI report with your checkout. |
 | `ariki guide` | Suggest one next step for this repository without installing anything or running tests |
 | `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
 | `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
@@ -78,6 +79,24 @@ Before launch, 125 indicates a queue or supervision problem, 126 means the progr
 When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.
 
 Run interactive tests directly in a terminal. In a pipeline or when a parent such as `make` shares its process group, Ariki leaves the terminal with that group. In these shared cases, if terminal I/O suspends the test leader, Ariki ends the test group to avoid a stalled job. Ctrl+Z pauses the supervised job. Resume it with `fg` in a shell with job control.
+
+## Resume work with a local report
+
+When you switch sessions, check whether a report still covers your branch and its target. Choose a trusted local reference such as your PR target. Update it before comparing. Keep the report outside the checkout and save its path for the next session.
+
+```sh
+private_dir=$(mktemp -d) || exit 1
+ariki ci --base origin/main --fresh --strict --json > "$private_dir/ci.json"
+ariki handoff --base origin/main --json < "$private_dir/ci.json"
+```
+
+The first Ariki command runs checks. The second only compares revisions. It accepts a single schema 1 CI JSON report up to 256 KiB with at least one step. Omit `--json` when comparing to read the result in your terminal.
+
+- **0** means both revisions match and the report claims success. Review cached steps and skipped checks.
+- **1** means a revision changed or the matching report claims failure.
+- **2** means there is insufficient evidence. Check for local edits, a missing ref, or an incomplete or invalid report.
+
+Use a trusted checkout. The comparison cannot authenticate a report or verify tools, policy, approvals or deployment. Never use it to authorize a merge. Run fresh CI before making that decision.
 
 ## Knowledge
 

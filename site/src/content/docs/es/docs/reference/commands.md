@@ -6,6 +6,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | Comando | Descripción |
 |---|---|
 | `ariki run --resource tests -- <program> [args]` | [Comparte cupos de pruebas](#cola-de-pruebas) |
+| `ariki handoff --base <ref> [--json]` | Compara las revisiones de un informe local de CI con las del repositorio. |
 | `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
@@ -78,6 +79,24 @@ Antes de iniciar el programa, 125 indica un problema de cola o supervisión, 126
 Si el proceso principal termina primero, Ariki devuelve el terminal y avisa si quedan trabajadores. Ctrl+C detiene la espera y deja el cupo pendiente de recuperación.
 
 Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería o cuando un proceso padre como `make` comparte el grupo de procesos, Ariki deja el terminal en manos de ese grupo. En esos casos, si el acceso al terminal suspende el proceso principal de la prueba, Ariki termina el grupo de la prueba para evitar un bloqueo. Ctrl+Z pausa el trabajo supervisado. Usa `fg` para reanudarlo en una shell con control de trabajos.
+
+## Retomar el trabajo con un informe local
+
+Al cambiar de sesión, comprueba si el informe todavía corresponde a tu rama y su destino. Elige una referencia local de confianza, por ejemplo la rama de destino de tu PR. Actualízala antes de comparar. Guarda el informe fuera del repositorio y conserva su ruta para la siguiente sesión.
+
+```sh
+private_dir=$(mktemp -d) || exit 1
+ariki ci --base origin/main --fresh --strict --json > "$private_dir/ci.json"
+ariki handoff --base origin/main --json < "$private_dir/ci.json"
+```
+
+El primer comando de Ariki ejecuta las pruebas. El segundo solo compara las revisiones. Acepta un único informe JSON de CI de esquema 1 de hasta 256 KiB con al menos un paso. Omite `--json` al comparar si prefieres leer el resultado en la terminal.
+
+- **0** significa que ambas revisiones coinciden y el informe indica éxito. Revisa los pasos en caché y los controles omitidos.
+- **1** indica que alguna revisión cambió o que el informe coincidente indica un fallo.
+- **2** indica que faltan pruebas suficientes. Comprueba si hay cambios locales, una referencia ausente o un informe incompleto o inválido.
+
+Usa un repositorio de confianza. La comparación no autentica el informe ni verifica herramientas, políticas, aprobaciones o despliegues. No la uses para autorizar una fusión. Repite la CI antes de tomar esa decisión.
 
 ## Knowledge
 
