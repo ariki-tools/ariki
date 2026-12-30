@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.18.0 · Comprobar la tabla de reglas
+
+Usa `ariki knowledge check < reglas.md` para comparar la primera tabla con las decisiones de la versión instalada. Revisa los ejemplos por separado. [Comprobar la tabla de reglas](https://ariki.tools/es/docs/reference/commands/#knowledge)
+
 ## 0.17.0 · Decisiones del guard
 
 Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. [Decisiones del guard](https://ariki.tools/es/docs/reference/guard-rules/)

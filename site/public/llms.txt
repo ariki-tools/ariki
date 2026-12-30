@@ -37,6 +37,8 @@ Use a trusted checkout. Inspect project commands before running them. For instal
 
 ## Understand a blocked command
 
+Ariki 0.18.0 · Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. With `--json`, distinguish `mismatch` from `incomplete`. Never use this report to authorize an action. https://ariki.tools/docs/reference/commands/#knowledge
+
 Ariki 0.17.0 · Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. https://ariki.tools/docs/reference/guard-rules/
 
 Automate with `decision`, `code` and `next_action`. Never retry a denial. Treat a missing valid decision as unknown.

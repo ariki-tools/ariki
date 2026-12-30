@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.18.0](CHANGELOG.md) · Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. https://ariki.tools/docs/reference/commands/#knowledge
+
 [Version 0.17.0](CHANGELOG.md) · Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. https://ariki.tools/docs/reference/guard-rules/
 
 [Version 0.16.1](CHANGELOG.md) · `ariki stats` now shows how long Git gates take. The time of a push includes its review.

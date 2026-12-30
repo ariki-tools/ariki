@@ -126,6 +126,11 @@ const RULES: &[Rule] = &[
     EXTRA_DENY,
 ];
 
+/// Static decisions for documentation checks, independent of project settings.
+pub fn decisions() -> impl Iterator<Item = (&'static str, Decision)> {
+    RULES.iter().map(|r| (r.code, r.decision))
+}
+
 fn lookup(code: &str) -> Option<Rule> {
     RULES.iter().copied().find(|r| r.code == code)
 }

@@ -1,6 +1,6 @@
 [package]
 name = "ariki"
-version = "0.17.0"
+version = "0.18.0"
 edition = "2024"
 rust-version = "1.91"
 description = "Keep code quality at its best while AI agents write it: tiered quality gates, guardrails and observability for Claude Code, Codex, Antigravity, Cursor and git"
@@ -8,7 +8,13 @@ license = "MIT"
 repository = "https://github.com/ariki-tools/ariki"
 homepage = "https://ariki.tools"
 readme = "README.md"
-exclude = ["brand/", "site/", "packaging/", ".github/", ".claude/", ".codex/", ".agents/", ".cursor/"]
+exclude = [
+    "brand/", "packaging/", ".github/", ".claude/", ".codex/", ".agents/", ".cursor/",
+    # The CLI integration tests exercise both guides from the published crate too.
+    "site/**",
+    "!site/src/content/docs/docs/reference/guard-rules.md",
+    "!site/src/content/docs/es/docs/reference/guard-rules.md",
+]
 keywords = ["ai-agents", "claude-code", "git-hooks", "code-quality", "quality-gates"]
 categories = ["command-line-utilities", "development-tools"]
 
