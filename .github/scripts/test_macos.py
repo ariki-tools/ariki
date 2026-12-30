@@ -33,9 +33,9 @@ class MacBuildTest(unittest.TestCase):
                  "commit", "-qm", "test: sample tree")
         return self.git("rev-parse", "HEAD")
 
-    def select(self, base, head):
+    def select(self, base, head, *options):
         raw = subprocess.check_output(
-            ["python3", "-I", SCRIPTS / "ci_matrix.py", base, head],
+            ["python3", "-I", SCRIPTS / "ci_matrix.py", base, head, *options],
             cwd=self.root, env=self.isolated(), stderr=subprocess.PIPE,
         )
         rows = json.loads(raw)["include"]
@@ -50,7 +50,12 @@ class MacBuildTest(unittest.TestCase):
         workflows = self.root / ".github/workflows"
         workflows.mkdir(parents=True)
         (workflows / "ci.yml").write_text("name: ci")
-        self.assertEqual(self.select(base, self.revision()), ["macos-26", "macos-26-intel"])
+        head = self.revision()
+        self.assertEqual(self.select(base, head), ["macos-26", "macos-26-intel"])
+        self.assertEqual(self.select(base, head, "macos-15"), ["macos-15", "macos-26-intel"])
+        for invalid in ("", "ubuntu-latest", "macos-26-intel", "self-hosted"):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.select(base, head, invalid)
 
     def test_docs_code_and_renames(self):
         self.git("init", "-q")
@@ -62,6 +67,7 @@ class MacBuildTest(unittest.TestCase):
         (self.root / "README.md").write_text("Test")
         docs = self.revision()
         self.assertEqual(self.select(initial, docs), ["macos-26-intel"])
+        self.assertEqual(self.select(initial, docs, "macos-15"), ["macos-26-intel"])
         source.rename(self.root / "docs/example.rs")
         moved = self.revision()
         self.assertEqual(self.select(initial, moved), ["macos-26"])

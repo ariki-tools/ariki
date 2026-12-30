@@ -11,6 +11,10 @@ concurrency:
 
 jobs:
   platform:
+    permissions:
+      contents: read
+      actions: read
+      checks: read
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
@@ -19,12 +23,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - id: native
+        name: Select Apple Silicon image from prior job evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image=$(python3 -IB .github/scripts/native_image.py)
+          echo "image=$image" >> "$GITHUB_OUTPUT"
       - id: select
         env:
+          NATIVE: ${{ steps.native.outputs.image }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          matrix=$(python3 -I .github/scripts/ci_matrix.py "$BASE" "$HEAD_SHA")
+          matrix=$(python3 -I .github/scripts/ci_matrix.py "$BASE" "$HEAD_SHA" "$NATIVE")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   test:
@@ -39,6 +51,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify native Apple Silicon
+        if: matrix.os == 'macos-26' || matrix.os == 'macos-15'
+        run: |
+          test "$RUNNER_OS-$RUNNER_ARCH" = macOS-ARM64
+          test "$(uname -m)" = arm64
       - name: Set up Rust
         id: rust
         run: |

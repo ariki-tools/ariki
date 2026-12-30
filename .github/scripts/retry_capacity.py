@@ -23,7 +23,7 @@ def api(path, method="GET"):
 def unassigned(job, request):
     if not job["name"].startswith(BUILD_JOBS):
         return False
-    if job["steps"] or job["runner_id"]:
+    if job["steps"] != [] or job["runner_id"] != 0:
         return False
     check = int(job["check_run_url"].rsplit("/", 1)[1])
     notes = request(f"check-runs/{check}/annotations")
@@ -43,10 +43,22 @@ def current_attempt(base, attempt, request):
     return current["run_attempt"] == attempt and current["status"] == "completed"
 
 
-def retry(base, attempt, request):
+def native_miss(result, attempt):
+    """Only call after confirming the allocation error for every failed job."""
+    image = {1: "macos-26", 2: "macos-15"}.get(attempt)
+    pending = [(j["name"], j.get("labels")) for j in result["jobs"]
+               if j["conclusion"] != "success"]
+    return pending == [("test (macos-latest)", [image])]
+
+
+def retry(base, run, jobs, request):
+    attempt = run["run_attempt"]
     if attempt >= LIMIT:
         return "Runner unavailable. Automatic retry limit reached."
-    request(f"{base}/rerun-failed-jobs", "POST")
+    # A failed-jobs retry reuses the platform job's original matrix.
+    reselect = run["event"] == "pull_request" and native_miss(jobs, attempt)
+    action = "rerun" if reselect else "rerun-failed-jobs"
+    request(f"{base}/{action}", "POST")
     return f"Runner unavailable. Requested attempt {attempt + 1} of {LIMIT}."
 
 
@@ -59,7 +71,7 @@ def diagnose(run, request=api):
     jobs = request(f"{base}/jobs?filter=latest&per_page=100")
     if not only_capacity(jobs, request):
         return "Allocation failure not confirmed for all failed jobs. Inspect the original logs."
-    return retry(base, run["run_attempt"], request)
+    return retry(base, run, jobs, request)
 
 
 if __name__ == "__main__":
