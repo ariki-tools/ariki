@@ -127,7 +127,8 @@ A tracked shell script can trigger the missing tests notice without
 activating a language profile or authorizing an install.
 
 Ariki's [CI workflow](../../.github/workflows/ci.yml) runs the Codex
-observer tests with Node.js. Classify the workflow file under `workflows`
+observer tests with Node.js on both native macOS images. Runner selection
+does not change the language requirements. Classify the workflow file under `workflows`
 and its tracked `.mjs` test files under `javascript`. Invoking Node.js in
 a workflow must never install a formatter or select one for the YAML file.
 

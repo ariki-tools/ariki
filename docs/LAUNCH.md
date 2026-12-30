@@ -136,7 +136,7 @@ The following sections record the original launch of version 0.3.0.
 ## Hosted runner capacity
 
 Every PR runs the full suite on Ubuntu and macOS. Both platforms test the Node.js feed and observer with synthetic Codex events against the local build. Changes limited to docs, site, brand
-or top-level Markdown use Intel macOS. Other changes use native Apple Silicon on `macos-26`. The required check name stays stable across runner image updates.
+or top-level Markdown use Intel macOS. Other changes start on native Apple Silicon with `macos-26`. The required check name stays stable across runner image updates.
 Changes to CI scripts or workflows also run the full Intel suite and ARM64 build.
 The required `test (macos-latest)` always runs on a Mac. A failed comparison
 blocks the matrix. A new push cancels older CI runs for the same PR only.
@@ -157,7 +157,20 @@ CI or release run. It checks out only trusted maintenance code and never reads
 PR artifacts. It requests up to two retries when every failed job is a test or
 build that received no runner, ran no steps and has GitHub's allocation error.
 It leaves test failures, mixed failures and publication errors for review.
-A retry of the failed jobs can also start dependent jobs that were skipped.
+If only the native `test (macos-latest)` job missed allocation, the maintenance workflow requests a full CI rerun. This recomputes
+the matrix. The platform job reads the earlier attempts and their GitHub annotations
+with read-only permissions. It selects `macos-15` only for a confirmed miss
+on `macos-26`. The job verifies ARM64 before running the same suite under the
+same required check name. If the alternate also misses allocation, the last automatic attempt returns
+to `macos-26`. An actual test failure stops automatic retries. A manual retry keeps the image
+that ran the failed test. Incomplete job lists stop selection. The extra Ubuntu
+and DCO runs are the cost of refreshing the matrix.
+
+For other eligible capacity failures only the failed jobs and their skipped
+dependents restart. Release jobs never use the CI image switch. Both native
+images can run out of capacity. Review the [macOS 15 retirement schedule](https://github.com/actions/runner-images/issues/15456)
+before August 2027. If the alternate image is retired, remove it from the
+selector and matrix together.
 If capacity stays unavailable, inspect the annotations and retry only when a
 runner is available. Never move a tag or repeat a successful publication.
 
