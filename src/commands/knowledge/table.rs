@@ -1,5 +1,5 @@
 use super::markdown::{header, row, separator, unsupported};
-use std::io::Read;
+use std::io::{self, IsTerminal, Read};
 
 const LIMIT: u64 = 256 * 1024;
 pub(super) use super::markdown::Row;
@@ -49,4 +49,12 @@ pub(super) fn read(input: impl Read, text: &mut Vec<u8>) -> Result<Vec<Row<'_>>,
     let mut lines = text.lines().enumerate();
     start(&mut lines)?;
     body(lines)
+}
+
+pub(super) fn stdin(text: &mut Vec<u8>) -> Result<Vec<Row<'_>>, &'static str> {
+    let input = io::stdin();
+    if input.is_terminal() {
+        return Err("stdin_required");
+    }
+    read(input.lock(), text)
 }

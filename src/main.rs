@@ -94,7 +94,7 @@ enum Cmd {
         #[command(subcommand)]
         action: GraphAction,
     },
-    /// Compare documentation with the installed Ariki catalog
+    /// Compare documented decisions with a reference
     Knowledge {
         #[command(subcommand)]
         action: KnowledgeAction,
@@ -221,8 +221,11 @@ enum WtAction {
 
 #[derive(Subcommand)]
 enum KnowledgeAction {
-    /// Check the first Markdown table of guard decisions from stdin
+    /// Check a Markdown table from stdin against the installed guard catalog or a reference
     Check {
+        /// Compare IDs and values with a reviewed three-column Markdown table
+        #[arg(long, value_name = "REFERENCE.md")]
+        against: Option<PathBuf>,
         /// Print a bounded schema 1 report without input text
         #[arg(long)]
         json: bool,
@@ -263,8 +266,8 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             }
         },
         Cmd::Knowledge {
-            action: KnowledgeAction::Check { json },
-        } => Ok(knowledge::check(json)),
+            action: KnowledgeAction::Check { json, against },
+        } => Ok(knowledge::check(json, against.as_deref())),
         Cmd::Graph { action } => cmd_graph(action),
         Cmd::Guard { command, json } => cmd_guard(&command, json),
         Cmd::Explain { rule, json } => cmd_explain(&rule, json),

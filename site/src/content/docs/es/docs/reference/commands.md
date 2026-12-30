@@ -26,7 +26,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
 | `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas. Los códigos desconocidos de Kimün conservan la búsqueda por nombre |
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
-| `ariki knowledge check [--json]` | [Comprobar la tabla de reglas](#knowledge) |
+| `ariki knowledge check [--against FILE] [--json]` | [Comparar tablas de referencia](#knowledge) |
 | `ariki explain RULE [--json]` | Explica una regla sin cargar el proyecto |
 | `ariki guard [--json] "CMD"` | Prueba un comando de shell contra las reglas de guard |
 | `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |
@@ -61,6 +61,34 @@ Si el proceso principal termina primero, Ariki devuelve el terminal y avisa si q
 Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería o cuando un proceso padre como `make` comparte el grupo de procesos, Ariki deja el terminal en manos de ese grupo. En esos casos, si el acceso al terminal suspende el proceso principal de la prueba, Ariki termina el grupo de la prueba para evitar un bloqueo. Ctrl+Z pausa el trabajo supervisado. Usa `fg` para reanudarlo en una shell con control de trabajos.
 
 ## Knowledge
+
+### Comparar una guía con una referencia revisada
+
+Supón que mantienes una guía de errores en varios idiomas. Guarda esta tabla en `referencia.md` y copia el archivo a `guia.md`.
+
+```md
+| ID | Acción | Explicación |
+|---|---|---|
+| cache.miss | retry | Vuelve a intentarlo. |
+| E-2 | stop | Detente y pide ayuda. |
+```
+
+```sh
+ariki knowledge check --against referencia.md < guia.md
+ariki knowledge check --against referencia.md --json < guia.md
+```
+
+Cambia `stop` por `retry` en la última fila de la guía. Ariki indica que la línea 4 difiere de la línea 4 de la referencia. Comprueba el comportamiento real antes de corregir el documento. Traducir solo la explicación o reordenar las filas conserva la coincidencia.
+
+- Usa una referencia revisada en un directorio de confianza. El archivo debe ser regular y no puede ser un enlace simbólico. Ariki no busca contratos automáticamente.
+- Cada entrada admite hasta 256 KiB en UTF-8. Usa la primera tabla de tres columnas con barras exteriores y una fila por ID. Evita comentarios HTML y bloques de código antes de la tabla. La primera línea vacía termina la tabla.
+- Los dos primeros campos son sensibles a mayúsculas y minúsculas. Empieza con una letra o un dígito ASCII. Se admiten hasta 128 caracteres, con letras y dígitos ASCII y los símbolos `._:/+-`. Puedes usar comillas invertidas en el ID y negrita en el valor. La tercera columna requiere texto. Ariki no evalúa su significado.
+- **0** indica coincidencia. **1** indica un valor distinto o un ID ausente, repetido o inesperado en la guía. **2** indica evidencia incompleta, por ejemplo un ID duplicado en la referencia.
+- En JSON, `scope` es `reference_table`. Usa `line` para la guía y `reference_line` para la referencia. Los números empiezan en 1 y pueden ser nulos si falta la fila. El informe muestra hasta 25 diferencias, `total_findings` y `truncated`. Omite los textos, valores y rutas. Si el resultado es `incomplete`, consulta `source` y `reason`.
+
+Este control opcional mide coherencia entre dos fuentes. Dos documentos pueden coincidir y estar equivocados. No ejecuta ejemplos ni modifica la configuración.
+
+### Comprobar las reglas de Ariki sin una referencia externa
 
 Compara una copia local de la [tabla de reglas](https://ariki.tools/es/docs/reference/guard-rules/) con el catálogo de Ariki instalado. Ejecuta el comando una vez por idioma.
 

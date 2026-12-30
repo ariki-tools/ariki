@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.19.0 · Compare project tables
+
+Run `ariki knowledge check --against reference.md < guide.md` to compare IDs and values across two tables. You can translate descriptions and reorder rows. [Compare project tables](https://ariki.tools/docs/reference/commands/#knowledge)
+
 ## 0.18.0 · Check the guard table
 
 Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. [Check the guard table](https://ariki.tools/docs/reference/commands/#knowledge)

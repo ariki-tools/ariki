@@ -21,10 +21,7 @@ pub(super) fn row(line: usize, text: &str) -> Option<Row<'_>> {
     let mut cells = text.strip_prefix('|')?.strip_suffix('|')?.splitn(3, '|');
     let code = cell(cells.next()?, "`");
     let decision = cell(cells.next()?, "**");
-    if !code.starts_with("guard.")
-        || !matches!(decision, "ask" | "deny" | "allow")
-        || !description(cells.next()?)
-    {
+    if !description(cells.next()?) {
         return None;
     }
     Some(Row {
@@ -54,4 +51,8 @@ pub(super) fn separator(text: &str) -> bool {
 pub(super) fn unsupported(line: &str) -> bool {
     let trimmed = line.trim_start();
     line.contains("<!--") || trimmed.starts_with("```") || trimmed.starts_with("~~~")
+}
+
+pub(super) fn guard_row(row: &Row<'_>) -> bool {
+    row.code.starts_with("guard.") && matches!(row.decision, "ask" | "deny" | "allow")
 }

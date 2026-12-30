@@ -12,7 +12,7 @@ fn print_finding(f: &Finding) {
     }
 }
 
-fn guidance(reason: &str) -> &'static str {
+pub(super) fn guidance(reason: &str) -> &'static str {
     match reason {
         "decisions_match" => {
             "The decisions match. Review the explanations and examples separately."

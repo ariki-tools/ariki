@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.19.0 · Comparar tablas de un proyecto
+
+Usa `ariki knowledge check --against referencia.md < guia.md` para detectar diferencias entre los identificadores y valores de dos tablas. Puedes traducir las explicaciones y reordenar las filas. [Comparar tablas de un proyecto](https://ariki.tools/es/docs/reference/commands/#knowledge)
+
 ## 0.18.0 · Comprobar la tabla de reglas
 
 Usa `ariki knowledge check < reglas.md` para comparar la primera tabla con las decisiones de la versión instalada. Revisa los ejemplos por separado. [Comprobar la tabla de reglas](https://ariki.tools/es/docs/reference/commands/#knowledge)
