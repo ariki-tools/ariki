@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.19.0 · Compare project tables
+
+Run `ariki knowledge check --against reference.md < guide.md` to compare IDs and values across two tables. You can translate descriptions and reorder rows. [Compare project tables](https://ariki.tools/docs/reference/commands/#knowledge)
+
 ## 0.18.0 · Check the guard table
 
 Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. [Check the guard table](https://ariki.tools/docs/reference/commands/#knowledge)

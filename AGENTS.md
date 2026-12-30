@@ -27,6 +27,9 @@ or reader comprehension.
 Run `cargo test --test knowledge_check` for the [knowledge command](src/commands/knowledge.rs).
 The integration suite pipes both translated guard references into the candidate with `knowledge check --json` on Linux and macOS.
 Keep the independent Python expectations separate from the installed catalog.
+Run `cargo test --test knowledge_reference` for explicit project tables. Keep this
+mode independent of the built-in catalog. Test both output formats with synthetic
+values, incomplete references, reordered translations and a changed action.
 
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.

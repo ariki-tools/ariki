@@ -1,10 +1,11 @@
 //! Compare a single reference table. Never load project settings or execute examples.
 mod markdown;
+mod reference;
 mod report;
 mod table;
 use ariki::guard;
 use serde::Serialize;
-use std::io::{self, IsTerminal};
+use std::path::Path;
 
 #[derive(Serialize)]
 struct Finding {
@@ -45,16 +46,20 @@ fn compare(rows: &[table::Row<'_>]) -> Vec<Finding> {
     known.chain(unknown).collect()
 }
 
-fn evaluate(text: &mut Vec<u8>) -> Result<Vec<Finding>, &'static str> {
-    let stdin = io::stdin();
-    if stdin.is_terminal() {
-        return Err("stdin_required");
+fn evaluate() -> Result<Vec<Finding>, &'static str> {
+    let mut input = Vec::new();
+    let rows = table::stdin(&mut input)?;
+    if !rows.iter().all(markdown::guard_row) {
+        return Err("invalid_row");
     }
-    table::read(stdin.lock(), text).map(|rows| compare(&rows))
+    Ok(compare(&rows))
 }
 
-pub(crate) fn check(json: bool) -> u8 {
-    let result = evaluate(&mut Vec::new());
+pub(crate) fn check(json: bool, against: Option<&Path>) -> u8 {
+    if let Some(path) = against {
+        return reference::check(path, json);
+    }
+    let result = evaluate();
     let (exit, status, reason, action) = match &result {
         Err(reason) => (2, "incomplete", *reason, "provide_table"),
         Ok(items) if items.is_empty() => (0, "pass", "decisions_match", "review_examples"),

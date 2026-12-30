@@ -26,7 +26,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki graph callers NAME` | Find every call of a function and its enclosing function |
 | `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols. Unknown Kimün codes preserve name matching |
 | `ariki index [--background] [--status]` | Build or inspect ahead-of-time SCIP code indexes (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
-| `ariki knowledge check [--json]` | [Check the guard table](#knowledge) |
+| `ariki knowledge check [--against FILE] [--json]` | [Compare reference tables](#knowledge) |
 | `ariki explain RULE [--json]` | Explain a rule without loading the project |
 | `ariki guard [--json] "CMD"` | Test a shell command against guard rules |
 | `ariki statusline [--install [--replace]]` | Print or install the Claude Code status line |
@@ -61,6 +61,34 @@ When the leader exits first, Ariki returns the terminal and reports surviving wo
 Run interactive tests directly in a terminal. In a pipeline or when a parent such as `make` shares its process group, Ariki leaves the terminal with that group. In these shared cases, if terminal I/O suspends the test leader, Ariki ends the test group to avoid a stalled job. Ctrl+Z pauses the supervised job. Resume it with `fg` in a shell with job control.
 
 ## Knowledge
+
+### Compare a guide with a reviewed reference
+
+Suppose you maintain an error guide in several languages. Save this table in `reference.md` and copy the file to `guide.md`.
+
+```md
+| ID | Action | Explanation |
+|---|---|---|
+| cache.miss | retry | Try again. |
+| E-2 | stop | Stop and ask for help. |
+```
+
+```sh
+ariki knowledge check --against reference.md < guide.md
+ariki knowledge check --against reference.md --json < guide.md
+```
+
+Change `stop` to `retry` in the last row of the guide. Ariki reports that line 4 differs from reference line 4. Check actual behavior before correcting the document. Translating only the explanation or reordering rows preserves the match.
+
+- Choose a reviewed reference in a trusted directory. The file must be regular and cannot be a symlink. Ariki never discovers contracts automatically.
+- Each input accepts up to 256 KiB of UTF-8. Use the first three-column table with outer pipes and one row per ID. Avoid HTML comments and code fences before the table. The first blank line ends the table.
+- The first two fields are case-sensitive. Start with an ASCII letter or digit. Use up to 128 characters from ASCII letters, digits and `._:/+-`. IDs may use backticks and values may use bold. The third column requires text. Ariki does not assess its meaning.
+- **0** means the entries match. **1** means the guide has a different value or a missing, repeated or unexpected ID. **2** means the evidence is incomplete, for example a repeated ID in the reference.
+- In JSON, `scope` is `reference_table`. Use `line` for the guide and `reference_line` for the reference. Line numbers start at 1 and may be null for an absent row. The report includes up to 25 differences, `total_findings` and `truncated`. It omits source text, values and paths. For `incomplete`, check `source` and `reason`.
+
+This optional check measures agreement between sources. Both documents could be wrong. It never runs examples or modifies configuration.
+
+### Check Ariki guard rules without an external reference
 
 Compare a local copy of the [guard table](https://ariki.tools/docs/reference/guard-rules/) with the installed Ariki catalog. Check each translation separately.
 

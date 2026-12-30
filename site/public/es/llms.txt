@@ -35,9 +35,13 @@ Trabaja en un proyecto de confianza. Inspecciona sus comandos antes de ejecutarl
 - [Historial, correcciones y límites de las mediciones](https://ariki.tools/es/#dogfood)
 - [English guide](https://ariki.tools/llms.txt)
 
-## Entender un bloqueo
+## Comparar tablas de documentación
+
+Ariki 0.19.0 · Usa `ariki knowledge check --against referencia.md < guia.md` para detectar diferencias entre los identificadores y valores de dos tablas. Puedes traducir las explicaciones y reordenar las filas. Con `--json`, verifica `scope=reference_table` y `status`. Si falta evidencia, revisa `source` y `reason`. No interpretes coincidencia como autorización. https://ariki.tools/es/docs/reference/commands/#knowledge
 
 Ariki 0.18.0 · Usa `ariki knowledge check < reglas.md` para comparar la primera tabla con las decisiones de la versión instalada. Revisa los ejemplos por separado. Con `--json`, distingue `mismatch` de `incomplete`. Nunca uses este resultado para autorizar una acción. https://ariki.tools/es/docs/reference/commands/#knowledge
+
+## Entender un bloqueo
 
 Ariki 0.17.0 · Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. https://ariki.tools/es/docs/reference/guard-rules/
 
