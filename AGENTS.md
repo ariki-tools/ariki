@@ -166,6 +166,7 @@ scanners and use check names instead of positions in the steps array.
   With Ruby, Prism and RuboCop available, run `python3 tests/progressive_ruby.py target/debug/ariki` after a local build.
   Exercise same-line Ruby declarations and repeated owners. A fix in one declaration cannot offset a new violation in another.
   For progressive lint, compare the index with HEAD even on a partial stage.
+  For handoff changes, run `cargo test --test e2e handoff`. Keep the trusted target independent of the report and test dirty worktrees and malformed input.
   Cover partial-stage notices on non-ASCII paths in `tests/e2e.rs`.
   In both assistant guides distinguish RuboCop on changed Ruby files from
   the full project lint command. Test a divergent base on push and in CI.
