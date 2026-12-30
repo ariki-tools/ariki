@@ -5,6 +5,8 @@ fn clean(root: &Path) -> bool {
         "--no-optional-locks",
         "-c",
         "core.fsmonitor=false",
+        "-c",
+        "core.quotePath=true",
         "status",
         "--porcelain",
         "--untracked-files=all",

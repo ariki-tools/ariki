@@ -178,3 +178,23 @@ fn accepts_actual_ci_reports_on_diverging_branches() {
     std::os::unix::fs::symlink("/usr/bin/false", bin.join("km")).unwrap();
     run(1, "failed");
 }
+
+#[test]
+fn unquoted_non_utf8_changes_never_look_clean() {
+    let (repo, data) = fixture();
+    assert!(
+        repo.git(&["config", "core.quotePath", "false"])
+            .status
+            .success()
+    );
+    let object = repo.git(&["hash-object", "-w", "--stdin"]);
+    assert!(object.status.success());
+    let hash = String::from_utf8(object.stdout).unwrap();
+    let record = format!("100644 {}\t\"bad\\377.py\"\n", hash.trim());
+    let out = repo.run(&["git", "update-index", "--index-info"], Some(&record));
+    assert!(out.status.success());
+    assert_eq!(
+        check(&repo, &data.to_string(), "main", 2)["revisions"],
+        "unknown"
+    );
+}
