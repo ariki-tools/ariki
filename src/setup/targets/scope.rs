@@ -21,6 +21,7 @@ pub(super) enum Provider {
 pub(super) struct Scope {
     provider: Provider,
     pins: BTreeSet<String>,
+    nested: Option<std::path::PathBuf>,
 }
 
 type Packages = BTreeMap<&'static str, Tool>;
@@ -37,6 +38,7 @@ impl Scope {
         }
         for parent in dir.ancestors() {
             scope.inherit(&root.join(parent), kind)?;
+            scope.record_source(parent, kind);
         }
         Ok(scope)
     }

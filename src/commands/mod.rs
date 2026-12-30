@@ -148,7 +148,7 @@ pub(crate) fn cmd_setup(apply: bool) -> Result<u8, String> {
     );
     let ok = ariki::setup::setup(root.as_deref(), apply);
     if !ok {
-        println!("\nsomething required is missing: see above");
+        println!("\nSetup incomplete. Review the tool and project messages above.");
     }
     Ok(code(ok))
 }
