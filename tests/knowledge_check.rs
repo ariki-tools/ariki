@@ -106,3 +106,30 @@ fn readable_reports_cover_every_outcome() {
     assert!(run(bad.as_bytes(), 1, &[]).contains("missing guard.sudo"));
     assert!(run(b"private_marker", 2, &[]).contains("UTF-8"));
 }
+
+#[test]
+fn descriptions_require_escaped_pipes() {
+    let sample = table().replace("touch unexpected", r"left \| right");
+    assert_eq!(check(sample.as_bytes(), 0)["status"], "pass");
+    let trailing = table().replace("touch unexpected", r"example\");
+    assert_eq!(check(trailing.as_bytes(), 0)["status"], "pass");
+    let unclosed = trailing.replace(r"\ |", r"\|");
+    assert_eq!(check(unclosed.as_bytes(), 2)["reason"], "invalid_row");
+    for extra in ["left | right", r"left \\| right"] {
+        let malformed = table().replace("touch unexpected", extra);
+        assert_eq!(check(malformed.as_bytes(), 2)["reason"], "invalid_row");
+    }
+}
+
+#[test]
+fn both_published_references_match_the_binary() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for locale in ["docs", "es/docs"] {
+        let path = root
+            .join("site/src/content/docs")
+            .join(locale)
+            .join("reference/guard-rules.md");
+        let guide = std::fs::read(path).unwrap();
+        assert_eq!(check(&guide, 0)["status"], "pass");
+    }
+}

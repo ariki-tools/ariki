@@ -25,7 +25,7 @@ rule IDs only. Run `python3 -IBS tests/test_knowledge.py` and
 or reader comprehension.
 
 Run `cargo test --test knowledge_check` for the [knowledge command](src/commands/knowledge.rs).
-Pipe each translated guard reference into the candidate with `knowledge check --json`.
+The integration suite pipes both translated guard references into the candidate with `knowledge check --json` on Linux and macOS.
 Keep the independent Python expectations separate from the installed catalog.
 
 ## Website updates

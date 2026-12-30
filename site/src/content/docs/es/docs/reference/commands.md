@@ -69,7 +69,7 @@ ariki knowledge check < reglas.md
 ariki knowledge check --json < reglas.md
 ```
 
-La entrada debe ser UTF-8 de hasta 256 KiB. Usa una tabla con tres columnas, encabezado y separador, como en la referencia. Cada fila debe empezar y terminar con `|` e incluir el identificador, la decisión (`ask`, `deny` o `allow`) y un ejemplo o descripción. Incluye cada regla una sola vez. Si hay comentarios HTML o bloques de código antes de la tabla, envía solo la tabla. El análisis termina en la primera línea vacía después del separador.
+La entrada debe ser UTF-8 de hasta 256 KiB. Usa una tabla con tres columnas, encabezado y separador, como en la referencia. Cada fila debe empezar y terminar con `|` e incluir el identificador, la decisión (`ask`, `deny` o `allow`) y un ejemplo o descripción. Escribe una barra vertical dentro de la descripción como `\|`. Incluye cada regla una sola vez. Si hay comentarios HTML o bloques de código antes de la tabla, envía solo la tabla. El análisis termina en la primera línea vacía después del separador.
 
 - **0 · `pass`**. Las decisiones coinciden. Revisa el texto y los ejemplos con una persona.
 - **1 · `mismatch`**. Falta una regla, está repetida, es desconocida o la decisión difiere. Consulta `ariki explain guard.sudo` si la fila de esa regla indica `deny` en lugar de `ask`.

@@ -69,7 +69,7 @@ ariki knowledge check < rules.md
 ariki knowledge check --json < rules.md
 ```
 
-Send up to 256 KiB of UTF-8. Use a three-column table with a header and separator as in the reference. Start and end each row with `|`. Include each rule once with its ID, decision (`ask`, `deny` or `allow`) and an example or description. If HTML comments or fenced examples precede the table, pipe just the table. The check stops at the first blank line after the separator.
+Send up to 256 KiB of UTF-8. Use a three-column table with a header and separator as in the reference. Start and end each row with `|`. Write a literal pipe in the description as `\|`. Include each rule once with its ID, decision (`ask`, `deny` or `allow`) and an example or description. If HTML comments or fenced examples precede the table, pipe just the table. The check stops at the first blank line after the separator.
 
 - **0 · `pass`**. The decisions match. Have a person review the wording and examples.
 - **1 · `mismatch`**. A rule is missing, repeated, unknown or has a different decision. For example, run `ariki explain guard.sudo` if that row says `deny` instead of `ask`.

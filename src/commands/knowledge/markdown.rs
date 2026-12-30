@@ -11,13 +11,19 @@ fn cell<'a>(text: &'a str, marker: &str) -> &'a str {
         .unwrap_or(s)
 }
 
+fn description(text: &str) -> bool {
+    static CELL: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^(?:[^\\|]|\\.)+$").unwrap());
+    CELL.is_match(text.trim_start())
+}
+
 pub(super) fn row(line: usize, text: &str) -> Option<Row<'_>> {
     let mut cells = text.strip_prefix('|')?.strip_suffix('|')?.splitn(3, '|');
     let code = cell(cells.next()?, "`");
     let decision = cell(cells.next()?, "**");
     if !code.starts_with("guard.")
         || !matches!(decision, "ask" | "deny" | "allow")
-        || cells.next()?.trim().is_empty()
+        || !description(cells.next()?)
     {
         return None;
     }
