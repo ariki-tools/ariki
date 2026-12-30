@@ -4,6 +4,9 @@
 stale_docs = true           # keep our own documentation in the change
 fail_below = "A++"          # this project holds itself to the top grade
 
+[guard]
+block_push_to_protected = true   # main changes only through a pull request: ask first
+
 [commit]
 signoff = true              # Developer Certificate of Origin: commit with `git commit -s`
 
