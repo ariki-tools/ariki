@@ -11,6 +11,11 @@ Exercise the [queue](mod.rs) and [failure cases](queue_test.rs) with
 and [runner fixtures](../../tests/resource_runner.rs) with
 `cargo test --test resource_fifo --test resource_runner -- --test-threads=1`.
 
+The FIFO fixture starts 50 independent clients together and staggers repeat
+polls by client, independently of queue position. A storage error still fails
+the test. Check admission order, peak occupancy with one and two slots, and
+an empty queue after all releases.
+
 Use one dedicated local SQLite file per user across checkouts. Choose a
 trusted local state root independently of repository input. Use the
 [private store](storage.rs) for initialization and normal opens.

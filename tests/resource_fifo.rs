@@ -77,13 +77,17 @@ fn race(slots: u32) {
     let start = Barrier::new(N);
     let (send, receive) = mpsc::channel();
     std::thread::scope(|scope| {
-        for _ in 0..N {
+        for client in 0..N {
             let queue =
                 Queue::open(Connection::open(&path).unwrap(), Duration::from_secs(10)).unwrap();
             let start = &start;
             let send = send.clone();
-            scope.spawn(move || contend(queue, start, send, slots));
+            // Stagger only waiting polls. Synchronized 5 ms writes can starve
+            // a client still trying to enqueue on a busy filesystem.
+            let pause = Duration::from_millis(50 + client as u64);
+            scope.spawn(move || contend(queue, start, send, slots, pause));
         }
+        drop(send);
         let mut held = std::collections::VecDeque::new();
         for _ in 0..N {
             held.push_back(receive.recv_timeout(TIMEOUT).unwrap());
@@ -116,7 +120,13 @@ fn race(slots: u32) {
     );
 }
 
-fn contend(mut queue: Queue, start: &Barrier, send: mpsc::Sender<mpsc::Sender<()>>, slots: u32) {
+fn contend(
+    mut queue: Queue,
+    start: &Barrier,
+    send: mpsc::Sender<mpsc::Sender<()>>,
+    slots: u32,
+    pause: Duration,
+) {
     start.wait();
     let ticket = queue
         .enqueue(clock, 1000.try_into().unwrap(), 100.try_into().unwrap())
@@ -126,7 +136,7 @@ fn contend(mut queue: Queue, start: &Barrier, send: mpsc::Sender<mpsc::Sender<()
         assert!(std::time::Instant::now() < until, "stranded ticket");
         match reserve(&mut queue, &ticket, clock, slots) {
             Admission::AlreadyReserved(_) | Admission::Gone => panic!("lost ticket"),
-            Admission::Waiting(_) => std::thread::sleep(Duration::from_millis(5)),
+            Admission::Waiting(_) => std::thread::sleep(pause),
             Admission::Reserved(permit) => {
                 let (resume, hold) = mpsc::channel();
                 send.send(resume).unwrap();
