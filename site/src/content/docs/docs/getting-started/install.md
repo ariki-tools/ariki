@@ -65,7 +65,7 @@ Use `ariki init --no-git-hooks` to configure agent hooks and project files while
 Run `ariki setup` in a trusted repository to see the plan. Ariki looks at tracked files and new files Git does not ignore. It skips symbolic links and dependency directories such as `node_modules`, `vendor`, `.venv` and `target`. Git and Kimün remain prerequisites. Security checks stay in place.
 
 - An agent configuration file does not require a JavaScript environment. For JSON or JSONC, Ariki recommends Biome only when the project configures it.
-- YAML suggests Actionlint only for files directly inside `.github/workflows/`.
+- YAML suggests Actionlint only for files directly inside `.github/workflows/`. For example, switching the macOS runner in `.github/workflows/ci.yml` keeps the same Actionlint recommendation. Ariki uses the file path to make that choice.
 - An incomplete plan returns a nonzero exit code. With `--yes`, setup can install tools for unaffected directories before reporting the error.
 - For TypeScript in a package with ESLint, restore that package’s dependencies. If mise pins Ruff, install the project version.
 
