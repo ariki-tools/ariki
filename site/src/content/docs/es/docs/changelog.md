@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.23.0 · Comprueba un informe de CI al retomar el trabajo
+
+Usa `ariki handoff --base origin/main` con un informe local de CI por la entrada estándar. La coincidencia solo compara revisiones de Git. Repite las pruebas antes de confiar en el resultado.
+
 ## 0.22.0 · Elige herramientas según los archivos del proyecto
 
 Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas. Un plan incompleto devuelve un error. Con `--yes`, Ariki puede instalar herramientas para otras carpetas. Verifica por separado el lint de la raíz.

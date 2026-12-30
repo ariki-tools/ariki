@@ -5,6 +5,7 @@
 mod cache;
 mod execute;
 mod fingerprint;
+pub mod handoff;
 mod health;
 mod plan;
 mod range;

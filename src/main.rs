@@ -28,6 +28,15 @@ struct Cli {
 enum Cmd {
     /// Wait for local capacity, then run a program once without a shell
     Run(RunArgs),
+    /// Compare the revisions of a local CI report from stdin with a trusted checkout
+    Handoff {
+        /// Trusted local comparison reference, supplied independently of the report
+        #[arg(long)]
+        base: String,
+        /// Print a bounded report without paths, commands or raw diagnostics
+        #[arg(long)]
+        json: bool,
+    },
     /// Show the next step for your project without installing anything
     Guide,
     /// Check existing Ariki hook registrations. For branches use ariki wt sync
@@ -245,6 +254,11 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
         Cmd::Run(args) => cmd_run(args),
         Cmd::Sync { json, .. } => Ok(install::sync::check(root().ok().as_deref(), json)),
+        Cmd::Handoff { base, json } => Ok(ariki::ci::handoff::check(
+            root().ok().as_deref(),
+            &base,
+            json,
+        )),
         Cmd::Guide => cmd_guide(),
         Cmd::Init {
             agents,

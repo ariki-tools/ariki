@@ -1594,3 +1594,6 @@ fn hook_warns_privately_and_keeps_default_rules_on_bad_config() {
 
 #[path = "support/sync.rs"]
 mod sync;
+
+#[path = "support/handoff.rs"]
+mod handoff;

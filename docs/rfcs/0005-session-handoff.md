@@ -1,5 +1,5 @@
 # 0005: Resume work across clients without inheriting approvals
-- Status: proposed
+- Status: accepted ([decision](https://github.com/ariki-tools/ariki/pull/47))
 
 ## Motivation
 
