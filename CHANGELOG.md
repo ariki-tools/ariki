@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.21.0 · Read the configured timeout for each Codex hook
+
+Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.
+
 ## 0.20.0 · Check hooks after an upgrade
 
 Use `ariki sync --check` to find missing hook registrations without changing the project. With `--json`, read `checked` and `not_detected` for scope. Exit 2 means the evidence is incomplete.

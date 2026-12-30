@@ -56,8 +56,10 @@ Si tienes un resultado actual de `hooks/list` de Codex, envía **un solo objeto*
 Un inventario sintético podría producir esta línea.
 
 ```text
-Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
+Configured timeout 10s · Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified
 ```
+
+El límite de 10 segundos procede del archivo local del hook. Si falta o no es un entero positivo, el informe muestra `unknown`. Este valor no indica cuánto duró el hook ni si agotó su tiempo.
 
 `project 0/1` señala la segunda posición del primer grupo del proyecto. Los índices empiezan en cero y pueden cambiar al recargar. Aquí falta `command`, así que `modified` solo describe esa posición. Revisa la definición con `/hooks` en Codex.
 

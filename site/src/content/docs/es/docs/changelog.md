@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.21.0 · Consulta el límite de tiempo de cada hook de Codex
+
+Con `ariki doctor --hooks --codex-inventory-stdin` puedes ver el tiempo límite de cada hook de Ariki en su archivo local. Si falta o no es válido, verás `unknown`. Revisa el evento en Codex antes de atribuir un fallo al tiempo de espera.
+
 ## 0.20.0 · Revisa los hooks después de actualizar
 
 Usa `ariki sync --check` para detectar registros faltantes sin modificar el proyecto. Con `--json`, revisa `checked` y `not_detected` para conocer el alcance. El código 2 indica que falta evidencia.

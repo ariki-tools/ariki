@@ -14,7 +14,10 @@ fn doctor_inventory_reads_mixed_groups_without_disclosing_or_changing_them() {
     let handlers = config["hooks"]["PreToolUse"][0]["hooks"]
         .as_array_mut()
         .unwrap();
-    handlers.insert(0, json!({"type":"command","command":"touch PRIVATE"}));
+    handlers.insert(
+        0,
+        json!({"type":"command","command":"touch PRIVATE","timeout":555}),
+    );
     let before = config.to_string();
     repo.write(PROFILE, &before);
     let file = repo.path(PROFILE).canonicalize().unwrap();
@@ -29,10 +32,11 @@ fn doctor_inventory_reads_mixed_groups_without_disclosing_or_changing_them() {
     assert!(out.status.success());
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(
-        text.contains("Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified"),
+        text.contains("Configured timeout 10s · Command safety (project 0/1): listed, enabled, command unverified, slot trust: modified"),
         "{text}"
     );
     assert!(text.contains("Execution and enforcement unknown"));
+    assert!(!text.contains("555"));
     assert!(
         !text.contains("PRIVATE")
             && !text.contains("trusted")

@@ -77,6 +77,8 @@ Una coincidencia en ambos perfiles indica un posible solapamiento. Los filtros d
 
 ## Diagnosticar un hook en Codex
 
+Ariki 0.21.0 · Con `ariki doctor --hooks --codex-inventory-stdin` puedes ver el tiempo límite de cada hook de Ariki en su archivo local. Si falta o no es válido, verás `unknown`. Revisa el evento en Codex antes de atribuir un fallo al tiempo de espera.
+
 Para `ariki doctor --hooks --codex-inventory-stdin`, envía por la entrada estándar un solo objeto de la lista `data` de `hooks/list` para el directorio actual (JSON, máximo 256 KiB). Usa un inventario nuevo si cambia la configuración. Si falta `command`, `command unverified` limita la confianza a la posición del inventario. Si difiere del comando local, se muestra `discovery and trust unknown`. Una salida con código 0 no demuestra confianza, ejecución ni aplicación de reglas. Mantén el inventario en privado y deja las decisiones de confianza al usuario.
 
 Si ya tienes datos de Codex, puedes revisar un fallo sin repetir la acción. Envía a `ariki doctor --hooks --codex-events-stdin` un objeto JSON de hasta 256 KiB. Usa como `inventory` una entrada de `hooks/list` para el directorio actual y como `events` entre 1 y 256 notificaciones `hook/completed` de la misma configuración. Mantén los datos en memoria local. No pegues registros reales en incidencias.

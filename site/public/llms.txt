@@ -77,6 +77,8 @@ A match in both profiles indicates possible overlap. Client filters determine wh
 
 ## Diagnose a Codex hook
 
+Ariki 0.21.0 · Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.
+
 For `ariki doctor --hooks --codex-inventory-stdin`, pipe one current checkout object from the `hooks/list` result’s `data` array (JSON, up to 256 KiB). Refresh the snapshot after configuration changes. If `command` is absent, `command unverified` limits trust to the inventory position. If it differs from the local command, expect `discovery and trust unknown`. Exit 0 cannot establish trust, execution or enforcement. Keep the inventory private and leave trust decisions to the user.
 
 If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.

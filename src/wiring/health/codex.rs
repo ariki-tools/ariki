@@ -75,8 +75,11 @@ fn outcome(
         .unwrap_or_else(|| "discovery and trust unknown".into())
 }
 
+mod display;
+use display::describe;
+
 /// Compare an in-memory hooks/list entry with one manifest. No client or file access.
-/// Only fixed labels, numeric coordinates and allowlisted states leave the snapshot.
+/// Report only fixed labels, slot coordinates, configured seconds and known states.
 fn report(root: &Path, scope: Scope, path: &Path, manifest: &Value, result: &Value) -> Vec<String> {
     let source = scope.name();
     let snapshot = Snapshot::new(root, scope, path, result);
@@ -84,10 +87,11 @@ fn report(root: &Path, scope: Scope, path: &Path, manifest: &Value, result: &Val
     for (pointer, event, expected) in events(Agent::Codex) {
         let groups = manifest.pointer(&pointer).unwrap_or(&Value::Null);
         let label = super::report::label(&event);
-        for (group, index) in slots(groups, &expected["hooks"][0]["command"]) {
-            let command = &groups[group]["hooks"][index]["command"];
-            let outcome = outcome(snapshot.as_ref(), &event, group, index, command);
-            lines.push(format!("{label} ({source} {group}/{index}): {outcome}"));
+        for slot in slots(groups, &expected["hooks"][0]["command"]) {
+            let (group, index) = slot;
+            let handler = &groups[group]["hooks"][index];
+            let outcome = outcome(snapshot.as_ref(), &event, group, index, &handler["command"]);
+            lines.push(describe(label, source, slot, handler, &outcome));
         }
     }
     lines

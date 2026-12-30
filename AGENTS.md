@@ -79,6 +79,7 @@ Keep both assistant guides aligned on invalid handler shapes, ambiguous commands
 Use `ariki doctor --hooks` to compare user and project settings with observed dispatches.
 Keep doctor labels independent of profile text. Test discovery with synthetic mixed groups
 and missing inventory. Only the client can supply trust evidence.
+Verify the configured timeout comes from the selected local handler, even when a sibling has a different timeout. Never infer runtime failure from that setting.
 Check mixed groups and project and user profiles separately. A matching inventory slot alone cannot verify command identity.
 Exercise Git hook checks in disposable repositories. Never run suspect hooks during diagnosis.
 Exercise Git command approvals with `cargo test --test e2e approvals_are_interactive`, which runs

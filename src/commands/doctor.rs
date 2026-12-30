@@ -18,6 +18,9 @@ pub(crate) fn cmd_codex_inventory() -> Result<u8, String> {
     for line in lines {
         println!("  {line}");
     }
+    println!(
+        "Review the matching slot in /hooks. A configured timeout does not prove the hook timed out."
+    );
     Ok(0)
 }
 
