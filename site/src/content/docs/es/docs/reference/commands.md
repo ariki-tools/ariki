@@ -62,7 +62,7 @@ Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería
 
 ## Knowledge
 
-Compara una copia local de la [tabla de reglas](../guard-rules/) con el catálogo de Ariki instalado. Ejecuta el comando una vez por idioma.
+Compara una copia local de la [tabla de reglas](https://ariki.tools/es/docs/reference/guard-rules/) con el catálogo de Ariki instalado. Ejecuta el comando una vez por idioma.
 
 ```sh
 ariki knowledge check < reglas.md

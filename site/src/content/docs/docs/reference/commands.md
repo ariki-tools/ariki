@@ -62,7 +62,7 @@ Run interactive tests directly in a terminal. In a pipeline or when a parent suc
 
 ## Knowledge
 
-Compare a local copy of the [guard table](../guard-rules/) with the installed Ariki catalog. Check each translation separately.
+Compare a local copy of the [guard table](https://ariki.tools/docs/reference/guard-rules/) with the installed Ariki catalog. Check each translation separately.
 
 ```sh
 ariki knowledge check < rules.md
