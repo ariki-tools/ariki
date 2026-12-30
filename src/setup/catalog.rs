@@ -1,6 +1,5 @@
 //! Tools selected by the repository style and detected languages.
-use crate::project::Style;
-use crate::util::{run_data, which};
+use super::targets;
 use std::path::Path;
 
 /// A tool: the binary to look for, why, and how each installer provides it.
@@ -46,9 +45,10 @@ const AST_GREP: Tool = tool(
     "ast-grep",
 );
 
-/// The linter ariki runs for a language `km loc` reports.
+/// Only tools with a built-in installer mapping are eligible.
 pub(super) fn linter_for(language: &str) -> Option<Tool> {
     Some(match language {
+        "Black" => tool("black", "your Python formatter", "black", ""),
         "Python" => tool("ruff", "Python lint and format", "ruff", ""),
         "JavaScript" | "TypeScript" | "JSX" | "TSX" | "JSON" | "CSS" => {
             tool("biome", "JS/TS/JSON/CSS lint", "biome", "")
@@ -58,48 +58,25 @@ pub(super) fn linter_for(language: &str) -> Option<Tool> {
         }
         "Ruby" => tool("rubocop", "Ruby lint", "rubocop", ""),
         "Dockerfile" => tool("hadolint", "Dockerfile lint", "hadolint", ""),
-        "YAML" => tool("actionlint", "GitHub workflow lint", "actionlint", ""),
+        "Workflow" => tool("actionlint", "GitHub workflow lint", "actionlint", ""),
         _ => return None,
     })
 }
 
-/// Languages of the repository, by lines of code.
-fn languages(root: &Path) -> Vec<String> {
-    let out = run_data(&["km", "loc", "--format", "json"], root, None, 60);
-    let data: serde_json::Value = serde_json::from_str(&out.text).unwrap_or_default();
-    let names = data["languages"].as_array().into_iter().flatten();
-    names
-        .filter_map(|l| l["name"].as_str().map(String::from))
-        .collect()
-}
-
-/// Linters the project's own style config replaces.
-fn replaced(tool: &Tool, style: &Style) -> bool {
-    tool.bin == "biome" && style.own_js()
-}
-
-/// Everything ariki can use here, required first.
 pub fn wanted(root: Option<&Path>) -> Vec<Tool> {
     let mut tools = vec![GIT, KIMUN];
-    tools.extend(recommended(root));
+    tools.extend(recommended(root).0);
     tools
 }
 
-pub(super) fn recommended(root: Option<&Path>) -> Vec<Tool> {
+pub(super) fn recommended(root: Option<&Path>) -> (Vec<Tool>, bool) {
     let mut tools = vec![GITLEAKS, JUST, AST_GREP];
-    let style = root.map(Style::detect).unwrap_or_default();
-    if style.black_not_ruff() {
-        tools.push(tool("black", "your Python formatter", "black", ""));
-    }
-    let langs = root
-        .filter(|_| which("km"))
-        .map(languages)
-        .unwrap_or_default();
-    let linters = langs.iter().filter_map(|l| linter_for(l));
-    for tool in linters.filter(|t| !replaced(t, &style)) {
-        if !tools.iter().any(|t| t.bin == tool.bin) {
-            tools.push(tool);
-        }
-    }
-    tools
+    let Some(root) = root else {
+        return (tools, true);
+    };
+    let Ok(plan) = targets::plan(root) else {
+        return (tools, false);
+    };
+    tools.extend(plan.tools);
+    (tools, !plan.incomplete)
 }

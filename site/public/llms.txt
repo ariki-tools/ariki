@@ -136,3 +136,7 @@ Ariki 0.19.1 · Ariki reports when Biome 2 excludes an entire lint batch. Errors
 Ariki 0.20.0 · Run `ariki sync --check` after upgrading Ariki. It compares named Git hooks and project files for Claude Code, Codex, Cursor and Antigravity with the registrations the installed version expects.
 
 Use `--json`. Check `checked`. Exit 2 means incomplete evidence. Keep trust decisions with the user.
+
+## Choose language tools from project files
+
+Ariki 0.22.0 · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent.

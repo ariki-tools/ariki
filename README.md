@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.22.0](CHANGELOG.md) · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent.
+
 [Version 0.21.0](CHANGELOG.md) · Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.
 
 [Version 0.20.0](CHANGELOG.md) · Use `ariki sync --check` to find missing hook registrations without changing the project. With `--json`, read `checked` and `not_detected` for scope. Exit 2 means the evidence is incomplete.

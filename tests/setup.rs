@@ -20,12 +20,14 @@ fn cli(dir: &Path, args: &[&str]) -> Output {
 fn fixture() -> tempfile::TempDir {
     let temp = tempfile::tempdir().unwrap();
     let dir = temp.path();
+    fs::write(dir.join("app.py"), "").unwrap();
     script(
         dir,
         "git",
         r#"case "$1" in
         --version) echo "git version 2.54.0" ;;
         rev-parse) pwd ;;
+        ls-files) printf 'app.py\000' ;;
     esac"#,
     );
     script(
@@ -33,14 +35,13 @@ fn fixture() -> tempfile::TempDir {
         "next-km",
         r#"case "$1" in
         --version) echo "km 0.53.0" ;;
-        loc) echo '{"languages":[{"name":"Python"}]}' ;;
     esac"#,
     );
     temp
 }
 
 #[test]
-fn first_setup_finds_languages_after_installing_kimun() {
+fn first_setup_finds_languages_from_files() {
     let temp = fixture();
     let dir = temp.path();
     script(
@@ -101,4 +102,14 @@ fn preferences_are_personal_and_opt_in() {
     assert!(cli(dir, &["updates", "off"]).status.success());
     assert!(cli(dir, &["updates", "--due"]).status.success());
     assert!(!dir.join(".config/ariki/last-update").exists());
+}
+
+#[test]
+fn incomplete_plan_fails_without_installing() {
+    let temp = fixture();
+    let dir = temp.path();
+    std::os::unix::fs::symlink("missing", dir.join(".mise")).unwrap();
+    script(dir, "brew", "echo called >> calls");
+    assert!(!cli(dir, &["setup"]).status.success());
+    assert!(!dir.join("calls").exists());
 }

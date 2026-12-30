@@ -136,3 +136,7 @@ Ariki 0.19.1 · Ariki avisa si Biome 2 excluye todo un lote de archivos. Los err
 Ariki 0.20.0 · Ejecuta `ariki sync --check` después de actualizar Ariki. Compara los hooks con nombre de Git y los archivos de proyecto de Claude Code, Codex, Cursor y Antigravity con los registros que espera la versión instalada.
 
 Usa `--json`. Revisa `checked`. Si devuelve 2, falta evidencia. No cambies permisos.
+
+## Elige herramientas según los archivos del proyecto
+
+Ariki 0.22.0 · Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas.

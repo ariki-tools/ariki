@@ -1,6 +1,6 @@
 # 0007: Language profiles across Ariki
 
-- Status: proposed
+- Status: accepted ([decision](https://github.com/ariki-tools/ariki/pull/49))
 
 ## Motivation
 

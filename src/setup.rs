@@ -1,12 +1,13 @@
 //! `ariki setup`: what this machine needs for the repository at hand, and how to get it.
 //!
 //! Required: git ≥ 2.54 and kimün ≥ 0.53 (the code-health score). Recommended: gitleaks, and
-//! the linter of each language the repository uses (read from `km loc`), unless the project
+//! the linter of each language the repository uses (from eligible Git paths), unless the project
 //! already chose its own (eslint, prettier, black: those come from the project). It installs
 //! with Homebrew or cargo, never with sudo; for other package managers it prints the commands.
 
 mod catalog;
 mod probe;
+mod targets;
 use crate::util::{run, which};
 pub use catalog::{GIT, KIMUN, Tool, wanted};
 pub use probe::version;
@@ -84,18 +85,39 @@ fn install(tool: &Tool, cmd: &[String]) -> bool {
     ready
 }
 
-/// Install prerequisites first. Only then can km report the project's languages.
+/// Install prerequisites first. Recompute language needs after bootstrap.
 pub fn setup(root: Option<&Path>, apply: bool) -> bool {
     let mut ready = true;
     for tool in [GIT, KIMUN] {
         ready &= perform(&tool, &step(&tool), apply);
     }
-    for tool in catalog::recommended(root) {
+    let (tools, complete) = catalog::recommended(root);
+    if !complete {
+        eprintln!("{INCOMPLETE}");
+    }
+    for tool in tools {
         perform(&tool, &step(&tool), apply);
     }
-    ready
+    ready && complete
 }
 
 #[cfg(test)]
 #[path = "setup_test.rs"]
 mod tests;
+
+const INCOMPLETE: &str =
+    "Language tool plan incomplete. Check Git inventory, symlinks and project settings.";
+
+pub(crate) fn language_summary(root: &Path) -> String {
+    let Ok(plan) = targets::plan(root) else {
+        return INCOMPLETE.into();
+    };
+    if plan.incomplete {
+        return INCOMPLETE.into();
+    }
+    let names: Vec<_> = plan.tools.iter().map(|t| t.bin).collect();
+    if names.is_empty() {
+        return "Language packages in setup: none".into();
+    }
+    format!("Language packages in setup: {}", names.join(", "))
+}

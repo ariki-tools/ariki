@@ -41,6 +41,11 @@ Run `cargo test --test e2e sync::` in a disposable test environment. Check all
 four adapters, missing Git hooks and uncertain input. Compare files before and
 after. A registration check cannot establish trust or execution.
 
+## Testing setup recommendations
+Use disposable Git repositories for `cargo test --lib setup::`. Compare generic
+JSON and YAML with nested JavaScript providers and root workflow files. Include
+a pin without mise. Never run a real package installer for these fixtures.
+
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
