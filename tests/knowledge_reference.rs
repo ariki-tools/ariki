@@ -1,7 +1,6 @@
 use serde_json::Value;
 use std::fs;
-use std::io::Write;
-use std::process::{Command, Stdio};
+use std::process::Command;
 const HEADER: &str = "| ID | Action | Notes |\n|---|---|---|\n";
 const BASE: &str =
     "| `cache.miss` | **retry** | private_marker |\n| E-2 | stop | touch unexpected |\n";
@@ -24,19 +23,9 @@ fn run(reference: &str, candidate: &str, exit: i32, json: bool) -> String {
     if json {
         cmd.arg("--json");
     }
-    let mut child = cmd
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(candidate.as_bytes())
-        .unwrap();
-    let out = child.wait_with_output().unwrap();
+    let guide = root.path().join("guide.md");
+    fs::write(&guide, candidate).unwrap();
+    let out = cmd.stdin(fs::File::open(guide).unwrap()).output().unwrap();
     assert_eq!(out.status.code(), Some(exit));
     assert!(out.stderr.is_empty());
     assert!(!root.path().join("unexpected").exists());
