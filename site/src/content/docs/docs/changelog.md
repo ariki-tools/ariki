@@ -7,7 +7,7 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 
 ## 0.22.0 · Choose language tools from project files
 
-Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent.
+Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent. An incomplete plan exits nonzero. With `--yes`, Ariki can install tools for unaffected directories. Verify root lint separately.
 
 ## 0.21.0 · Read the configured timeout for each Codex hook
 

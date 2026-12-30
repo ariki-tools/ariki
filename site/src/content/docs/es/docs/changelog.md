@@ -7,7 +7,7 @@ Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https:/
 
 ## 0.22.0 · Elige herramientas según los archivos del proyecto
 
-Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas.
+Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas. Un plan incompleto devuelve un error. Con `--yes`, Ariki puede instalar herramientas para otras carpetas. Verifica por separado el lint de la raíz.
 
 ## 0.21.0 · Consulta el límite de tiempo de cada hook de Codex
 

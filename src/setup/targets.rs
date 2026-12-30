@@ -6,7 +6,7 @@ use std::{
     path::Path,
 };
 mod scope;
-use scope::Scope;
+use scope::Selection;
 
 fn language(path: &Path) -> Option<&'static str> {
     if path.file_name()?.to_str()?.starts_with("Dockerfile") {
@@ -59,6 +59,7 @@ fn files(root: &Path) -> Result<BTreeSet<String>, ()> {
 pub(super) struct Plan {
     pub tools: Vec<Tool>,
     pub incomplete: bool,
+    pub notes: Vec<String>,
 }
 
 pub(super) fn plan(root: &Path) -> Result<Plan, ()> {
@@ -68,18 +69,11 @@ pub(super) fn plan(root: &Path) -> Result<Plan, ()> {
         .iter()
         .filter_map(|file| target(root, Path::new(file)))
         .collect();
-    let mut selected = BTreeMap::new();
-    let mut incomplete = false;
+    let mut selection = Selection::default();
     for (dir, kind) in scopes {
-        match Scope::read(root, dir, kind) {
-            Ok(scope) => scope.select(&cfg, kind, &mut selected),
-            Err(()) => incomplete = true,
-        }
+        selection.include(&cfg, root, dir, kind);
     }
-    Ok(Plan {
-        tools: selected.into_values().collect(),
-        incomplete,
-    })
+    Ok(selection.finish())
 }
 
 fn target<'a>(root: &Path, path: &'a Path) -> Option<(&'a Path, &'static str)> {

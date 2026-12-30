@@ -91,10 +91,8 @@ pub fn setup(root: Option<&Path>, apply: bool) -> bool {
     for tool in [GIT, KIMUN] {
         ready &= perform(&tool, &step(&tool), apply);
     }
-    let (tools, complete) = catalog::recommended(root);
-    if !complete {
-        eprintln!("{INCOMPLETE}");
-    }
+    let (tools, complete, notes) = catalog::recommended(root);
+    summary::explain(complete, notes);
     for tool in tools {
         perform(&tool, &step(&tool), apply);
     }
@@ -108,16 +106,5 @@ mod tests;
 const INCOMPLETE: &str =
     "Language tool plan incomplete. Check Git inventory, symlinks and project settings.";
 
-pub(crate) fn language_summary(root: &Path) -> String {
-    let Ok(plan) = targets::plan(root) else {
-        return INCOMPLETE.into();
-    };
-    if plan.incomplete {
-        return INCOMPLETE.into();
-    }
-    let names: Vec<_> = plan.tools.iter().map(|t| t.bin).collect();
-    if names.is_empty() {
-        return "Language packages in setup: none".into();
-    }
-    format!("Language packages in setup: {}", names.join(", "))
-}
+mod summary;
+pub(crate) use summary::language_summary;

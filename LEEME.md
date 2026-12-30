@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.22.0](CHANGELOG.md) · Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas.
+[Versión 0.22.0](CHANGELOG.md) · Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas. Un plan incompleto devuelve un error. Con `--yes`, Ariki puede instalar herramientas para otras carpetas. Verifica por separado el lint de la raíz.
 
 [Versión 0.21.0](CHANGELOG.md) · Con `ariki doctor --hooks --codex-inventory-stdin` puedes ver el tiempo límite de cada hook de Ariki en su archivo local. Si falta o no es válido, verás `unknown`. Revisa el evento en Codex antes de atribuir un fallo al tiempo de espera.
 
@@ -194,7 +194,7 @@ corren las instaladas; si falta una opcional, se omite con un aviso. `ariki doct
 | Herramienta | Para qué | Niveles | `ariki setup` |
 |---|---|---|---|
 | [git](https://git-scm.com) 2.54+ | hooks con nombre, junto a cualquier otro gestor de hooks (git antiguo: hooks clásicos) | stage, push | requerido |
-| [kimün](https://kimun.tools) 0.53+ | salud del código por archivo y proyecto, complejidad cognitiva, duplicación, problemas de infra, enlaces muertos, presupuesto de contexto, impacto; los lenguajes del repo | edición, stage, push, revisión | requerido |
+| [kimün](https://kimun.tools) 0.53+ | salud del código por archivo y proyecto, complejidad cognitiva, duplicación, problemas de infra, enlaces muertos, presupuesto de contexto, impacto | edición, stage, push, revisión | requerido |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | secretos en el stage y en los cambios del agente | cambio, stage | recomendado |
 | [ast-grep](https://ast-grep.github.io) | errores típicos de agentes que los linters no ven: tests enfocados u omitidos, errores tragados, llamadas al debugger, stubs olvidados; solo en líneas agregadas; más tu `sgconfig.yml` · el grafo de código: llamadores de lo que un cambio quita o cambia de firma | edición, cambio, stage, revisión | recomendado |
 | [shfmt](https://github.com/mvdan/sh) | formato de shell, si el proyecto lo eligió (claves de shfmt en `.editorconfig`, o fijado en mise): formatea los scripts editados y se revisa en el commit | edición, stage | de tu proyecto |
