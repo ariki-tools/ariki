@@ -65,7 +65,7 @@ Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos de
 Ejecuta `ariki setup` desde un repositorio de confianza para ver el plan. Ariki revisa los archivos de Git y los nuevos que Git no ignora. Omite enlaces simbólicos y directorios de dependencias como `node_modules`, `vendor`, `.venv` y `target`. Git y Kimün siguen siendo requisitos. Los controles de seguridad se mantienen.
 
 - Un archivo de configuración de un agente no requiere un entorno JavaScript. Para JSON o JSONC, Ariki solo recomienda Biome si el proyecto lo configura.
-- Un archivo YAML solo recomienda Actionlint si está directamente en `.github/workflows/`. Por ejemplo, si cambias la versión de macOS en `.github/workflows/ci.yml`, Ariki sigue recomendando Actionlint porque se guía por la ruta del archivo.
+- Un archivo YAML solo recomienda Actionlint si está directamente en `.github/workflows/`. Por ejemplo, si cambias el runner de macOS en `.github/workflows/ci.yml`, Ariki sigue recomendando Actionlint porque se guía por la ruta del archivo.
 - Si el plan está incompleto, el comando devuelve un código de error. Con `--yes`, puede instalar herramientas de otras carpetas antes de informar del error.
 - Para TypeScript en un paquete con ESLint, restaura las dependencias de ese paquete. Si fijaste Ruff en la configuración de mise, instala la versión del proyecto.
 
