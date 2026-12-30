@@ -14,15 +14,31 @@ pub(crate) fn language_summary(root: &Path) -> String {
     if plan.incomplete {
         lines.push(format!("  ⚠ {INCOMPLETE}"));
     }
-    lines.extend(plan.notes);
+    lines.extend(notices(plan.notes));
     lines.join("\n")
 }
 
 pub(super) fn explain(complete: bool, notes: Vec<String>) {
-    for note in notes {
+    for note in notices(notes) {
         eprintln!("{note}");
     }
     if !complete {
         eprintln!("{INCOMPLETE}");
     }
+}
+
+fn notices(notes: Vec<String>) -> Vec<String> {
+    const LIMIT: usize = 5;
+    let remaining = notes.len().saturating_sub(LIMIT);
+    let mut lines: Vec<_> = notes
+        .into_iter()
+        .take(LIMIT)
+        .map(|note| format!("  ⚠ {note}"))
+        .collect();
+    if remaining > 0 {
+        lines.push(format!(
+            "  ⚠ {remaining} more notices. Check shared settings in parent directories."
+        ));
+    }
+    lines
 }

@@ -213,3 +213,17 @@ fn invalid_utf8_inventory_cannot_look_empty() {
     assert!(targets::plan(dir.path()).is_err());
     assert!(language_summary(dir.path()).contains("incomplete"));
 }
+
+#[test]
+fn shared_invalid_settings_keep_diagnostics_bounded() {
+    let dir = project(&[("apps/mise.toml", "["), ("valid/start.py", "")]);
+    for index in 0..50 {
+        let path = dir.path().join(format!("apps/pkg{index:02}"));
+        std::fs::create_dir(&path).unwrap();
+        std::fs::write(path.join("main.py"), "").unwrap();
+    }
+    let text = language_summary(dir.path());
+    assert!(text.contains("incomplete") && text.contains("ruff"));
+    assert!(text.contains("pkg00") && text.contains("45 more notices"));
+    assert_eq!(text.lines().count(), 8);
+}
