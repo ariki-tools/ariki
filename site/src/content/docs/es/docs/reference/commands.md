@@ -44,7 +44,7 @@ Ariki solo incluye grupos con al menos un registro reconocible. Si quitaste todo
 
 Para automatizar la revisión usa `ariki sync --check --json`. El esquema 1 incluye la versión instalada, los grupos revisados en `checked`, los cambios en `changes` y los grupos que requieren revisión en `unknown`.
 
-Revisa también `not_detected`. Si falta un grupo completo, Ariki no puede saber si lo quitaste o nunca lo instalaste. Un archivo ilegible, mal formado o enlazado requiere revisión, aunque pertenezca a otro cliente. La revisión de Git incluye la configuración heredada y la del worktree. Si hay dudas, `unknown` tiene prioridad y `changes` conserva los registros faltantes en grupos con al menos una coincidencia exacta.
+Revisa también `not_detected`. Si falta un grupo completo, Ariki no puede saber si lo quitaste o nunca lo instalaste. Un archivo ilegible, mal formado o enlazado requiere revisión, aunque pertenezca a otro cliente. La revisión de Git incluye la configuración heredada y la del worktree. Si hay dudas, `unknown` tiene prioridad y `changes` conserva los registros faltantes en grupos con al menos un registro reconocible, incluso si el hook del agente está personalizado. En Git debe coincidir al menos un hook con nombre de forma exacta.
 
 | Código | Estado | Qué hacer |
 | --- | --- | --- |

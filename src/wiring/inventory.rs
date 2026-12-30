@@ -44,9 +44,19 @@ pub(crate) fn inspect(root: &Path, agent: Agent) -> State {
 fn registrations(agent: Agent, data: &super::Value) -> State {
     let mut state = State::default();
     for (pointer, id, group) in health::events(agent) {
-        state.record(id, canonical(presence::inspect(data, &pointer, &group)));
+        let registration = presence::inspect(data, &pointer, &group);
+        state.handler(id, registration);
     }
     state
+}
+
+impl State {
+    fn handler(&mut self, id: String, registration: Presence) {
+        if matches!(registration, Presence::Custom | Presence::Duplicate) {
+            self.detected = true;
+        }
+        self.record(id, canonical(registration));
+    }
 }
 
 fn canonical(registration: Presence) -> Option<bool> {

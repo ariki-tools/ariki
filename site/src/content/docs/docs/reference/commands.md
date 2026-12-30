@@ -44,7 +44,7 @@ Ariki checks only groups with at least one recognizable registration. If you rem
 
 For automation, use `ariki sync --check --json`. Schema 1 includes the installed version, the groups inspected in `checked`, missing registrations in `changes` and groups that require review in `unknown`.
 
-Also read `not_detected`. If a whole group is absent, Ariki cannot tell whether you removed it or never installed it. An unreadable, malformed or linked file needs review even for another client. The Git check includes inherited and worktree settings. If evidence is incomplete, `unknown` takes precedence and `changes` retains missing registrations for groups with at least one exact match.
+Also read `not_detected`. If a whole group is absent, Ariki cannot tell whether you removed it or never installed it. An unreadable, malformed or linked file needs review even for another client. The Git check includes inherited and worktree settings. If evidence is incomplete, `unknown` takes precedence and `changes` retains missing registrations for groups with at least one recognizable registration, including custom agent handlers. For Git, at least one named hook must match exactly.
 
 | Exit | Status | Next step |
 | --- | --- | --- |

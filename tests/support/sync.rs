@@ -132,3 +132,31 @@ fn each_client_is_detected_independently() {
         assert_eq!(repo.json(path), data);
     }
 }
+
+#[test]
+fn an_absolute_launcher_keeps_missing_registrations_visible() {
+    let repo = empty();
+    fs::create_dir(repo.path(".codex")).unwrap();
+    let profile = json!({"hooks":{"PreToolUse":[{"hooks":[{"type":"command","command":"/opt/PRIVATE/bin/ariki hook codex pre-tool"}]}]}});
+    repo.write(".codex/hooks.json", &profile.to_string());
+    let doc = report(&repo, 2);
+    assert_eq!(doc["checked"], json!(["codex"]));
+    assert_eq!(doc["unknown"], json!(["codex"]));
+    let missing = doc["changes"].as_array().unwrap();
+    assert_eq!(missing.len(), 3);
+    assert!(missing.iter().any(|row| row["id"] == "codex.stop"));
+    assert_eq!(repo.json(".codex/hooks.json"), profile);
+}
+
+#[test]
+fn duplicate_handlers_require_review_and_keep_missing_siblings() {
+    let repo = empty();
+    fs::create_dir(repo.path(".codex")).unwrap();
+    let handler = json!({"type":"command","command":"ariki hook codex pre-tool"});
+    let profile = json!({"hooks":{"PreToolUse":[{"hooks":[handler,handler]}]}});
+    repo.write(".codex/hooks.json", &profile.to_string());
+    let doc = report(&repo, 2);
+    assert_eq!(doc["unknown"], json!(["codex"]));
+    assert_eq!(doc["changes"].as_array().unwrap().len(), 3);
+    assert_eq!(repo.json(".codex/hooks.json"), profile);
+}
