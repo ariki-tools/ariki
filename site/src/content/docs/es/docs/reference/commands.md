@@ -10,6 +10,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` · [Atribución de agentes](/es/docs/reference/configuration/#firmas-de-ia) |
+| `ariki sync --check [--json]` | Compara los registros existentes sin modificar archivos. |
 | `ariki doctor` | Muestra herramientas instaladas, versiones fijadas y configuración de hooks |
 | `ariki doctor --hooks` | Revisa hooks de Git sin ejecutarlos. Compara perfiles de usuario y proyecto en Claude Code y Codex. Muestra llamadas recientes. Repite `--retired-hook PATH` para rutas absolutas de usuario. `--fix` pide confirmación antes de quitar duplicados exactos del proyecto. |
 | `ariki doctor --hooks --codex-stream-stdin` | [Observar hooks síncronos de Codex](/es/docs/troubleshooting/) · JSONL |
@@ -34,6 +35,24 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki stats [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |
+
+## Revisar los hooks después de actualizar
+
+Ejecuta `ariki sync --check` después de actualizar Ariki. Compara los hooks con nombre de Git y los archivos de proyecto de Claude Code, Codex, Cursor y Antigravity con los registros que espera la versión instalada.
+
+Ariki solo incluye grupos con al menos un registro reconocible. Si quitaste todos los hooks de un cliente, comprueba ese cliente aparte. La revisión no cubre los hooks clásicos de Git, los perfiles personales, la confianza ni la ejecución. No instala herramientas ni concede permisos. Para actualizar ramas usa `ariki wt sync`.
+
+Para automatizar la revisión usa `ariki sync --check --json`. El esquema 1 incluye la versión instalada, los grupos revisados en `checked`, los cambios en `changes` y los grupos que requieren revisión en `unknown`.
+
+Revisa también `not_detected`. Si falta un grupo completo, Ariki no puede saber si lo quitaste o nunca lo instalaste. Un archivo ilegible, mal formado o enlazado requiere revisión, aunque pertenezca a otro cliente. La revisión de Git incluye la configuración heredada y la del worktree. Si hay dudas, `unknown` tiene prioridad y `changes` conserva los registros faltantes en grupos con al menos una coincidencia exacta.
+
+| Código | Estado | Qué hacer |
+| --- | --- | --- |
+| 0 | `current` | Los registros revisados coinciden. Consulta `checked` para conocer el alcance. |
+| 1 | `pending` | Falta un registro. Revisa `id`, `path`, `scope`, `reason` y `next_action` antes de modificar el proyecto. |
+| 2 | `unknown` | No hay registros reconocibles o algún grupo requiere revisión. Examina el proyecto y ejecuta `ariki doctor --hooks`. |
+
+Si falta `git.ariki-index`, revisa primero quién administra los hooks del proyecto. Si ves una configuración personalizada, consérvala hasta entender por qué existe.
 
 ## Cola de pruebas
 

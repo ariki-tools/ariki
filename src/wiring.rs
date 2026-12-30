@@ -28,6 +28,7 @@ pub fn write_json(path: &Path, data: &Value) -> io::Result<()> {
     fs::write(path, text + "\n")
 }
 
+pub(crate) mod inventory;
 mod launcher;
 mod plan;
 mod presence;

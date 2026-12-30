@@ -22,7 +22,7 @@ mod plugins;
 mod repair;
 
 mod files;
-use files::read;
+pub(in crate::wiring) use files::read;
 pub(crate) use files::wired;
 
 fn project(root: &Path, agent: Agent, fix: bool, data: &mut Value) -> Result<bool, String> {

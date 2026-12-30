@@ -1591,3 +1591,6 @@ fn hook_warns_privately_and_keeps_default_rules_on_bad_config() {
     assert!(!response.contains("private_marker"));
     assert!(!stderr(&out).contains("private_marker"));
 }
+
+#[path = "support/sync.rs"]
+mod sync;

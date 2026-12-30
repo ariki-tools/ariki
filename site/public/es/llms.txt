@@ -128,3 +128,9 @@ El workflow de GitHub que escribe `ariki init --ci` no lee esta opción. Ejecuta
 ## Archivos excluidos en Biome
 
 Ariki 0.19.1 · Ariki avisa si Biome 2 excluye todo un lote de archivos. Los errores en archivos incluidos siguen bloqueando el cambio. Si no se analizó ningún archivo, también bloquean los archivos ausentes o demasiado grandes.
+
+## Revisar los hooks después de actualizar
+
+Ariki 0.20.0 · Ejecuta `ariki sync --check` después de actualizar Ariki. Compara los hooks con nombre de Git y los archivos de proyecto de Claude Code, Codex, Cursor y Antigravity con los registros que espera la versión instalada.
+
+Usa `--json`. Revisa `checked`. Si devuelve 2, falta evidencia. No cambies permisos.
