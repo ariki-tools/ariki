@@ -124,3 +124,7 @@ The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percenta
 With this option on, duplication limits in `.kimun.toml` apply too, including its `[dups]` `max_dup_ratio`. With it off, the push passes `--max-dup-ratio` from `.ariki.toml`, which overrides that percentage. `ariki init` can create `.kimun.toml` through `km init`, so check the limit there before enabling the option. If Kimün rejects a measurement, run `km dups --show-all --format json` to see why. For example, a steady 8% can pass Ariki’s progressive check and still exceed an independent 2% Kimün limit.
 
 The GitHub workflow written by `ariki init --ci` does not read this option. It runs `km dups --max-dup-ratio 5.0`, fails on debt above 5% and does not block added lines. Change that step before enabling the option.
+
+## Excluded files in Biome
+
+Ariki 0.19.1 · Ariki reports when Biome 2 excludes an entire lint batch. Errors in included files still block the change. If no files were checked, missing or oversized inputs still block it too.

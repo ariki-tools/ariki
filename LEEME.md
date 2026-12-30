@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.19.1](CHANGELOG.md) · Ariki avisa si Biome 2 excluye todo un lote de archivos. Los errores en archivos incluidos siguen bloqueando el cambio. Si no se analizó ningún archivo, también bloquean los archivos ausentes o demasiado grandes.
+
 [Versión 0.19.0](CHANGELOG.md) · Usa `ariki knowledge check --against referencia.md < guia.md` para detectar diferencias entre los identificadores y valores de dos tablas. Puedes traducir las explicaciones y reordenar las filas. https://ariki.tools/es/docs/reference/commands/#knowledge
 
 [Versión 0.18.0](CHANGELOG.md) · Usa `ariki knowledge check < reglas.md` para comparar la primera tabla con las decisiones de la versión instalada. Revisa los ejemplos por separado. https://ariki.tools/es/docs/reference/commands/#knowledge

@@ -31,6 +31,11 @@ Run `cargo test --test knowledge_reference` for explicit project tables. Keep th
 mode independent of the built-in catalog. Test both output formats with synthetic
 values, incomplete references, reordered translations and a changed action.
 
+## Testing Biome exclusions
+Run `cargo test --lib tool::biome` with Biome 2.3.11 on PATH to exercise the real CLI.
+Check excluded files alone and together with missing, oversized and invalid files.
+Keep the explanation separate from the knowledge checks in both assistant guides.
+
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.

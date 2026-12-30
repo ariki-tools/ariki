@@ -1,6 +1,7 @@
 //! Running one checking tool: through mise when the project pins it, its findings as
 //! problems, and a tool that cannot start as a note, never as a finding.
 
+mod biome;
 use super::Findings;
 use crate::project::mise;
 use crate::util::{Output, run};
@@ -34,7 +35,6 @@ fn passed(tool: &str, out: &Output) -> bool {
 /// One tool run over `args` from `cwd`, through mise when the project pins it. Its findings
 /// fail; a tool that cannot start is a note.
 pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&str]) -> Findings {
-    let mut res = Findings::default();
     let argv = mise::command(root, tool.split(' ').next().unwrap_or(tool), argv);
     let cmd: Vec<&str> = argv
         .iter()
@@ -42,6 +42,14 @@ pub(super) fn run_tool(root: &Path, cwd: &Path, (tool, argv): Linter, args: &[&s
         .chain(args.iter().copied())
         .collect();
     let out = run(&cmd, cwd, 120);
+    if tool == "biome" && biome::excluded(cwd, &cmd, &out) {
+        return biome::notice(args.len());
+    }
+    findings(tool, args, out)
+}
+
+fn findings(tool: &'static str, args: &[&str], out: Output) -> Findings {
+    let mut res = Findings::default();
     let first = out.text.lines().next().unwrap_or("");
     match (passed(tool, &out), unavailable(out.code, &out.text)) {
         (true, _) => {}
