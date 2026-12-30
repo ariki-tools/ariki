@@ -46,3 +46,12 @@ fn python(base: &Path) -> Result<Provider, ()> {
     }
     Ok(Provider::Auto)
 }
+
+pub(super) fn biome_in_scope(root: &Path, dir: &Path) -> Result<bool, ()> {
+    for parent in dir.ancestors() {
+        if any(&root.join(parent), BIOME)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}

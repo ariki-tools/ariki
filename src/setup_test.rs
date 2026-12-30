@@ -150,3 +150,21 @@ fn tool_versions_backend_names_preserve_pins() {
     let dir = project(&[("app.ts", ""), (".tool-versions", "npm:@biomejs/biome 2.0")]);
     assert!(selected(&dir).is_empty());
 }
+
+#[test]
+fn partial_setup_identifies_scopes_and_preserves_the_known_tools() {
+    let dir = project(&[
+        ("fixtures/package.json", "{"),
+        ("api/main.py", ""),
+        ("web/main.ts", ""),
+        ("web/eslint.config.js", ""),
+    ]);
+    let summary = language_summary(dir.path());
+    assert!(!summary.contains("incomplete"));
+    assert!(summary.contains("web") && summary.contains("biome") && summary.contains("root lint"));
+    std::fs::write(dir.path().join("fixtures/main.js"), "").unwrap();
+    let summary = language_summary(dir.path());
+    assert!(
+        summary.contains("incomplete") && summary.contains("fixtures") && summary.contains("ruff")
+    );
+}

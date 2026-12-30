@@ -69,14 +69,14 @@ pub fn wanted(root: Option<&Path>) -> Vec<Tool> {
     tools
 }
 
-pub(super) fn recommended(root: Option<&Path>) -> (Vec<Tool>, bool) {
+pub(super) fn recommended(root: Option<&Path>) -> (Vec<Tool>, bool, Vec<String>) {
     let mut tools = vec![GITLEAKS, JUST, AST_GREP];
     let Some(root) = root else {
-        return (tools, true);
+        return (tools, true, vec![]);
     };
     let Ok(plan) = targets::plan(root) else {
-        return (tools, false);
+        return (tools, false, vec![]);
     };
     tools.extend(plan.tools);
-    (tools, !plan.incomplete)
+    (tools, !plan.incomplete, plan.notes)
 }

@@ -208,7 +208,7 @@ run; a missing optional one is skipped with a note. `ariki doctor` shows what yo
 | Tool | Used for | Tiers | `ariki setup` |
 |---|---|---|---|
 | [git](https://git-scm.com) 2.54+ | named hooks, next to any other hook manager (older git: classic hook files, only in Git's default hooks directory) | stage, push | required |
-| [kimün](https://kimun.tools) 0.53+ | code-health score per file and project, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact; the languages of the repo | edit, stage, push, review | required |
+| [kimün](https://kimun.tools) 0.53+ | code-health score per file and project, cognitive complexity, duplication, infra smells, dead doc links, agent context budget, impact | edit, stage, push, review | required |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | secrets in the stage and in agent changes | change, stage | recommended |
 | [ast-grep](https://ast-grep.github.io) | mistakes agents make and linters miss: focused or skipped tests, swallowed errors, debugger calls, stubs left behind; only on added lines; plus your `sgconfig.yml` · the code graph: callers of what a change removes or re-signs | edit, change, stage, review | recommended |
 | [shfmt](https://github.com/mvdan/sh) | shell format, when the project chose it (shfmt keys in `.editorconfig`, or pinned in mise): formats edited scripts, checked at commit | edit, stage | from your project |
@@ -347,7 +347,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 [Version 0.23.0](CHANGELOG.md) · Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.
 
-[Version 0.22.0](CHANGELOG.md) · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent.
+[Version 0.22.0](CHANGELOG.md) · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent. An incomplete plan exits nonzero. With `--yes`, Ariki can install tools for unaffected directories. Verify root lint separately.
 
 [Version 0.21.0](CHANGELOG.md) · Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.
 

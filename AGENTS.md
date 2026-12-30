@@ -44,7 +44,7 @@ after. A registration check cannot establish trust or execution.
 ## Testing setup recommendations
 Use disposable Git repositories for `cargo test --lib setup::`. Compare generic
 JSON and YAML with nested JavaScript providers and root workflow files. Include
-a pin without mise. Never run a real package installer for these fixtures.
+a pin without mise and check that incomplete scopes still show known packages. Never run a real package installer for these fixtures.
 
 ## Website updates
 In both assistant guides, explain that a handoff match covers Git revisions only.
