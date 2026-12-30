@@ -7,6 +7,7 @@ mod githooks;
 pub(crate) mod hook_review;
 mod scaffold;
 mod stack_lines;
+pub mod sync;
 mod tasks;
 mod template;
 

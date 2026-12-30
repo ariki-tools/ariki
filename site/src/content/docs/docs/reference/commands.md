@@ -10,6 +10,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
 | `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` · [Agent attribution](/docs/reference/configuration/#agent-attribution) |
+| `ariki sync --check [--json]` | Compare existing registrations without writing files. |
 | `ariki doctor` | Show installed tools, pinned stack versions, and repository hook wiring |
 | `ariki doctor --hooks` | Inspect Git hooks without running them. Compare user and project profiles for Claude Code and Codex. Show recent calls. Repeat `--retired-hook PATH` for absolute user paths. `--fix` prompts before removing exact project duplicates. |
 | `ariki doctor --hooks --codex-stream-stdin` | [Observe synchronous Codex hooks](/docs/troubleshooting/) · JSONL |
@@ -34,6 +35,24 @@ description: Complete reference for every Ariki subcommand.
 | `ariki stats [--days N] [--json]` | Inspect hook counts, latency, top firing rules, and session spend from local SQLite |
 | `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
 | `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |
+
+## Check hooks after an upgrade
+
+Run `ariki sync --check` after upgrading Ariki. It compares named Git hooks and project files for Claude Code, Codex, Cursor and Antigravity with the registrations the installed version expects.
+
+Ariki checks only groups with at least one recognizable registration. If you removed every hook for a client, check that client separately. The check does not cover classic Git hooks, personal profiles, trust or execution. It installs nothing and grants no permissions. Use `ariki wt sync` to update branches.
+
+For automation, use `ariki sync --check --json`. Schema 1 includes the installed version, the groups inspected in `checked`, missing registrations in `changes` and groups that require review in `unknown`.
+
+Also read `not_detected`. If a whole group is absent, Ariki cannot tell whether you removed it or never installed it. An unreadable, malformed or linked file needs review even for another client. The Git check includes inherited and worktree settings. If evidence is incomplete, `unknown` takes precedence and `changes` retains missing registrations for groups with at least one recognizable registration, including custom agent handlers. For Git, at least one named hook must match exactly.
+
+| Exit | Status | Next step |
+| --- | --- | --- |
+| 0 | `current` | The inspected registrations match. Read `checked` for scope. |
+| 1 | `pending` | A registration is missing. Review its `id`, `path`, `scope`, `reason` and `next_action` before changing the project. |
+| 2 | `unknown` | No registrations were recognizable or a group needs review. Inspect the checkout and run `ariki doctor --hooks`. |
+
+If you see `git.ariki-index`, first check who manages the project's Git hooks. Keep any custom settings until you understand why they are there.
 
 ## Test queue
 

@@ -30,6 +30,15 @@ enum Cmd {
     Run(RunArgs),
     /// Show the next step for your project without installing anything
     Guide,
+    /// Check existing Ariki hook registrations. For branches use ariki wt sync
+    Sync {
+        /// Report drift without writing files or granting trust
+        #[arg(long, required = true)]
+        check: bool,
+        /// Emit a schema 1 report
+        #[arg(long)]
+        json: bool,
+    },
     /// Wire this repository: git hooks, agent hooks, AGENTS.md, config
     Init {
         /// Comma-separated agents (default: the installed ones)
@@ -203,7 +212,7 @@ enum WtAction {
     },
     /// The worktrees, their branch and how far behind the base they are
     List,
-    /// Fetch, fast-forward the base, bring this branch up to date (or every clean one)
+    /// Update branches. To check hook registrations use ariki sync --check
     Sync {
         #[arg(long)]
         all: bool,
@@ -235,6 +244,7 @@ enum KnowledgeAction {
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
         Cmd::Run(args) => cmd_run(args),
+        Cmd::Sync { json, .. } => Ok(install::sync::check(root().ok().as_deref(), json)),
         Cmd::Guide => cmd_guide(),
         Cmd::Init {
             agents,

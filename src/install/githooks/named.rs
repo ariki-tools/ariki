@@ -28,7 +28,7 @@ fn enabled(data: &str, name: &str) -> Option<bool> {
     )
 }
 
-fn matches(data: &str, event: &str, name: &str) -> Option<bool> {
+pub(in crate::install) fn matches(data: &str, event: &str, name: &str) -> Option<bool> {
     let target = field(data, &format!("hook.{name}.event"), event);
     let cmd = field(data, &format!("hook.{name}.command"), &command(event));
     let enabled = enabled(data, name);

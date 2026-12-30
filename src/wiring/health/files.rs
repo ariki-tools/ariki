@@ -2,7 +2,7 @@
 use super::{Agent, Path, Value, events, hook_file, registration};
 use std::fs;
 
-pub(super) fn read(path: &Path) -> Result<Option<Value>, String> {
+pub(in crate::wiring) fn read(path: &Path) -> Result<Option<Value>, String> {
     let info = match fs::metadata(path) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         other => other.map_err(|_| "cannot inspect file")?,

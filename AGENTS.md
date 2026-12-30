@@ -36,6 +36,11 @@ Run `cargo test --lib tool::biome` with Biome 2.3.11 on PATH to exercise the rea
 Check excluded files alone and together with missing, oversized and invalid files.
 Keep the explanation separate from the knowledge checks in both assistant guides.
 
+## Testing hook registration drift
+Run `cargo test --test e2e sync::` in a disposable test environment. Check all
+four adapters, missing Git hooks and uncertain input. Compare files before and
+after. A registration check cannot establish trust or execution.
+
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.

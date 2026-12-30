@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.20.0 · Revisa los hooks después de actualizar
+
+Usa `ariki sync --check` para detectar registros faltantes sin modificar el proyecto. Con `--json`, revisa `checked` y `not_detected` para conocer el alcance. El código 2 indica que falta evidencia.
+
 ## 0.19.1 · Archivos excluidos en Biome
 
 Ariki avisa si Biome 2 excluye todo un lote de archivos. Los errores en archivos incluidos siguen bloqueando el cambio. Si no se analizó ningún archivo, también bloquean los archivos ausentes o demasiado grandes.
