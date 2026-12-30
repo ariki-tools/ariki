@@ -168,3 +168,48 @@ fn partial_setup_identifies_scopes_and_preserves_the_known_tools() {
         summary.contains("incomplete") && summary.contains("fixtures") && summary.contains("ruff")
     );
 }
+
+#[test]
+fn only_nested_ownership_gets_one_warning_per_provider() {
+    let dir = project(&[
+        ("eslint.config.js", ""),
+        ("app.ts", ""),
+        ("src/app.ts", ""),
+        ("web/eslint.config.js", ""),
+        ("web/src/main.js", ""),
+        ("web/lib/other.js", ""),
+    ]);
+    let notes = targets::plan(dir.path()).unwrap().notes;
+    assert_eq!(notes.len(), 1);
+    assert!(notes[0].contains("\"web\""));
+}
+
+#[test]
+fn invalid_utf8_inventory_cannot_look_empty() {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+    let dir = project(&[("app.py", "")]);
+    // Seed the index directly because some filesystems reject non-UTF-8 filenames.
+    let cwd = dir.path();
+    let object = std::process::Command::new("git")
+        .args(["hash-object", "-w", "--stdin"])
+        .current_dir(cwd)
+        .output()
+        .unwrap();
+    assert!(object.status.success());
+    let hash = String::from_utf8(object.stdout).unwrap();
+    let status = std::process::Command::new("git")
+        .args([
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644",
+            hash.trim(),
+        ])
+        .arg(OsStr::from_bytes(b"bad\xff.py"))
+        .current_dir(cwd)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(targets::plan(dir.path()).is_err());
+    assert!(language_summary(dir.path()).contains("incomplete"));
+}

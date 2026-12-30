@@ -1,6 +1,6 @@
 //! Static setup evidence. Never run a checkout command to choose a language package.
 use super::catalog::{Tool, linter_for};
-use crate::{config, util::git_output};
+use crate::config;
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
@@ -38,23 +38,8 @@ fn eligible(root: &Path, path: &Path) -> bool {
         && root.join(path).is_file()
 }
 
-fn files(root: &Path) -> Result<BTreeSet<String>, ()> {
-    let list = git_output(
-        &[
-            "ls-files",
-            "-z",
-            "--cached",
-            "--others",
-            "--exclude-standard",
-        ],
-        root,
-        60,
-    );
-    if !list.ok() || list.text.contains(char::REPLACEMENT_CHARACTER) {
-        return Err(());
-    }
-    Ok(list.text.split_terminator('\0').map(String::from).collect())
-}
+mod inventory;
+use inventory::files;
 
 pub(super) struct Plan {
     pub tools: Vec<Tool>,
