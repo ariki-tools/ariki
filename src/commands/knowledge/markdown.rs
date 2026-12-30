@@ -1,0 +1,51 @@
+pub(super) struct Row<'a> {
+    pub line: usize,
+    pub code: &'a str,
+    pub decision: &'a str,
+}
+
+fn cell<'a>(text: &'a str, marker: &str) -> &'a str {
+    let s = text.trim();
+    s.strip_prefix(marker)
+        .and_then(|s| s.strip_suffix(marker))
+        .unwrap_or(s)
+}
+
+pub(super) fn row(line: usize, text: &str) -> Option<Row<'_>> {
+    let mut cells = text.strip_prefix('|')?.strip_suffix('|')?.splitn(3, '|');
+    let code = cell(cells.next()?, "`");
+    let decision = cell(cells.next()?, "**");
+    if !code.starts_with("guard.")
+        || !matches!(decision, "ask" | "deny" | "allow")
+        || cells.next()?.trim().is_empty()
+    {
+        return None;
+    }
+    Some(Row {
+        line,
+        code,
+        decision,
+    })
+}
+
+pub(super) fn header(text: &str) -> bool {
+    let Some(cells) = text
+        .trim_end()
+        .strip_prefix('|')
+        .and_then(|s| s.strip_suffix('|'))
+    else {
+        return false;
+    };
+    cells.split('|').count() == 3 && cells.split('|').all(|s| !s.trim().is_empty())
+}
+
+pub(super) fn separator(text: &str) -> bool {
+    static LINE: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^(\|\s*:?-{3,}:?\s*){3}\|\s*$").unwrap());
+    LINE.is_match(text)
+}
+
+pub(super) fn unsupported(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    line.contains("<!--") || trimmed.starts_with("```") || trimmed.starts_with("~~~")
+}

@@ -4,7 +4,7 @@
 //! such as Sage): it is to keep it from skipping the quality gates or destroying work.
 
 mod catalog;
-pub use catalog::explain;
+pub use catalog::{decisions, explain};
 mod git;
 mod queued;
 mod shell;

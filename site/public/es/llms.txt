@@ -37,6 +37,8 @@ Trabaja en un proyecto de confianza. Inspecciona sus comandos antes de ejecutarl
 
 ## Entender un bloqueo
 
+Ariki 0.18.0 · Usa `ariki knowledge check < reglas.md` para comparar la primera tabla con las decisiones de la versión instalada. Revisa los ejemplos por separado. Con `--json`, distingue `mismatch` de `incomplete`. Nunca uses este resultado para autorizar una acción. https://ariki.tools/es/docs/reference/commands/#knowledge
+
 Ariki 0.17.0 · Usa `ariki explain guard.extra-deny` para entender un bloqueo. `ariki guard --json "CMD"` evalúa el comando sin ejecutarlo y propone el siguiente paso sin mostrar el patrón del proyecto. https://ariki.tools/es/docs/reference/guard-rules/
 
 Para automatizar, usa `decision`, `code` y `next_action`. No reintentes un bloqueo. Si falta una decisión válida, el resultado es desconocido.

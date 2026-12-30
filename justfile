@@ -25,6 +25,9 @@ test: site-check
     node tests/codex-hook-feed.mjs > /dev/null
     HOME="$test_home" cargo test --quiet
     cargo build --quiet
+    for guide in site/src/content/docs/docs/reference/guard-rules.md site/src/content/docs/es/docs/reference/guard-rules.md; do
+        HOME="$test_home" "${CARGO_TARGET_DIR:-target}/debug/ariki" knowledge check < "$guide"
+    done
     HOME="$test_home" node tests/codex-observer.mjs "${CARGO_TARGET_DIR:-target}/debug/ariki"
 
 lint:

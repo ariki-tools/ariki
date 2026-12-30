@@ -12,6 +12,7 @@ mod policy_cmd;
 pub(crate) use policy_cmd::cmd_policy;
 mod graph_cmd;
 mod index_cmd;
+pub(crate) mod knowledge;
 mod push;
 mod run;
 pub(crate) use run::{RunArgs, cmd_run};

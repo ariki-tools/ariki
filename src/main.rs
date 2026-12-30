@@ -94,6 +94,11 @@ enum Cmd {
         #[command(subcommand)]
         action: GraphAction,
     },
+    /// Compare documentation with the installed Ariki catalog
+    Knowledge {
+        #[command(subcommand)]
+        action: KnowledgeAction,
+    },
     /// Test a shell command against the guard rules
     Guard {
         command: String,
@@ -214,6 +219,16 @@ enum WtAction {
     },
 }
 
+#[derive(Subcommand)]
+enum KnowledgeAction {
+    /// Check the first Markdown table of guard decisions from stdin
+    Check {
+        /// Print a bounded schema 1 report without input text
+        #[arg(long)]
+        json: bool,
+    },
+}
+
 fn dispatch(cmd: Cmd) -> Result<u8, String> {
     match cmd {
         Cmd::Run(args) => cmd_run(args),
@@ -247,6 +262,9 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
                 cmd_wt_lines(|root, cfg| worktree::clean(root, cfg, !dry_run))
             }
         },
+        Cmd::Knowledge {
+            action: KnowledgeAction::Check { json },
+        } => Ok(knowledge::check(json)),
         Cmd::Graph { action } => cmd_graph(action),
         Cmd::Guard { command, json } => cmd_guard(&command, json),
         Cmd::Explain { rule, json } => cmd_explain(&rule, json),

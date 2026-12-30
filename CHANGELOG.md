@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.18.0 · Check the guard table
+
+Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. [Check the guard table](https://ariki.tools/docs/reference/commands/#knowledge)
+
 ## 0.17.0 · Guard decisions
 
 Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. [Guard decisions](https://ariki.tools/docs/reference/guard-rules/)

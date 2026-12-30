@@ -26,6 +26,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki graph callers NAME` | Find every call of a function and its enclosing function |
 | `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols. Unknown Kimün codes preserve name matching |
 | `ariki index [--background] [--status]` | Build or inspect ahead-of-time SCIP code indexes (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
+| `ariki knowledge check [--json]` | [Check the guard table](#knowledge) |
 | `ariki explain RULE [--json]` | Explain a rule without loading the project |
 | `ariki guard [--json] "CMD"` | Test a shell command against guard rules |
 | `ariki statusline [--install [--replace]]` | Print or install the Claude Code status line |
@@ -58,3 +59,22 @@ Before launch, 125 indicates a queue or supervision problem, 126 means the progr
 When the leader exits first, Ariki returns the terminal and reports surviving workers. Ctrl+C stops waiting and leaves the slot for recovery.
 
 Run interactive tests directly in a terminal. In a pipeline or when a parent such as `make` shares its process group, Ariki leaves the terminal with that group. In these shared cases, if terminal I/O suspends the test leader, Ariki ends the test group to avoid a stalled job. Ctrl+Z pauses the supervised job. Resume it with `fg` in a shell with job control.
+
+## Knowledge
+
+Compare a local copy of the [guard table](../guard-rules/) with the installed Ariki catalog. Check each translation separately.
+
+```sh
+ariki knowledge check < rules.md
+ariki knowledge check --json < rules.md
+```
+
+Send up to 256 KiB of UTF-8. Use a three-column table with a header and separator as in the reference. Start and end each row with `|`. Include each rule once with its ID, decision (`ask`, `deny` or `allow`) and an example or description. If HTML comments or fenced examples precede the table, pipe just the table. The check stops at the first blank line after the separator.
+
+- **0 · `pass`**. The decisions match. Have a person review the wording and examples.
+- **1 · `mismatch`**. A rule is missing, repeated, unknown or has a different decision. For example, run `ariki explain guard.sudo` if that row says `deny` instead of `ask`.
+- **2 · `incomplete`**. Ariki could not interpret the input. Check the format before drawing conclusions.
+
+JSON schema 1 includes `status`, `reason`, `next_action`, the version and `findings`. Expect one finding per affected known rule and the first unknown rule without its name. Line numbers start at 1. This source comparison cannot verify rendered visibility or effective project policy. It never runs examples or activates automatic gates.
+
+The reader looks for the first line starting with a pipe. It skips tables without outer pipes. Send an unindented table. Possible `reason` values are `decisions_match`, `rows_differ`, `stdin_required`, `unreadable_input`, `input_too_large`, `no_rows`, `unsupported_markup`, `invalid_header`, `invalid_row`.

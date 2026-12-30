@@ -24,6 +24,10 @@ rule IDs only. Run `python3 -IBS tests/test_knowledge.py` and
 `python3 -IBS tests/knowledge.py`. A pass cannot establish runtime behavior
 or reader comprehension.
 
+Run `cargo test --test knowledge_check` for the [knowledge command](src/commands/knowledge.rs).
+Pipe each translated guard reference into the candidate with `knowledge check --json`.
+Keep the independent Python expectations separate from the installed catalog.
+
 ## Website updates
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.

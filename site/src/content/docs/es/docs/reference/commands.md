@@ -26,6 +26,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
 | `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas. Los códigos desconocidos de Kimün conservan la búsqueda por nombre |
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
+| `ariki knowledge check [--json]` | [Comprobar la tabla de reglas](#knowledge) |
 | `ariki explain RULE [--json]` | Explica una regla sin cargar el proyecto |
 | `ariki guard [--json] "CMD"` | Prueba un comando de shell contra las reglas de guard |
 | `ariki statusline [--install [--replace]]` | Imprime o instala la statusline de Claude Code |
@@ -58,3 +59,22 @@ Antes de iniciar el programa, 125 indica un problema de cola o supervisión, 126
 Si el proceso principal termina primero, Ariki devuelve el terminal y avisa si quedan trabajadores. Ctrl+C detiene la espera y deja el cupo pendiente de recuperación.
 
 Ejecuta las pruebas interactivas directamente desde el terminal. En una tubería o cuando un proceso padre como `make` comparte el grupo de procesos, Ariki deja el terminal en manos de ese grupo. En esos casos, si el acceso al terminal suspende el proceso principal de la prueba, Ariki termina el grupo de la prueba para evitar un bloqueo. Ctrl+Z pausa el trabajo supervisado. Usa `fg` para reanudarlo en una shell con control de trabajos.
+
+## Knowledge
+
+Compara una copia local de la [tabla de reglas](../guard-rules/) con el catálogo de Ariki instalado. Ejecuta el comando una vez por idioma.
+
+```sh
+ariki knowledge check < reglas.md
+ariki knowledge check --json < reglas.md
+```
+
+La entrada debe ser UTF-8 de hasta 256 KiB. Usa una tabla con tres columnas, encabezado y separador, como en la referencia. Cada fila debe empezar y terminar con `|` e incluir el identificador, la decisión (`ask`, `deny` o `allow`) y un ejemplo o descripción. Incluye cada regla una sola vez. Si hay comentarios HTML o bloques de código antes de la tabla, envía solo la tabla. El análisis termina en la primera línea vacía después del separador.
+
+- **0 · `pass`**. Las decisiones coinciden. Revisa el texto y los ejemplos con una persona.
+- **1 · `mismatch`**. Falta una regla, está repetida, es desconocida o la decisión difiere. Consulta `ariki explain guard.sudo` si la fila de esa regla indica `deny` en lugar de `ask`.
+- **2 · `incomplete`**. Ariki no pudo interpretar la entrada. Revisa el formato antes de sacar conclusiones.
+
+El esquema JSON 1 incluye `status`, `reason`, `next_action`, la versión y `findings`. Informa un hallazgo por regla conocida afectada y la primera regla desconocida sin copiar su nombre. Las líneas empiezan en 1. Es una comparación del texto fuente. No valida cómo se muestra la página ni la política efectiva del proyecto. No ejecuta ejemplos ni activa controles automáticos.
+
+El lector busca la primera línea que empieza con una barra vertical. Omite las tablas sin barras exteriores. Envía la tabla sin sangría. Los valores de `reason` son `decisions_match`, `rows_differ`, `stdin_required`, `unreadable_input`, `input_too_large`, `no_rows`, `unsupported_markup`, `invalid_header`, `invalid_row`.
