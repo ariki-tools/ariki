@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.22.0 · Choose language tools from project files
+
+Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent. An incomplete plan returns a nonzero exit code. With `--yes`, setup can install tools for unaffected directories before reporting the error.
+
 ## 0.21.0 · Read the configured timeout for each Codex hook
 
 Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.

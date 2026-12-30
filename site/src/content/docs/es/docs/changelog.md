@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.22.0 · Elige herramientas según los archivos del proyecto
+
+Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas. Un plan incompleto devuelve un error. Con `--yes`, Ariki puede instalar herramientas para otras carpetas. Verifica por separado el lint de la raíz.
+
 ## 0.21.0 · Consulta el límite de tiempo de cada hook de Codex
 
 Con `ariki doctor --hooks --codex-inventory-stdin` puedes ver el tiempo límite de cada hook de Ariki en su archivo local. Si falta o no es válido, verás `unknown`. Revisa el evento en Codex antes de atribuir un fallo al tiempo de espera.

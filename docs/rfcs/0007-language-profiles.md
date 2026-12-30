@@ -1,6 +1,6 @@
 # 0007: Language profiles across Ariki
 
-- Status: proposed
+- Status: accepted ([decision](https://github.com/ariki-tools/ariki/pull/49))
 
 ## Motivation
 
@@ -333,3 +333,7 @@ until every consumer honors it. Keep hook diagnostics independent.
   inventory or language census calls and no new tool probes for unrelated
   languages. Compare median and p95 edit time against the same baseline.
   Keep Kimün at A++ with no score regression and pass local CI.
+
+## Setup preview boundary
+
+The first increment reports scopes with invalid settings and retains recommendations for other directories. Setup can notice a nested provider or pin before the runtime lint gate supports it. Check root lint separately. A setup recommendation cannot demonstrate that a particular file was checked.

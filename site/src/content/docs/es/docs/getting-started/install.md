@@ -60,6 +60,17 @@ Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos de
 
 `ariki setup --yes` ahora verifica Git y Kimün antes de detectar las herramientas de cada lenguaje. Revisa el plan con `ariki setup`. Si Homebrew pide confianza, revisa la fórmula antes de autorizarla. Ariki nunca concede confianza a un tap automáticamente.
 
+### Cómo se eligen las herramientas
+
+Ejecuta `ariki setup` desde un repositorio de confianza para ver el plan. Ariki revisa los archivos de Git y los nuevos que Git no ignora. Omite enlaces simbólicos y directorios de dependencias como `node_modules`, `vendor`, `.venv` y `target`. Git y Kimün siguen siendo requisitos. Los controles de seguridad se mantienen.
+
+- Un archivo de configuración de un agente no requiere un entorno JavaScript. Para JSON o JSONC, Ariki solo recomienda Biome si el proyecto lo configura.
+- Un archivo YAML solo recomienda Actionlint si está directamente en `.github/workflows/`. Por ejemplo, si cambias el runner de macOS en `.github/workflows/ci.yml`, Ariki sigue recomendando Actionlint porque se guía por la ruta del archivo.
+- Si el plan está incompleto, el comando devuelve un código de error. Con `--yes`, puede instalar herramientas de otras carpetas antes de informar del error.
+- Para TypeScript en un paquete con ESLint, restaura las dependencias de ese paquete. Si fijaste Ruff en la configuración de mise, instala la versión del proyecto.
+
+Esta selección cubre las recomendaciones de instalación. Los controles de calidad siguen usando su configuración actual. Si no se puede leer el inventario o una configuración necesaria, corrige el problema y vuelve a revisar el plan.
+
 ## Herramientas
 
 Ariki no analiza código por sí mismo. Decide cuándo corre cada herramienta, sobre qué alcance y qué respuesta vuelve a ti o a tu agente. Solo corren las herramientas instaladas; si falta una opcional se omite con un aviso.

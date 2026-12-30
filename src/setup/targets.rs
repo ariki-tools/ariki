@@ -1,0 +1,67 @@
+//! Static setup evidence. Never run a checkout command to choose a language package.
+use super::catalog::{Tool, linter_for};
+use crate::config;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
+mod scope;
+use scope::Selection;
+
+fn language(path: &Path) -> Option<&'static str> {
+    if path.file_name()?.to_str()?.starts_with("Dockerfile") {
+        return Some("Dockerfile");
+    }
+    Some(match path.extension()?.to_str()? {
+        "py" => "Python",
+        "js" | "jsx" | "ts" | "tsx" | "mjs" | "cjs" | "css" => "JavaScript",
+        "json" | "jsonc" => "JSON",
+        "sh" | "bash" => "Shell",
+        "rb" => "Ruby",
+        "yml" | "yaml" if path.parent()? == Path::new(".github/workflows") => "Workflow",
+        _ => return None,
+    })
+}
+
+fn eligible(root: &Path, path: &Path) -> bool {
+    let excluded = ["node_modules", "vendor", ".venv", "target"];
+    let ignored = path
+        .iter()
+        .any(|part| excluded.iter().any(|name| part == *name));
+    !ignored
+        && !path
+            .ancestors()
+            .collect::<Vec<_>>()
+            .into_iter()
+            .rev()
+            .any(|p| root.join(p).is_symlink())
+        && root.join(path).is_file()
+}
+
+mod inventory;
+use inventory::files;
+
+pub(super) struct Plan {
+    pub tools: Vec<Tool>,
+    pub incomplete: bool,
+    pub notes: Vec<String>,
+}
+
+pub(super) fn plan(root: &Path) -> Result<Plan, ()> {
+    let cfg = scope::settings(root)?;
+    let paths = files(root)?;
+    let scopes: BTreeSet<_> = paths
+        .iter()
+        .filter_map(|file| target(root, Path::new(file)))
+        .collect();
+    let mut selection = Selection::default();
+    for (dir, kind) in scopes {
+        selection.include(&cfg, root, dir, kind);
+    }
+    Ok(selection.finish())
+}
+
+fn target<'a>(root: &Path, path: &'a Path) -> Option<(&'a Path, &'static str)> {
+    let kind = language(path)?;
+    eligible(root, path).then_some((path.parent()?, kind))
+}

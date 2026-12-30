@@ -28,8 +28,8 @@ pub struct Style {
     pub shfmt: bool,
 }
 
-const BIOME: &[&str] = &["biome.json", "biome.jsonc"];
-const ESLINT: &[&str] = &[
+pub(crate) const BIOME: &[&str] = &["biome.json", "biome.jsonc"];
+pub(crate) const ESLINT: &[&str] = &[
     "eslint.config.js",
     "eslint.config.mjs",
     "eslint.config.cjs",
@@ -41,7 +41,7 @@ const ESLINT: &[&str] = &[
     ".eslintrc.yml",
     ".eslintrc.yaml",
 ];
-const PRETTIER: &[&str] = &[
+pub(crate) const PRETTIER: &[&str] = &[
     ".prettierrc",
     ".prettierrc.json",
     ".prettierrc.yml",
@@ -53,7 +53,7 @@ const PRETTIER: &[&str] = &[
     "prettier.config.cjs",
     "prettier.config.mjs",
 ];
-const RUFF: &[&str] = &["ruff.toml", ".ruff.toml"];
+pub(crate) const RUFF: &[&str] = &["ruff.toml", ".ruff.toml"];
 /// EditorConfig keys only shfmt reads: a project that sets one formats shell with it.
 const SHFMT_KEYS: [&str; 6] = [
     "switch_case_indent",

@@ -60,6 +60,17 @@ Use `ariki init --no-git-hooks` to configure agent hooks and project files while
 
 `ariki setup --yes` now verifies Git and Kimün before discovering language tools. Review the plan with `ariki setup`. If Homebrew requires trust, review the formula before granting access. Ariki never grants tap trust automatically.
 
+### How Ariki chooses tools
+
+Run `ariki setup` in a trusted repository to see the plan. Ariki looks at tracked files and new files Git does not ignore. It skips symbolic links and dependency directories such as `node_modules`, `vendor`, `.venv` and `target`. Git and Kimün remain prerequisites. Security checks stay in place.
+
+- An agent configuration file does not require a JavaScript environment. For JSON or JSONC, Ariki recommends Biome only when the project configures it.
+- YAML suggests Actionlint only for files directly inside `.github/workflows/`. For example, switching the macOS runner in `.github/workflows/ci.yml` keeps the same Actionlint recommendation. Ariki uses the file path to make that choice.
+- An incomplete plan returns a nonzero exit code. With `--yes`, setup can install tools for unaffected directories before reporting the error.
+- For TypeScript in a package with ESLint, restore that package’s dependencies. If mise pins Ruff, install the project version.
+
+This selection covers installation recommendations. Quality gates still use their existing settings. If the inventory or a required configuration file cannot be read, fix it and review the plan again.
+
 ## Tools
 
 Ariki does not analyze code itself. It decides when each tool runs, on what scope, and what feedback returns to you or your agent. Only installed tools run; missing optional tools are skipped with a note.

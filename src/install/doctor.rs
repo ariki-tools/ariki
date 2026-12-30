@@ -112,6 +112,7 @@ fn repo_lines(root: &Path) -> Vec<String> {
             "  ⚠ {key} = {file}: a file in the working tree feeds your git config; any branch can set core.fsmonitor or hooks through it and run code on checkout. Remove it: git config --local --unset-all {key} {file}"
         ));
     }
+    out.push(crate::setup::language_summary(root));
     out.extend(test_line(root));
     out.extend(stack_lines(root));
     let listed = git(&["hook", "list", "pre-commit"], root);
