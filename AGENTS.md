@@ -53,6 +53,13 @@ Use disposable Git repositories for `cargo test --lib setup::`. Compare generic
 JSON and YAML with nested JavaScript providers and root workflow files. Include
 a pin without mise and check that incomplete scopes still show known packages. Never run a real package installer for these fixtures.
 
+## Testing CI details
+
+Run the CI and handoff fixtures with and without `--health-details`.
+Check that the default JSON remains compatible and a cached health step
+does not claim fresh timings. Keep both assistant guides clear about which
+rows are measured and which result controls signoff.
+
 ## Website updates
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.

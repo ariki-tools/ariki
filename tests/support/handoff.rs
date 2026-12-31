@@ -135,8 +135,8 @@ fn accepts_actual_ci_reports_on_diverging_branches() {
     );
     assert!(repo.git(&["checkout", "-q", "work"]).status.success());
     let path = format!("PATH={}", bin.display());
-    let run = |code, status: &str| {
-        let cmd = [
+    let run = |code, status: &str, details: bool| {
+        let mut cmd = vec![
             "env",
             &path,
             env!("CARGO_BIN_EXE_ariki"),
@@ -147,9 +147,14 @@ fn accepts_actual_ci_reports_on_diverging_branches() {
             "target",
             "--json",
         ];
+        if details {
+            cmd.push("--health-details");
+        }
         let out = repo.run(&cmd, None);
         assert_eq!(out.status.code(), Some(i32::from(code != 0)), "{out:?}");
         let raw = String::from_utf8(out.stdout).unwrap();
+        let data: Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(data.get("health_checks").is_some(), details);
         let result = check(&repo, &raw, "target", code);
         assert_eq!(result["revisions"], "match");
         assert_eq!(result["reported_ci"], status);
@@ -171,12 +176,13 @@ fn accepts_actual_ci_reports_on_diverging_branches() {
             result
         );
     };
-    run(0, "passed");
+    run(0, "passed", false);
+    run(0, "passed", true);
     std::fs::remove_file(bin.join("semgrep")).unwrap();
-    run(2, "incomplete");
+    run(2, "incomplete", true);
     std::fs::remove_file(bin.join("km")).unwrap();
     std::os::unix::fs::symlink("/usr/bin/false", bin.join("km")).unwrap();
-    run(1, "failed");
+    run(1, "failed", true);
 }
 
 #[test]

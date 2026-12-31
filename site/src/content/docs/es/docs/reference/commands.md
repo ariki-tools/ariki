@@ -21,7 +21,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki doctor --hooks --forget-commands` | Borra la aprobación de este directorio de trabajo. |
 | `ariki check [--stage]` | Ejecuta el gate de cambio (árbol de trabajo) o de stage (diff preparado) |
 | `ariki push-check [--base REF]` | Ejecuta el gate de push contra una referencia base |
-| `ariki ci [--strict] [--json] [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |
+| `ariki ci [--strict] [--json [--health-details]] [--signoff] [--fresh] [--policy ARCHIVO]` | Ejecuta la CI local sobre `HEAD`; firma `ariki/ci` en GitHub o exige una política de equipo |
 | `ariki policy --file ARCHIVO [--explain] [--base REF]` | Verifica o ejecuta controles obligatorios de equipo desde una política fijada |
 | `ariki wt new\|list\|sync\|clean` | Crea, lista, sincroniza (incluso ramas apiladas) y limpia worktrees de Git |
 | `ariki review [--base] [--tier] [--agents]` | Ejecuta revisión agéntica headless enrutada por riesgo |
@@ -54,6 +54,8 @@ Revisa también `not_detected`. Si falta un grupo completo, Ariki no puede saber
 | 2 | `unknown` | No hay registros reconocibles o algún grupo requiere revisión. Examina el proyecto y ejecuta `ariki doctor --hooks`. |
 
 Si falta `git.ariki-index`, revisa primero quién administra los hooks del proyecto. Si ves una configuración personalizada, consérvala hasta entender por qué existe.
+
+Usa `ariki ci --fresh --json --health-details` para ver los resultados y tiempos de la selección de base en Git, los controles de Kimün y el análisis progresivo de RuboCop. El campo opcional `health_checks` no cambia el veredicto. Omite `--health-details` al compartir informes con versiones anteriores de Ariki.
 
 ## Cola de pruebas
 

@@ -7,7 +7,7 @@ mod tree;
 use std::path::Path;
 pub(in crate::gates) use tree::committed;
 
-pub(super) fn fork(root: &Path, target: &str) -> Result<String, String> {
+fn fork(root: &Path, target: &str) -> Result<String, String> {
     let target = crate::ci::resolve_commit(root, target)?;
     let out = git_output(&["merge-base", "--all", "HEAD", &target], root, 30);
     if !out.ok() || out.text.lines().count() != 1 {
@@ -39,4 +39,25 @@ pub(super) fn current(git: &OfflineGit) -> Result<Report, String> {
         return Err("Working tree and HEAD duplication counts differ. Check generated files, filters and local settings.".into());
     }
     Ok(committed)
+}
+
+pub(in crate::gates) fn comparison(
+    res: &mut crate::checks::Findings,
+    root: &Path,
+    target: &str,
+    gate: &crate::config::Gate,
+    observations: &mut crate::gates::Observations,
+) -> Option<String> {
+    if !gate.progressive_duplication && !gate.progressive_health() {
+        return Some(target.to_owned());
+    }
+    let mut base = None;
+    observations.check(res, "git", "comparison_base", |res| {
+        match fork(root, target) {
+            Ok(commit) => base = Some(commit),
+            Err(reason) => res.fail(format!("[km health] {reason}")),
+        }
+        true
+    });
+    base
 }

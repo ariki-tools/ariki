@@ -17,6 +17,9 @@ pub use commit::commit_msg;
 pub use edit::edit_checks;
 pub use graph::graph_notice;
 pub use health::health;
+pub(crate) use health::observed_health;
+mod observations;
+pub use observations::Observations;
 pub use push::{pre_push, push_base};
 
 use crate::checks::{self, Findings, Source};

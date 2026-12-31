@@ -106,27 +106,25 @@ fn check(
     regression
 }
 
-/// Kimün score checks absolute duplicate growth too. Compare it with the
-/// same branch point even when the target subsequently removed duplicates.
-pub(super) fn score_base(
+pub(super) fn compare(
     res: &mut crate::checks::Findings,
     root: &Path,
-    target: &str,
+    base: &str,
     gate: &crate::config::Gate,
-) -> String {
-    if !gate.progressive_duplication && !gate.progressive_health() {
-        return target.into();
+    observations: &mut super::Observations,
+) {
+    if gate.progressive_duplication {
+        observations.check(res, "km", "progressive_duplication", |res| {
+            report_regression(res, root, base, gate.max_dup_ratio);
+            true
+        });
     }
-    let base = baseline::fork(root, target).unwrap_or_else(|reason| {
-        res.fail(format!("[km health] {reason}"));
-        target.to_owned()
-    });
-    if gate.progressive_duplication
-        && let Err(reason) = check(res, root, &base, gate.max_dup_ratio)
-    {
+}
+
+fn report_regression(res: &mut crate::checks::Findings, root: &Path, base: &str, limit: f64) {
+    if let Err(reason) = check(res, root, base, limit) {
         res.fail(format!("[km dups] {reason}"));
     }
-    base
 }
 
 #[cfg(test)]

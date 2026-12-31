@@ -1253,6 +1253,34 @@ fn progressive_duplication_checks_the_push_and_ci_range() {
     let ci = || repo.run(&["ariki", "ci", "--base", "HEAD~1"], None);
     let equal = ci();
     assert!(equal.status.success(), "{equal:?}");
+    let detail = repo.run(
+        &[
+            "ariki",
+            "ci",
+            "--base",
+            "HEAD~1",
+            "--json",
+            "--health-details",
+        ],
+        None,
+    );
+    let value: Value = serde_json::from_slice(&detail.stdout).unwrap();
+    let checks = value["health_checks"].as_array().unwrap();
+    assert!(
+        checks
+            .iter()
+            .any(|row| row["check"] == "comparison_base" && row["status"] == "passed")
+    );
+    assert!(
+        checks
+            .iter()
+            .any(|r| r["check"] == "progressive_duplication" && r["status"] == "passed")
+    );
+    assert!(
+        !checks
+            .iter()
+            .any(|r| r["check"] == "dups" || r["provider"] == "rubocop")
+    );
     assert!(
         repo.hook("claude", "stop", json!({"cwd": repo.dir.path()}))
             .is_empty()
@@ -1348,7 +1376,7 @@ fn ci_keeps_missing_scanners_alongside_a_health_failure() {
     std::fs::remove_file(bin.join("semgrep")).unwrap();
     let path = format!("PATH={}", bin.display());
     let run = |flag: &str| {
-        let cmd = [
+        let mut cmd = vec![
             "env",
             &path,
             env!("CARGO_BIN_EXE_ariki"),
@@ -1358,6 +1386,9 @@ fn ci_keeps_missing_scanners_alongside_a_health_failure() {
             "HEAD~2",
             flag,
         ];
+        if flag == "--json" {
+            cmd.push("--health-details");
+        }
         let out = repo.run(&cmd, None);
         assert_eq!(out.status.code(), Some(1), "{out:?}");
         String::from_utf8(out.stdout).unwrap()
@@ -1366,6 +1397,11 @@ fn ci_keeps_missing_scanners_alongside_a_health_failure() {
     assert_eq!(incomplete["status"], "incomplete");
     assert_eq!(incomplete["steps"][0]["tool"], "opengrep/semgrep");
     assert_eq!(incomplete["steps"][1]["tool"], "trivy");
+    let checks = incomplete["health_checks"].as_array().unwrap();
+    assert!(checks.iter().any(|row| row["check"] == "score"));
+    assert!(checks.iter().all(|row| row["provider"] == "km"
+        && row["status"] == "passed"
+        && row["duration_ms"].is_u64()));
 
     std::fs::remove_file(bin.join("km")).unwrap();
     symlink("/usr/bin/false", bin.join("km")).unwrap();
@@ -1374,6 +1410,15 @@ fn ci_keeps_missing_scanners_alongside_a_health_failure() {
     assert_eq!(failed["status"], "failed");
     assert_eq!(failed["steps"][0]["status"], "failed");
     assert!(failed["steps"][0]["tool"].is_null());
+    assert!(
+        failed["health_checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["provider"] == "km"
+                && row["check"] == "score"
+                && row["status"] == "failed")
+    );
     for (index, tool) in [(1, "opengrep/semgrep"), (2, "trivy")] {
         let step = &failed["steps"][index];
         assert_eq!(step["status"], "unavailable");
@@ -1515,6 +1560,14 @@ fn progressive_lint_compares_the_pushed_commit_with_its_base() {
     let (_, report) = run(&["push-check", "--base", "main"]);
     assert!(report.contains("inherited"), "{report}");
     commit("changed\n");
+    let (ok, json) = run(&["ci", "--base", "main", "--json", "--health-details"]);
+    assert!(!ok && !json.contains("Style/Example") && !json.contains("déjà"));
+    let value: Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(value["status"], "failed");
+    let row = &value["health_checks"][0];
+    assert_eq!(row["provider"], "rubocop");
+    assert_eq!(row["check"], "progressive_lint");
+    assert_eq!(row["status"], "failed");
     for command in ["push-check", "ci"] {
         let (ok, report) = run(&[command, "--base", "main"]);
         assert!(!ok && report.contains("Style/Example"), "{report}");
@@ -1600,3 +1653,37 @@ mod handoff;
 
 #[path = "support/telemetry_storage.rs"]
 mod telemetry_storage;
+
+#[test]
+fn unrelated_histories_never_publish_fallback_measurements() {
+    let repo = Repo::with_sources(&[("example.py", SIMPLE)]);
+    let target = repo.git(&["commit-tree", "HEAD^{tree}", "-m", "isolated"]);
+    assert!(target.status.success());
+    let base = String::from_utf8(target.stdout).unwrap();
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    assert!(repo.git(&["add", ".ariki.toml"]).status.success());
+    assert!(
+        repo.git(&["commit", "-qm", "test: progressive checks"])
+            .status
+            .success()
+    );
+    let result = repo.run(
+        &[
+            "ariki",
+            "ci",
+            "--base",
+            base.trim(),
+            "--json",
+            "--health-details",
+        ],
+        None,
+    );
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    let json: Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(json["status"], "failed");
+    let rows = json["health_checks"].as_array().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["provider"], "git");
+    assert_eq!(rows[0]["check"], "comparison_base");
+    assert_eq!(rows[0]["status"], "failed");
+}
