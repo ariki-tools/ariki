@@ -52,3 +52,17 @@ fn observations_isolate_failures_and_omit_inapplicable_checks() {
     assert!(!data.to_string().contains("private diagnostic"));
     assert_eq!(findings.problems.len(), 1);
 }
+
+#[test]
+fn setup_failure_is_visible_before_applicability_is_known() {
+    let mut rows = Observations::default();
+    let mut findings = Findings::default();
+    rows.check(&mut findings, "km", "progressive_files", |res| {
+        res.fail("checkout inspection failed".into());
+        false
+    });
+    let data = serde_json::json!(rows);
+    assert_eq!(data[0]["check"], "progressive_files");
+    assert_eq!(data[0]["status"], "failed");
+    assert!(!findings.ok());
+}
