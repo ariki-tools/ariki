@@ -1597,3 +1597,6 @@ mod sync;
 
 #[path = "support/handoff.rs"]
 mod handoff;
+
+#[path = "support/telemetry_storage.rs"]
+mod telemetry_storage;

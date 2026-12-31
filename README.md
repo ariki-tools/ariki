@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.23.1](CHANGELOG.md) · Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.
+
 [Version 0.23.0](CHANGELOG.md) · Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.
 
 [Version 0.22.0](CHANGELOG.md) · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent. An incomplete plan exits nonzero. With `--yes`, Ariki can install tools for unaffected directories. Verify root lint separately.

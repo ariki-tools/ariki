@@ -144,3 +144,5 @@ Ariki 0.22.0 · Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML
 ## Comprueba un informe de CI al retomar el trabajo
 
 Ariki 0.23.0 · Usa `ariki handoff --base origin/main` con un informe local de CI por la entrada estándar. La coincidencia solo compara revisiones de Git. Repite las pruebas antes de confiar en el resultado.
+
+Ariki 0.23.1 · Ejecuta `ariki stats` para actualizar la base de telemetría local. Ariki crea las bases con permisos exclusivos para su propietario (0600) y restringe las anteriores cuando puede verificar que son de Ariki. Si el almacenamiento es inseguro, los hooks mantienen sus decisiones y el historial puede quedar incompleto.

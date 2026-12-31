@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.23.1 · Permisos privados para la telemetría local
+
+Ejecuta `ariki stats` para actualizar la base de telemetría local. Ariki crea las bases con permisos exclusivos para su propietario (0600) y restringe las anteriores cuando puede verificar que son de Ariki. Si el almacenamiento es inseguro, los hooks mantienen sus decisiones y el historial puede quedar incompleto.
+
+Los hooks y la línea de estado esperan hasta 25 ms por cada espera de bloqueo de SQLite. Si el bloqueo continúa, Ariki omite la muestra y mantiene la decisión original. Este límite solo se aplica a la espera por un bloqueo. Una muestra ausente no permite saber si el control se ejecutó.
+
 ## 0.23.0 · Comprueba un informe de CI al retomar el trabajo
 
 Usa `ariki handoff --base origin/main` con un informe local de CI por la entrada estándar. La coincidencia solo compara revisiones de Git. Repite las pruebas antes de confiar en el resultado.

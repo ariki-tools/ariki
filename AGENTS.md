@@ -36,6 +36,13 @@ Run `cargo test --lib tool::biome` with Biome 2.3.11 on PATH to exercise the rea
 Check excluded files alone and together with missing, oversized and invalid files.
 Keep the explanation separate from the knowledge checks in both assistant guides.
 
+## Testing local history
+
+Run `cargo test --lib telemetry` and `cargo test --test e2e telemetry`.
+Use disposable data directories for permission, migration and lock tests.
+Keep the English and Spanish privacy guides in sync with the SQLite policy.
+The hook decision must survive a storage failure.
+
 ## Testing hook registration drift
 Run `cargo test --test e2e sync::` in a disposable test environment. Check all
 four adapters, missing Git hooks and uncertain input. Compare files before and

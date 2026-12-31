@@ -27,7 +27,9 @@ pub(super) fn history(root: &Path) -> Result<Option<History>, String> {
     if !enabled {
         println!("Telemetry disabled")
     } else if history.is_none() {
-        println!("Cannot read local history")
+        println!(
+            "Cannot read local history. Run ariki stats to check local storage and upgrade eligible file permissions."
+        )
     }
     Ok(history)
 }
