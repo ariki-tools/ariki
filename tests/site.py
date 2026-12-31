@@ -110,6 +110,14 @@ class PublishedSite(unittest.TestCase):
         if url.fragment:
             self.assertIn(url.fragment, self.pages[url.path].values("id"), link)
 
+    def test_first_visit(self):
+        for base in ("/", "/es/"):
+            with self.subTest(base=base):
+                home = self.pages[base]
+                home.one("a", href=base + "docs/getting-started/quickstart/")
+                home.one("a", href="https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md", hreflang="en")
+                self.assertIn("ariki check", home.text["code"])
+
     def test_name_pages(self):
         for base in ("/", "/es/"):
             target = base + "name/"
@@ -143,10 +151,17 @@ class PublishedSite(unittest.TestCase):
 
     def test_assistant_guides(self):
         for route in ("/llms.txt", "/es/llms.txt"):
-            guide = (ROOT / route[1:]).read_text()
+            payload = (ROOT / route[1:]).read_bytes()
+            self.assertLessEqual(len(payload), 4608, route)
+            guide = payload.decode("utf-8")
+            self.assertTrue(guide.startswith("# Ariki\n\n> "), route)
+            self.assertNotRegex(guide, r"\b\d+\.\d+\.\d+\b", route)
             links = re.findall(r"\]\(([^)]+)\)", guide)
             self.assertTrue(links)
-            self.assertIn("ariki check --stage", guide)
+            self.assertEqual(len(links), len(set(links)), route)
+            for term in ("ariki check --stage", "ariki guard --json", "ariki ci --strict --json",
+                         "ariki doctor --hooks", "ariki handoff --base", "--health-details", "skipped", "unavailable"):
+                self.assertIn(term, guide, route)
             for link in links:
                 self.check_link(route, link)
 
@@ -158,10 +173,15 @@ class PublishedSite(unittest.TestCase):
                 self.assertGreaterEqual(len(sections), 3)
                 for command in ("ariki guide", "ariki check --stage"):
                     self.assertIn(command, sections[1])
-                links = set(re.findall(r"\]\(([^)]+)\)", sections[2]))
+                queue, impact = "ariki run --resource tests --", "ariki graph impact"
+                for task in (queue, impact):
+                    self.assertEqual(guide.count(task), 1)
+                self.assertFalse(any(queue in section and impact in section for section in sections))
+                links = re.findall(r"^- \[[^\]]+\]\(([^)]+)\)", sections[2], re.M)
                 expected = {HOST + route for route in self.pages if route.startswith(base + "docs/")}
                 self.assertTrue(expected)
-                self.assertFalse(expected - links, sorted(expected - links))
+                self.assertCountEqual(expected, links)
+                self.assertIn(HOST + base + "docs/changelog/", links)
                 for target in ("getting-started/install/", "reference/guard-rules/", "guides/local-ci/"):
                     self.assertIn(base + "docs/" + target, self.pages[base + "docs/"].values("href"))
 

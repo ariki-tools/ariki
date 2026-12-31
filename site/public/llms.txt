@@ -1,152 +1,47 @@
 # Ariki
 
-> Ariki checks changes in Git projects on macOS and Linux. Use the CLI on its own or with Claude Code, Codex, Cursor or Antigravity. Git checks need no AI account.
+> Check Git changes on macOS and Linux, standalone or with Claude Code, Codex, Cursor or Antigravity. Git checks need no AI account.
 
-## First review
+## Check a change
 
-Use a trusted checkout. Inspect project commands before running them. For installation, see the quickstart or use `brew install ariki-tools/tap/ariki` with permission.
+Use a trusted checkout. Inspect project commands first. Run `ariki guide` and `ariki doctor`. Save an edit, review `git diff`, run `ariki check`, fix findings and test the behavior. Before committing, review `git diff --cached` and run `ariki check --stage`. Linters may read the working copy. Report fully excluded Biome batches. Included files can still fail.
 
-1. Run `ariki guide` for a next step and `ariki doctor` to inspect the tools. Check `ariki --version` and `ariki --help` before using newer options.
-2. Review edits with `git diff` and `ariki check`. Fix the first finding, rerun the check and test the behavior.
-3. Before committing, use `git diff --cached` and `ariki check --stage`. A linter may read the working copy. Report skipped checks.
-4. Change hook settings with `ariki init` only at the user's request. Inspect `git hook list pre-commit`. The user reviews trust in the client. Registration alone cannot prove execution.
-
-## Reference
-
-- [Documentation home](https://ariki.tools/docs/)
-- [Quickstart](https://ariki.tools/docs/getting-started/quickstart/)
-- [Installation and tools](https://ariki.tools/docs/getting-started/install/)
-- [Enable hooks and existing setup](https://ariki.tools/docs/getting-started/enable-hooks/)
-- [Agent support](https://ariki.tools/docs/getting-started/agents/)
-- [Feedback tiers](https://ariki.tools/docs/guides/tiers/)
-- [Worktrees](https://ariki.tools/docs/guides/worktrees/)
-- [Local CI and tasks](https://ariki.tools/docs/guides/local-ci/)
-- [Review a branch](https://ariki.tools/docs/guides/review/)
-- [Check documentation drift](https://ariki.tools/docs/guides/stale-docs/)
-- [Team policies](https://ariki.tools/docs/guides/policies/)
-- [CLI commands](https://ariki.tools/docs/reference/commands/)
-- [Configuration](https://ariki.tools/docs/reference/configuration/)
-- [Guard rules](https://ariki.tools/docs/reference/guard-rules/)
-- [Configure the status line](https://ariki.tools/docs/reference/statusline/)
-- [Data and privacy](https://ariki.tools/docs/reference/data-and-privacy/)
-- [Troubleshooting](https://ariki.tools/docs/troubleshooting/)
-- [Full changelog](https://ariki.tools/docs/changelog/)
-- [Why the name Ariki?](https://ariki.tools/name/)
-- [Commit history, fixes and limitations](https://ariki.tools/#dogfood)
 - [Guía en español](https://ariki.tools/es/llms.txt)
 
-## Compare documentation tables
+## Choose a task
 
-Ariki 0.19.0 · Run `ariki knowledge check --against reference.md < guide.md` to compare IDs and values across two tables. You can translate descriptions and reorder rows. With `--json`, check `scope=reference_table` and `status`. For incomplete input inspect `source` and `reason`. A match never grants permission. https://ariki.tools/docs/reference/commands/#knowledge
+- [Browse documentation](https://ariki.tools/docs/)
+- [Try the quickstart](https://ariki.tools/docs/getting-started/quickstart/)
+- [Install tools](https://ariki.tools/docs/getting-started/install/): Preview `ariki setup` and inspect `ariki updates`. Ask before installing, changing settings or running `ariki init`.
+- [Enable hooks](https://ariki.tools/docs/getting-started/enable-hooks/): Compare registrations with `ariki sync --check`. Leave trust and command approvals to the user.
+- [Check agent support](https://ariki.tools/docs/getting-started/agents/): Guards depend on the client forwarding commands.
+- [Compare feedback tiers](https://ariki.tools/docs/guides/tiers/)
+- [Create a worktree](https://ariki.tools/docs/guides/worktrees/)
+- [Verify CI](https://ariki.tools/docs/guides/local-ci/): Run `ariki ci --strict --json` on a clean checkout. Report `skipped`, `unavailable` and `no tests ran`. Incomplete local CI can exit 0. Strict CI and signoff require fresh, complete checks. `--health-details` times Git base selection, Kimün and progressive RuboCop on fresh runs. Timings do not change the verdict.
+- [Review a branch](https://ariki.tools/docs/guides/review/)
+- [Find stale documentation](https://ariki.tools/docs/guides/stale-docs/)
+- [Apply team policies](https://ariki.tools/docs/guides/policies/)
+- [Look up commands](https://ariki.tools/docs/reference/commands/): Check installed options with `ariki --help`.
+- [Configure progressive gates](https://ariki.tools/docs/reference/configuration/): Compare against the actual target and check the target grade. Progressive RuboCop covers changed Ruby files. Project lint still runs in full. New duplicated lines can fail below Ariki’s default 5% ceiling. Kimün and the fixed CI template impose separate limits.
+- [Explain a block](https://ariki.tools/docs/reference/guard-rules/): Inspect `ariki guard --json "CMD"` without executing CMD. Read `decision`, `code` and `next_action`. Stop if the decision is missing or invalid. For `ask`, wait for user approval. Codex blocks `ask`. Never retry a denial.
+- [Preview status line settings](https://ariki.tools/docs/reference/statusline/): Use `ariki statusline --config codex` for native fields.
+- [Protect local history](https://ariki.tools/docs/reference/data-and-privacy/)
+- [Diagnose hooks](https://ariki.tools/docs/troubleshooting/): Inspect `ariki doctor --hooks`. Review malformed or ambiguous handlers before repair. Keep inventories private. Registration alone proves neither trust nor execution.
+- [Check release changes](https://ariki.tools/docs/changelog/)
 
-Ariki 0.18.0 · Run `ariki knowledge check < rules.md` to compare the first table with the installed guard decisions. Review the examples separately. With `--json`, distinguish `mismatch` from `incomplete`. Never use this report to authorize an action. https://ariki.tools/docs/reference/commands/#knowledge
+## Share test slots
 
-## Understand a blocked command
+- [Queue a suite](https://ariki.tools/docs/reference/commands/#test-queue): Use `ariki run --resource tests -- <program> [args]` for each suite that should join the queue.
 
-Ariki 0.17.0 · Use `ariki explain guard.extra-deny` to understand a block. `ariki guard --json "CMD"` evaluates a command without running it and suggests a next step without printing the project pattern. https://ariki.tools/docs/reference/guard-rules/
+## Check impact and evidence
 
-Automate with `decision`, `code` and `next_action`. Never retry a denial. Treat a missing valid decision as unknown.
+Use `ariki graph impact` after changing signatures or removing functions.
 
-## Verify CI results
+- [Resume a review](https://ariki.tools/docs/reference/commands/#resume-work-with-a-local-report): Feed a report to `ariki handoff --base REF` using the trusted target. A match covers Git revisions only. Rerun checks.
+- [Compare reference tables](https://ariki.tools/docs/reference/commands/#knowledge): A match from `ariki knowledge check` grants no permission.
 
-Check available options with `ariki ci --help`. Run `ariki ci --strict --json` in a clean, trusted checkout. Strict CI and signoff require fresh results. If Kimün is missing or secret scanning is enabled and Gitleaks is missing, the step is `unavailable`. With no other failures the report is `incomplete`. Local CI keeps exit code 0 in that case. With `--strict` it exits 1 and `--signoff` always refuses incomplete reports. A successful project task attests only to its exit code.
+## Optional
 
-Read `skipped` for disabled or unconfigured checks. Treat blank `checks.lint` and `checks.test` as unconfigured. Report skipped checks separately. For a blank `ci.steps` failure, review the indicated entry before changing it.
-
-Read every `unavailable` step in `ariki ci --json`. A failing health check can also report several scanners that could not run.
-
-If a push reports `no tests ran`, notify the user. Suggest the detected command. Set `test` under `[checks]` only with permission. Versions up to 0.13.0 omit this notice.
-
-## Share test capacity
-
-Share test slots across terminals and projects on macOS and Linux. Only commands you start with `ariki run --resource tests --` join the queue. https://ariki.tools/docs/reference/commands/#test-queue
-
-## Review hook trust and execution
-
-Run `ariki doctor --hooks` to review Git hook commands and files without executing them. If you see a warning, check the source before installing. Ariki preserves existing hook files.
-
-Ariki checks each directory in the hook path for symbolic links. If you recognize a local Git setup such as Git LFS, review all its commands first. Use `ariki doctor --hooks --approve-commands ID` in your terminal to approve those exact settings for this checkout. Revoke with `ariki doctor --hooks --forget-commands`. Leave approval to the person at the terminal. Never simulate their confirmation. An ID is offered only if every detected command matches a recognized Git LFS filter, plain ssh or plain gpg. The shell guard blocks direct approval requests when the agent client forwards them to Ariki.
-
-Ariki repeats the static check at agent session start and before the Stop gate. A warning pauses startup tasks, including scheduled updates. Review the hooks in isolation and start a new session after resolving the warning. This cannot prevent Git or another tool from running hooks independently.
-
-Run `ariki doctor --hooks` to check registrations, simulate a policy decision for four clients and see which hooks actually reached Ariki in this checkout. Ask before using `--fix`. An unobserved hook may be waiting for its first event.
-
-`ariki init` preserves matchers and timeouts and lists events with custom settings or duplicates. It stops on invalid JSON, a symlink at the hook settings file or its parent directory, or an ambiguous launcher. Review the named file and preserve the original. An Ariki handler with the wrong nesting or a missing required type also stops installation.
-
-A match in both profiles indicates possible overlap. Client filters determine whether both run. Calls without a direct registration may come from a wrapper, a test or an earlier setup. History separates invalid inputs, policy blocks and failed edit checks. Ariki checks simple absolute executable paths, including commands with arguments, without running them. A process that crashes before reporting a call can leave no evidence.
-
-## Diagnose a Codex hook
-
-Ariki 0.21.0 · Use `ariki doctor --hooks --codex-inventory-stdin` to see each Ariki handler’s local timeout. Missing or invalid values appear as `unknown`. Check the client event before attributing a failure to a timeout.
-
-For `ariki doctor --hooks --codex-inventory-stdin`, pipe one current checkout object from the `hooks/list` result’s `data` array (JSON, up to 256 KiB). Refresh the snapshot after configuration changes. If `command` is absent, `command unverified` limits trust to the inventory position. If it differs from the local command, expect `discovery and trust unknown`. Exit 0 cannot establish trust, execution or enforcement. Keep the inventory private and leave trust decisions to the user.
-
-If you already have Codex data, investigate a failure without replaying the action. Pipe one JSON object of up to 256 KiB to `ariki doctor --hooks --codex-events-stdin`. Set `inventory` to one current checkout entry from the `hooks/list` data array and `events` to 1–256 `hook/completed` notifications from the same configuration. Keep these data in local memory. Never paste real logs into issues.
-
-When building a Codex App Server client, opt in to `ariki doctor --hooks --codex-stream-stdin` for diagnostics during a session. Your client supplies the events. Ariki cannot attach to an existing terminal or recover earlier failures.
-
-## Configure your tools
-
-From Ariki 0.7.3, inspect `ariki updates` first. Only with permission use `ariki updates daily`, `ariki updates session` or `ariki updates off`. Use `ariki init --no-git-hooks` to preserve Git hooks.
-
-Ariki 0.16.1 · `ariki stats` now shows how long Git gates take. The time of a push includes its review.
-
-Ariki 0.16.0 · By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact. https://ariki.tools/docs/reference/configuration/#agent-attribution
-
-Run `ariki statusline --config` with `claude`, `cursor`, `agy` or `codex` to print settings without editing your profile. Codex uses native fields.
-
-For Git warnings in a sandbox, check `ariki --version` and run `git status --porcelain` in the same session. Since 0.5.2, diagnostics alone do not indicate a dirty checkout. Investigate a nonzero exit before retrying.
-
-## Adopt checks on an existing project
-
-Projects with existing debt can prevent regressions while cleaning up gradually. Enable progressive checks per project. The default duplication ceiling stays at 5%.
-
-Under `[gate]`, set `progressive_score = true`, `progressive_complexity = true` or `progressive_maintainability_min = 65`. Run `ariki ci --strict --base origin/main` on a clean checkout using the actual target branch. Read the baseline and target grade before interpreting a pass. Complexity and maintainability each require a fresh result for every previously measured file still present, including destinations of Git-detected renames. Deleted files need no result. Renames must meet the full target.
-
-For progressive duplication, complexity and maintainability, a partial clone needs Git 2.45 or newer. With older Git, use a full clone. Ariki compares committed files without fetching missing blobs.
-
-## Check the impact of a change
-
-Ariki 0.8.1 · `ariki graph impact` · Ariki uses cause codes from Kimün 0.54 to identify which files Kimün analyzed when checking for calls to removed functions. Unknown codes keep name matching active. Earlier Kimün versions remain supported.
-
-## Compare Ruby lint findings
-
-Set `progressive_lint = ["rubocop"]` under `[gate]` to improve Ruby code without fixing every existing finding in the file. Ariki blocks new violations and worsening metrics. The default is `[]`. Install RuboCop and Ruby with Prism only when enabling this check. Matching includes the enclosing module, class and method. An identical violation in another method counts as new. An excluded file or unverifiable origin stops the comparison. Repeated declarations use source order. Dynamic blocks within a method may share an identity. With linters enabled, Ariki checks changed `.rb` files under the same current rules. Edit and stop checks compare the working file with HEAD. `ariki check --stage` compares the Git index with HEAD. Push and `ariki ci` compare HEAD with the common ancestor of HEAD and the supplied base. Project lint commands still run in full.
-
-## Progressive duplication
-
-Set `progressive_duplication = true` under `[gate]` to compare duplication on push and in `ariki ci`. Ariki uses the merge base and respects each revision’s `.gitignore`.
-
-Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.
-
-Use a full clone and Kimün with line counts (tested with 0.54.0). On clean checkouts Ariki compares regular Git files from both revisions in temporary directories and checks the counts against the working tree. Dirty pushes still include local files. Allow space for that tree. The comparison skips symbolic links and submodules. Review changes to exclusions, generated files and Kimün settings separately. Security checks keep the requested reference. The CI template retains its independent fixed gate.
-
-The default ceiling remains 5%. Above the `[gate]` `max_dup_ratio`, the percentage must hold steady or fall against a base distinct from HEAD. Even below the ceiling, Ariki blocks added lines that overlap duplicate blocks, including edits within existing blocks and renamed files. Ariki identifies added lines from the common ancestor of HEAD and the base, including local worktree changes on push. Use `ariki ci --base origin/main` with a trusted, available base. Upgrade all clients before enabling this option. An incomplete measurement blocks the operation.
-
-With this option on, duplication limits in `.kimun.toml` apply too, including its `[dups]` `max_dup_ratio`. With it off, the push passes `--max-dup-ratio` from `.ariki.toml`, which overrides that percentage. `ariki init` can create `.kimun.toml` through `km init`, so check the limit there before enabling the option. If Kimün rejects a measurement, run `km dups --show-all --format json` to see why. For example, a steady 8% can pass Ariki’s progressive check and still exceed an independent 2% Kimün limit.
-
-The GitHub workflow written by `ariki init --ci` does not read this option. It runs `km dups --max-dup-ratio 5.0`, fails on debt above 5% and does not block added lines. Change that step before enabling the option.
-
-## Excluded files in Biome
-
-Ariki 0.19.1 · Ariki reports when Biome 2 excludes an entire lint batch. Errors in included files still block the change. If no files were checked, missing or oversized inputs still block it too.
-
-## Check hooks after an upgrade
-
-Ariki 0.20.0 · Run `ariki sync --check` after upgrading Ariki. It compares named Git hooks and project files for Claude Code, Codex, Cursor and Antigravity with the registrations the installed version expects.
-
-Use `--json`. Check `checked`. Exit 2 means incomplete evidence. Keep trust decisions with the user.
-
-## Choose language tools from project files
-
-Ariki 0.22.0 · Review `ariki setup` before installing. Generic JSON and YAML alone no longer suggest Biome or Actionlint. Check the nearest package configuration and pins if a tool is absent. An incomplete plan exits nonzero. With `--yes`, Ariki can install tools for unaffected directories. Verify root lint separately.
-
-## Check a CI report when resuming work
-
-Ariki 0.23.0 · Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.
-
-Ariki 0.23.1 · Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.
-
-## Find the failing health check
-
-Ariki 0.24.0 · Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.
+- [Why Ariki?](https://ariki.tools/name/)
+- [Inspect project measurements](https://ariki.tools/#dogfood)
+- [Contribute to Ariki](https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md)

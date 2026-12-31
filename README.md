@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.24.1](CHANGELOG.md) · Ariki can block up to three consecutive attempts to finish a session over problems in its changes. When the Stop hook sees the original file state again, it now resets the counter, even if the session began with uncommitted changes. Later edits in that session can trigger another three blocks.
+
 [Version 0.24.0](CHANGELOG.md) · Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.
 
 [Version 0.23.1](CHANGELOG.md) · Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.

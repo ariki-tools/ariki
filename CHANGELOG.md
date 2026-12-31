@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.24.1 · Reset the Stop counter after a revert
+
+Ariki can block up to three consecutive attempts to finish a session over problems in its changes. When the Stop hook sees the original file state again, it now resets the counter, even if the session began with uncommitted changes. Later edits in that session can trigger another three blocks.
+
 ## 0.24.0 · Find the failing health check
 
 Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.

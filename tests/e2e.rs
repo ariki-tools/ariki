@@ -275,6 +275,33 @@ fn stop_hook_never_traps_the_agent() {
     assert_eq!(answers[3], "", "after the budget the agent is let go");
 }
 
+#[test]
+fn stop_rearms_after_reverting_to_the_dirty_baseline() {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo {
+        dir: tempfile::tempdir().unwrap(),
+        data: tempfile::tempdir().unwrap(),
+    };
+    assert!(repo.git(&["init", "-q"]).status.success());
+    repo.write("generated.py", TANGLED);
+    repo.write("app.py", "def total():\n    return 1\n");
+    let payload = json!({"session_id":"revert","cwd":repo.dir.path()});
+    repo.hook("codex", "baseline", payload.clone());
+    let stop = || repo.hook("codex", "stop", payload.clone());
+    repo.write("app.py", TANGLED);
+    for _ in 0..3 {
+        let reply = stop();
+        assert!(reply.contains("app.py") && !reply.contains("generated.py"));
+    }
+    assert!(stop().is_empty());
+    repo.write("app.py", "def total():\n    return 1\n");
+    assert!(stop().is_empty());
+    repo.write("app.py", &TANGLED.replace("total", "second"));
+    assert!(stop().contains("app.py"));
+}
+
 fn has_ast_grep() -> bool {
     Command::new("ast-grep")
         .arg("--version")

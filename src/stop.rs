@@ -19,11 +19,15 @@ fn stop_scope(ev: &Event, root: &Path) -> Result<Vec<String>, &'static str> {
     if ev.read_only {
         return Err("plan mode: the session cannot edit");
     }
-    match session::changed_since_start(root, &ev.session) {
-        Some(files) if files.is_empty() => Err("the session changed nothing"),
+    let session = &ev.session;
+    match session::changed_since_start(root, session) {
+        Some(files) if files.is_empty() => {
+            reset_stop_budget(root, session);
+            Err("the session changed nothing")
+        }
         Some(files) => Ok(files),
         None => {
-            session::record_baseline(root, &ev.session);
+            session::record_baseline(root, session);
             Err("no baseline for this session: gating its changes from now on")
         }
     }

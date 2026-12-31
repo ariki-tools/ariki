@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.24.1](CHANGELOG.md) · Ariki puede bloquear hasta tres intentos consecutivos de cerrar una sesión por problemas en sus cambios. Ahora, cuando el hook Stop detecta que los archivos volvieron al estado inicial, reinicia el contador, incluso si la sesión empezó con cambios sin confirmar. Las ediciones posteriores en esa sesión pueden provocar hasta tres nuevos bloqueos.
+
 [Versión 0.24.0](CHANGELOG.md) · Usa `ariki ci --fresh --json --health-details` para ver los resultados y tiempos de la selección de base en Git, los controles de Kimün y el análisis progresivo de RuboCop. El campo opcional `health_checks` no cambia el veredicto. Omite `--health-details` al compartir informes con versiones anteriores de Ariki.
 
 [Versión 0.23.1](CHANGELOG.md) · Ejecuta `ariki stats` para actualizar la base de telemetría local. Ariki crea las bases con permisos exclusivos para su propietario (0600) y restringe las anteriores cuando puede verificar que son de Ariki. Si el almacenamiento es inseguro, los hooks mantienen sus decisiones y el historial puede quedar incompleto.
