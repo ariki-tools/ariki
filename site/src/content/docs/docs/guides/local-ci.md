@@ -48,3 +48,13 @@ Each repository defines what its tasks mean in a `justfile`. Ariki and agents ca
 - `ariki init` generates a `justfile` for the detected ecosystem (Rust, Rails, Node, Python with uv, Go, Elixir) if none exists.
 - An existing `justfile` is only read; `ariki init` notes any recipes it lacks.
 - The agent session briefing lists your recipes so agents use them directly.
+
+## Find the failing health check
+
+Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.
+
+Each row includes `provider`, `check`, `status` and elapsed `duration_ms`. If `progressive_lint` failed and `score` passed, start with the RuboCop findings. A failure can also mean a setup or tool error. These rows do not establish the cause or tool version.
+
+The `health` time already includes these checks. Do not add the durations again. Rows cover applicable Kimün score, duplication, infrastructure, documentation references and context checks, progressive file checks and progressive Ruby lint. Reused checks produce no fresh rows. An empty list cannot prove coverage. Read `steps`, `skipped` and the overall status. A policy rejection before CI produces no details.
+
+A row describes a gate execution. For example, `progressive_files` can compare two trees even when no changed function needs a fix. When Kimün needs a common ancestor for progressive checks, look for the Git row `comparison_base`. If it fails, fetch the target branch and enough history to resolve a single common ancestor. CI fails and omits Kimün rows measured against the fallback target. Advisory impact analysis is outside these timings.

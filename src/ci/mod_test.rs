@@ -148,7 +148,12 @@ fn runs_caches_and_refuses_dirty_trees() {
     let first = run_ci(root, &cfg, "HEAD", false).unwrap();
     assert!(!first.failed());
     assert_eq!(first.ok(), measured);
-    assert_eq!(run_ci(root, &cfg, "HEAD", false).unwrap().cached, measured);
+    let (next, observations) = run_observed(root, &cfg, "HEAD", false, None).unwrap();
+    assert_eq!(next.cached, measured);
+    assert_eq!(
+        serde_json::to_value(observations).unwrap(),
+        serde_json::json!([])
+    );
     assert!(!run_ci(root, &cfg, "HEAD", true).unwrap().cached);
     std::fs::write(root.join("b.txt"), "b").unwrap();
     assert!(run_ci(root, &cfg, "HEAD", false).is_err());

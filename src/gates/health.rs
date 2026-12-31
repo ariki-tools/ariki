@@ -1,7 +1,7 @@
 //! The code-health gates of the push tier (kimün: score, duplication, infra, docs, impact),
 //! and the security scanners the project chose.
 
-use super::push::kimun_gates;
+use super::{Observations, duplication, push::kimun_gates};
 use crate::checks::{self, Findings};
 use crate::config::{Config, Gate};
 use crate::util::{Output, has_head, run_data, which};
@@ -41,12 +41,31 @@ fn km_gate(res: &mut Findings, root: &Path, label: &str, args: &[String]) {
     ));
 }
 
-fn kimun_full(res: &mut Findings, root: &Path, base: &str, g: &Gate) {
-    let trend = super::duplication::score_base(res, root, base, g);
-    super::progressive::check_files(res, root, &trend, g);
-    let gates = kimun_gates(g, base, &trend);
+fn kimun_full(
+    res: &mut Findings,
+    root: &Path,
+    base: &str,
+    g: &Gate,
+    observations: &mut Observations,
+) {
+    let comparison = duplication::baseline::comparison(res, root, base, g, observations);
+    // Keep the original failure diagnostics, never publish fallback measurements.
+    let mut discarded = Observations::default();
+    let (trend, observations) = match comparison.as_deref() {
+        Some(commit) => (commit, observations),
+        None => (base, &mut discarded),
+    };
+    duplication::compare(res, root, trend, g, observations);
+    observations.check(res, "km", "progressive_files", |res| {
+        super::progressive::check_files(res, root, trend, g);
+        g.progressive_complexity || g.progressive_maintainability_min.is_some()
+    });
+    let gates = kimun_gates(g, base, trend);
     for (label, args) in gates {
-        dispatch(res, root, g, &trend, label, &args);
+        observations.check(res, "km", label, |res| {
+            dispatch(res, root, g, trend, label, &args);
+            true
+        });
     }
     if !g.stale_docs {
         impact(res, root, base);
@@ -73,13 +92,24 @@ fn impact(res: &mut Findings, root: &Path, base: &str) {
 /// The code-health gates (kimün) against `base`: score, duplication, infra, docs, impact;
 /// then the security scanners the project chose.
 pub fn health(root: &Path, cfg: &Config, base: &str) -> Findings {
+    observed_health(root, cfg, base, &mut Observations::default())
+}
+
+pub(crate) fn observed_health(
+    root: &Path,
+    cfg: &Config,
+    base: &str,
+    observations: &mut Observations,
+) -> Findings {
     let mut res = checks::security(root, base, &cfg.checks);
-    checks::committed(&mut res, root, cfg, base);
+    observations.check(&mut res, "rubocop", "progressive_lint", |res| {
+        checks::committed(res, root, cfg, base)
+    });
     if cfg.gate.stale_docs {
         super::docs::committed(&mut res, root, base);
     }
     if which("km") && has_head(root) {
-        kimun_full(&mut res, root, base, &cfg.gate);
+        kimun_full(&mut res, root, base, &cfg.gate, observations);
     } else {
         unavailable(&mut res, &cfg.gate);
     }

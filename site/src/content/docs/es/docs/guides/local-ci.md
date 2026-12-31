@@ -49,3 +49,13 @@ Cada proyecto define sus tareas en un `justfile`. Ariki y los agentes siempre ll
 - `ariki init` genera un `justfile` para el ecosistema detectado (Rust, Rails, Node, Python con uv, Go, Elixir) si no existe.
 - Un `justfile` existente solo se lee; `ariki init` informa qué recetas faltan.
 - El resumen al inicio de sesión muestra tus recetas para que los agentes las usen directamente.
+
+## Qué control de salud falló
+
+Usa `ariki ci --fresh --json --health-details` para ver los resultados y tiempos de la selección de base en Git, los controles de Kimün y el análisis progresivo de RuboCop. El campo opcional `health_checks` no cambia el veredicto. Omite `--health-details` al compartir informes con versiones anteriores de Ariki.
+
+Cada fila identifica el proveedor (`provider`), el control (`check`), su resultado (`status`) y el tiempo transcurrido (`duration_ms`). Por ejemplo, si falla `progressive_lint` y pasa `score`, revisa primero las alertas de RuboCop. Un fallo también puede deberse a la preparación o a la herramienta. El informe no atribuye causas ni versiones.
+
+Los tiempos forman parte de `health`. Evita sumarlos de nuevo. Solo se detallan los controles de Kimün sobre puntuación, duplicación, infraestructura, referencias y contexto de documentación, la evaluación progresiva de archivos y el lint progresivo de Ruby cuando corresponden. Los controles reutilizados desde la caché no generan filas nuevas. Una lista vacía no prueba que se haya analizado el código. Comprueba `steps`, `skipped` y el resultado general. Si la política detiene la ejecución antes de la CI, no hay detalles.
+
+Cada fila describe la ejecución de un control. Por ejemplo, `progressive_files` puede comparar dos árboles aunque ninguna función modificada necesite correcciones. Cuando Kimün necesita un ancestro común para controles progresivos, busca la fila de Git `comparison_base`. Si falla, descarga la rama de destino y suficiente historial para identificar una única base común. La CI falla y omite las filas de Kimün medidas contra la rama de destino como alternativa. Los tiempos excluyen el análisis informativo de impacto.

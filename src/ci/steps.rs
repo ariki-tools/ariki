@@ -7,16 +7,22 @@ use super::{Outcome, Step};
 use crate::config::Config;
 use std::path::Path;
 
-pub(super) fn run_all(root: &Path, cfg: &Config, base: &str, head: &str) -> Vec<Step> {
+pub(super) fn run_all(
+    root: &Path,
+    cfg: &Config,
+    base: &str,
+    head: &str,
+    observations: &mut crate::gates::Observations,
+) -> Vec<Step> {
     let checks = plan(cfg, base, head);
     if !super::reuse::can_save(cfg) {
         // Project commands may generate files. Measure the clean revision first.
-        let mut steps = health(root, cfg, base);
+        let mut steps = health(root, cfg, base, observations);
         steps.extend(parallel(root, checks));
         return steps;
     }
     std::thread::scope(|scope| {
-        let worker = scope.spawn(|| health(root, cfg, base));
+        let worker = scope.spawn(|| health(root, cfg, base, observations));
         let rest = parallel(root, checks);
         let mut steps = worker.join().unwrap_or_else(|err| vec![worker_failed(err)]);
         steps.extend(rest);

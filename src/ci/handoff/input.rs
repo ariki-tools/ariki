@@ -13,6 +13,9 @@ pub(super) struct Evidence {
     pub status: Status,
     pub steps: Vec<Step>,
     pub skipped: Vec<serde::de::IgnoredAny>,
+    // A diagnostic row cannot certify or override the reported steps.
+    #[serde(default, rename = "health_checks")]
+    _health_checks: Vec<serde::de::IgnoredAny>,
     #[serde(default, rename = "policy")]
     _policy: Option<serde::de::IgnoredAny>,
 }

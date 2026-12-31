@@ -22,6 +22,12 @@ project already provides it or whether any enabled check would use it.
 This RFC proposes a shared answer. The new tables below are design
 examples. Ariki 0.10.0 rejects them.
 
+## Observing a selected check
+
+The optional CI details report the [progressive Ruby gate](../../src/checks/progressive.rs)
+only when it applies or fails during preparation. Selection alone is not
+execution evidence. An omitted row cannot establish that a provider passed.
+
 ## Design
 
 ### Configuration contract for review

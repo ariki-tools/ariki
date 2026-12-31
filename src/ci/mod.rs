@@ -44,22 +44,28 @@ fn remember(root: &Path, steps: &[Step], started: f64) {
 
 /// Run the local CI on HEAD. Uncommitted changes are refused: they would not be in it.
 pub fn run_ci(root: &Path, cfg: &Config, base: &str, fresh: bool) -> Result<Report, String> {
-    run(root, cfg, snapshot(root, base)?, fresh)
+    run_observed(root, cfg, base, fresh, None).map(|(report, _)| report)
 }
 
 /// Run fresh checks only on the commit that passed the external policy.
 pub fn run_ci_at(root: &Path, cfg: &Config, base: &str, expected: &str) -> Result<Report, String> {
-    let range = snapshot(root, base)?;
-    range::check_head(root, expected, &range.1)?;
-    run(root, cfg, range, true)
+    run_observed(root, cfg, base, true, Some(expected)).map(|(report, _)| report)
 }
 
-fn run(
+/// Collect health details separately so the original report alone decides signoff.
+pub fn run_observed(
     root: &Path,
     cfg: &Config,
-    (base, head): (String, String),
+    base: &str,
     fresh: bool,
-) -> Result<Report, String> {
+    expected: Option<&str>,
+) -> Result<(Report, gates::Observations), String> {
+    let (base, head) = snapshot(root, base)?;
+    if let Some(expected) = expected {
+        range::check_head(root, expected, &head)?;
+    }
+    let fresh = fresh || expected.is_some();
+    let mut observations = gates::Observations::default();
     let tree = range::tree(root, &head)?;
     let started = now();
     let inputs = fingerprint::fingerprint(root, cfg);
@@ -68,9 +74,32 @@ fn run(
         .then(|| reuse::load(root, cfg, &base, &head, &path))
         .flatten();
     let cached = hit.is_some();
-    let steps = hit.unwrap_or_else(|| steps::run_all(root, cfg, &base, &head));
+    let steps = hit.unwrap_or_else(|| steps::run_all(root, cfg, &base, &head, &mut observations));
+    verify_checkout(root, cfg, inputs, &head, &steps)?;
+    if reuse::can_save(cfg) && !cached {
+        cache::save(&path, &steps);
+    }
+    remember(root, &steps, started);
+    Ok((
+        Report {
+            base,
+            head,
+            cached,
+            steps,
+        },
+        observations,
+    ))
+}
+
+fn verify_checkout(
+    root: &Path,
+    cfg: &Config,
+    inputs: u64,
+    head: &str,
+    steps: &[Step],
+) -> Result<(), String> {
     // Even a cache hit can run the scanner against a changing checkout.
-    range::check_head(root, &head, &git(&["rev-parse", "HEAD"], root))?;
+    range::check_head(root, head, &git(&["rev-parse", "HEAD"], root))?;
     // Preserve the failing check's diagnosis, including a scanner that dirtied the tree.
     // A failed report can never be signed or reused as a pass.
     if !steps.iter().any(Step::failed) {
@@ -78,16 +107,7 @@ fn run(
             .and_then(|()| fingerprint::verify(root, cfg, inputs))
             .inspect_err(|_| gates::clear_status(root, "ci"))?;
     }
-    if reuse::can_save(cfg) && !cached {
-        cache::save(&path, &steps);
-    }
-    remember(root, &steps, started);
-    Ok(Report {
-        base,
-        head,
-        cached,
-        steps,
-    })
+    Ok(())
 }
 
 #[cfg(test)]

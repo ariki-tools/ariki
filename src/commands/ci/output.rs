@@ -8,10 +8,7 @@ pub(super) fn policy(policy: Option<&policy::Report>, json: bool) -> bool {
     if !json {
         crate::commands::policy_cmd::print_policy(report);
     } else if !report.ok() {
-        println!(
-            "{}",
-            serde_json::json!({"schema_version":1,"status":"failed","policy":report,"head":report.head,"base":report.base,"steps":[]})
-        );
+        super::json::policy_failure(report);
     }
     report.ok()
 }
@@ -19,14 +16,12 @@ pub(super) fn policy(policy: Option<&policy::Report>, json: bool) -> bool {
 pub(super) fn finish(
     root: &Path,
     cfg: &Config,
-    report: ci::Report,
+    (report, observations): (ci::Report, ariki::gates::Observations),
     policy: Option<policy::Report>,
     args: CiArgs,
 ) -> Result<u8, String> {
     if args.json {
-        let mut value = ci::json_report(&report, cfg);
-        value["policy"] = serde_json::json!(policy);
-        println!("{value}");
+        super::json::report(&report, cfg, policy, observations, args.health_details);
     } else {
         println!("{}", ci::render(&report));
     }

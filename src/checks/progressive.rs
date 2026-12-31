@@ -39,19 +39,19 @@ pub(crate) fn change_tools(
     res
 }
 
-pub(crate) fn committed(res: &mut Findings, root: &Path, cfg: &Config, base: &str) {
+pub(crate) fn committed(res: &mut Findings, root: &Path, cfg: &Config, base: &str) -> bool {
     if !enabled(cfg) {
-        return;
+        return false;
     }
     let ancestor = git_output(&["merge-base", "--all", base, "HEAD"], root, 60);
     if !ancestor.ok() || ancestor.text.lines().count() != 1 {
         res.fail("[rubocop] Cannot resolve a common Git base.".into());
-        return;
+        return true;
     }
-    committed_files(res, root, &ancestor.text);
+    committed_files(res, root, &ancestor.text)
 }
 
-fn committed_files(res: &mut Findings, root: &Path, base: &str) {
+fn committed_files(res: &mut Findings, root: &Path, base: &str) -> bool {
     let diff = git_output(
         &[
             "diff",
@@ -69,7 +69,10 @@ fn committed_files(res: &mut Findings, root: &Path, base: &str) {
     );
     if !diff.ok() {
         res.fail("[rubocop] Cannot list changed Ruby files.".into());
-        return;
+        return true;
+    }
+    if diff.text.is_empty() {
+        return false;
     }
     check(
         res,
@@ -79,6 +82,7 @@ fn committed_files(res: &mut Findings, root: &Path, base: &str) {
         base,
         Instant::now() + Duration::from_secs(600),
     );
+    true
 }
 
 fn check<'a>(

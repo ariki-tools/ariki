@@ -5,10 +5,15 @@ use crate::util::{now, which};
 use crate::{config::Config, gates};
 use std::path::Path;
 
-pub(super) fn health(root: &Path, cfg: &Config, base: &str) -> Vec<Step> {
+pub(super) fn health(
+    root: &Path,
+    cfg: &Config,
+    base: &str,
+    observations: &mut gates::Observations,
+) -> Vec<Step> {
     // Security and mandatory documentation checks must run even without km.
     let started = now();
-    let mut res = gates::health(root, cfg, base);
+    let mut res = gates::observed_health(root, cfg, base, observations);
     if !which("km") {
         res.unavailable.insert("km");
     }

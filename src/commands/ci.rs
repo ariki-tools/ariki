@@ -27,8 +27,12 @@ pub(crate) struct CiArgs {
     /// Emit a versioned report without project command strings or logs
     #[arg(long)]
     json: bool,
+    /// Include fresh Git base, Kimün and progressive RuboCop check timings in JSON
+    #[arg(long, requires = "json")]
+    health_details: bool,
 }
 
+mod json;
 mod output;
 
 impl CiArgs {
@@ -57,17 +61,18 @@ pub(crate) fn cmd_ci(mut args: CiArgs) -> Result<u8, String> {
             .head
             .as_deref()
             .ok_or("policy did not resolve HEAD")?;
-        ci::run_ci_at(&root, &cfg, base, head)?
+        ci::run_observed(&root, &cfg, base, true, Some(head))?
     } else {
         let base = args.base.take().unwrap_or_else(|| {
             let branch = worktree::base_branch(&root, &cfg);
             worktree::base_ref(&root, &branch)
         });
-        ci::run_ci(
+        ci::run_observed(
             &root,
             &cfg,
             &base,
             args.fresh || args.strict || args.signoff,
+            None,
         )?
     };
     output::finish(&root, &cfg, report, policy, args)
