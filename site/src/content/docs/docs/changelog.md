@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.24.1 · When Stop resets its counter
+
+Stop now resets its counter when it finds no differences from the session baseline among files with uncommitted changes. This can happen after a commit or after restoring files to `HEAD`. Later edits can trigger up to three consecutive blocks in the same session.
+
 ## 0.24.0 · Find the failing health check
 
 Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.

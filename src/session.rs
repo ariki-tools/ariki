@@ -1,7 +1,6 @@
-//! What a session changed, so the stop gate judges only that: a baseline of the working tree
-//! taken when the session starts (every uncommitted file and its content hash). At stop, a
-//! file is the session's when it is new since then or its content differs. Edits made through
-//! the shell count as much as the agent's edit tool; another session's work does not.
+//! Stop compares pending changes with the uncommitted file hashes saved at session start.
+//! A clean path drops out whether it was restored or committed. The comparison
+//! cannot identify who edited a file or prove the original state was restored.
 
 use crate::util::{changed_files, git, read_json, state_dir};
 use serde_json::{Map, Value};
@@ -61,7 +60,7 @@ pub(crate) fn ensure_baseline(root: &Path, session: &str) -> bool {
     std::fs::write(file, Value::Object(state).to_string()).is_ok()
 }
 
-/// Files this session changed, or None when it has no baseline (hooks installed mid-session).
+/// Pending files that differ from the baseline, or None if the session has no baseline.
 pub fn changed_since_start(root: &Path, session: &str) -> Option<Vec<String>> {
     let file = path(root, session)?;
     if !file.exists() {

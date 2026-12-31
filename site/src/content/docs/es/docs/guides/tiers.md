@@ -14,6 +14,14 @@ Ariki divide las revisiones en niveles para darte respuesta instantánea al edit
 | **3 · revisión** | Push (según riesgo) | Revisión agéntica headless: ninguna, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |
 | **4 · CI** | `ariki ci` | Nivel de push y pruebas en paralelo sobre HEAD, en caché por árbol; `--signoff` firma el commit en GitHub | segundos |
 
+## Cuándo se reinicia el contador de Stop
+
+Ariki puede bloquear tres intentos consecutivos de cerrar una sesión si los cambios siguen sin pasar los controles. En el cuarto intento, el agente puede terminar con problemas pendientes. Mantén controles de CI independientes. Las alertas sobre hooks de Git tienen un contador aparte.
+
+Stop compara con el estado inicial de la sesión solo los archivos que aún tienen cambios sin confirmar. Incluye los archivos sin seguimiento que Git no ignora. Si no detecta diferencias, reinicia el contador. Las ediciones posteriores en la misma sesión pueden provocar hasta tres bloqueos más.
+
+Un commit o la restauración de archivos a `HEAD` pueden dejar la lista vacía, incluso si la sesión empezó con cambios sin confirmar. El reinicio no demuestra que se haya recuperado el estado original ni que los controles hayan pasado.
+
 ## Cómo evalúa el gate de stage
 
 Al confirmar cambios, Ariki compara los archivos en stage contra `HEAD`:

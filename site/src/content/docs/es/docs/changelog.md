@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.24.1 · Cuándo se reinicia el contador de Stop
+
+Stop ahora reinicia el contador si no detecta diferencias respecto al inicio de la sesión entre los archivos con cambios sin confirmar. Esto puede ocurrir tras un commit o al restaurar archivos a `HEAD`. Las ediciones posteriores pueden provocar hasta tres bloqueos consecutivos en la misma sesión.
+
 ## 0.24.0 · Qué control de salud falló
 
 Usa `ariki ci --fresh --json --health-details` para ver los resultados y tiempos de la selección de base en Git, los controles de Kimün y el análisis progresivo de RuboCop. El campo opcional `health_checks` no cambia el veredicto. Omite `--health-details` al compartir informes con versiones anteriores de Ariki.

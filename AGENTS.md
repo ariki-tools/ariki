@@ -43,6 +43,13 @@ Use disposable data directories for permission, migration and lock tests.
 Keep the English and Spanish privacy guides in sync with the SQLite policy.
 The hook decision must survive a storage failure.
 
+## Testing the Stop counter
+
+With Kimün on PATH, run `cargo test --test e2e stop_`. Start with a dirty
+file and exhaust the counter. Cover a return to the baseline, a restore to
+HEAD and an independent commit. A skipped check must still let the next
+violation block. Check the recorded decision as well as the client response.
+
 ## Testing hook registration drift
 Run `cargo test --test e2e sync::` in a disposable test environment. Check all
 four adapters, missing Git hooks and uncertain input. Compare files before and
@@ -64,7 +71,7 @@ rows are measured and which result controls signoff.
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
-Group each topic once. Keep test queues and graph impact under separate task headings.
+Keep both files within 4,608 bytes each. Give each task one entry and link to details. Keep test queues and graph impact under separate task headings.
 When updating guard examples, state the limits of local branch detection in both references.
 Use Ariki for the product and preserve lowercase executable names, paths and URLs.
 Update both languages together, including the assistant guides when commands change.
@@ -143,12 +150,13 @@ Unknown codes must preserve name matching. End-to-end tests require a working
 
 ## Releasing behavior changes
 Every user-visible behavior change needs a release. Update the changelog, both
-READMEs and both languages of the site and guide. Before tagging, follow the
+READMEs and both languages of the site. Before tagging, follow the
 [release checklist](docs/LAUNCH.md#release-checklist). A merge alone leaves
 installed binaries and the public site unchanged. Group unreleased changes under
 the version being tagged. Compare both assistant guides with the release notes.
-The version also appears in both READMEs, `site/public/llms.txt`, `site/public/es/llms.txt`
-and both `site/src/pages` home pages. Change them together with `Cargo.toml`.
+Update the version in both READMEs and both `site/src/pages` home pages with `Cargo.toml`.
+Keep assistant guides version-free. Link to the localized changelog and revise task
+advice when behavior changes. Put detailed instructions in the linked documentation.
 When CI output changes, check examples against a strict JSON run with missing
 scanners and use check names instead of positions in the steps array.
 

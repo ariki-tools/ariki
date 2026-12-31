@@ -14,6 +14,14 @@ Ariki organizes checks into tiers so you get instant feedback while editing and 
 | **3 · review** | Push (when risk warrants) | Headless agentic review: none, one fast model, or a parallel panel of vendors | 0 – minutes |
 | **4 · CI** | `ariki ci` | Push checks and tests in parallel on HEAD, cached by tree; `--signoff` marks GitHub | seconds |
 
+## When the Stop counter resets
+
+Ariki can block three consecutive attempts to finish a session if the changes still fail checks. On the fourth attempt, the agent can finish with issues outstanding. Keep independent CI checks. Warnings about Git hooks have a separate counter.
+
+Stop compares only files that still have uncommitted changes, including untracked files that Git does not ignore, against the session baseline. If it finds no differences, it resets the counter. Later edits in the same session can trigger up to three more blocks.
+
+A commit or restoring files to `HEAD` can leave nothing to compare, even if the session began with uncommitted changes. A reset does not prove that the original files were restored or that checks passed.
+
 ## How the stage gate judges files
 
 At commit time, Ariki compares staged files against their previous version in `HEAD`:
