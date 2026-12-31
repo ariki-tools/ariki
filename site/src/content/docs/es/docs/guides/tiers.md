@@ -18,7 +18,9 @@ Ariki divide las revisiones en niveles para darte respuesta instantánea al edit
 
 Ariki puede bloquear tres intentos consecutivos de cerrar una sesión si los cambios siguen sin pasar los controles. En el cuarto intento, el agente puede terminar con problemas pendientes. Mantén controles de CI independientes. Las alertas sobre hooks de Git tienen un contador aparte.
 
-Supón que empezaste con cambios sin confirmar y el agente modificó otro archivo. Si el agente restaura ese archivo y Stop detecta el mismo estado que al inicio de la sesión, Ariki reinicia el contador. Puedes conservar tus cambios originales. Una edición posterior en la misma sesión puede provocar hasta tres bloqueos más.
+Stop compara con el estado inicial de la sesión solo los archivos que aún tienen cambios sin confirmar. Incluye los archivos sin seguimiento que Git no ignora. Si no detecta diferencias, reinicia el contador. Las ediciones posteriores en la misma sesión pueden provocar hasta tres bloqueos más.
+
+Un commit o la restauración de archivos a `HEAD` pueden dejar la lista vacía, incluso si la sesión empezó con cambios sin confirmar. El reinicio no demuestra que se haya recuperado el estado original ni que los controles hayan pasado.
 
 ## Cómo evalúa el gate de stage
 

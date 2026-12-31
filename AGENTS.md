@@ -43,6 +43,13 @@ Use disposable data directories for permission, migration and lock tests.
 Keep the English and Spanish privacy guides in sync with the SQLite policy.
 The hook decision must survive a storage failure.
 
+## Testing the Stop counter
+
+With Kimün on PATH, run `cargo test --test e2e stop_`. Start with a dirty
+file and exhaust the counter. Cover a return to the baseline, a restore to
+HEAD and an independent commit. A skipped check must still let the next
+violation block. Check the recorded decision as well as the client response.
+
 ## Testing hook registration drift
 Run `cargo test --test e2e sync::` in a disposable test environment. Check all
 four adapters, missing Git hooks and uncertain input. Compare files before and

@@ -5,9 +5,9 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## 0.24.1 · Reset the Stop counter after a revert
+## 0.24.1 · When Stop resets its counter
 
-Ariki can block up to three consecutive attempts to finish a session over problems in its changes. When the Stop hook sees the original file state again, it now resets the counter, even if the session began with uncommitted changes. Later edits in that session can trigger another three blocks.
+Stop now resets its counter when it finds no differences from the session baseline among files with uncommitted changes. This can happen after a commit or after restoring files to `HEAD`. Later edits can trigger up to three consecutive blocks in the same session.
 
 ## 0.24.0 · Find the failing health check
 

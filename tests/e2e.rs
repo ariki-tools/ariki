@@ -302,6 +302,67 @@ fn stop_rearms_after_reverting_to_the_dirty_baseline() {
     assert!(stop().contains("app.py"));
 }
 
+#[test]
+fn stop_resets_after_restoring_a_dirty_file_to_head() {
+    check_clean_stop(false);
+}
+
+#[test]
+fn stop_resets_after_an_independent_commit_cleans_the_tree() {
+    check_clean_stop(true);
+}
+
+fn check_clean_stop(commit: bool) {
+    if !has_km() {
+        return;
+    }
+    let repo = Repo {
+        dir: tempfile::tempdir().unwrap(),
+        data: tempfile::tempdir().unwrap(),
+    };
+    assert!(repo.git(&["init", "-q", "-b", "fixture"]).status.success());
+    repo.write("app.py", SIMPLE);
+    assert!(repo.git(&["add", "app.py"]).status.success());
+    assert!(
+        repo.git(&["commit", "-qm", "test: seed fixture"])
+            .status
+            .success()
+    );
+    repo.write("app.py", "def total():\n    return 1\n");
+    let payload = json!({"session_id":"pending","cwd":repo.dir.path()});
+    repo.hook("codex", "baseline", payload.clone());
+    let stop = || repo.hook("codex", "stop", payload.clone());
+    repo.write("app.py", TANGLED);
+    for _ in 0..3 {
+        assert!(stop().contains("app.py"));
+    }
+    assert!(stop().is_empty());
+    if commit {
+        assert!(
+            repo.git(&["commit", "-qam", "test: independent update"])
+                .status
+                .success()
+        );
+    } else {
+        repo.write("app.py", SIMPLE);
+    }
+    let status = repo.git(&["status", "--porcelain"]);
+    assert!(status.status.success() && status.stdout.is_empty());
+    assert!(stop().is_empty());
+    let db = rusqlite::Connection::open(repo.data.path().join("ariki.db")).unwrap();
+    let result: (String, String) = db
+        .query_row(
+            "SELECT decision, rule FROM events WHERE event='stop' ORDER BY rowid DESC LIMIT 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(result, ("skip".into(), "no pending session changes".into()));
+    repo.write("next.py", TANGLED);
+    let answer = stop();
+    assert!(answer.contains("next.py") && !answer.contains("app.py"));
+}
+
 fn has_ast_grep() -> bool {
     Command::new("ast-grep")
         .arg("--version")

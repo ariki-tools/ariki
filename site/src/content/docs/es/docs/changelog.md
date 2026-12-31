@@ -5,9 +5,9 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## 0.24.1 · Reinicio del contador de Stop al deshacer cambios
+## 0.24.1 · Cuándo se reinicia el contador de Stop
 
-Ariki puede bloquear hasta tres intentos consecutivos de cerrar una sesión por problemas en sus cambios. Ahora, cuando el hook Stop detecta que los archivos volvieron al estado inicial, reinicia el contador, incluso si la sesión empezó con cambios sin confirmar. Las ediciones posteriores en esa sesión pueden provocar hasta tres nuevos bloqueos.
+Stop ahora reinicia el contador si no detecta diferencias respecto al inicio de la sesión entre los archivos con cambios sin confirmar. Esto puede ocurrir tras un commit o al restaurar archivos a `HEAD`. Las ediciones posteriores pueden provocar hasta tres bloqueos consecutivos en la misma sesión.
 
 ## 0.24.0 · Qué control de salud falló
 
