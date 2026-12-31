@@ -5,6 +5,12 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.23.1 · Private local telemetry files
+
+Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.
+
+Hook and status line writes now wait up to 25 ms per SQLite busy wait. If a lock persists, Ariki skips the sample and keeps the original decision. The time limit applies to lock contention only. An absent sample cannot confirm whether a check ran.
+
 ## 0.23.0 · Check a CI report when resuming work
 
 Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.

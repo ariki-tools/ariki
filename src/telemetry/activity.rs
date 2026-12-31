@@ -1,6 +1,6 @@
 //! Completed dispatches only. An intentional denial or a failed code check is a working hook.
 use crate::util::{data_path, now};
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
 use std::{collections::HashMap, path::Path};
 
 #[derive(Debug)]
@@ -46,17 +46,14 @@ pub(crate) fn recent(root: &Path) -> rusqlite::Result<History> {
     if matches!(path.try_exists(), Ok(false)) {
         return Ok(History::new());
     }
-    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let db = super::storage::open(&data_path(), false)?;
     db.busy_timeout(std::time::Duration::from_millis(50))?;
     query(&db, root)
 }
 
 /// A malformed request is rare. Check for recurrence only then, outside the render path.
 fn note_invalid(root: &Path) {
-    let Ok(db) = Connection::open_with_flags(
-        data_path().join("ariki.db"),
-        OpenFlags::SQLITE_OPEN_READ_ONLY,
-    ) else {
+    let Ok(db) = super::storage::open(&data_path(), false) else {
         return;
     };
     let _ = db.busy_timeout(std::time::Duration::ZERO);

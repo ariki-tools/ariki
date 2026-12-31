@@ -5,7 +5,19 @@ description: What Ariki stores locally, how OpenTelemetry works, and what this w
 
 ## Local CLI telemetry
 
-Every hook, gate, and review decision is logged to a local SQLite database at `~/.local/share/ariki/ariki.db`. Nothing leaves your machine unless you explicitly configure an exporter or external reviewer.
+Ariki stores local events in `~/.local/share/ariki/ariki.db` by default. To stop recording events for a project, set `enabled = false` in the `[telemetry]` section of `.ariki.toml`.
+
+### Protect your history
+
+Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.
+
+On macOS and Linux, use an absolute path outside your checkout. If you set `ARIKI_DATA_DIR`, choose a directory you own without links or write access for others. Ariki creates new directories with mode 0700. POSIX modes cannot guarantee private access through ACLs or backups.
+
+The upgrade preserves rows in recognized databases with mode 0644, 0640 or 0604. The activity lookup in `ariki doctor --hooks` leaves permissions unchanged. If history is missing, run `ariki stats` and check ownership, links and permissions on the database and its companion files. Keep SQLite files intact.
+
+The first write can also upgrade permissions. Ariki checks for the expected schema, a single link and ownership by your user. If a journal, WAL or SHM file has broad permissions, close processes using Ariki and inspect those files before retrying. Ariki leaves their permissions unchanged.
+
+Hook and status line writes now wait up to 25 ms per SQLite busy wait. If a lock persists, Ariki skips the sample and keeps the original decision. The time limit applies to lock contention only. An absent sample cannot confirm whether a check ran.
 
 - Recent agent and Git events omit raw shell commands and Git failure messages from SQLite, while retaining repository paths, session IDs, timings, and rule identifiers.
 - Protect `~/.local/share/ariki/ariki.db` and inspect settings before sharing logs.

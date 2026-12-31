@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.23.1](CHANGELOG.md) · Ejecuta `ariki stats` para actualizar la base de telemetría local. Ariki crea las bases con permisos exclusivos para su propietario (0600) y restringe las anteriores cuando puede verificar que son de Ariki. Si el almacenamiento es inseguro, los hooks mantienen sus decisiones y el historial puede quedar incompleto.
+
 [Versión 0.23.0](CHANGELOG.md) · Usa `ariki handoff --base origin/main` con un informe local de CI por la entrada estándar. La coincidencia solo compara revisiones de Git. Repite las pruebas antes de confiar en el resultado.
 
 [Versión 0.22.0](CHANGELOG.md) · Revisa `ariki setup` antes de instalar. Los archivos JSON y YAML genéricos por sí solos ya no sugieren Biome ni Actionlint. Si falta una herramienta, revisa la configuración del paquete y las versiones fijadas. Un plan incompleto devuelve un error. Con `--yes`, Ariki puede instalar herramientas para otras carpetas. Verifica por separado el lint de la raíz.

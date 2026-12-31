@@ -118,7 +118,10 @@ fn render_guard(v: &guard::Verdict, json: bool) {
 }
 
 pub(crate) fn cmd_stats(days: u32, json: bool) -> Result<u8, String> {
-    let stats = telemetry::stats(days).map_err(|e| e.to_string())?;
+    let stats = telemetry::stats(days).map_err(|e| match e {
+        rusqlite::Error::InvalidPath(_) => "Cannot verify telemetry storage. Use an absolute directory outside Git with no links or shared write access. Check the owner and permissions of ariki.db and its SQLite companions.".to_string(),
+        _ => e.to_string(),
+    })?;
     let text = if json {
         serde_json::to_string_pretty(&stats).map_err(|e| e.to_string())?
     } else {

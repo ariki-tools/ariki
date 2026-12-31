@@ -94,7 +94,7 @@ fn session_stats(con: &Connection, since: f64) -> rusqlite::Result<Vec<SessionSt
 
 pub fn stats(days: u32) -> rusqlite::Result<Stats> {
     let since = now() - f64::from(days) * 86400.0;
-    let con = connect()?;
+    let con = connect(std::time::Duration::from_secs(2))?;
     let mut stmt = con.prepare(
         "SELECT agent, event, IFNULL(decision,''), IFNULL(rule,''), IFNULL(duration_ms,0) FROM events WHERE ts >= ?1",
     )?;

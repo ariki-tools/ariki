@@ -144,3 +144,5 @@ Ariki 0.22.0 · Review `ariki setup` before installing. Generic JSON and YAML al
 ## Check a CI report when resuming work
 
 Ariki 0.23.0 · Use `ariki handoff --base origin/main` with a local CI report on stdin. A match only compares Git revisions. Run fresh checks before relying on the report.
+
+Ariki 0.23.1 · Run `ariki stats` to upgrade an existing local telemetry database. Ariki creates new databases with owner-only permissions (0600) and tightens eligible older databases in place. If storage is unsafe, hooks keep their decisions and history may be incomplete.
