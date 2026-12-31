@@ -6,7 +6,9 @@ mod offline;
 use data::Capture;
 pub use data::run_data;
 pub(crate) use git::hash_objects;
-pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
+pub use git::{
+    changed_files, git, git_output, git_with, has_head, merge_heads, repo_root, staged_files,
+};
 pub(crate) use offline::OfflineGit;
 
 use std::collections::HashMap;

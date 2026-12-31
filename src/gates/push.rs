@@ -1,6 +1,7 @@
 //! Tier 2: full kimün against the base of the push, plus the project's own lint and tests.
 
 use super::health::health;
+use super::merge::past_default;
 use super::save_status;
 use crate::checks::Findings;
 use crate::config::{Config, Gate};
@@ -31,7 +32,7 @@ fn base_from_push(root: &Path, line: &str) -> Option<String> {
     let known = |sha: &str| sha != ZERO && run(&["git", "cat-file", "-e", sha], root, 10).ok();
     match (local == ZERO, known(remote)) {
         (true, _) => None,
-        (false, true) => Some(remote.to_string()),
+        (false, true) => Some(past_default(root, local, remote.to_string())),
         (false, false) => merge_base(root, local, &DEFAULT_BRANCHES),
     }
 }
@@ -44,6 +45,7 @@ pub fn push_base(root: &Path, stdin_lines: &[String]) -> String {
             "HEAD",
             &["@{upstream}", "origin/HEAD", "origin/main", "origin/master"],
         )
+        .map(|base| past_default(root, "HEAD", base))
     };
     let parent = || {
         let has_parent = !git(&["rev-parse", "-q", "--verify", "HEAD~1"], root).is_empty();

@@ -197,6 +197,10 @@ scanners and use check names instead of positions in the steps array.
   shallow clones. Exercise the old Git fixture with duplication and complexity
   enabled together. Keep `src/util/offline.rs` shared between blob reads and rename detection.
   A partial clone needs protection against lazy fetching. Cover true and false promisor flags.
+- A merge is judged on what neither side had. Exercise `tests/support/merge.rs` when changing
+  stage files, their baselines or the push base. Unreadable Git state must keep every file
+  checked, and only `origin`'s default branch may move the push base (`src/gates/merge.rs`).
+  `merge_heads` in `src/util/git.rs` is the one reader of `MERGE_HEAD`.
 - Never commit to main: `ariki wt new <name>`, work in that worktree, `ariki wt sync` often.
 - Every edit is formatted for you (rustfmt; never format by hand), then checked: linters, and
   functions above cognitive complexity 15 are flagged.

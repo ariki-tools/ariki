@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## Unreleased
+
+Committing a merge no longer fails on files taken unchanged from either side, or asks for documents about them. Only what differs from both is checked, against whichever side was worse. A push that brings in new commits from `origin`’s default branch is measured from where your branch now meets it, so their code is not counted as yours. Merging an unpublished branch changes nothing at push.
+
 ## 0.24.0 · Find the failing health check
 
 Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.

@@ -22,6 +22,8 @@ Al confirmar cambios, Ariki compara los archivos en stage contra `HEAD`:
 - Un **archivo nuevo** falla si cae por debajo del puntaje del proyecto más allá de `commit_tolerance`.
 - Una **función** falla si supera `cognitive_max` (15 por defecto) o crece estando ya por encima.
 
+Durante un merge, el control del commit solo evalúa los archivos que difieren de ambos lados. El análisis de secretos sigue revisando todo el stage. Un push que trae commits nuevos de la rama predeterminada de `origin` se mide desde el punto donde tu rama se une ahora con ella.
+
 :::caution[Stage parcial]
 La salud mide exactamente el contenido en stage, mientras algunos linters leen el archivo completo del disco. Compara `git diff` con `git diff --cached` cuando preparas solo parte de un archivo.
 

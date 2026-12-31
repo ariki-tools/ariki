@@ -36,6 +36,8 @@ Teams can [require shared checks](docs/policy.md) with `ariki policy` or `ariki 
 | 3 · review | push, when the risk calls for it | agentic review: none, one fast model, or a panel of vendors in parallel | 0 – minutes |
 | 4 · CI | `ariki ci`, on your machine | tiers 2 and tests in parallel on HEAD, cached by tree; `--signoff` marks the commit on GitHub | seconds |
 
+During a merge, the commit check judges only files that differ from both sides. The secrets scan still reads the whole stage. A push that brings in new commits from the default branch of `origin` is measured from where your branch now meets it.
+
 The stage check compares the files selected for your next commit with HEAD.
 New files must meet the project score within `commit_tolerance`. Existing files
 can fail if they regress beyond that tolerance and end below the project score.

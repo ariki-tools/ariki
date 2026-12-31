@@ -8,6 +8,8 @@ use crate::util::{has_head, which};
 use std::collections::HashMap;
 use std::path::Path;
 
+mod merged;
+
 /// Where the files of a snapshot come from.
 #[derive(Clone, Copy)]
 pub enum Source<'a> {
@@ -72,13 +74,16 @@ fn measure(root: &Path, files: &[String], source: Source) -> Option<Measure> {
     if has_head(root) {
         materialize(root, files, Source::Rev("HEAD"), &old_dir);
     }
-    let (new_scores, old_scores) = (file_scores(&new_dir), file_scores(&old_dir));
-    Some(Measure {
-        new_scores,
-        old_scores,
+    let mut measured = Measure {
+        new_scores: file_scores(&new_dir),
+        old_scores: file_scores(&old_dir),
         new_fns: functions(&new_dir),
         old_fns: functions(&old_dir),
-    })
+    };
+    if matches!(source, Source::Index) {
+        merged::add(&mut measured, root, files, tmp.path())?;
+    }
+    Some(measured)
 }
 
 /// Err fails the gate, Ok is a note, None says nothing.

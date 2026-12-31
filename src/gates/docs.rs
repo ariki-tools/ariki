@@ -2,6 +2,7 @@
 use crate::checks::Findings;
 use crate::util::{Output, run_data};
 use serde::Deserialize;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 #[derive(Deserialize)]
@@ -72,15 +73,24 @@ pub(super) fn committed(res: &mut Findings, root: &Path, base: &str) {
     record(res, report(output, None));
 }
 
-pub(super) fn staged(res: &mut Findings, root: &Path, enabled: bool) {
-    record(res, staged_report(root, enabled));
+pub(super) fn staged(
+    res: &mut Findings,
+    root: &Path,
+    enabled: bool,
+    own: Option<&BTreeSet<String>>,
+) {
+    record(res, staged_report(root, enabled, own));
 }
 
-fn staged_report(root: &Path, enabled: bool) -> Result<Findings, &'static str> {
+fn staged_report(
+    root: &Path,
+    enabled: bool,
+    own: Option<&BTreeSet<String>>,
+) -> Result<Findings, &'static str> {
     if !super::index_docs::required(root, enabled)? {
         return Ok(Findings::default());
     }
-    let patch = super::index_docs::patch(root)?;
+    let patch = super::index_docs::patch(root, own)?;
     if patch.is_empty() {
         return Ok(Findings::default());
     }

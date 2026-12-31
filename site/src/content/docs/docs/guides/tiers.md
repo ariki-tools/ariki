@@ -22,6 +22,8 @@ At commit time, Ariki compares staged files against their previous version in `H
 - A **new file** fails if it falls below the project score by more than `commit_tolerance`.
 - A **function** fails if it crosses `cognitive_max` (default `15`) or grows while already above it.
 
+During a merge, the commit check judges only files that differ from both sides. The secrets scan still reads the whole stage. A push that brings in new commits from the default branch of `origin` is measured from where your branch now meets it.
+
 :::caution[Partial staging]
 Health checks measure exact staged content, while some linters read the working file on disk. Review both `git diff` and `git diff --cached` when staging only part of a file.
 

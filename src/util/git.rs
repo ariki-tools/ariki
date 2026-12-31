@@ -16,6 +16,13 @@ pub fn git_output(args: &[&str], cwd: &Path, secs: u64) -> Output {
     git_with(args, cwd, None, secs)
 }
 
+/// The commits being merged into HEAD while a merge waits for its commit.
+pub fn merge_heads(root: &Path) -> Vec<String> {
+    let path = git(&["rev-parse", "--git-path", "MERGE_HEAD"], root);
+    let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+    text.lines().map(str::to_string).collect()
+}
+
 /// git output, or "" when git fails: callers treat both as "nothing there".
 pub fn git(args: &[&str], cwd: &Path) -> String {
     let out = git_output(args, cwd, 60);

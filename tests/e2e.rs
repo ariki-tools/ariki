@@ -1687,3 +1687,6 @@ fn unrelated_histories_never_publish_fallback_measurements() {
     assert_eq!(rows[0]["check"], "comparison_base");
     assert_eq!(rows[0]["status"], "failed");
 }
+
+#[path = "support/merge.rs"]
+mod merge;

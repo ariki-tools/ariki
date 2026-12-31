@@ -77,6 +77,8 @@ Sitio: [ariki.tools](https://ariki.tools) · [English](README.md).
 | 3 · revisión | push, cuando el riesgo lo amerita | revisión agéntica: nada, un modelo rápido o un panel de proveedores en paralelo | 0 – minutos |
 | 4 · CI | `ariki ci`, en tu máquina | el nivel 2 y los tests en paralelo sobre HEAD, con caché por árbol; `--signoff` marca el commit en GitHub | segundos |
 
+Durante un merge, el control del commit solo evalúa los archivos que difieren de ambos lados. El análisis de secretos sigue revisando todo el stage. Un push que trae commits nuevos de la rama predeterminada de `origin` se mide desde el punto donde tu rama se une ahora con ella.
+
 Ariki compara los archivos preparados para el próximo commit con HEAD. Un archivo
 nuevo debe alcanzar el puntaje del proyecto dentro de `commit_tolerance`. Uno
 existente puede fallar si empeora más de esa tolerancia y queda bajo el puntaje

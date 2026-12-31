@@ -8,6 +8,7 @@ mod files;
 mod graph;
 mod health;
 mod index_docs;
+mod merge;
 mod progressive;
 mod push;
 mod render;
@@ -94,11 +95,18 @@ pub fn pre_commit(root: &Path, cfg: &Config) -> Findings {
         save_status(root, "stage", &res, started);
         return res;
     }
+    let own = merge::own_paths(root);
     if crate::util::has_head(root) {
-        docs::staged(&mut res, root, cfg.gate.stale_docs);
+        docs::staged(&mut res, root, cfg.gate.stale_docs, own.as_ref());
     }
-    let files = staged_files(root);
-    if !files.is_empty() {
+    let mut files = staged_files(root);
+    // The secrets scan reads the whole stage, even when no file is left to check.
+    let staged = !files.is_empty();
+    if let Some(own) = &own {
+        files.retain(|file| own.contains(file));
+        res.note("merging: files taken unchanged from either side are not judged".into());
+    }
+    if staged {
         res.extend(change_checks(root, &files, Source::Index, cfg));
         note_partial(&mut res, root, &files);
     }

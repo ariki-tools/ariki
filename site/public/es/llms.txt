@@ -11,6 +11,8 @@ Trabaja en un proyecto de confianza. Inspecciona sus comandos antes de ejecutarl
 3. Antes del commit, usa `git diff --cached` y `ariki check --stage`. Un analizador puede leer la copia de trabajo. Informa qué controles se omitieron.
 4. Cambia los hooks con `ariki init` solo si el usuario lo pide. Inspecciona `git hook list pre-commit`. El usuario decide en el cliente qué hooks autoriza. El registro por sí solo no demuestra que se ejecutaran.
 
+Durante un merge, el control del commit solo evalúa los archivos que difieren de ambos lados. El análisis de secretos sigue revisando todo el stage. Un push que trae commits nuevos de la rama predeterminada de `origin` se mide desde el punto donde tu rama se une ahora con ella.
+
 ## Referencia
 
 - [Inicio de la documentación](https://ariki.tools/es/docs/)

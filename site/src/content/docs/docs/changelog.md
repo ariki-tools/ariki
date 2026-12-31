@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## Unreleased
+
+Committing a merge no longer fails on files taken unchanged from either side, or asks for documents about them. Only what differs from both is checked, against whichever side was worse. A push that brings in new commits from `origin`’s default branch is measured from where your branch now meets it, so their code is not counted as yours. Merging an unpublished branch changes nothing at push.
+
 ## 0.24.0 · Find the failing health check
 
 Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.

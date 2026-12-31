@@ -11,6 +11,8 @@ Use a trusted checkout. Inspect project commands before running them. For instal
 3. Before committing, use `git diff --cached` and `ariki check --stage`. A linter may read the working copy. Report skipped checks.
 4. Change hook settings with `ariki init` only at the user's request. Inspect `git hook list pre-commit`. The user reviews trust in the client. Registration alone cannot prove execution.
 
+During a merge, the commit check judges only files that differ from both sides. The secrets scan still reads the whole stage. A push that brings in new commits from the default branch of `origin` is measured from where your branch now meets it.
+
 ## Reference
 
 - [Documentation home](https://ariki.tools/docs/)
