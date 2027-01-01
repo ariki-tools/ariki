@@ -34,6 +34,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki statusline [--install [--replace]]` | Print or install the Claude Code status line |
 | `ariki statusline --config CLIENT` | Run `ariki statusline --config` with `claude`, `cursor`, `agy` or `codex` to print settings without editing your profile. Codex uses native fields. |
 | `ariki stats [--current-checkout] [--days N] [--json]` | Inspect hook counts, latency, top firing rules, and session spend from local SQLite. [Filter by checkout](/docs/reference/data-and-privacy/#activity-in-one-checkout). |
+| `ariki stats --checkout LABEL=PATH [--days N] [--json]` | Compare events, decisions and latency by alias. [Read the comparison](/docs/reference/data-and-privacy/#compare-checkouts). |
 | `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
 | `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |
 

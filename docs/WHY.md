@@ -74,8 +74,15 @@ each review's verdict so this can be checked.
 Use `ariki stats --current-checkout --days 7` to inspect recorded activity in one
 Git worktree. The [command](../src/commands/stats.rs) resolves the checkout root
 and the [report](../src/telemetry/stats.rs) matches its stored path exactly before
-counting events and rules or summarizing latency and spend. Omit the flag for all
+counting events and rules or summarizing latency and spend. Omit both checkout filters for all
 local history in the selected period.
+
+To investigate a latency difference, run `ariki stats --checkout first=. --checkout second=../sample --days 7`
+from the first Git root, substituting another root for `../sample`. Choose aliases
+you can share. The [comparison](../src/telemetry/checkouts.rs) shows events,
+decisions and latency for each alias. Check the event mix and valid sample count
+before comparing p95. A missing database raises an error. Zero matching rows
+tell us only what was recorded in that window.
 
 A linked worktree has its own path. Moving a checkout leaves its history under the
 old path, and reusing that path can include earlier activity. A session can span

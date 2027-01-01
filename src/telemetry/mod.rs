@@ -6,9 +6,11 @@ use rusqlite::{Connection, params};
 use serde_json::Value;
 
 pub(crate) mod activity;
+mod checkouts;
 mod stats;
 mod storage;
 
+pub use checkouts::{CheckoutStats, checkout_stats, render_checkouts};
 pub use stats::{EventStats, SessionStats, Stats, render, stats, stats_for};
 
 const SCHEMA: &str = "

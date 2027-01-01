@@ -39,13 +39,33 @@ Run this from any directory in your Git worktree.
 ariki stats --current-checkout --days 7
 ```
 
-Add `--json` for the same fields as `ariki stats --json`. Omit `--current-checkout` to include all local history for the selected period.
+Add `--json` for the same fields as `ariki stats --json`. Omit both checkout filters to include all local history for the selected period.
 
 Ariki matches the stored root path exactly before counting events and rules, measuring latency and adding up session spend. Another clone or linked worktree has a different path, even if it has the same name. Rows without a matching path stay out. If Ariki cannot determine the Git root, the filtered command fails without displaying global history.
 
 - Moving a checkout leaves its earlier history under the old path. Reusing a path can include earlier activity there.
 - Session spend follows each session’s recorded path and last update time. A session that changed directories may include work on other projects.
 - Several blocks may be retries of one action. An empty report cannot prove that hooks never ran.
+
+### Compare checkouts
+
+To review latency across two checkouts, run this from the first Git root. Replace `../sample` with the second root.
+
+```bash
+ariki stats --checkout first=. --checkout second=../sample --days 7 --json
+```
+
+Use one or more `--checkout LABEL=PATH` flags without `--current-checkout`. Omit `--json` for a text summary. The default window is seven days. Each absolute or relative UTF-8 path must point to an existing Git checkout root. Two paths that resolve to the same root count as a duplicate. Use distinct roots and aliases. Each alias starts with an ASCII letter and can contain up to 32 bytes in total. After the first letter, use ASCII letters, digits, `_` or `-`. Choose public aliases. The report includes them and omits paths, session IDs and costs.
+
+JSON contains `schema_version` (1), `days` and a `checkouts` list. For each `alias`, compare total `events`, the source breakdown (`git_events`, `agent_events`, `other_events`) and counts under `decisions` (`allow`, `ask`, `deny`, `block`, `ok`, `fail`, `skip`, `gave_up`, `other`).
+
+Under `duration_ms`, check `n` first. Only positive whole milliseconds count. The 50th and 95th percentiles (`p50`, `p95`) are `null` without valid samples. A few slow events can give a small checkout sample a high p95. Check sample size and event mix before investigating a difference.
+
+If the database is missing, the command returns a storage error without creating it. An existing database with no matching rows yields zero events. Empty history cannot establish lack of use. Ariki matches paths. A rename can split history and reusing a path can include earlier activity.
+
+The `--checkout` comparison requires Ariki’s rollback journal format. It rejects databases in write-ahead logging (WAL) mode because even a read can create SQLite companion files (`-wal` and `-shm`). Keep these files intact. Check which database Ariki is using before retrying.
+
+To investigate a relationship, run `ariki graph callers NAME` in each checkout and inspect the calls. Use `ariki graph impact --base REF` to examine a change against a Git revision. The activity report does not automatically connect symbols or repositories.
 
 ## Git command approvals
 

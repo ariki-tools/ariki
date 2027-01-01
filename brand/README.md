@@ -14,6 +14,12 @@ project can compare new duplication with what it inherited. A reviewer can
 ask which revision the checks covered. Use a concrete example before listing
 tools. Put setup steps in the walkthrough.
 
+When showing [activity across checkouts](../site/src/content/docs/docs/reference/data-and-privacy.md#compare-checkouts),
+use public aliases in `ariki stats --checkout LABEL=PATH` and synthetic paths
+in examples. Include the time window and the number of valid samples beside
+each latency percentile. A higher event count can reflect retries. It cannot
+establish adoption, time saved or defects prevented.
+
 ### Why this message
 
 - [The first growth-focused home page](https://github.com/ariki-tools/ariki/pull/33)

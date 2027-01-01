@@ -113,3 +113,149 @@ fn trimmed_root_cannot_select_a_sibling() {
     assert!(!result.status.success());
     assert!(result.stdout.is_empty());
 }
+
+fn checkout(dir: &Path, name: &str, home: &Path) -> std::path::PathBuf {
+    let path = dir.join(name);
+    assert!(
+        Command::new("git")
+            .args(["init", "-q"])
+            .arg(&path)
+            .envs([("HOME", home)])
+            .status()
+            .unwrap()
+            .success()
+    );
+    path
+}
+
+#[test]
+fn compare_only_selected_checkouts_without_disclosing_identifiers() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let base = dir.path().canonicalize().unwrap();
+    let first = checkout(&base, "private=a/demo", data.path());
+    checkout(&base, "private=b/demo", data.path());
+    let query = |args: &[&str]| stats(&base, data.path(), args);
+    let selections = [
+        "--checkout",
+        "Web=private=b/demo",
+        "--checkout",
+        "Api=private=a/demo",
+    ];
+    let missing = query(&selections);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("ariki.db"));
+    assert!(!data.path().join("ariki.db").exists());
+    report(query(&["--json"]));
+    let db = Connection::open(data.path().join("ariki.db")).unwrap();
+    seed(&db, "sensitive", first.to_str(), 0, 11);
+    seed(&db, "old", first.to_str(), 9 * 86400, 50);
+    seed(&db, "unrelated", base.to_str(), 0, 80);
+    let out = report(query(&[&selections[..], &["--json"]].concat()));
+    assert_eq!(out["schema_version"], 1);
+    let rows = out["checkouts"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["alias"], "Web");
+    assert_eq!(rows[0]["events"], 0);
+    assert_eq!(rows[0]["duration_ms"], json!({"n":0,"p50":null,"p95":null}));
+    assert_eq!(rows[1]["alias"], "Api");
+    assert_eq!(rows[1]["git_events"], 1);
+    assert_eq!(rows[1]["decisions"]["fail"], 1);
+    let text = query(&selections);
+    assert!(text.status.success());
+    let display = String::from_utf8(text.stdout).unwrap();
+    assert!(display.contains("p95 11 ms"));
+    for secret in ["private=", "sensitive", "sessions", "example"] {
+        assert!(!display.contains(secret) && !out.to_string().contains(secret));
+    }
+}
+
+#[test]
+fn invalid_selection_never_falls_back_to_global_history() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let root = checkout(dir.path(), "private-root", data.path());
+    std::fs::create_dir(root.join("private-sub")).unwrap();
+    std::os::unix::fs::symlink(&root, dir.path().join("private-link")).unwrap();
+    checkout(dir.path(), "private-other", data.path());
+    report(stats(&root, data.path(), &["--json"]));
+    for extra in [
+        "bad.label=../private-other",
+        "B=private-sub",
+        "C=../private-link",
+        "A=../private-other",
+        "D=",
+        "private-invalid",
+        "E=private-missing",
+    ] {
+        let out = stats(
+            &root,
+            data.path(),
+            &["--checkout", "A=.", "--checkout", extra, "--json"],
+        );
+        assert!(!out.status.success() && out.stdout.is_empty());
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("private-"));
+    }
+    let conflict = stats(
+        &root,
+        data.path(),
+        &["--current-checkout", "--checkout", "A=."],
+    );
+    assert!(!conflict.status.success());
+}
+
+#[test]
+fn linked_worktree_activity_stays_separate() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let root = checkout(dir.path(), "base", data.path());
+    assert!(
+        Command::new("git")
+            .args([
+                "worktree",
+                "add",
+                "-q",
+                "--orphan",
+                "-b",
+                "topic",
+                "../linked"
+            ])
+            .current_dir(&root)
+            .envs([("HOME", data.path())])
+            .status()
+            .unwrap()
+            .success()
+    );
+    report(stats(&root, data.path(), &["--json"]));
+    let db = Connection::open(data.path().join("ariki.db")).unwrap();
+    let linked = dir.path().join("linked").canonicalize().unwrap();
+    seed(&db, "topic", linked.to_str(), 0, 12);
+    let out = report(stats(
+        &root,
+        data.path(),
+        &[
+            "--checkout",
+            "main=.",
+            "--checkout",
+            "topic=../linked",
+            "--json",
+        ],
+    ));
+    assert_eq!(out["checkouts"][0]["events"], 0);
+    assert_eq!(out["checkouts"][1]["events"], 1);
+}
+
+#[test]
+fn wal_errors_explain_why_comparison_is_unavailable() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let root = checkout(dir.path(), "private-root", data.path());
+    report(stats(&root, data.path(), &["--json"]));
+    let db = Connection::open(data.path().join("ariki.db")).unwrap();
+    db.execute_batch("PRAGMA journal_mode=WAL").unwrap();
+    drop(db);
+    let out = stats(&root, data.path(), &["--checkout", "Demo=.", "--json"]);
+    assert!(!out.status.success() && out.stdout.is_empty());
+    let error = String::from_utf8_lossy(&out.stderr);
+    assert!(error.contains("WAL") && !error.contains("private-root"));
+}
