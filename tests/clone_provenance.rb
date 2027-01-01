@@ -30,7 +30,15 @@ module CloneProvenance
 
   def parse(source)
     result = Prism.parse(source)
-    methods_in(result.value.statements) if result.success?
+    return unless result.success?
+
+    methods = methods_in(result.value.statements)
+    return unless methods
+
+    # A wrapped definition can hide a copy or share a line with the queried method.
+    indexed = methods.values.flatten.to_h { |method| [method.node_id, true] }
+    hidden = result.value.breadth_first_search { |node| node.is_a?(Prism::DefNode) && !indexed.key?(node.node_id) }
+    methods unless hidden
   end
 
   def candidate(methods, line)

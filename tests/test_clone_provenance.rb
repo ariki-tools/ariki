@@ -149,6 +149,24 @@ class CloneObservationTest < Minitest::Test
     end
   end
 
+  def test_wrapped_copy_cannot_hide_under_a_matching_original
+    copy = AFTER.sub('def execute', 'private def copy')
+    conditional = AFTER.sub('def execute', "if ready\n  def copy").sub('  private', '  end')
+    [copy, conditional].each do |source|
+      assert Prism.parse(source).success?
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE, AFTER + source, 4)
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE + source, AFTER, 4)
+    end
+  end
+
+  def test_shared_boundary_with_an_unindexed_definition
+    ['def self.next_step', 'private def next_step'].each do |extra|
+      joined = AFTER.sub("  end\n  private", "  end; #{extra}; end\n  private")
+      assert Prism.parse(joined).success?
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE, joined, [4, 8])
+    end
+  end
+
   def test_bad_locations
     [nil, 0, -1, '4', 4..5, [4, nil], [4, 5.5]].each do |lines|
       assert_equal [:unresolved], CloneProvenance.observe(BEFORE, AFTER, lines)

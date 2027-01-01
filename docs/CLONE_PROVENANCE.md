@@ -27,7 +27,7 @@ The [offline probe](../tests/clone_provenance.rb) pairs methods. The [observatio
 
 The [synthetic cases](../tests/test_clone_provenance.rb) compare both directions of a rewrite. They keep a pre-existing peer with different protected operations, then copy its handler into a third owner. Removing the peer while adding the copy still leaves the new owner unpaired. Every supplied line must belong to the same unique method. A line shared by two methods, a partial `begin`, a change from module to class or a class or module body with its own `rescue` or `ensure` requires review.
 
-The extra-copy check covers supported instance methods within the supplied file pair. It cannot see copies in other files, singleton methods, dynamically defined methods or unsupported handler shapes. Check every detector location separately. An unchanged shape never proves that a new duplicate is safe.
+The extra-copy check covers supported instance methods within the supplied file pair. If either file contains a method definition outside the index, the entire pair returns `unresolved`. This includes singleton methods, `private def` and definitions inside conditionals, even when unrelated to the queried method. This conservative choice prevents a hidden copy or shared line from receiving a match. The probe cannot see copies in other files, methods created at runtime or unsupported handler shapes. Check every detector location separately. An unchanged shape never proves that a new duplicate is safe.
 
 ## Limits and next step
 
