@@ -167,6 +167,14 @@ class CloneObservationTest < Minitest::Test
     end
   end
 
+  def test_visibility_on_a_queried_method_boundary
+    leading = AFTER.sub('def execute', 'private; def execute')
+    trailing = AFTER.sub("  end\n  private", '  end; private')
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, leading, [2, 4])
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, trailing, [4, 8])
+    assert_equal :same_method_shape, CloneProvenance.classify(BEFORE, AFTER, [2, 8])
+  end
+
   def test_bad_locations
     [nil, 0, -1, '4', 4..5, [4, nil], [4, 5.5]].each do |lines|
       assert_equal [:unresolved], CloneProvenance.observe(BEFORE, AFTER, lines)

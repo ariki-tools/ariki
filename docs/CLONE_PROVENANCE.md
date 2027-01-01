@@ -12,7 +12,7 @@ The fixture keeps a peer with a different operation in a temporary directory. Ki
 
 1. Start with the same tracked path at the unique merge base and at the candidate. The caller supplies both source strings and the added line numbers inside one detector location. Never search unrelated files for a convenient predecessor.
 2. Locate a single instance method in the same lexical class or module chain. Check the parameters, protected statements and handler. Restrict normalization to a sole rescue, an optional outer begin, implicit or explicit StandardError and a renamed local binding in a simple handler.
-3. Treat `same_method_shape` as a review clue. Check every added line in the overlap. A detector can include unchanged visibility declarations beyond a method. Including a changed declaration in the input produces `unresolved`.
+3. Treat `same_method_shape` as a review clue. Check every added line in the overlap. A detector can include unchanged visibility declarations beyond a method. A supplied line outside the method produces `unresolved`. On the method’s first and last lines, the probe also rejects any non-whitespace text outside the definition, including a visibility declaration or a trailing comment.
 4. Keep the existing gate decision in every case. A different call, another owner, an ambiguous definition, a changed exception type or an unsupported handler needs review. Absolute growth, the ratio target and independent scanner budgets still apply.
 
 ## Read an observation

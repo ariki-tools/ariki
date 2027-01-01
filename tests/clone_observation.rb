@@ -34,15 +34,27 @@ module CloneProvenance
     clause.exceptions.empty?
   end
 
-  def pair(old, current, lines)
+  # The detector reports whole lines, including any text outside the method.
+  def isolated_boundaries?(location, lines)
+    return false if lines.include?(location.start_line) && !location.start_line_slice.strip.empty?
+    return true unless lines.include?(location.end_line)
+
+    last = location.source_lines.fetch(location.end_line - 1)
+    last.byteslice(location.end_column..).strip.empty?
+  end
+
+  def owner(current, lines)
     owners = lines.map { |line| candidate(current, line) }.uniq
     return unless owners.size == 1
 
     key, nodes = owners.first
-    return unless nodes
+    [key, nodes.first] if nodes && isolated_boundaries?(nodes.first.location, lines)
+  end
 
+  def pair(old, current, lines)
+    key, node = owner(current, lines)
     prior = old[key]
-    [prior.first, nodes.first] if prior&.one? && comparable?(prior.first, nodes.first)
+    [prior.first, node] if prior&.one? && comparable?(prior.first, node)
   end
 
   def compare(old, current, lines)
