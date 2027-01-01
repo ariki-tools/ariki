@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.26.0 · Compare activity across selected checkouts
+
+Repeat `--checkout LABEL=PATH` with `ariki stats` to see event counts, decisions and latency by alias. Use `--days` to choose a window and `--json` for structured output. The report omits paths, session IDs and costs. Choose aliases you can share.
+
 ## 0.25.1 · Find the lines that triggered the block
 
 When the progressive check finds added lines inside a duplicate block, Ariki shows the file path, the full block range and the first overlap. Run `km dups --show-all --format json` to inspect the matching locations. The duplication may predate the edit. The blocking rules and defaults are unchanged.

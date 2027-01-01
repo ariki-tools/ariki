@@ -17,7 +17,7 @@ mod push;
 mod run;
 pub(crate) use run::{RunArgs, cmd_run};
 mod stats;
-pub(crate) use stats::cmd_stats;
+pub(crate) use stats::{StatsArgs, cmd_stats};
 mod work;
 
 pub(crate) use gate_cmds::*;

@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.26.0 · Compara la actividad de varias copias de trabajo
+
+Repite `--checkout ALIAS=RUTA` en `ariki stats` para ver eventos, decisiones y latencia por alias. Usa `--days` para elegir el período y `--json` para obtener datos estructurados. El informe omite rutas, identificadores de sesión y gastos. Elige alias que puedas compartir. [Cómo leer la comparación](/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo).
+
 ## 0.25.1 · Encuentra las líneas que activaron el bloqueo
 
 Cuando el control progresivo encuentra líneas añadidas dentro de un bloque duplicado, Ariki muestra la ruta, el rango del bloque y el primer tramo donde coinciden. [Cómo revisar las coincidencias](/es/docs/reference/configuration/#duplicación-progresiva). Las reglas siguen iguales.

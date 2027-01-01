@@ -2,9 +2,11 @@
 
 # Ariki
 
+[Versión 0.26.0](CHANGELOG.md) · Compara la [actividad por copia de trabajo](https://ariki.tools/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo) con `ariki stats --checkout uno=. --checkout dos=../ejemplo --days 7`. Ejecuta el comando en la primera raíz de Git y sustituye `../ejemplo` por la segunda. Usa alias públicos porque aparecen en el informe.
+
 [Versión 0.25.1](CHANGELOG.md) · Cuando el control progresivo encuentra líneas añadidas dentro de un bloque duplicado, Ariki muestra la ruta, el rango del bloque y el primer tramo donde coinciden.
 
-[Versión 0.25.0](CHANGELOG.md) · Usa `ariki stats --current-checkout` para consultar la actividad registrada en esta copia de trabajo de Git. Sin esa opción verás la actividad local de todas las copias.
+[Versión 0.25.0](CHANGELOG.md) · Usa `ariki stats --current-checkout` para consultar la actividad registrada en esta copia de trabajo de Git. Sin filtros de copia verás la actividad local de todas las copias.
 
 [Versión 0.24.1](CHANGELOG.md) · Stop ahora reinicia el contador si no detecta diferencias respecto al inicio de la sesión entre los archivos con cambios sin confirmar. Esto puede ocurrir tras un commit o al restaurar archivos a `HEAD`. Las ediciones posteriores pueden provocar hasta tres bloqueos consecutivos en la misma sesión.
 

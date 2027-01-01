@@ -39,13 +39,33 @@ Desde cualquier carpeta de la copia de trabajo de Git, ejecuta lo siguiente.
 ariki stats --current-checkout --days 7
 ```
 
-Añade `--json` para obtener los mismos campos que con `ariki stats --json`. Sin `--current-checkout`, el informe incluye todo el historial local del período elegido.
+Añade `--json` para obtener los mismos campos que con `ariki stats --json`. Sin filtros de copia, el informe incluye todo el historial local del período elegido.
 
 Ariki compara la ruta raíz de la copia con la ruta guardada en cada registro antes de contar eventos y reglas, calcular la latencia y sumar el gasto de las sesiones. Solo incluye coincidencias exactas. Otro clon o worktree tiene una ruta distinta, aunque el nombre coincida. Si Ariki no puede determinar la raíz de Git, el comando con el filtro falla sin mostrar el historial global.
 
 - Si mueves la copia, su historial anterior queda asociado a la ruta original. Si reutilizas esa ruta, puedes ver actividad previa.
 - El gasto de cada sesión se atribuye a la ruta registrada y se selecciona por la fecha de la última actualización. Si la sesión cambió de carpeta, puede incluir trabajo de otros proyectos.
 - Varios bloqueos pueden ser reintentos de la misma acción. Un informe vacío no demuestra que los hooks nunca se ejecutaron.
+
+### Comparar copias de trabajo
+
+Para revisar la latencia de dos copias, ejecuta este comando desde la raíz de la primera. Sustituye `../ejemplo` por la raíz de la segunda.
+
+```bash
+ariki stats --checkout uno=. --checkout dos=../ejemplo --days 7 --json
+```
+
+Usa una o varias opciones `--checkout ALIAS=RUTA` sin combinarlas con `--current-checkout`. Omite `--json` para leer un resumen de texto. El período predeterminado es de siete días. Cada ruta UTF-8 absoluta o relativa debe identificar la raíz de una copia de trabajo de Git existente. Dos rutas que apuntan a la misma raíz cuentan como duplicadas. Usa raíces y alias únicos. Cada alias comienza con una letra ASCII y admite hasta 32 bytes en total. Después de la primera letra puedes usar letras ASCII, dígitos, `_` y `-`. Elige alias públicos. El informe muestra los alias y omite rutas, identificadores de sesión y gastos.
+
+El JSON incluye `schema_version` (1), `days` y una lista `checkouts`. Por cada `alias`, compara el total `events`, su origen (`git_events`, `agent_events`, `other_events`) y los recuentos de `decisions` (`allow`, `ask`, `deny`, `block`, `ok`, `fail`, `skip`, `gave_up`, `other`).
+
+En `duration_ms`, revisa primero `n`. Solo cuentan las duraciones enteras positivas en milisegundos. Los percentiles 50 y 95 (`p50`, `p95`) son `null` sin muestras válidas. Una copia con pocos eventos lentos puede mostrar un percentil 95 alto. Comprueba el tamaño de la muestra y qué tipos de eventos se registraron antes de investigar una diferencia.
+
+Si falta la base de datos, el comando devuelve un error de almacenamiento sin crearla. Con una base existente y sin filas coincidentes verás cero eventos. Un historial vacío no demuestra falta de uso. Ariki compara rutas. Un cambio de nombre puede separar el historial y una ruta reutilizada puede incluir actividad anterior.
+
+La comparación con `--checkout` requiere el formato de diario de reversión que usa Ariki. Rechaza las bases en modo WAL (registro anticipado de escritura) porque incluso una lectura puede crear archivos auxiliares de SQLite (`-wal` y `-shm`). Conserva esos archivos intactos. Comprueba qué base de datos usa Ariki antes de reintentar.
+
+Para investigar una relación, ejecuta `ariki graph callers NOMBRE` en cada copia y revisa las llamadas. Usa `ariki graph impact --base REF` para examinar el efecto de un cambio frente a una referencia de Git. El informe de actividad no vincula automáticamente símbolos ni repositorios.
 
 ## Aprobaciones de comandos de Git
 

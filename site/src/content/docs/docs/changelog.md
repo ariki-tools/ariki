@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.26.0 · Compare activity across selected checkouts
+
+Repeat `--checkout LABEL=PATH` with `ariki stats` to see event counts, decisions and latency by alias. Use `--days` to choose a window and `--json` for structured output. The report omits paths, session IDs and costs. Choose aliases you can share. [Read the comparison](/docs/reference/data-and-privacy/#compare-checkouts).
+
 ## 0.25.1 · Find the lines that triggered the block
 
 When the progressive check finds added lines inside a duplicate block, Ariki shows the file path, the full block range and the first overlap. [How to review the matches](/docs/reference/configuration/#progressive-duplication). The rules are unchanged.

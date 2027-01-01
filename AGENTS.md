@@ -43,6 +43,13 @@ Use disposable data directories for permission, migration and lock tests.
 Keep the English and Spanish privacy guides in sync with the SQLite policy.
 The hook decision must survive a storage failure.
 
+Run `cargo test --test stats` for the [checkout filters](src/commands/stats.rs).
+Exercise repeated `--checkout LABEL=PATH` with disposable Git roots and public
+aliases. Check that the [comparison](src/telemetry/checkouts.rs) keeps paths,
+session IDs and costs out of both formats. Distinguish a missing database from
+zero matching events. Verify that reading a WAL database fails without creating
+SQLite companion files.
+
 ## Testing the Stop counter
 
 With Kimün on PATH, run `cargo test --test e2e stop_`. Start with a dirty
