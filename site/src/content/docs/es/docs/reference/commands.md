@@ -55,7 +55,7 @@ En el JSON (`schema_version: 1`), lee primero `status`. Compara los lotes comple
 
 | Estado | Cómo interpretar los recuentos |
 | --- | --- |
-| `complete` | Terminaron todos los lotes de archivos compatibles seleccionados mediante Git. Cero llamadas significa que la búsqueda no encontró ninguna. Pueden quedar archivos sin analizar o llamadas que se resuelven en tiempo de ejecución. |
+| `complete` | Terminaron todos los lotes de archivos compatibles seleccionados mediante Git. Los comentarios como `ast-grep-ignore` pueden ocultar coincidencias. Cero llamadas significa que la búsqueda no encontró ninguna. Pueden quedar archivos sin analizar o llamadas que se resuelven en tiempo de ejecución. |
 | `partial` | Solo se cuentan los lotes que terminaron correctamente. Los recuentos son mínimos. Comprueba los permisos y la codificación UTF-8 antes de repetir la búsqueda. |
 | `unavailable` | Ambos recuentos son `null`. Comprueba el nombre, el acceso a Git, los permisos, la codificación UTF-8 y la instalación de ast-grep antes de reintentar. |
 

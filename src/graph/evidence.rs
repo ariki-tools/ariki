@@ -2,6 +2,7 @@
 mod batch;
 mod report;
 mod selection;
+mod stream;
 pub use report::{CallerReport, Status};
 use std::path::Path;
 

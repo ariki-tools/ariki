@@ -191,7 +191,7 @@ fn real_homonyms_across_tracked_and_untracked_files_are_candidates() {
     repo.write("tracked.py", "def private_probe():\n    return 1\n");
     repo.git(&["add", "-f", "--", "tracked.py"]);
     repo.write("untracked.py", "def private_probe():\n    return 2\n");
-    repo.write("use.py", "private_probe()\nother.private_probe()\n");
+    repo.write("use.py", "private_probe()\nother.private_probe()\nobj.()\n");
     repo.write("ignored.py", "private_probe()\n");
     repo.report("complete", [1, 1], Some([2, 2]));
     repo.candidates();
@@ -249,4 +249,36 @@ fn git_read_errors_do_not_hide_behind_other_matches() {
     if fs::File::open(file).is_err() {
         repo.report("unavailable", [0, 0], None);
     }
+}
+
+#[test]
+fn git_trace_is_not_a_path_or_an_error() {
+    let repo = Repo::new();
+    repo.write("private.py", "private_probe()\n");
+    repo.scanner(CALL);
+    let mut cmd = repo.command(env!("CARGO_BIN_EXE_ariki"));
+    cmd.envs([("GIT_TRACE", "1")]);
+    let out = cmd
+        .args(["graph", "callers", "private_probe", "--json"])
+        .output()
+        .unwrap();
+    assert!(out.status.success() && out.stderr.is_empty(), "{out:?}");
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(report["candidate_calls"], 1);
+}
+
+#[test]
+fn inaccessible_untracked_directory_invalidates_selection() {
+    let repo = Repo::new();
+    repo.scanner("exit 0");
+    let folder = repo.0.path().join("repo/hidden");
+    fs::create_dir(&folder).unwrap();
+    repo.write("hidden/private.py", "private_probe()\n");
+    fs::set_permissions(&folder, fs::Permissions::from_mode(0o000)).unwrap();
+    if fs::read_dir(&folder).is_err() {
+        repo.report("unavailable", [0, 0], None);
+        repo.write("visible.py", "private_probe()\n");
+        repo.report("unavailable", [0, 0], None);
+    }
+    fs::set_permissions(folder, fs::Permissions::from_mode(0o700)).unwrap();
 }

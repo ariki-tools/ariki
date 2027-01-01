@@ -55,7 +55,7 @@ In JSON (`schema_version: 1`), read `status` first. Compare `batches_completed` 
 
 | Status | How to read the counts |
 | --- | --- |
-| `complete` | All batches of supported files selected through Git finished. Zero calls means the search found none. Some files can fall outside the scan and runtime calls can escape detection. |
+| `complete` | All batches of supported files selected through Git finished. Zero calls means the search found none. Comments such as `ast-grep-ignore` can suppress matches. Some files can fall outside the scan and runtime calls can escape detection. |
 | `partial` | Only successful batches contribute to the counts. Treat them as lower bounds. Check permissions and UTF-8 encoding before retrying. |
 | `unavailable` | Both counts are `null`. Check the name, Git access, file permissions, UTF-8 encoding and whether ast-grep is installed before retrying. |
 

@@ -1,6 +1,6 @@
 //! Git grep exits 1 for an empty selection. Other failures leave coverage unknown.
 use crate::graph::rules;
-use crate::util::run;
+use crate::util::git_search;
 use std::path::Path;
 
 pub(super) fn files(root: &Path, name: &str) -> Option<Vec<String>> {
@@ -24,23 +24,14 @@ fn bare_name(name: &str) -> bool {
 }
 
 fn search(root: &Path, name: &str, untracked: bool) -> Option<Vec<String>> {
-    let mut args = vec![
-        "git",
-        "grep",
-        "--no-recurse-submodules",
-        "--no-color",
-        "-lz",
-        "-F",
-    ];
+    let mut args = vec!["--no-recurse-submodules", "--no-color", "-lz", "-F"];
     if untracked {
         args.push("--untracked");
     }
     args.extend(["-e", name, "--"]);
     let globs = rules::EXTS.map(|ext| format!("*.{ext}"));
     args.extend(globs.iter().map(String::as_str));
-    // Git can exit 0 after skipping an unreadable file. Appended diagnostics
-    // invalidate the final NUL, so they can never be accepted as paths.
-    let out = run(&args, root, 60);
+    let out = git_search(&args, root);
     match out.code {
         1 if out.text.is_empty() => Some(Vec::new()),
         0 => out.text.strip_suffix('\0')?.split('\0').map(path).collect(),

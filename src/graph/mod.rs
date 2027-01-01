@@ -63,7 +63,7 @@ fn merge(mut by_name: Vec<Effect>, kimun: kimun::Told) -> Vec<Effect> {
     by_name
 }
 
-/// Every call of `name` in the repository.
+/// Legacy best-effort matches. Use [caller_report] when an empty result needs evidence.
 pub fn callers(root: &Path, name: &str) -> Vec<Caller> {
     scan(root, &mentioning(root, &[name])).callers(name)
 }
