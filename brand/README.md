@@ -1,9 +1,47 @@
-# ariki brand kit
+# Ariki brand kit
 
-The mark is a moai with its red *pukao*: *ariki* is Rapa Nui for chief (the full story is in the
-README, [The name](../README.md#the-name), and on [ariki.tools](https://ariki.tools/name/)). Use the files here, so
-every place ariki appears looks the same. Rebuild them all with `just brand` after changing
+The mark is a moai with its red *pukao*. Read [the story of the name](https://ariki.tools/name/).
+Run `just brand` to rebuild the assets in `site/public/` after changing
 `logo.svg`, `avatar.svg` or `social-preview.html`.
+
+## What the home page promises
+
+**Build software you can trust, with or without AI.**
+
+Show what that means for someone making a change. A first-time contributor
+can see where a function got harder to follow. A team maintaining an older
+project can compare new duplication with what it inherited. A reviewer can
+ask which revision the checks covered. Use a concrete example before listing
+tools. Put setup steps in the walkthrough.
+
+### Why this message
+
+- [The first growth-focused home page](https://github.com/ariki-tools/ariki/pull/33)
+  followed a project from its first release to an imagined 500th commit.
+  The point is being able to understand and change the code as it grows.
+- [The AI-DLC comparison](../docs/AI_DLC_RESEARCH.md) asks how to tell
+  whether a check ran and which code it covered. Make trust concrete by
+  showing the evidence and its limits. A passing check cannot prove that
+  software is safe or that it solves the right problem.
+- [Who Ariki serves](../docs/architecture/vision.md) and [why feedback
+  timing matters](../docs/WHY.md) explain why the terminal works on its
+  own and why a connected agent should hear about problems while editing.
+- [Release growth](../site/public/assets/releases.csv) compares 30 releases from
+  v0.5.0 to v0.24.1 using Kimün 0.55.0 and the same configuration. The
+  [chart and table](../site/src/components/ReleaseGrowth.astro) use that CSV
+  at build time. [Reproduce the series](../site/tools/releases.py) in a full clone
+  with tags. Keep the version range explicit when the product advances.
+- [The earlier archive](../site/public/assets/history.csv) includes one
+  Python baseline and 48 Rust commits. Keep the rewrite separate. The
+  measurements describe this project and cannot establish that Ariki caused
+  the improvement or that people found the code easier to maintain.
+
+### Review a change to the message
+
+Check the headline, preview and example in both languages. Ask a new
+reader what Ariki helps them do, whether they need an AI account and how
+they could verify a claim. A build can check matching titles and links.
+It cannot answer those questions for the reader.
 
 ## Files
 

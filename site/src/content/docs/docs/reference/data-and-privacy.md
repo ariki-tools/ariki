@@ -31,6 +31,22 @@ sqlite3 ~/.local/share/ariki/ariki.db "select rule, count(*) from events group b
 
 To export agent telemetry to an OpenTelemetry backend (Langfuse, Grafana, Honeycomb, etc.), run `ariki otel` to print the configuration for Claude Code and Codex.
 
+### Activity in one checkout
+
+Run this from any directory in your Git worktree.
+
+```bash
+ariki stats --current-checkout --days 7
+```
+
+Add `--json` for the same fields as `ariki stats --json`. Omit `--current-checkout` to include all local history for the selected period.
+
+Ariki matches the stored root path exactly before counting events and rules, measuring latency and adding up session spend. Another clone or linked worktree has a different path, even if it has the same name. Rows without a matching path stay out. If Ariki cannot determine the Git root, the filtered command fails without displaying global history.
+
+- Moving a checkout leaves its earlier history under the old path. Reusing a path can include earlier activity there.
+- Session spend follows each session’s recorded path and last update time. A session that changed directories may include work on other projects.
+- Several blocks may be retries of one action. An empty report cannot prove that hooks never ran.
+
 ## Git command approvals
 
 [Approving local Git commands](/docs/troubleshooting/#reviewing-a-git-lfs-warning) writes one file per checkout in `~/.ariki-command-approvals/`. The file holds a SHA-256 fingerprint, with no command text, URLs or project paths. Ariki ignores approvals if that directory is a link, belongs to another user or is accessible to group or others. `ariki doctor --hooks --forget-commands` removes the current checkout's file.

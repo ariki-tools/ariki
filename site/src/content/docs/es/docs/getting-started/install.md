@@ -1,16 +1,16 @@
 ---
 title: Instalación y herramientas
-description: Instala Ariki en macOS o Linux y conoce los linters, escáneres de seguridad y analizadores que coordina.
+description: Instala Ariki en macOS o Linux, consulta qué herramientas necesita tu proyecto y comprueba qué controles se ejecutaron.
 ---
 
-Ariki es un único binario. Requiere **git 2.54+** (para hooks con nombre) y **kimün 0.53+** (`km`) para medir la salud del código; todo lo demás es opcional.
+Elige un método de instalación. Homebrew incluye Git y Kimün. Si usas el script o Cargo, comprueba esos dos requisitos por separado.
 
 ## Instalar
 
 ### Homebrew (recomendado)
 
 ```bash
-brew install ariki-tools/tap/ariki     # macOS y Linux; incluye git y kimün
+brew install ariki-tools/tap/ariki
 ```
 
 ### Script de instalación
@@ -29,15 +29,98 @@ sh install.sh
 cargo install --git https://github.com/ariki-tools/ariki
 ```
 
-### Instalar herramientas para tu repositorio
+## Herramientas
 
-Deja que Ariki muestre o instale las herramientas útiles para los lenguajes de tu repositorio. Usa Homebrew o cargo, nunca `sudo`, y sin `--yes` solo muestra el plan:
+[Requisitos](#qué-necesito) · [Por lenguaje](#cómo-se-eligen-las-herramientas) · [Instalación](#instalar-herramientas-para-tu-repositorio) · [Verificación](#qué-controles-se-ejecutaron)
+
+**Empieza con una vista previa.** En un proyecto Git de confianza, ejecuta este comando para ver qué encontró Ariki y qué propone instalar. Puedes consultar el plan sin instalar nada.
 
 ```bash
-ariki setup          # ver el plan
-ariki setup --yes    # instalar herramientas recomendadas
-ariki doctor         # ver versiones instaladas y configuración
+ariki setup
 ```
+
+Por ejemplo, si usas Homebrew y falta Ruff en un proyecto Python, podrías ver esta línea.
+
+`→ brew install ruff` — Ruff analiza y da formato al código Python.
+
+- **✓ Disponible** — Ariki encontró el comando.
+- **→ Propuesta** — revisa el paquete y el comando de instalación.
+- **✗ Requiere atención** — revisa la versión y tu `PATH` o instala la herramienta manualmente.
+- **⚠ Aviso** — lee el motivo. Si el plan está incompleto, corrige el inventario o la configuración y vuelve a consultarlo.
+
+### ¿Qué necesito?
+
+**Requisitos de instalación** · [Git](https://git-scm.com) 2.54+ admite hooks con nombre. [Kimün](https://kimun.tools) 0.53+ (`km`) mide mantenibilidad, complejidad y duplicación. Las versiones anteriores de Git tienen soporte limitado para hooks clásicos.
+
+**Recomendadas para cualquier proyecto**
+
+- [Gitleaks](https://github.com/gitleaks/gitleaks) busca secretos expuestos en ediciones de agentes, cambios preparados y commits en CI.
+- [ast-grep](https://ast-grep.github.io) detecta patrones como pruebas omitidas en líneas nuevas, aplica reglas del proyecto y ayuda a encontrar llamadas a funciones.
+- [just](https://just.systems) ejecuta tareas del proyecto. Ariki puede detectar `just lint` y `just test`.
+
+### Cómo se eligen las herramientas
+
+Ariki examina los archivos rastreados y los nuevos que Git no ignora. Omite enlaces simbólicos y directorios como `node_modules`, `vendor`, `.venv` y `target`. En un monorepo, revisa la configuración de cada paquete y las versiones fijadas con mise.
+
+<details class="tool-group"><summary>Python · Ruff y Black</summary>
+
+Para archivos `.py`, Ariki puede recomendar [Ruff](https://docs.astral.sh/ruff/) para analizar y dar formato. Si configuras [Black](https://black.readthedocs.io/) en `[tool.black]`, puede proponer Black para el formato y Ruff para el análisis. Respeta la versión de Ruff fijada por el proyecto.
+
+</details>
+
+<details class="tool-group"><summary>JavaScript, TypeScript, CSS y JSON · Biome, ESLint, Prettier</summary>
+
+JavaScript, TypeScript o CSS pueden activar una recomendación de [Biome](https://biomejs.dev). Si el paquete configura ESLint o Prettier, restaura sus dependencias. JSON y JSONC solo sugieren Biome si ya está configurado. Un README y un JSON de agente por sí solos no requieren herramientas de JavaScript.
+
+</details>
+
+<details class="tool-group"><summary>Ruby, shell y Docker · RuboCop, ShellCheck, Hadolint</summary>
+
+Ariki puede proponer [RuboCop](https://rubocop.org) para Ruby, [ShellCheck](https://www.shellcheck.net) para scripts de shell y [Hadolint](https://github.com/hadolint/hadolint) para Dockerfiles. Instala [shfmt](https://github.com/mvdan/sh) si lo configuras en `.editorconfig` o fijas su versión con mise.
+
+</details>
+
+<details class="tool-group"><summary>GitHub Actions · Actionlint y zizmor</summary>
+
+Solo los archivos YAML situados directamente en `.github/workflows/` activan la recomendación de [Actionlint](https://github.com/rhysd/actionlint). Instala [zizmor](https://docs.zizmor.sh) si el proyecto lo configura para revisar la seguridad de los flujos.
+
+</details>
+
+<details class="tool-group"><summary>Rust, Go, Dart, SQL, Protobuf y ortografía</summary>
+
+Usa `rustfmt`, `gofmt` o `dart format` del entorno del lenguaje. Instala las herramientas que configure tu proyecto para paquetes Go ([golangci-lint](https://golangci-lint.run)), migraciones PostgreSQL ([Squawk](https://squawkhq.com)), Protobuf ([Buf](https://buf.build)) y ortografía ([typos](https://github.com/crate-ci/typos)).
+
+</details>
+
+<details class="tool-group"><summary>Seguridad y dependencias · herramientas del proyecto para push y CI</summary>
+
+- [Opengrep](https://opengrep.dev) busca hallazgos nuevos con `.opengrep.yml` o `.semgrep.yml`. [Semgrep](https://semgrep.dev) puede sustituirlo si Opengrep no está instalado ni fijado.
+- [Trivy](https://trivy.dev) revisa Dockerfiles, infraestructura y archivos de bloqueo en busca de hallazgos graves o críticos. Ariki rechaza las versiones 0.69.4 a 0.69.6.
+- Si cambian los archivos de bloqueo, [OSV-Scanner](https://google.github.io/osv-scanner/) compara vulnerabilidades con la base. [cargo-deny](https://embarkstudios.github.io/cargo-deny/) revisa alertas, prohibiciones, licencias y fuentes en los espacios de trabajo Rust afectados.
+
+</details>
+
+<details class="tool-group"><summary>Agentes de programación y estado en GitHub</summary>
+
+Puedes usar Ariki sin IA. Instala `claude`, `codex`, `agy` o `cursor-agent` según tu integración. [GitHub CLI](https://cli.github.com) (`gh`) publica el estado del commit con `ariki ci --signoff`.
+
+</details>
+
+### Instalar herramientas para tu repositorio
+
+Si apruebas el plan completo, ejecuta el siguiente comando. Para instalar solo algunas herramientas, usa tu gestor de paquetes. Ariki prefiere Homebrew y admite Cargo para algunos paquetes. Nunca ejecuta `sudo` ni concede confianza a un tap por ti.
+
+```bash
+ariki setup --yes
+```
+
+Ariki comprueba primero Git y Kimün. Si falta un requisito o el plan está incompleto, devuelve un código distinto de cero. Algunas herramientas podrían haberse instalado. Incluso con código cero pueden faltar herramientas opcionales.
+
+### ¿Qué controles se ejecutaron?
+
+Ejecuta `ariki doctor` para ver qué está disponible. Luego ejecuta `ariki check` sobre un cambio guardado. Contrasta los resultados con la [configuración del proyecto](/es/docs/reference/configuration/). Instalar una herramienta por sí solo no vuelve obligatorio un control.
+
+Para [CI local](/es/docs/guides/local-ci/), trabaja en un proyecto de confianza y una rama con los cambios confirmados y el directorio limpio. `ariki ci --strict --json` puede ejecutar pruebas del proyecto y falla si hay pasos no disponibles. Revisa por separado los controles omitidos. El modo estricto no activa los controles deshabilitados.
 
 ## Actualizaciones automáticas con Homebrew
 
@@ -57,39 +140,3 @@ La configuración se guarda en `~/.config/ariki/updates.toml` y vale para todos 
 ## Proyectos con un gestor de hooks de Git
 
 Usa `ariki init --no-git-hooks` para configurar los asistentes y los archivos del proyecto sin tocar los hooks de Git. Se conservan también los hooks de Ariki registrados previamente. Revisa `git hook list pre-commit` y elige un único lugar para ejecutar la comprobación del commit. Sin `--no-git-hooks`, `ariki init` se detiene con un error mientras `ariki doctor --hooks` informe una alerta sobre hooks de Git.
-
-`ariki setup --yes` ahora verifica Git y Kimün antes de detectar las herramientas de cada lenguaje. Revisa el plan con `ariki setup`. Si Homebrew pide confianza, revisa la fórmula antes de autorizarla. Ariki nunca concede confianza a un tap automáticamente.
-
-### Cómo se eligen las herramientas
-
-Ejecuta `ariki setup` desde un repositorio de confianza para ver el plan. Ariki revisa los archivos de Git y los nuevos que Git no ignora. Omite enlaces simbólicos y directorios de dependencias como `node_modules`, `vendor`, `.venv` y `target`. Git y Kimün siguen siendo requisitos. Los controles de seguridad se mantienen.
-
-- Un archivo de configuración de un agente no requiere un entorno JavaScript. Para JSON o JSONC, Ariki solo recomienda Biome si el proyecto lo configura.
-- Un archivo YAML solo recomienda Actionlint si está directamente en `.github/workflows/`. Por ejemplo, si cambias el runner de macOS en `.github/workflows/ci.yml`, Ariki sigue recomendando Actionlint porque se guía por la ruta del archivo.
-- Si el plan está incompleto, el comando devuelve un código de error. Con `--yes`, puede instalar herramientas de otras carpetas antes de informar del error.
-- Para TypeScript en un paquete con ESLint, restaura las dependencias de ese paquete. Si fijaste Ruff en la configuración de mise, instala la versión del proyecto.
-
-Esta selección cubre las recomendaciones de instalación. Los controles de calidad siguen usando su configuración actual. Si no se puede leer el inventario o una configuración necesaria, corrige el problema y vuelve a revisar el plan.
-
-## Herramientas
-
-Ariki no analiza código por sí mismo. Decide cuándo corre cada herramienta, sobre qué alcance y qué respuesta vuelve a ti o a tu agente. Solo corren las herramientas instaladas; si falta una opcional se omite con un aviso.
-
-| Herramienta | Para qué | Niveles | `ariki setup` |
-|---|---|---|---|
-| [git](https://git-scm.com) 2.54+ | Hooks con nombre junto a cualquier gestor de hooks (en versiones anteriores usa hooks clásicos) | stage, push | requerido |
-| [kimün](https://kimun.tools) 0.53+ (`km`) | Salud del código, complejidad cognitiva, duplicación, problemas de infraestructura, enlaces muertos, presupuesto de contexto e impacto | edición, stage, push, revisión | requerido |
-| [gitleaks](https://github.com/gitleaks/gitleaks) | Secretos en el stage y en los cambios del agente | cambio, stage | recomendado |
-| [ast-grep](https://ast-grep.github.io) | Errores típicos de agentes en líneas agregadas (tests enfocados/omitidos, catch vacíos, debuggers, stubs `todo!()`), reglas `sgconfig.yml` y grafo de llamadas | edición, cambio, stage, revisión | recomendado |
-| [golangci-lint](https://golangci-lint.run), [squawk](https://squawkhq.com), [zizmor](https://docs.zizmor.sh), [typos](https://github.com/crate-ci/typos), [buf](https://buf.build) | Perfiles de stack: Go, migraciones Postgres, seguridad de workflows, ortografía y Protobuf (`buf lint`), cuando el proyecto los configura o fija en mise | edición, stage | de tu proyecto |
-| [shfmt](https://github.com/mvdan/sh) | Formato de scripts shell cuando está configurado en `.editorconfig` o fijado en mise | edición, stage | de tu proyecto |
-| [opengrep](https://opengrep.dev), [trivy](https://trivy.dev) | Seguridad en push sobre lo modificado: opengrep (`.opengrep.yml`/`.semgrep.yml`), trivy para Dockerfiles, IaC y lockfiles (rechaza 0.69.4–0.69.6) | push, ci | de tu proyecto |
-| [osv-scanner](https://google.github.io/osv-scanner/), [cargo-deny](https://embarkstudios.github.io/cargo-deny/) | Dependencias al cambiar lockfiles: osv-scanner (vulnerabilidades nuevas vs base) y cargo-deny (avisos, licencias y fuentes por workspace) | push, ci | de tu proyecto |
-| [ruff](https://docs.astral.sh/ruff/) | Lint y formato de Python | edición, stage | si hay Python |
-| [biome](https://biomejs.dev) | JS, TS, JSON y CSS (salvo que uses eslint/prettier) | edición, stage | si hay JS/TS |
-| [shellcheck](https://www.shellcheck.net), [rubocop](https://rubocop.org), [hadolint](https://github.com/hadolint/hadolint), [actionlint](https://github.com/rhysd/actionlint) | Shell, Ruby, Dockerfiles y workflows de GitHub Actions | edición, stage | si aplica |
-| rustfmt, gofmt, dart format | Formato de Rust, Go y Dart | edición, stage | del toolchain |
-| eslint, prettier, black | Estilo propio de JS/TS o Python cuando está configurado | edición, stage | de tu proyecto |
-| [just](https://just.systems) | Tareas del proyecto (`just lint`, `just test`, `just ci`) | push, ci | recomendado |
-| [gh](https://cli.github.com) | Estado de commit en GitHub para `ariki ci --signoff` | ci | tuyo |
-| claude, codex, agy, cursor-agent | Agentes conectados y revisores en modo headless | todos, revisión | tuyos |

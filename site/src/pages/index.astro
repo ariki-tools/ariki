@@ -1,7 +1,8 @@
 ---
-const title = 'Ariki | Keep your code getting better as your project grows';
+import ReleaseGrowth from '../components/ReleaseGrowth.astro';
+const title = 'Ariki | Build software you can trust, with or without AI';
 const description =
-  'AI makes it easy to ship v1. Ariki keeps code quality rising as your project grows — running local checks with Git, Claude Code, Codex, Cursor and Antigravity.';
+  'Ariki flags duplicated code and hard-to-follow functions as you work. Run local code quality checks with Git, on your own or with AI coding agents.';
 const schema = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -47,9 +48,9 @@ const schema = JSON.stringify({
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
+<meta property="og:image:alt" content="Ariki. Build software you can trust, with or without AI.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image:alt" content="Ariki, code quality checks for Git and AI coding agents">
+<meta name="twitter:image:alt" content="Ariki. Build software you can trust, with or without AI.">
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Assistant guide">
 <script type="application/ld+json" set:html={schema} />
@@ -68,49 +69,48 @@ const schema = JSON.stringify({
 <header class="band hero" id="top">
   <div class="wrap">
     <div>
-      <h1>Check your Git changes before you commit</h1>
-      <p>Ariki runs your project’s checks locally and shows what to fix. Use the terminal on its own or connect Claude Code, Codex, Cursor or Antigravity.</p>
+      <h1>Build software you can trust, with or without AI</h1>
+      <p>From your first release to commit 500, keep your code easy to understand and change. Ariki flags complex functions as you work. Before you share, it checks for duplication and runs the tests you configure.</p>
       <div class="install">
         <pre><code>brew install ariki-tools/tap/ariki</code></pre>
       </div>
-      <p>In a Git project you trust, save a small edit to a tracked file. Run <code>ariki check</code> in the project folder. If Ariki reports a problem, fix it and run the check again.</p>
-      <p class="actions"><a href="/docs/getting-started/quickstart/">Run your first check</a> <a href="#dogfood">See Ariki’s growth history ↓</a></p>
-      <p class="small"><a href="/docs/changelog/">Ariki 0.24.1</a> · macOS · Linux · MIT</p>
+      <p class="actions"><a href="/docs/getting-started/quickstart/">Run your first check</a></p>
+      <p class="small"><a href="/docs/changelog/">Ariki 0.25.0</a> · macOS · Linux · MIT</p>
     </div>
-    <img src="/assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of Ariki: edit, stage, push, review, CI.">
+    <figure>
+      <img src="/assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Five moai on an ahu, the stone platform of Rapa Nui. Each stone is a tier of Ariki: edit, stage, push, review, CI.">
+      <figcaption><a href="#dogfood">See how Ariki grew across 30 releases</a></figcaption>
+    </figure>
   </div>
 </header>
 
 <main id="software">
 <section class="band"><div class="wrap two">
 <div>
-<h2>Choose when to check</h2>
-<p>A hook is a command that runs automatically when something happens, such as making a commit. Try the commands by hand first, then wire them into Git and your coding agents.</p>
-<p>Before connecting Git, <a href="/docs/troubleshooting/#reviewing-a-git-lfs-warning">review hooks and local commands</a> with <code>ariki doctor --hooks</code>.</p>
-<details class="event" open><summary>While editing <code>ariki check</code></summary><p>Review uncommitted changes right away. If a function grows hard to follow, extract one decision and check again. Connected agents receive findings directly inside the loop.</p></details>
-<details class="event"><summary>Before a commit <code>ariki check --stage</code></summary><p>Check exactly what you selected with <code>git add</code>. If you staged part of a file, compare <code>git diff</code> with <code>git diff --cached</code>, since some linters read the working file.</p></details>
-<details class="event"><summary>Before sharing <code>ariki ci --fresh</code></summary><p>In a trusted project, commit your work on a branch first. Check HEAD against your base branch and run configured tests locally, while keeping independent CI on the server.</p></details>
+<h2>Catch problems while the change is small</h2>
+<p>In a Git project you trust, save a small edit to a tracked file. Run <code>ariki check</code> in the project folder. You can start without hooks or an AI agent.</p>
+<details class="event" open><summary>While editing <code>ariki check</code></summary><p>If a function has too many branches, move one decision into a named function. Run the check again and test that the behavior stayed the same.</p></details>
+<details class="event"><summary>Before a commit <code>ariki check --stage</code></summary><p>Review the files you selected with <code>git add</code>. If you staged only part of a file, compare <code>git diff</code> with <code>git diff --cached</code>. Some linters read the working file.</p></details>
+<details class="event"><summary>Before sharing <code>ariki ci --fresh</code></summary><p>Commit your work on a branch. Start with a clean checkout and the target branch available locally. Ariki checks the committed changes and runs configured project tasks. Add <code>--json</code> to see the commit and skipped checks in the <a href="/docs/guides/local-ci/">CI report</a>. Keep independent checks on your server.</p></details>
+<a href="/docs/guides/tiers/">Explore each check →</a>
 </div>
 <div>
-<h2>Feedback in one glance</h2>
-<p>See code health, pending changes, and every gate tier right in your terminal status line while you and your agents work.</p>
-<pre class="term"><span class="m">$ ariki guide</span>
-<span class="o">✓</span> branch feat/billing · 4 files changed
-<span class="a">→</span> next: run `ariki check` before staging
-
-<span class="m">Status line:</span>
-Opus 5.5/high · ctx 38% · $2.41 · cache 93%
-⎇ feat/billing ±4 · <span class="o">health A++ 98.5</span> · change <span class="o">✓</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
-<p class="small" style="margin-top:12px"><a href="/docs/guides/tiers/">Explore all feedback tiers →</a></p>
+<h2>Know what to do next</h2>
+<p>Ask Ariki for guidance from your terminal. Here’s an example after saving a change, before staging it.</p>
+<pre class="term" lang="en"><span class="a">$ ariki guide</span>
+Run ariki check to review your changes. Fix the first problem it reports, then run it again.</pre>
+<p>Prefer automatic feedback? Hooks can send findings to Claude Code and Codex during edits, or to Cursor and Antigravity at the end of a turn. The <a href="/docs/reference/statusline/">status line</a> depends on the client. Codex uses its own fields.</p>
+<p>Before enabling hooks, <a href="/docs/troubleshooting/#review-git-hooks-before-installation">review local commands</a> with <code>ariki doctor --hooks</code>. This inspection cannot confirm that a hook ran.</p>
 </div>
 </div></section>
 
-<section class="band alt" id="dogfood"><div class="wrap case">
+<ReleaseGrowth lang="en">
+<div class="case">
 <div>
 <p class="era">13–16 December 2026 · 49 commits</p>
-<h2>How Ariki stayed A++ while more than doubling in size</h2>
-<p>Kimün scored the Python prototype <strong>89.18 out of 100</strong>. Rewriting it in Rust brought the score to <strong>97.29</strong>. That rewrite accounts for most of the jump. The chart starts with the first Rust commit so you can see how quality kept rising as the codebase grew.</p>
-<p>Since the rewrite, the measured code grew from 3,235 to 8,293 lines while the score climbed to <strong>98.48</strong> and declared tests grew from <strong>47 to 180</strong>.</p>
+<h2>How Ariki grew through v0.5.0</h2>
+<p>In 48 Rust commits, measured code grew from <strong>3,235 to 8,293 lines</strong> and declared tests grew from <strong>47 to 180</strong>. Kimün’s maintainability score rose from <strong>97.29 to 98.48</strong> out of 100, with five dips along the way.</p>
+<p>The Python prototype scored 89.18. The chart starts with the first Rust commit to keep the language consistent. These snapshots cannot tell us how much Ariki’s checks contributed.</p>
 <details class="event"><summary>What did the eight fixes change?</summary>
 <p>Eight commits were labeled <code>fix</code>. For example, a read-only review could get stuck because another session had edited files. <a href="https://github.com/ariki-tools/ariki/commit/46f3966">Commit 17</a> limited the check to changes since the session began. The score fell slightly even as the behavior improved.</p>
 <p>The count tracks commit labels. A commit may fix several problems and a feature may also fix a bug. The history cannot tell us how many bugs remain.</p></details>
@@ -149,12 +149,13 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93%
 <p class="legend">Dots mark fixes. The diamond marks a security fix.</p>
 <a href="/assets/history.csv" download>Download all 49 measurements (CSV)</a>
 </figure>
-</div></section>
+</div>
+</ReleaseGrowth>
 
 <section class="band"><div class="wrap two">
-<div><h2 id="tools">What Ariki brings together</h2>
-<p>Kimün measures code health. Gitleaks flags exposed credentials. Your linters check local conventions and your tests check behavior. Coverage depends on what you install and configure.</p>
-<a href="/docs/getting-started/install/#tools">Explore the tools →</a></div>
+<div><h2 id="tools">Already have duplicated code?</h2>
+<p>Turn on <a href="/docs/reference/configuration/#progressive-duplication">progressive duplication checks</a> to compare each change with its target branch. Ariki can block new copies even when the overall percentage falls. The default goal stays at 5%. Independent Kimün limits still apply.</p>
+<a href="/docs/getting-started/install/#tools">Choose tools for your project →</a></div>
 <div><h2>What still needs you</h2>
 <p>Ariki does not write your feature, decide what customers need, or guarantee security. A green check can miss a wrong price or a missing permission. Test those cases and ask someone to review the change.</p>
 <a href="/docs/reference/data-and-privacy/">Understand data and privacy →</a></div>

@@ -15,7 +15,7 @@ chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 "$chrome" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$tmp/chrome" \
   --window-size=1280,640 --virtual-time-budget=8000 \
   --screenshot="$PWD/social-preview.png" "file://$PWD/social-preview.html" >/dev/null 2>&1
-cp favicon.ico apple-touch-icon.png ../site/
-cp icon-192.png icon-512.png social-preview.png ../site/assets/
-cp logo.svg ../site/assets/logo.svg
+cp favicon.ico apple-touch-icon.png ../site/public/
+cp icon-192.png icon-512.png social-preview.png ../site/public/assets/
+cp logo.svg ../site/public/assets/logo.svg
 echo "brand kit rebuilt; site copies updated"

@@ -70,12 +70,17 @@ fn aggregate(
     (events, rules)
 }
 
-fn session_stats(con: &Connection, since: f64) -> rusqlite::Result<Vec<SessionStats>> {
+fn session_stats(
+    con: &Connection,
+    since: f64,
+    repo: Option<&str>,
+) -> rusqlite::Result<Vec<SessionStats>> {
     let mut stmt = con.prepare(
         "SELECT agent, model, repo, COUNT(*), SUM(cost_usd), SUM(lines_added) FROM sessions
-         WHERE updated >= ?1 GROUP BY agent, model, repo ORDER BY SUM(cost_usd) DESC",
+         WHERE updated >= ?1 AND (?2 IS NULL OR repo = ?2 COLLATE BINARY)
+         GROUP BY agent, model, repo ORDER BY SUM(cost_usd) DESC",
     )?;
-    let rows = stmt.query_map([since], |r| {
+    let rows = stmt.query_map((since, repo), |r| {
         let (cost, added): (f64, f64) = (r.get(4)?, r.get(5)?);
         let repo: String = r.get(2)?;
         Ok(SessionStats {
@@ -93,13 +98,19 @@ fn session_stats(con: &Connection, since: f64) -> rusqlite::Result<Vec<SessionSt
 }
 
 pub fn stats(days: u32) -> rusqlite::Result<Stats> {
+    stats_for(days, None)
+}
+
+/// Filter by the stored Git root before aggregation. None keeps all local history in the window.
+pub fn stats_for(days: u32, repo: Option<&str>) -> rusqlite::Result<Stats> {
     let since = now() - f64::from(days) * 86400.0;
     let con = connect(std::time::Duration::from_secs(2))?;
     let mut stmt = con.prepare(
-        "SELECT agent, event, IFNULL(decision,''), IFNULL(rule,''), IFNULL(duration_ms,0) FROM events WHERE ts >= ?1",
+        "SELECT agent, event, IFNULL(decision,''), IFNULL(rule,''), IFNULL(duration_ms,0) FROM events
+         WHERE ts >= ?1 AND (?2 IS NULL OR repo = ?2 COLLATE BINARY)",
     )?;
     let rows = stmt
-        .query_map([since], |r| {
+        .query_map((since, repo), |r| {
             Ok((
                 r.get(0)?,
                 r.get(1)?,
@@ -114,7 +125,7 @@ pub fn stats(days: u32) -> rusqlite::Result<Stats> {
         days,
         events,
         rules,
-        sessions: session_stats(&con, since)?,
+        sessions: session_stats(&con, since, repo)?,
     })
 }
 

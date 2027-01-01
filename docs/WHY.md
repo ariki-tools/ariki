@@ -71,10 +71,17 @@ each review's verdict so this can be checked.
 
 ## 5. Improve the defaults with data, without giving the data away
 
-Every hook, gate and review is a row in a local SQLite file: decision, rule, latency; the status
-line adds each session's cost. `ariki stats` answers which rules fire, how slow the gates are and
-what each model costs per hundred lines. Nothing leaves the machine. Shared field reports, by
-choice, are how the defaults should change, through an RFC.
+Use `ariki stats --current-checkout --days 7` to inspect recorded activity in one
+Git worktree. The [command](../src/commands/stats.rs) resolves the checkout root
+and the [report](../src/telemetry/stats.rs) matches its stored path exactly before
+counting events and rules or summarizing latency and spend. Omit the flag for all
+local history in the selected period.
+
+A linked worktree has its own path. Moving a checkout leaves its history under the
+old path, and reusing that path can include earlier activity. A session can span
+several directories, so its recorded total may include work elsewhere. Multiple
+blocks can reflect retries. Verify the outcome before using those counts to
+recommend a change to the defaults in an RFC.
 
 ## What ariki is not
 

@@ -16,6 +16,8 @@ pub(crate) mod knowledge;
 mod push;
 mod run;
 pub(crate) use run::{RunArgs, cmd_run};
+mod stats;
+pub(crate) use stats::cmd_stats;
 mod work;
 
 pub(crate) use gate_cmds::*;
@@ -27,7 +29,6 @@ pub(crate) use work::*;
 use ariki::adapters::Agent;
 use ariki::checks::project_score;
 use ariki::config::{self, Config};
-use ariki::telemetry;
 use ariki::util::{repo_root, state_dir, which};
 use ariki::{guard, install};
 use std::io::{IsTerminal, Read};
@@ -115,20 +116,6 @@ fn render_guard(v: &guard::Verdict, json: bool) {
         format!("  [{}] {}", v.rule, v.reason)
     };
     println!("{}{detail}", v.decision.as_str());
-}
-
-pub(crate) fn cmd_stats(days: u32, json: bool) -> Result<u8, String> {
-    let stats = telemetry::stats(days).map_err(|e| match e {
-        rusqlite::Error::InvalidPath(_) => "Cannot verify telemetry storage. Use an absolute directory outside Git with no links or shared write access. Check the owner and permissions of ariki.db and its SQLite companions.".to_string(),
-        _ => e.to_string(),
-    })?;
-    let text = if json {
-        serde_json::to_string_pretty(&stats).map_err(|e| e.to_string())?
-    } else {
-        telemetry::render(&stats)
-    };
-    println!("{text}");
-    Ok(0)
 }
 
 pub(crate) fn cmd_refresh(path: Option<PathBuf>) -> Result<u8, String> {

@@ -7,7 +7,7 @@ import sys
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 HOST = "https://ariki.tools"
@@ -26,7 +26,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
-        if tag in ("script", "title", "pre", "code"):
+        if tag in ("script", "title", "h1", "pre", "code"):
             self.context = tag
 
     def handle_endtag(self, tag):
@@ -108,15 +108,50 @@ class PublishedSite(unittest.TestCase):
         if url.path not in self.pages:
             self.assertTrue((ROOT / url.path.lstrip("/")).is_file(), link)
         if url.fragment:
-            self.assertIn(url.fragment, self.pages[url.path].values("id"), link)
+            self.assertIn(unquote(url.fragment), self.pages[url.path].values("id"), link)
 
     def test_first_visit(self):
         for base in ("/", "/es/"):
             with self.subTest(base=base):
                 home = self.pages[base]
+                home.one("h1")
+                headline = "".join(home.text["h1"]).strip()
+                self.assertTrue(headline)
+                self.assertIn(headline, "".join(home.text["title"]))
+                self.assertIn(headline, home.one("meta", property="og:title")["content"])
+                home.one("a", href="#dogfood")
+                for attr in ({"property": "og:image:alt"}, {"name": "twitter:image:alt"}):
+                    self.assertIn(headline, home.one("meta", **attr)["content"])
                 home.one("a", href=base + "docs/getting-started/quickstart/")
                 home.one("a", href="https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md", hreflang="en")
                 self.assertIn("ariki check", home.text["code"])
+
+    def test_choose_tools(self):
+        for base, anchor, hook in (
+            ("/", "tools", "review-git-hooks-before-installation"),
+            ("/es/", "herramientas", "revisa-los-hooks-de-git-antes-de-instalar"),
+        ):
+            with self.subTest(base=base):
+                home = self.pages[base]
+                route = base + "docs/getting-started/install/"
+                self.assertIn(route + "#" + anchor, home.values("href"))
+                home.one("a", href=base + "docs/troubleshooting/#" + hook)
+                page = self.pages[route]
+                page.one("h2", id=anchor)
+                groups = [attrs for tag, attrs in page.tags if tag == "details" and
+                          "tool-group" in attrs.get("class", "").split()]
+                self.assertGreaterEqual(len(groups), 5)
+                commands = page.values("data-code")
+                self.assertLess(commands.index("ariki setup"), commands.index("ariki setup --yes"))
+                self.assertIn("ariki ci --strict --json", page.text["code"])
+                self.assertIn("ariki doctor", page.text["code"])
+
+    def test_social_preview(self):
+        brand = Path(__file__).resolve().parents[1] / "brand"
+        headline = "".join(self.pages["/"].text["h1"]).strip()
+        self.assertIn(headline, (brand / "social-preview.html").read_text())
+        self.assertEqual((brand / "social-preview.png").read_bytes(),
+                         (ROOT / "assets/social-preview.png").read_bytes())
 
     def test_name_pages(self):
         for base in ("/", "/es/"):
@@ -184,6 +219,40 @@ class PublishedSite(unittest.TestCase):
                 self.assertIn(HOST + base + "docs/changelog/", links)
                 for target in ("getting-started/install/", "reference/guard-rules/", "guides/local-ci/"):
                     self.assertIn(base + "docs/" + target, self.pages[base + "docs/"].values("href"))
+
+    def test_release_growth(self):
+        with (ROOT / "assets/releases.csv").open() as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual(len(rows), 30)
+        self.assertEqual({r["km"] for r in rows}, {"0.55.0"})
+        self.assertEqual({r["config"] for r in rows}, {"3fc83730a8897d7aae76e62c0f1fcc0f667edd7e"})
+        self.assertEqual(len({r["sha"] for r in rows}), len(rows))
+        versions = [tuple(map(int, r["ref"][1:].split("."))) for r in rows]
+        self.assertEqual(versions, sorted(set(versions)))
+        self.assertEqual([versions[0], versions[-1]], [(0, 5, 0), (0, 24, 1)])
+        self.assertEqual([(r["loc"], r["declared"]) for r in (rows[0], rows[-1])],
+                         [("8293", "180"), ("17786", "536")])
+        scores = [float(r["score"]) for r in rows]
+        self.assertTrue(all(98 < s <= 100 for s in scores))
+        drops = [a - b for a, b in zip(scores, scores[1:]) if a > b]
+        self.assertEqual(len(drops), 3)
+        self.assertLess(max(drops), 0.002)
+        for route in ("/", "/es/"):
+            with self.subTest(route=route):
+                page = self.pages[route]
+                self.assertIn("download", page.one("a", href="/assets/releases.csv"))
+                page.one("section", id="dogfood", **{"aria-labelledby": "growth-title"})
+                for row in rows:
+                    self.assertRegex(row["sha"], r"^[a-f0-9]{40}$")
+                    page.one("a", href="https://github.com/ariki-tools/ariki/commit/" + row["sha"])
+                    score = format(float(row["score"]), ".5f")
+                    self.assertIn(score.replace(".", ",") if route == "/es/" else score, page.text[""])
+                for key, start, span in (("score", 95, 5), ("loc", 0, 20000)):
+                    line = page.one("polyline", id="growth-" + key)
+                    points = [(62 + 10 * i, 100 - 84 * (float(r[key]) - start) / span)
+                              for i, r in enumerate(rows)]
+                    self.assertTrue(all(16 <= y <= 100 for _, y in points))
+                    self.assertEqual(line["points"].split(), [f"{x:.2f},{y:.2f}" for x, y in points])
 
     def test_history_snapshot(self):
         self.assertTrue((ROOT / "assets/history-data.js").is_file())
