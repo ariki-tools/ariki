@@ -93,3 +93,91 @@ class CloneProvenanceTest < Minitest::Test
     assert_equal :unresolved, CloneProvenance.classify(BEFORE, AFTER, 9)
   end
 end
+
+# Observations refer to the original pair of synthetic methods.
+class CloneObservationTest < Minitest::Test
+  BEFORE = CloneProvenanceTest::BEFORE
+  AFTER = CloneProvenanceTest::AFTER
+
+  def test_observation_separates_syntax_from_constant_lookup
+    expected = %i[same_method_shape outer_begin local_rename exception_lookup_unknown]
+    assert_equal expected, CloneProvenance.observe(BEFORE, AFTER, 4)
+    assert_equal expected, CloneProvenance.observe(AFTER, BEFORE, 4)
+    implicit = AFTER.sub(' StandardError', '')
+    assert_equal %i[same_method_shape outer_begin local_rename], CloneProvenance.observe(BEFORE, implicit, 4)
+    assert_equal [:same_method_shape], CloneProvenance.observe(AFTER, AFTER, 4)
+  end
+
+  def test_a_partial_begin_cannot_explain_a_whole_method
+    partial = BEFORE.sub('    begin', "    process\n    begin").sub("      process\n", '')
+    assert_equal [:unresolved], CloneProvenance.observe(partial, AFTER, 4)
+  end
+
+  def test_owner_chain_is_part_of_identity
+    old = "module Example\n#{BEFORE}end\n"
+    current = "module Example\n#{AFTER}end\n"
+    assert_equal :same_method_shape, CloneProvenance.classify(old, current, 5)
+    assert_equal :unresolved, CloneProvenance.classify(old, current.sub('Example', 'Other'), 5)
+    assert_equal :unresolved, CloneProvenance.classify(old, current.sub('module', 'class'), 5)
+    assert_equal :unresolved, CloneProvenance.classify(old, current.sub('execute', 'self.execute'), 5)
+  end
+
+  def test_extra_handler_even_when_querying_the_original
+    peer = AFTER.sub('Worker', 'Peer').sub('process', 'other_action')
+    copy = peer.sub('Peer', 'Replica')
+    assert_equal :same_method_shape, CloneProvenance.classify(BEFORE + peer, AFTER + peer, 4)
+    expected = %i[unresolved unpaired_handler]
+    assert_equal expected, CloneProvenance.observe(BEFORE + peer, AFTER + peer + copy, 4)
+    assert_equal expected, CloneProvenance.observe(BEFORE + peer, AFTER + copy, 4)
+  end
+
+  def test_extra_method
+    copy = AFTER.sub('execute', 'copy')
+    assert_equal %i[unresolved unpaired_handler], CloneProvenance.observe(BEFORE, AFTER + copy, 4)
+  end
+
+  def test_overlapping_method_boundary
+    joined = AFTER.sub("  end\n  private", "  end; def next_step; end\n  private")
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, joined, [4, 8])
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, joined, [8, 4])
+  end
+
+  def test_namespace_exception_handling
+    %w[class module].product(%w[rescue ensure]).each do |type, clause|
+      scoped = "#{type} Container\n#{AFTER}#{clause}\n  cleanup\nend\n"
+      assert_equal [:unresolved], CloneProvenance.observe(scoped, scoped, 5)
+    end
+  end
+
+  def test_wrapped_copy_cannot_hide_under_a_matching_original
+    copy = AFTER.sub('def execute', 'private def copy')
+    conditional = AFTER.sub('def execute', "if ready\n  def copy").sub('  private', '  end')
+    [copy, conditional].each do |source|
+      assert Prism.parse(source).success?
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE, AFTER + source, 4)
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE + source, AFTER, 4)
+    end
+  end
+
+  def test_shared_boundary_with_an_unindexed_definition
+    ['def self.next_step', 'private def next_step'].each do |extra|
+      joined = AFTER.sub("  end\n  private", "  end; #{extra}; end\n  private")
+      assert Prism.parse(joined).success?
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE, joined, [4, 8])
+    end
+  end
+
+  def test_visibility_on_a_queried_method_boundary
+    leading = AFTER.sub('def execute', 'private; def execute')
+    trailing = AFTER.sub("  end\n  private", '  end; private')
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, leading, [2, 4])
+    assert_equal [:unresolved], CloneProvenance.observe(BEFORE, trailing, [4, 8])
+    assert_equal :same_method_shape, CloneProvenance.classify(BEFORE, AFTER, [2, 8])
+  end
+
+  def test_bad_locations
+    [nil, 0, -1, '4', 4..5, [4, nil], [4, 5.5]].each do |lines|
+      assert_equal [:unresolved], CloneProvenance.observe(BEFORE, AFTER, lines)
+    end
+  end
+end

@@ -8,29 +8,44 @@ module CloneProvenance
   module_function
 
   def methods_in(body, scope = [], found = {})
-    Array(body&.body).each do |node|
-      case node
-      when Prism::ClassNode, Prism::ModuleNode
-        methods_in(node.body, scope + [[node.type, node.constant_path.slice]], found)
-      when Prism::DefNode
-        next if node.receiver
+    return found unless body
+    return unless body.is_a?(Prism::StatementsNode)
 
-        (found[scope + [node.name]] ||= []) << node
-      end
+    body.body.each do |node|
+      return nil unless collect_method(node, scope, found)
+    end
+    found
+  end
+
+  def collect_method(node, scope, found)
+    case node
+    when Prism::ClassNode, Prism::ModuleNode
+      owner = scope + [[node.type, node.constant_path.slice]]
+      return methods_in(node.body, owner, found)
+    when Prism::DefNode
+      (found[scope + [node.name]] ||= []) << node unless node.receiver
     end
     found
   end
 
   def parse(source)
     result = Prism.parse(source)
-    methods_in(result.value.statements) if result.success?
+    return unless result.success?
+
+    methods = methods_in(result.value.statements)
+    return unless methods
+
+    # A wrapped definition can hide a copy or share a line with the queried method.
+    indexed = methods.values.flatten.to_h { |method| [method.node_id, true] }
+    hidden = result.value.breadth_first_search { |node| node.is_a?(Prism::DefNode) && !indexed.key?(node.node_id) }
+    methods unless hidden
   end
 
-  def candidate(source, line)
-    matches = parse(source)&.select do |_, nodes|
-      nodes.one? && (nodes.first.location.start_line..nodes.first.location.end_line).cover?(line)
+  def candidate(methods, line)
+    matches = methods.select do |_, nodes|
+      nodes.any? { |node| (node.location.start_line..node.location.end_line).cover?(line) }
     end
-    matches.first if matches&.one?
+    matches.first if matches.one? && matches.values.first.one?
   end
 
   def unwrap(body)
@@ -106,23 +121,6 @@ module CloneProvenance
     normalized = handler(old, left)
     normalized && same_tree?(normalized, handler(current, right))
   end
-
-  def origin(before, key)
-    nodes = parse(before)&.fetch(key, nil)
-    nodes.first if nodes&.one?
-  end
-
-  def classify(before, after, added_lines)
-    lines = Array(added_lines)
-    return :unresolved if lines.empty?
-
-    key, nodes = candidate(after, lines.min)
-    return :unresolved unless nodes
-    return :unresolved if lines.max > nodes.first.location.end_line
-
-    previous = origin(before, key)
-    return :unresolved unless previous
-
-    comparable?(previous, nodes.first) ? :same_method_shape : :unresolved
-  end
 end
+
+require_relative 'clone_observation'
