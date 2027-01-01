@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.25.0 · Inspect one checkout at a time
+
+Run `ariki stats --current-checkout --days 7` inside a Git checkout to limit events, rules, latency and session totals to its recorded root path. The flag works with `--json`. Without it, the report still includes all local checkouts. If Git cannot resolve the root, the scoped command fails.
+
+Linked worktrees have distinct paths. Moving a checkout leaves earlier activity at the old path. Reusing a path can include earlier work. Session totals follow the stored attribution and can include work from other directories.
+
+The site now shows growth across 30 releases through 0.24.1. The installation guide separates preview, tool selection and verification in English and Spanish.
+
 ## 0.24.1 · When Stop resets its counter
 
 Stop now resets its counter when it finds no differences from the session baseline among files with uncommitted changes. This can happen after a commit or after restoring files to `HEAD`. Later edits can trigger up to three consecutive blocks in the same session.

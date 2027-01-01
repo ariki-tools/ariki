@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.25.0](CHANGELOG.md) · Run `ariki stats --current-checkout` to see activity recorded for this Git checkout. Omit the flag for all local activity.
+
 [Version 0.24.1](CHANGELOG.md) · Stop now resets its counter when it finds no differences from the session baseline among files with uncommitted changes. This can happen after a commit or after restoring files to `HEAD`. Later edits can trigger up to three consecutive blocks in the same session.
 
 [Version 0.24.0](CHANGELOG.md) · Run `ariki ci --fresh --json --health-details` to see results and timings for Git base selection, Kimün checks and progressive RuboCop checks. The optional `health_checks` field leaves the verdict unchanged. Omit `--health-details` when sharing reports with older Ariki versions.

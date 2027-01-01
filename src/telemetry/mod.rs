@@ -9,7 +9,7 @@ pub(crate) mod activity;
 mod stats;
 mod storage;
 
-pub use stats::{EventStats, SessionStats, Stats, render, stats};
+pub use stats::{EventStats, SessionStats, Stats, render, stats, stats_for};
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS events (

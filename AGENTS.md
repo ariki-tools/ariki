@@ -68,6 +68,13 @@ does not claim fresh timings. Keep both assistant guides clear about which
 rows are measured and which result controls signoff.
 
 ## Website updates
+Read the [positioning and evidence](brand/README.md#what-the-home-page-promises) first.
+Lead with why code needs to stay understandable and easy
+to change after the first release. See [who Ariki serves](docs/architecture/vision.md)
+and [the feedback loop](docs/WHY.md). Keep the first Git check in the
+walkthrough. Review the headline, search preview and evidence link together
+in both languages. The 500th commit is an illustration, not a measured outcome.
+
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.

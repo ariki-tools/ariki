@@ -21,6 +21,16 @@
 
 ## Website checks
 
+Compare both home pages with the [brand brief](../brand/README.md#what-the-home-page-promises)
+and [product vision](architecture/vision.md).
+A new reader should be able to explain why Ariki matters as a project grows
+before reading the first command. Check the same promise in the page title
+and the social preview. Follow the illustration link to the measured example.
+Open the installation guide from both homepages. Check the tool groups with
+the keyboard and confirm the preview is separate from the install command.
+Compare the examples with the current `ariki setup` and `ariki guide` output.
+Keep the illustrative 500th commit separate from the 48 observed Rust commits.
+
 Build with Node.js 22.23.4 or newer and Bun. Keep the [site manifest](../site/package.json)
 and [frozen lockfile](../site/bun.lock) together. For a dependency update, run
 `bun audit` in `site/` and `just site-check` at the repository root. Verify the
@@ -36,7 +46,13 @@ Open the name link from both home pages and both guides. It should load
 `/name/` or `/es/name/` directly. Switch languages on the new page and
 follow the link back to the guide. Check the sitemap and both assistant guides.
 
-The history chart covers the first 49 commits through v0.5.0. Its CSV is a
+The release chart at `#dogfood` covers 30 releases from v0.5.0 through
+v0.24.1. Reproduce its CSV using the instructions in `site/tools/releases.py`
+with a full clone, Python 3.12+ and Kimün 0.55.0. Show the last measured
+release explicitly. Keep the same measurement policy across the series.
+Compare the table, SVG and CSV in both languages before deployment.
+
+The archived history chart covers the first 49 commits through v0.5.0. Its CSV is a
 fixed snapshot, independent of the current release. `site/deploy.sh` builds the
 Astro + Starlight site into `site/dist/` and bundles `site/public/assets/history.js`,
 `site/public/assets/history-data.js` and the CSV together.

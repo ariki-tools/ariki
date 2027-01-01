@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.25.0](CHANGELOG.md) · Usa `ariki stats --current-checkout` para consultar la actividad registrada en esta copia de trabajo de Git. Sin esa opción verás la actividad local de todas las copias.
+
 [Versión 0.24.1](CHANGELOG.md) · Stop ahora reinicia el contador si no detecta diferencias respecto al inicio de la sesión entre los archivos con cambios sin confirmar. Esto puede ocurrir tras un commit o al restaurar archivos a `HEAD`. Las ediciones posteriores pueden provocar hasta tres bloqueos consecutivos en la misma sesión.
 
 [Versión 0.24.0](CHANGELOG.md) · Usa `ariki ci --fresh --json --health-details` para ver los resultados y tiempos de la selección de base en Git, los controles de Kimün y el análisis progresivo de RuboCop. El campo opcional `health_checks` no cambia el veredicto. Omite `--health-details` al compartir informes con versiones anteriores de Ariki.

@@ -1,7 +1,8 @@
 ---
-const title = 'Ariki | Haz que tu código mejore mientras tu proyecto crece';
+import ReleaseGrowth from '../../components/ReleaseGrowth.astro';
+const title = 'Ariki | Crea software en el que puedas confiar, con o sin IA';
 const description =
-  'La IA hace fácil lanzar la v1. Ariki mantiene la calidad del código al alza mientras tu proyecto crece — junto a Git, Claude Code, Codex, Cursor y Antigravity.';
+  'Ariki detecta código duplicado y funciones difíciles de entender mientras trabajas. Revisa cambios en tu equipo con Git, con o sin agentes de IA.';
 const schema = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
@@ -47,9 +48,9 @@ const schema = JSON.stringify({
 <meta property="og:image" content="https://ariki.tools/assets/social-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
+<meta property="og:image:alt" content="Ariki. Crea software en el que puedas confiar, con o sin IA.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image:alt" content="Ariki, controles de calidad con Git y agentes de IA">
+<meta name="twitter:image:alt" content="Ariki. Crea software en el que puedas confiar, con o sin IA.">
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="alternate" type="text/plain" href="/es/llms.txt" title="Guía para asistentes">
 <script type="application/ld+json" set:html={schema} />
@@ -68,49 +69,48 @@ const schema = JSON.stringify({
 <header class="band hero" id="top">
   <div class="wrap">
     <div>
-      <h1>Revisa tus cambios en Git antes del commit</h1>
-      <p>Ariki ejecuta las revisiones de tu proyecto en tu equipo y te muestra qué corregir. Trabaja desde la terminal sin IA o conecta Claude Code, Codex, Cursor o Antigravity.</p>
+      <h1>Crea software en el que puedas confiar, con o sin IA</h1>
+      <p>Desde la primera versión hasta el commit 500, mantén tu código fácil de entender y modificar. Ariki detecta funciones complejas mientras trabajas. Antes de compartir los cambios, busca duplicaciones y ejecuta las pruebas que configures.</p>
       <div class="install">
         <pre><code>brew install ariki-tools/tap/ariki</code></pre>
       </div>
-      <p>En un proyecto Git de confianza, guarda un cambio pequeño en un archivo que Git ya controla. Ejecuta <code>ariki check</code> en la carpeta del proyecto. Si Ariki detecta un problema, corrígelo y repite la revisión.</p>
-      <p class="actions"><a href="/es/docs/getting-started/quickstart/">Haz tu primera revisión</a> <a href="#dogfood">Ver la evolución de Ariki ↓</a></p>
-      <p class="small"><a href="/es/docs/changelog/">Ariki 0.24.1</a> · macOS · Linux · MIT</p>
+      <p class="actions"><a href="/es/docs/getting-started/quickstart/">Haz tu primera revisión</a></p>
+      <p class="small"><a href="/es/docs/changelog/">Ariki 0.25.0</a> · macOS · Linux · MIT</p>
     </div>
-    <img src="/assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
+    <figure>
+      <img src="/assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
+      <figcaption><a href="#dogfood">Cómo creció Ariki a lo largo de 30 versiones</a></figcaption>
+    </figure>
   </div>
 </header>
 
 <main id="software">
 <section class="band"><div class="wrap two">
 <div>
-<h2>Elige cuándo revisar</h2>
-<p>Un hook es un comando que se ejecuta automáticamente cuando ocurre algo, como crear un commit. Prueba los comandos a mano primero y después conéctalos con Git y tus agentes.</p>
-<p>Antes de conectar Git, <a href="/es/docs/troubleshooting/#revisar-una-alerta-de-git-lfs">revisa los hooks y los comandos locales</a> con <code>ariki doctor --hooks</code>.</p>
-<details class="event" open><summary>Mientras editas <code>ariki check</code></summary><p>Revisa los cambios pendientes al instante. Si una función empieza a enredarse, separa una tarea y repite la revisión. Los agentes conectados reciben el aviso dentro del propio ciclo.</p></details>
-<details class="event"><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa exactamente lo que seleccionaste con <code>git add</code>. Si preparaste parte de un archivo, compara <code>git diff</code> con <code>git diff --cached</code>, ya que algunos linters leen el archivo del disco.</p></details>
-<details class="event"><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>En un proyecto de confianza, guarda primero tu cambio en una rama. Compara HEAD contra la base y ejecuta tus pruebas en local, manteniendo la CI independiente en el servidor.</p></details>
+<h2>Detecta problemas cuando el cambio aún es pequeño</h2>
+<p>En un proyecto Git de confianza, guarda un cambio pequeño en un archivo que Git ya rastrea. Ejecuta <code>ariki check</code> en la carpeta del proyecto. Puedes empezar sin hooks ni agentes de IA.</p>
+<details class="event" open><summary>Al editar <code>ariki check</code></summary><p>Si una función tiene demasiadas condiciones, extrae una decisión a otra función con un nombre claro. Repite la revisión y prueba que el comportamiento siga igual.</p></details>
+<details class="event"><summary>Antes del commit <code>ariki check --stage</code></summary><p>Revisa los archivos que elegiste con <code>git add</code>. Si preparaste solo una parte, compara <code>git diff</code> con <code>git diff --cached</code>. Algunos analizadores leen el archivo completo del disco.</p></details>
+<details class="event"><summary>Antes de compartir <code>ariki ci --fresh</code></summary><p>Haz el commit en tu rama. Deja el directorio de trabajo limpio y asegúrate de tener la rama destino en local. Ariki revisa los cambios confirmados y ejecuta las tareas configuradas. Añade <code>--json</code> para ver el commit y los controles omitidos en el <a href="/es/docs/guides/local-ci/">informe de CI</a>. Mantén controles independientes en el servidor.</p></details>
+<a href="/es/docs/guides/tiers/">Conoce cada revisión →</a>
 </div>
 <div>
-<h2>Estado en un vistazo</h2>
-<p>Ve la salud del código, los cambios pendientes y cada nivel de control directamente en la terminal mientras trabajas con tus agentes.</p>
-<pre class="term"><span class="m">$ ariki guide</span>
-<span class="o">✓</span> rama feat/billing · 4 archivos modificados
-<span class="a">→</span> siguiente paso: ejecuta `ariki check` antes de preparar
-
-<span class="m">Statusline:</span>
-Opus 5.5/high · ctx 38% · $2.41 · cache 93%
-⎇ feat/billing ±4 · <span class="o">health A++ 98.5</span> · change <span class="o">✓</span> · stage <span class="o">✓</span> · push <span class="o">✓</span></pre>
-<p class="small" style="margin-top:12px"><a href="/es/docs/guides/tiers/">Explora los niveles de revisión →</a></p>
+<h2>Decide el siguiente paso</h2>
+<p>Consulta a Ariki desde la terminal. Al guardar un cambio antes de prepararlo para el commit, te sugiere revisarlo, corregir el primer problema y repetir la revisión.</p>
+<pre class="term" lang="en"><span class="a">$ ariki guide</span>
+Run ariki check to review your changes. Fix the first problem it reports, then run it again.</pre>
+<p>¿Prefieres recibir avisos automáticos? Los hooks pueden avisar a Claude Code y Codex durante la edición, o a Cursor y Antigravity al terminar un turno. La <a href="/es/docs/reference/statusline/">línea de estado</a> depende del cliente. Codex usa sus propios campos.</p>
+<p>Antes de activar los hooks, <a href="/es/docs/troubleshooting/#revisa-los-hooks-de-git-antes-de-instalar">revisa los comandos locales</a> con <code>ariki doctor --hooks</code>. Esta inspección no confirma que un hook se haya ejecutado.</p>
 </div>
 </div></section>
 
-<section class="band alt" id="dogfood"><div class="wrap case">
+<ReleaseGrowth lang="es">
+<div class="case">
 <div>
 <p class="era">13–16 de diciembre de 2026 · 49 commits</p>
-<h2>Cómo Ariki mantuvo A++ mientras duplicaba su tamaño</h2>
-<p>Kimün dio al prototipo en Python <strong>89,18 puntos sobre 100</strong>. Al reescribirlo en Rust, el puntaje subió a <strong>97,29</strong>. Ahí ocurrió la mayor parte del salto. El gráfico empieza en el primer commit de Rust para mostrar cómo la calidad siguió subiendo al crecer el código.</p>
-<p>Desde la reescritura, el código analizado pasó de 3235 a 8293 líneas mientras el puntaje subió a <strong>98,48</strong> y las pruebas declaradas aumentaron de <strong>47 a 180</strong>.</p>
+<h2>Cómo creció Ariki hasta la versión 0.5.0</h2>
+<p>En 48 commits de Rust, el código medido pasó de <strong>3.235 a 8.293 líneas</strong> y las pruebas declaradas pasaron de <strong>47 a 180</strong>. La nota de mantenibilidad de Kimün subió de <strong>97,29 a 98,48</strong> sobre 100, con cinco bajadas en el camino.</p>
+<p>El prototipo en Python obtuvo 89,18. El gráfico empieza en el primer commit de Rust para comparar un mismo lenguaje. Estas mediciones no permiten saber cuánto aportaron los controles de Ariki.</p>
 <details class="event"><summary>¿Qué cambiaron las ocho correcciones?</summary>
 <p>Ocho commits llevan la etiqueta <code>fix</code>. Por ejemplo, una revisión de solo lectura podía quedar bloqueada por cambios de otra sesión. El <a href="https://github.com/ariki-tools/ariki/commit/46f3966">commit 17</a> limitó el control a los cambios desde el inicio de la sesión. El puntaje bajó ligeramente aunque el comportamiento mejoró.</p>
 <p>Contamos etiquetas de commits. Una corrección puede resolver varios problemas y una función nueva también puede corregir un error. El historial no revela cuántos errores quedan.</p></details>
@@ -149,12 +149,13 @@ Opus 5.5/high · ctx 38% · $2.41 · cache 93%
 <p class="legend">Los puntos indican correcciones. El rombo indica una corrección de seguridad.</p>
 <a href="/assets/history.csv" download>Descargar las 49 mediciones (CSV)</a>
 </figure>
-</div></section>
+</div>
+</ReleaseGrowth>
 
 <section class="band"><div class="wrap two">
-<div><h2 id="herramientas">Qué herramientas coordina</h2>
-<p>Kimün mide la salud del código. Gitleaks puede detectar credenciales expuestas. Los analizadores comprueban las convenciones del proyecto y tus pruebas verifican el comportamiento. La cobertura depende de lo que instales y configures.</p>
-<a href="/es/docs/getting-started/install/#herramientas">Explora las herramientas →</a></div>
+<div><h2 id="herramientas">¿Tu proyecto ya tiene código duplicado?</h2>
+<p>Activa la <a href="/es/docs/reference/configuration/#duplicación-progresiva">revisión progresiva de duplicación</a> para comparar cada cambio con su rama destino. Ariki puede bloquear copias nuevas aunque baje el porcentaje total. La meta predeterminada sigue en el 5 %. También se aplican los límites propios de Kimün.</p>
+<a href="/es/docs/getting-started/install/#herramientas">Elige herramientas para tu proyecto →</a></div>
 <div><h2>Qué sigue en tus manos</h2>
 <p>Tú decides qué necesitan tus usuarios y escribes la solución. Ariki no garantiza la seguridad. Un precio mal calculado o un permiso ausente pueden pasar los controles. Prueba esos casos y pide que alguien revise el cambio.</p>
 <a href="/es/docs/reference/data-and-privacy/">Datos y privacidad →</a></div>

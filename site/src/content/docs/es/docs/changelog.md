@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.25.0 · Consulta la actividad de una copia de trabajo
+
+Usa `ariki stats --current-checkout --days 7` para consultar una sola copia de trabajo, incluso si tienes varias del mismo proyecto. [Cómo interpretar los datos](/es/docs/reference/data-and-privacy/#actividad-de-una-copia-de-trabajo).
+
+La [portada](/es/#dogfood) compara 30 versiones de Ariki. Consulta los datos, abre cada commit o repite la medición con Kimün.
+
 ## 0.24.1 · Cuándo se reinicia el contador de Stop
 
 Stop ahora reinicia el contador si no detecta diferencias respecto al inicio de la sesión entre los archivos con cambios sin confirmar. Esto puede ocurrir tras un commit o al restaurar archivos a `HEAD`. Las ediciones posteriores pueden provocar hasta tres bloqueos consecutivos en la misma sesión.

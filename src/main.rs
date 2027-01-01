@@ -151,6 +151,9 @@ enum Cmd {
     },
     /// What the hooks and gates did, and what sessions cost
     Stats {
+        /// Include only rows recorded under this Git worktree's exact root path
+        #[arg(long)]
+        current_checkout: bool,
         #[arg(long, default_value_t = 7)]
         days: u32,
         #[arg(long)]
@@ -324,7 +327,11 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             with.as_deref(),
             agent.unwrap_or(Agent::Claude),
         ) as u8),
-        Cmd::Stats { days, json } => cmd_stats(days, json),
+        Cmd::Stats {
+            days,
+            json,
+            current_checkout,
+        } => cmd_stats(days, json, current_checkout),
         Cmd::Doctor {
             codex_stream_stdin: true,
             ..
