@@ -1,4 +1,4 @@
-use super::changes::overlaps;
+use super::overlap::first_overlap;
 use super::*;
 
 #[test]
@@ -8,9 +8,26 @@ fn hunk_boundaries_are_inclusive() {
         start_line: 10,
         end_line: 17,
     };
-    assert!(!overlaps(&location, &[(1, 9), (18, 20)]));
-    assert!(overlaps(&location, &[(17, 18)]));
-    assert!(overlaps(&location, &[(8, 10)]));
+    let overlap = |ranges: &[(usize, usize)]| first_overlap(&location, ranges);
+    assert_eq!(overlap(&[]), None);
+    assert_eq!(overlap(&[(1, 9), (18, 20)]), None);
+    assert_eq!(overlap(&[(17, 18)]), Some((17, 17)));
+    assert_eq!(overlap(&[(8, 10)]), Some((10, 10)));
+    assert_eq!(overlap(&[(1, usize::MAX)]), Some((10, 17)));
+    assert_eq!(overlap(&[(1, 2), (9, 12), (15, 19)]), Some((10, 12)));
+}
+
+#[test]
+fn overlap_hint_escapes_paths_and_keeps_separate_hunks_separate() {
+    let file = " a\nb.rs";
+    let loc = Location {
+        file_path: file.into(),
+        start_line: 40,
+        end_line: 52,
+    };
+    let message = overlap::check_file(file, &[loc], &[(38, 42), (49, 50)]).unwrap_err();
+    assert_eq!(message.lines().count(), 1);
+    assert!(message.contains(r#"" a\nb.rs":40-52. Review lines 40-42 first."#));
 }
 
 #[test]
@@ -130,4 +147,19 @@ fn missing_subtrees_do_not_trigger_lazy_fetches() {
         "needs Git 2.45"
     };
     assert!(error.contains(expected), "{error}");
+}
+
+#[test]
+fn inverted_locations_are_rejected_before_intersection() {
+    let report = serde_json::json!({
+        "metrics": {"duplicated_lines": 6, "total_code_lines": 100, "duplicate_groups": 1},
+        "groups": [{"locations": [
+            {"file_path": "a.py", "start_line": 10, "end_line": 15},
+            {"file_path": "b.py", "start_line": 1, "end_line": 6}
+        ]}]
+    });
+    let mut broken = report.clone();
+    broken["groups"][0]["locations"][0]["end_line"] = 5.into();
+    assert!(parse(&report.to_string()).is_ok());
+    assert!(parse(&broken.to_string()).is_err());
 }

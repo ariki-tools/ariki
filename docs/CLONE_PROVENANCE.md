@@ -22,8 +22,11 @@ The [offline probe](../tests/clone_provenance.rb) pairs methods. The [observatio
 | Observation | What to review |
 | --- | --- |
 | `same_method_shape, outer_begin, local_rename, exception_lookup_unknown` | The outer block covered the entire method and the handler renamed its local. Check the exception class manually. Explicit `StandardError` can resolve to a shadowed constant. |
+| `same_method_shape, context_changed` | Review edits outside the method. Removing a visibility declaration or redefining a constant can change behavior even when both handlers name `StandardError`. |
 | `unresolved, unpaired_handler` | An identical normalized handler lacks a unique predecessor at its destination. Check for a new copy even when the queried method itself has a predecessor. |
 | `unresolved` | The input is incomplete, ambiguous, changed or unsupported. Review the original match. |
+
+For a matched method, the probe compares the bytes before its definition and the bytes after its end separately. It appends `context_changed` if either differs. This includes whitespace, comments and unrelated edits in the same file. The flag cannot tell which edit matters. An unchanged context cannot establish visibility, constant resolution or runtime equivalence. Changes in other files remain invisible.
 
 The [synthetic cases](../tests/test_clone_provenance.rb) compare both directions of a rewrite. They keep a pre-existing peer with different protected operations, then copy its handler into a third owner. Removing the peer while adding the copy still leaves the new owner unpaired. Every supplied line must belong to the same unique method. A line shared by two methods, a partial `begin`, a change from module to class or a class or module body with its own `rescue` or `ensure` requires review.
 

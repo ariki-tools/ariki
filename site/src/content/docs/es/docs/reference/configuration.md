@@ -84,6 +84,8 @@ Si ninguna revisión contiene código, Ariki muestra un aviso. Si solo la nueva 
 
 Activa `progressive_duplication = true` en `[gate]` para impedir que crezca la duplicación heredada y bloquear líneas añadidas en bloques duplicados durante el push y en `ariki ci`.
 
+Si el bloque abarca las líneas 40 a 52 y añadiste las líneas 38 a 42 y 49 a 50, Ariki señala primero las líneas 40 a 42. Ejecuta `km dups --show-all --format json` en la misma copia de trabajo y revisa todas las ubicaciones del grupo. El aviso indica dónde coincide tu cambio con el bloque. La duplicación podía existir antes. El bloqueo se mantiene.
+
 Kimün aplica las reglas de `.gitignore` versionadas en cada revisión. Ariki crea un directorio `.git` vacío en la copia temporal, sin copiar hooks ni ajustes locales de Git. Revisa por separado los cambios en las reglas de exclusión porque pueden cambiar qué archivos se cuentan.
 
 Usa la rama destino real de la solicitud de cambio. Por ejemplo, si la rama depende de otra, ejecuta `ariki ci --fresh --base origin/parent`. Se necesita un único ancestro común y suficiente historial. La comparación progresiva vuelve a medir ambas revisiones. Guarda las líneas de resumen del trabajo de CI para seguir la evolución. Un aumento de líneas duplicadas falla incluso cuando baja el porcentaje. Las líneas nuevas dentro de duplicados también fallan aunque se elimine otra copia.

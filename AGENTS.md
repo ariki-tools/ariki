@@ -73,7 +73,8 @@ Lead with why code needs to stay understandable and easy
 to change after the first release. See [who Ariki serves](docs/architecture/vision.md)
 and [the feedback loop](docs/WHY.md). Keep the first Git check in the
 walkthrough. Review the headline, search preview and evidence link together
-in both languages. The 500th commit is an illustration, not a measured outcome.
+in both languages. Check that both home pages link to the same release
+described in the English and Spanish changelogs. The 500th commit is an illustration, not a measured outcome.
 
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
@@ -202,7 +203,11 @@ scanners and use check names instead of positions in the steps array.
   the full project lint command. Test a divergent base on push and in CI.
   Test both strict and progressive duplication with a distinct Git base when editing
   `src/gates/duplication.rs`. Calibrate inherited debt before initialization and
-  test an independent Kimün limit separately. Cover forced Git color and
+  test an independent Kimün limit separately. For overlap diagnostics, check the
+  first added range inside the block in both push and CI. Keep project paths out
+  of CI JSON. See [the regression tests](tests/support/duplication.rs) and
+  [range intersection](src/gates/duplication/overlap.rs).
+  Cover forced Git color and
   deletions on a diverged base in `src/gates/duplication_test.rs`. Preserve whitespace in NUL-delimited
   Git paths in `src/util.rs` and cover it in `src/util_test.rs`. Keep both assistant guides aligned
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
