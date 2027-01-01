@@ -90,3 +90,19 @@ fn nul_records_preserve_the_first_path_verbatim() {
     assert_eq!(finish(Some(0), files.into(), "git", 10).text, files);
     assert_eq!(finish(Some(0), " rev\n".into(), "git", 10).text, "rev");
 }
+
+#[test]
+fn invalid_git_diagnostics_cannot_turn_into_a_clean_search() {
+    let cmd = command(
+        &[
+            "sh",
+            "-c",
+            r"printf 'ok.py\000'; printf 'error: unreadable \377\n' >&2",
+        ],
+        None,
+        false,
+    );
+    let out = feed(cmd, "git", None, 5, Capture::GitSearch);
+    assert_eq!(out.code, 2);
+    assert!(out.text.is_empty());
+}

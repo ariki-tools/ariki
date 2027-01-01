@@ -28,3 +28,15 @@ fn read_error(err: &str) -> bool {
     err.lines()
         .any(|line| failures.iter().any(|prefix| line.starts_with(prefix)))
 }
+
+// Git diagnostics may quote paths with bytes outside UTF-8. Never lose the error prefix.
+pub(super) fn diagnostics(mut src: std::process::ChildStderr) -> std::thread::JoinHandle<String> {
+    use std::io::Read;
+    std::thread::spawn(move || {
+        let mut bytes = Vec::new();
+        if src.read_to_end(&mut bytes).is_err() {
+            return "error: incomplete Git diagnostics".to_owned();
+        }
+        String::from_utf8_lossy(&bytes).into_owned()
+    })
+}

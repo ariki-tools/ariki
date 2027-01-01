@@ -230,6 +230,7 @@ scanners and use check names instead of positions in the steps array.
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
   limit and the fixed duplication check in `templates/ci.yml`.
   For caller queries, test Git trace output alongside unreadable files. A diagnostic must never become a path.
+  Run `cargo test --lib invalid_git_diagnostics` to verify that invalid UTF-8 in a Git error cannot hide a skipped file.
   Keep incomplete calls in the [scanner regression](tests/graph_callers.rs) when changing [row validation](src/graph/evidence/stream.rs).
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
   The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in

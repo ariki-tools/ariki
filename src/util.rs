@@ -122,7 +122,10 @@ fn feed(
 
 fn collect(mut child: std::process::Child, name: &str, secs: u64, capture: Capture) -> Output {
     let out = reader(child.stdout.take().expect("piped stdout"));
-    let err = child.stderr.take().map(reader);
+    let err = child.stderr.take().map(match capture {
+        Capture::GitSearch => search::diagnostics,
+        _ => reader,
+    });
     let code = wait(&mut child, Duration::from_secs(secs));
     let out = out.join().unwrap_or_default();
     let err = err
