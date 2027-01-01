@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.27.0 · Check how much of a caller search ran
+
+`ariki graph callers NAME` labels possible calls and warns about namesakes. Add `--json` for aggregate counts and batch status. Partial and unavailable searches exit with a nonzero code. Scripts should check the status before interpreting a zero. This change affects only the caller search. Graph impact, hooks and local history keep their existing behavior. [Read the results](/docs/reference/commands/#check-a-caller-search).
+
 ## 0.26.0 · Compare activity across selected checkouts
 
 Repeat `--checkout LABEL=PATH` with `ariki stats` to see event counts, decisions and latency by alias. Use `--days` to choose a window and `--json` for structured output. The report omits paths, session IDs and costs. Choose aliases you can share. [Read the comparison](/docs/reference/data-and-privacy/#compare-checkouts).

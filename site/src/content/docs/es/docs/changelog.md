@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.27.0 · Comprueba qué parte de la búsqueda de llamadas se ejecutó
+
+`ariki graph callers NOMBRE` indica posibles llamadas y advierte de nombres compartidos. Añade `--json` para ver los totales y el estado de los lotes. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero. Si usas un script, comprueba el estado antes de interpretar un cero. Solo cambia la búsqueda de llamadas. El análisis de impacto, los hooks y el historial local mantienen su comportamiento. [Cómo leer los resultados](/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas).
+
 ## 0.26.0 · Compara la actividad de varias copias de trabajo
 
 Repite `--checkout ALIAS=RUTA` en `ariki stats` para ver eventos, decisiones y latencia por alias. Usa `--days` para elegir el período y `--json` para obtener datos estructurados. El informe omite rutas, identificadores de sesión y gastos. Elige alias que puedas compartir. [Cómo leer la comparación](/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo).

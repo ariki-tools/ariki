@@ -25,7 +25,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki policy --file ARCHIVO [--explain] [--base REF]` | Verifica o ejecuta controles obligatorios de equipo desde una política fijada |
 | `ariki wt new\|list\|sync\|clean` | Crea, lista, sincroniza (incluso ramas apiladas) y limpia worktrees de Git |
 | `ariki review [--base] [--tier] [--agents]` | Ejecuta revisión agéntica headless enrutada por riesgo |
-| `ariki graph callers NOMBRE` | Encuentra cada llamada a una función y su función contenedora |
+| `ariki graph callers NOMBRE [--json]` | Busca posibles llamadas por nombre. [Comprueba el estado de la búsqueda](#comprobar-una-búsqueda-de-llamadas). |
 | `ariki graph impact [--base REF]` | Detecta llamadas huérfanas e importaciones rotas tras borrar o cambiar firmas. Los códigos desconocidos de Kimün conservan la búsqueda por nombre |
 | `ariki index [--background] [--status]` | Construye o inspecciona índices SCIP (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
 | `ariki knowledge check [--against FILE] [--json]` | [Comparar tablas de referencia](#knowledge) |
@@ -37,6 +37,29 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki stats --checkout ALIAS=RUTA [--days N] [--json]` | Compara eventos, decisiones y latencia por alias. [Cómo leer la comparación](/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo). |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |
+
+## Comprobar una búsqueda de llamadas
+
+Antes de cambiar una función llamada `parse`, localiza las posibles llamadas con ast-grep. El primer comando muestra los resultados para revisarlos. El segundo devuelve solo datos agregados.
+
+```bash
+ariki graph callers parse
+ariki graph callers parse --json
+```
+
+Usa el nombre sin prefijos, como `parse` o `save!`. Los nombres como `Foo::parse`, los métodos de asignación como `value=` y las expresiones como `parse()` devuelven `unavailable`. Ariki comprueba que pueda leer los archivos seleccionados en UTF-8. Aunque el lote termine bien, el analizador puede omitir archivos o construcciones del lenguaje.
+
+La coincidencia se basa en el nombre (`evidence: "name_only"`). Una llamada puede usar la función `parse` de otra biblioteca aunque haya una sola definición local. Comprueba la importación o el receptor de la llamada antes de editar.
+
+En el JSON (`schema_version: 1`), lee primero `status`. Compara los lotes completados (`batches_completed`) con el total (`batches_total`). Los campos `candidate_calls` y `matching_definitions` cuentan posibles llamadas y definiciones del mismo nombre.
+
+| Estado | Cómo interpretar los recuentos |
+| --- | --- |
+| `complete` | Terminaron todos los lotes de archivos compatibles seleccionados mediante Git. Los comentarios como `ast-grep-ignore` pueden ocultar coincidencias. Cero llamadas significa que la búsqueda no encontró ninguna. Pueden quedar archivos sin analizar o llamadas que se resuelven en tiempo de ejecución. |
+| `partial` | Solo se cuentan los lotes que terminaron correctamente. Los recuentos son mínimos. Comprueba los permisos y la codificación UTF-8 antes de repetir la búsqueda. |
+| `unavailable` | Ambos recuentos son `null`. Comprueba el nombre, el acceso a Git, los permisos, la codificación UTF-8 y la instalación de ast-grep antes de reintentar. |
+
+Con `partial` o `unavailable`, el comando devuelve un código distinto de cero. Conserva la salida JSON para explicar el problema. Si falta el informe o no puedes leerlo, deja el resultado como desconocido.
 
 ## Revisar los hooks después de actualizar
 

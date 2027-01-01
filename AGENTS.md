@@ -159,6 +159,16 @@ cache reuse and the failing step index in both text and JSON. Verify the CLI
 explains how to fix the entry. Cover tracked shell scripts in the push notice.
 Use a real Biome executable on PATH if the mise shim cannot find its version under the test HOME.
 
+When changing the [caller command](src/commands/graph_cmd.rs), run the
+[caller fixtures](tests/graph_callers.rs) with `cargo test --test graph_callers`.
+Check the [graph report](src/graph/evidence.rs) against an empty
+[selection](src/graph/evidence/selection.rs), a failed
+[batch](src/graph/evidence/batch.rs) and malformed [matches](src/graph/hit.rs).
+Check [graph exports](src/graph/mod.rs) and [scan results](src/graph/scan.rs)
+when reviewing changes to the caller interface.
+Keep the JSON aggregate free of names and paths. A completed search still
+needs review when an external function shares a local name.
+
 For impact analysis, test both legacy Kimün explanations and structured cause codes.
 Unknown codes must preserve name matching. End-to-end tests require a working
 `km --version` in CI. Only a missing local executable may skip dependent fixtures.
@@ -219,6 +229,9 @@ scanners and use check names instead of positions in the steps array.
   Git paths in `src/util.rs` and cover it in `src/util_test.rs`. Keep both assistant guides aligned
   with the configuration reference on Ariki’s ceiling, Kimün’s independent
   limit and the fixed duplication check in `templates/ci.yml`.
+  For caller queries, test Git trace output alongside unreadable files. A diagnostic must never become a path.
+  Run `cargo test --lib invalid_git_diagnostics` to verify that invalid UTF-8 in a Git error cannot hide a skipped file.
+  Keep incomplete calls in the [scanner regression](tests/graph_callers.rs) when changing [row validation](src/graph/evidence/stream.rs).
   With Git diagnostics enabled, status and hash queries must read stdout alone and still check the exit code.
   The same holds for Kimün results: call it through `util::run_data`, since it warns on stderr in
   shallow clones. Exercise the old Git fixture with duplication and complexity

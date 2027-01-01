@@ -20,6 +20,10 @@ in examples. Include the time window and the number of valid samples beside
 each latency percentile. A higher event count can reflect retries. It cannot
 establish adoption, time saved or defects prevented.
 
+When illustrating the [caller search](../site/src/content/docs/docs/reference/commands.md#check-a-caller-search),
+label matches as candidates and show the search status. A complete scan
+with zero matches cannot establish that a function is safe to remove.
+
 ### Why this message
 
 - [The first growth-focused home page](https://github.com/ariki-tools/ariki/pull/33)

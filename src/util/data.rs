@@ -11,16 +11,26 @@ pub fn run_data(cmd: &[&str], cwd: &Path, stdin: Option<&str>, secs: u64) -> Out
 }
 
 pub(super) enum Capture {
+    GitSearch,
     Diagnostics,
     Data,
 }
 
 impl Capture {
-    pub(super) fn join(self, code: Option<i32>, out: String, err: String) -> String {
-        match (self, code) {
-            (Self::Diagnostics, _) => out + &err,
-            (Self::Data, Some(0)) => out,
-            (Self::Data, _) => err + &out,
-        }
+    pub(super) fn output(
+        self,
+        code: Option<i32>,
+        out: String,
+        err: String,
+        name: &str,
+        secs: u64,
+    ) -> Output {
+        let (code, text) = match (self, code) {
+            (Self::GitSearch, _) => super::search::result(code, out, err),
+            (Self::Data, Some(0)) => (code, out),
+            (Self::Diagnostics, _) => (code, out + &err),
+            (Self::Data, _) => (code, err + &out),
+        };
+        super::finish(code, text, name, secs)
     }
 }

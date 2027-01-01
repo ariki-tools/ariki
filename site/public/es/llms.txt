@@ -4,7 +4,7 @@
 
 ## Revisar un cambio
 
-Usa un repositorio de confianza. Inspecciona los comandos del proyecto. Ejecuta `ariki guide` y `ariki doctor`. Guarda un cambio, revisa `git diff`, ejecuta `ariki check`, corrige los hallazgos y prueba el comportamiento. Antes del commit, revisa `git diff --cached` y ejecuta `ariki check --stage`. Algunos linters leen la copia de trabajo. Informa si Biome excluye todo el lote. Los incluidos aún pueden fallar.
+Usa un repositorio de confianza. Revisa los comandos del proyecto. Ejecuta `ariki guide` y `ariki doctor`. Guarda un cambio, revisa `git diff`, ejecuta `ariki check`, corrige los hallazgos y prueba el comportamiento. Antes del commit, revisa `git diff --cached` y ejecuta `ariki check --stage`. Algunos linters leen la copia de trabajo. Informa si Biome excluye todo el lote. Los incluidos aún pueden fallar.
 
 - [English guide](https://ariki.tools/llms.txt)
 
@@ -12,21 +12,21 @@ Usa un repositorio de confianza. Inspecciona los comandos del proyecto. Ejecuta 
 
 - [Explorar la documentación](https://ariki.tools/es/docs/)
 - [Probar el inicio rápido](https://ariki.tools/es/docs/getting-started/quickstart/)
-- [Instalar herramientas](https://ariki.tools/es/docs/getting-started/install/): Consulta `ariki setup` y `ariki updates`. `ariki doctor` indica disponibilidad, no ejecución. Pide permiso antes de instalar, cambiar ajustes o ejecutar `ariki init`.
+- [Instalar herramientas](https://ariki.tools/es/docs/getting-started/install/): Usa `ariki setup` y `ariki updates`. `ariki doctor` indica disponibilidad, no ejecución. Pide permiso antes de instalar, cambiar ajustes o ejecutar `ariki init`.
 - [Activar hooks](https://ariki.tools/es/docs/getting-started/enable-hooks/): Compara registros con `ariki sync --check`. Solo el usuario decide en qué confiar y qué comandos aprobar.
-- [Comprobar compatibilidad](https://ariki.tools/es/docs/getting-started/agents/): La protección depende de que el cliente envíe los comandos.
+- [Comprobar compatibilidad](https://ariki.tools/es/docs/getting-started/agents/): El cliente debe enviar los comandos para protegerlos.
 - [Comparar niveles de revisión](https://ariki.tools/es/docs/guides/tiers/)
 - [Crear un worktree](https://ariki.tools/es/docs/guides/worktrees/)
-- [Verificar la CI](https://ariki.tools/es/docs/guides/local-ci/): Ejecuta `ariki ci --strict --json` en una copia limpia. Informa de `skipped`, `unavailable` y `no tests ran`. La CI local puede devolver 0 con omisiones. El modo estricto y el signoff exigen controles completos y recientes. `--health-details` mide la selección de la base Git, Kimün y RuboCop progresivo en ejecuciones nuevas. Los tiempos no cambian el resultado.
+- [Verificar la CI](https://ariki.tools/es/docs/guides/local-ci/): Usa `ariki ci --strict --json` en una copia limpia. Indica `skipped`, `unavailable` y `no tests ran`. La CI local puede devolver 0 con omisiones. El modo estricto y el signoff exigen controles completos y recientes. `--health-details` mide la selección de la base Git, Kimün y RuboCop progresivo en ejecuciones nuevas. Los tiempos no cambian el resultado.
 - [Revisar una rama](https://ariki.tools/es/docs/guides/review/)
 - [Detectar documentación desactualizada](https://ariki.tools/es/docs/guides/stale-docs/)
 - [Aplicar políticas de equipo](https://ariki.tools/es/docs/guides/policies/)
-- [Consultar comandos](https://ariki.tools/es/docs/reference/commands/): Verifica con `ariki --help`.
+- [Consultar comandos](https://ariki.tools/es/docs/reference/commands/): Usa `ariki --help`.
 - [Configurar controles progresivos](https://ariki.tools/es/docs/reference/configuration/): Compara con la rama destino y la nota objetivo. RuboCop progresivo revisa cambios Ruby sin sustituir el lint completo. Nuevos duplicados pueden fallar bajo el 5% predeterminado de Ariki. Kimün y la plantilla de CI mantienen límites independientes.
 - [Entender un bloqueo](https://ariki.tools/es/docs/reference/guard-rules/): Consulta `ariki guard --json "CMD"` sin ejecutar CMD. Lee `decision`, `code` y `next_action`. Detente si falta la decisión o es inválida. Ante `ask`, espera la aprobación del usuario. Codex bloquea `ask`. Nunca reintentes un comando denegado.
 - [Ver la línea de estado](https://ariki.tools/es/docs/reference/statusline/): Usa `ariki statusline --config codex` para los campos nativos.
 - [Consultar el historial](https://ariki.tools/es/docs/reference/data-and-privacy/). Usa `ariki stats --current-checkout` o repite `--checkout ALIAS=RUTA` con alias públicos.
-- [Diagnosticar hooks](https://ariki.tools/es/docs/troubleshooting/): Consulta `ariki doctor --hooks`. Revisa registros inválidos o ambiguos antes de repararlos. Mantén privado el inventario. El registro por sí solo no demuestra confianza ni ejecución.
+- [Diagnosticar hooks](https://ariki.tools/es/docs/troubleshooting/): Usa `ariki doctor --hooks`. Revisa los registros antes de repararlos. Protege el inventario. El registro no prueba confianza ni ejecución.
 - [Consultar novedades](https://ariki.tools/es/docs/changelog/)
 
 ## Compartir cupos de pruebas
@@ -35,7 +35,7 @@ Usa un repositorio de confianza. Inspecciona los comandos del proyecto. Ejecuta 
 
 ## Revisar el impacto y la evidencia
 
-Usa `ariki graph impact` al cambiar firmas o eliminar funciones.
+Usa `ariki graph impact` tras cambiar firmas o borrar funciones. En `ariki graph callers NOMBRE --json`, lee `status`. Coincidencias por nombre. `partial` da mínimos y `unavailable` da `null`.
 
 - [Retomar una revisión](https://ariki.tools/es/docs/reference/commands/#retomar-el-trabajo-con-un-informe-local): Pasa el informe a `ariki handoff --base REF` con la base de confianza. La coincidencia solo cubre revisiones de Git. Repite los controles.
 - [Comparar tablas de referencia](https://ariki.tools/es/docs/reference/commands/#knowledge): Una coincidencia de `ariki knowledge check` no concede permisos.

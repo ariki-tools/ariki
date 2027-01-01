@@ -35,7 +35,7 @@ Use a trusted checkout. Inspect project commands first. Run `ariki guide` and `a
 
 ## Check impact and evidence
 
-Use `ariki graph impact` after changing signatures or removing functions.
+Use `ariki graph impact` after changing signatures or removing functions. For `ariki graph callers NAME --json`, check `status` first. Matches use names only. Partial counts are lower bounds. Unavailable counts are null.
 
 - [Resume a review](https://ariki.tools/docs/reference/commands/#resume-work-with-a-local-report): Feed a report to `ariki handoff --base REF` using the trusted target. A match covers Git revisions only. Rerun checks.
 - [Compare reference tables](https://ariki.tools/docs/reference/commands/#knowledge): A match from `ariki knowledge check` grants no permission.

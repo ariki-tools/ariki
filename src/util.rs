@@ -5,9 +5,11 @@ mod git;
 mod offline;
 use data::Capture;
 pub use data::run_data;
+mod search;
 pub(crate) use git::hash_objects;
 pub use git::{changed_files, git, git_output, git_with, has_head, repo_root, staged_files};
 pub(crate) use offline::OfflineGit;
+pub(crate) use search::git_search;
 
 use std::collections::HashMap;
 
@@ -120,16 +122,16 @@ fn feed(
 
 fn collect(mut child: std::process::Child, name: &str, secs: u64, capture: Capture) -> Output {
     let out = reader(child.stdout.take().expect("piped stdout"));
-    let err = child.stderr.take().map(reader);
+    let err = child.stderr.take().map(match capture {
+        Capture::GitSearch => search::diagnostics,
+        _ => reader,
+    });
     let code = wait(&mut child, Duration::from_secs(secs));
     let out = out.join().unwrap_or_default();
-    let err = err.and_then(|reader| reader.join().ok());
-    finish(
-        code,
-        capture.join(code, out, err.unwrap_or_default()),
-        name,
-        secs,
-    )
+    let err = err
+        .and_then(|reader| reader.join().ok())
+        .unwrap_or_default();
+    capture.output(code, out, err, name, secs)
 }
 
 /// Run a command, feeding `stdin`.

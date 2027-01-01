@@ -4,6 +4,7 @@
 
 mod altered;
 mod base;
+mod evidence;
 mod hit;
 mod impact;
 mod kimun;
@@ -12,6 +13,7 @@ mod rules;
 mod scan;
 
 pub use altered::Kind;
+pub use evidence::{CallerReport, Status, caller_report};
 pub use impact::Effect;
 pub use report::{caller_line, describe};
 pub use scan::{Caller, Scan, scan};
@@ -61,7 +63,7 @@ fn merge(mut by_name: Vec<Effect>, kimun: kimun::Told) -> Vec<Effect> {
     by_name
 }
 
-/// Every call of `name` in the repository.
+/// Legacy best-effort matches. Use [caller_report] when an empty result needs evidence.
 pub fn callers(root: &Path, name: &str) -> Vec<Caller> {
     scan(root, &mentioning(root, &[name])).callers(name)
 }

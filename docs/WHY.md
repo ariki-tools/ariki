@@ -69,6 +69,12 @@ decides: no review, one fast model, or a panel of vendors in parallel. Only find
 *Would prove it wrong:* panels that find nothing the static gates missed. `ariki stats` records
 each review's verdict so this can be checked.
 
+Before renaming a function, use the [caller search](../src/commands/graph_cmd.rs)
+to find places worth checking. Even a complete [scan](../src/graph/scan.rs)
+can match an external function with the same name. Confirm the import or
+receiver and test the behavior. A partial report gives a lower bound and
+an unavailable report leaves the count unknown.
+
 ## 5. Improve the defaults with data, without giving the data away
 
 Use `ariki stats --current-checkout --days 7` to inspect recorded activity in one

@@ -42,7 +42,7 @@ pub struct Scan {
 }
 
 impl Scan {
-    fn add(&mut self, found: Found) {
+    pub(super) fn add(&mut self, found: Found) {
         match found {
             Found::Def(d) => self.defs.push(d),
             Found::Call(c) => self.calls.push(c),
