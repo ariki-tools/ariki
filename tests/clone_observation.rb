@@ -57,14 +57,21 @@ module CloneProvenance
     [prior.first, node] if prior&.one? && comparable?(prior.first, node)
   end
 
-  def compare(old, current, lines)
+  def context(source, method)
+    location = method.location
+    [source.byteslice(0...location.start_offset).b, source.byteslice(location.end_offset..).b]
+  end
+
+  def compare(old, current, lines, before, after)
     prior, node = pair(old, current, lines)
     return [:unresolved] unless prior
 
     right = rescue_body(node)
     return %i[unresolved unpaired_handler] if extra_handler?(old, current, handler(node, right))
 
-    changes(rescue_body(prior), right)
+    flags = changes(rescue_body(prior), right)
+    flags << :context_changed unless context(before, prior) == context(after, node)
+    flags
   end
 
   def valid_lines?(lines)
@@ -79,7 +86,7 @@ module CloneProvenance
     current = parse(after)
     return [:unresolved] unless old && current
 
-    compare(old, current, lines)
+    compare(old, current, lines, before, after)
   end
 
   def classify(before, after, added_lines)

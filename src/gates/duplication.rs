@@ -2,6 +2,7 @@
 pub(super) mod baseline;
 mod changes;
 mod metrics;
+mod overlap;
 use crate::util::{OfflineGit, run_data};
 use metrics::Metrics;
 use serde::Deserialize;

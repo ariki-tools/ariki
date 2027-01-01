@@ -161,3 +161,43 @@ fn snapshot_honors_tracked_ignore_rules_without_hiding_visible_copies() {
     commit(&repo);
     check(&repo, "target", false, "head 50.0000% (8/16 lines)");
 }
+
+#[test]
+fn reports_the_added_line_inside_a_larger_match() {
+    if !has_km() {
+        return;
+    }
+    let repo = setup();
+    let different = BLOCK.replace("row.width", "row.depth");
+    repo.write("peer.py", &different);
+    repo.write("existing.py", BLOCK);
+    repo.write(".ariki.toml", "[gate]\nprogressive_duplication = true\n");
+    commit(&repo);
+    git(&repo, &["switch", "-qc", "topic"]);
+    // Move the match while keeping the project ratio and duplicate count stable.
+    repo.write("existing.py", &different);
+    repo.write("peer.py", BLOCK);
+    commit(&repo);
+    let log = check(&repo, "target", false, "Added lines overlap");
+    assert!(log.contains("Review line 4 first."), "{log}");
+    assert!(log.contains("km dups --show-all --format json"), "{log}");
+    assert!(!log.contains("row.width"), "{log}");
+    let push = repo.run(&["ariki", "push-check", "--base", "target"], None);
+    assert!(!push.status.success() && format!("{push:?}").contains("Review line 4 first."));
+
+    let json = repo.run(
+        &[
+            "ariki",
+            "ci",
+            "--base",
+            "target",
+            "--json",
+            "--health-details",
+        ],
+        None,
+    );
+    assert!(!json.status.success());
+    let report: serde_json::Value = serde_json::from_slice(&json.stdout).unwrap();
+    assert_eq!(report["status"], "failed");
+    assert!(!report.to_string().contains("peer.py"));
+}

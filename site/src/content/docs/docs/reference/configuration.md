@@ -84,6 +84,8 @@ When both revisions have no code, Ariki shows a note. If only the new revision l
 
 Set `progressive_duplication = true` in `[gate]` to prevent inherited duplication from growing and block added lines in duplicate blocks on push and in `ariki ci`.
 
+If the block spans lines 40–52 and you added lines 38–42 and 49–50, Ariki highlights 40–42 first. Run `km dups --show-all --format json` in the same checkout and review every location in the group. The overlap tells you where your change touches the block. The duplication may predate your change. The gate still blocks it.
+
 Kimün applies each revision’s tracked `.gitignore` rules to its snapshot. Ariki creates an empty `.git` directory for that purpose. It copies no hooks or local Git settings. Review changes to ignore rules separately because they can change which files count.
 
 Use the actual merge request target. For a stacked branch run `ariki ci --fresh --base origin/parent`. Fetch enough history to find one merge base. Progressive checks measure both revisions afresh. Retain the CI summary lines to track the trend. More duplicated lines fail even when the percentage falls. Added lines inside duplicate blocks still fail if another copy disappears.

@@ -181,3 +181,33 @@ class CloneObservationTest < Minitest::Test
     end
   end
 end
+
+# Byte ranges outside the method can affect its meaning even with an identical body.
+class CloneContextTest < Minitest::Test
+  SOURCE = CloneProvenanceTest::AFTER
+  CHANGED = %i[same_method_shape context_changed].freeze
+
+  def test_removing_visibility_after_the_method
+    hidden = SOURCE.sub('  private', '  private :execute')
+    visible = SOURCE.sub("  private\n", '')
+    assert_equal CHANGED, CloneProvenance.observe(hidden, visible, 4)
+  end
+
+  def test_explicit_exception_name_in_both_versions
+    shadowed = SOURCE.sub('class Worker', "class Worker\n  StandardError = ArgumentError")
+    assert_equal CHANGED, CloneProvenance.observe(SOURCE, shadowed, 5)
+  end
+
+  def test_unrelated_edit_after_the_class
+    assert_equal CHANGED, CloneProvenance.observe(SOURCE, "#{SOURCE}# notes\n", 4)
+  end
+
+  def test_only_local_normalization_with_multibyte_context
+    prefix = "# café\n"
+    before = prefix + CloneProvenanceTest::BEFORE
+    after = prefix + SOURCE
+    flags = %i[same_method_shape outer_begin local_rename exception_lookup_unknown]
+    assert_equal flags, CloneProvenance.observe(before, after, 5)
+    assert_equal flags + [:context_changed], CloneProvenance.observe(before, after.sub('é', 'e'), 5)
+  end
+end

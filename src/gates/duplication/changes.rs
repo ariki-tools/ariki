@@ -1,10 +1,11 @@
 //! Intersect Kimün locations with added lines in the working tree.
-use super::{Location, Report};
+use super::Report;
+use super::overlap::{Span, check_file};
 use crate::checks::added_ranges;
 use crate::util::OfflineGit;
-use std::collections::HashSet;
+use std::collections::BTreeSet;
 
-fn paths(git: &OfflineGit, args: &[&str]) -> Result<HashSet<String>, String> {
+fn paths(git: &OfflineGit, args: &[&str]) -> Result<BTreeSet<String>, String> {
     let out = git.output(args);
     if !out.ok() {
         return Err("Cannot list changes for duplication check.".into());
@@ -12,13 +13,7 @@ fn paths(git: &OfflineGit, args: &[&str]) -> Result<HashSet<String>, String> {
     Ok(out.text.split_terminator('\0').map(String::from).collect())
 }
 
-pub(super) fn overlaps(loc: &Location, ranges: &[(usize, usize)]) -> bool {
-    ranges
-        .iter()
-        .any(|&(start, end)| start <= loc.end_line && end >= loc.start_line)
-}
-
-fn additions(git: &OfflineGit, base: &str, file: &str) -> Result<Vec<(usize, usize)>, String> {
+fn additions(git: &OfflineGit, base: &str, file: &str) -> Result<Vec<Span>, String> {
     let args = [
         "--literal-pathspecs",
         "diff",
@@ -38,16 +33,6 @@ fn additions(git: &OfflineGit, base: &str, file: &str) -> Result<Vec<(usize, usi
         return Err(format!("Cannot compare {file:?}."));
     }
     Ok(added_ranges(&diff.text))
-}
-
-fn check_file(file: &str, locations: &[Location], ranges: &[(usize, usize)]) -> Result<(), String> {
-    if let Some(loc) = locations.iter().find(|loc| overlaps(loc, ranges)) {
-        return Err(format!(
-            "Added lines overlap a duplicate block at {file:?}:{}-{}.",
-            loc.start_line, loc.end_line
-        ));
-    }
-    Ok(())
 }
 
 pub(super) fn changed_blocks(git: &OfflineGit, base: &str, report: Report) -> Result<(), String> {

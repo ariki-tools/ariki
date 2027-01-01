@@ -3,6 +3,12 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.25.1 · Find the lines that triggered the block
+
+When the progressive check finds added lines inside a duplicate block, Ariki shows the file path, the full block range and the first overlap. Run `km dups --show-all --format json` to inspect the matching locations. The duplication may predate the edit. The blocking rules and defaults are unchanged.
+
+The Ruby comparison experiment remains an offline research tool. It has no effect on gate decisions.
+
 ## 0.25.0 · Inspect one checkout at a time
 
 Run `ariki stats --current-checkout --days 7` inside a Git checkout to limit events, rules, latency and session totals to its recorded root path. The flag works with `--json`. Without it, the report still includes all local checkouts. If Git cannot resolve the root, the scoped command fails.
