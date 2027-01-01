@@ -25,7 +25,7 @@ description: Complete reference for every Ariki subcommand.
 | `ariki policy --file FILE [--explain] [--base REF]` | Verify or run mandatory team checks from a pinned policy |
 | `ariki wt new\|list\|sync\|clean` | Create, inspect, sync (including stacked branches), and clean Git worktrees |
 | `ariki review [--base] [--tier] [--agents]` | Run risk-routed headless agentic code review |
-| `ariki graph callers NAME` | Find every call of a function and its enclosing function |
+| `ariki graph callers NAME [--json]` | Find candidate calls by name. [Check the search status](#check-a-caller-search). |
 | `ariki graph impact [--base REF]` | Flag left-behind calls and broken imports after removing or re-signing symbols. Unknown Kimün codes preserve name matching |
 | `ariki index [--background] [--status]` | Build or inspect ahead-of-time SCIP code indexes (`scip-go`, `scip-typescript`, `rust-analyzer`, etc.) |
 | `ariki knowledge check [--against FILE] [--json]` | [Compare reference tables](#knowledge) |
@@ -37,6 +37,29 @@ description: Complete reference for every Ariki subcommand.
 | `ariki stats --checkout LABEL=PATH [--days N] [--json]` | Compare events, decisions and latency by alias. [Read the comparison](/docs/reference/data-and-privacy/#compare-checkouts). |
 | `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
 | `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |
+
+## Check a caller search
+
+Before changing a function called `parse`, use ast-grep through Ariki to find possible callers. The first command shows matches for review. The second returns aggregates only.
+
+```bash
+ariki graph callers parse
+ariki graph callers parse --json
+```
+
+Use the bare name, such as `parse` or `save!`. Qualified names like `Foo::parse`, setters like `value=` and expressions like `parse()` return `unavailable`. Ariki checks selected files for readable UTF-8. A successful batch cannot prove that the parser recognized every file or language feature.
+
+Ariki matches by name (`evidence: "name_only"`). A call might use another library’s `parse` even if there is only one local definition. Check the import or receiver before editing.
+
+In JSON (`schema_version: 1`), read `status` first. Compare `batches_completed` with `batches_total`. The fields `candidate_calls` and `matching_definitions` count possible calls and definitions with that name.
+
+| Status | How to read the counts |
+| --- | --- |
+| `complete` | All batches of supported files selected through Git finished. Zero calls means the search found none. Some files can fall outside the scan and runtime calls can escape detection. |
+| `partial` | Only successful batches contribute to the counts. Treat them as lower bounds. Check permissions and UTF-8 encoding before retrying. |
+| `unavailable` | Both counts are `null`. Check the name, Git access, file permissions, UTF-8 encoding and whether ast-grep is installed before retrying. |
+
+With `partial` or `unavailable`, the command exits with a nonzero code. Keep the JSON output to explain the problem. If the report is missing or unreadable, treat the result as unknown.
 
 ## Check hooks after an upgrade
 

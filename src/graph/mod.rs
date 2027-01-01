@@ -4,6 +4,7 @@
 
 mod altered;
 mod base;
+mod evidence;
 mod hit;
 mod impact;
 mod kimun;
@@ -12,6 +13,7 @@ mod rules;
 mod scan;
 
 pub use altered::Kind;
+pub use evidence::{CallerReport, Status, caller_report};
 pub use impact::Effect;
 pub use report::{caller_line, describe};
 pub use scan::{Caller, Scan, scan};

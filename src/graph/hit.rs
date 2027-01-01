@@ -61,10 +61,14 @@ fn def(hit: &Value, name: String, file: String) -> Def {
 
 pub fn read(line: &str) -> Option<Found> {
     let hit: Value = serde_json::from_str(line).ok()?;
-    let name = text(&hit, &["metaVariables", "single", "N", "text"]).to_string();
-    let file = text(&hit, &["file"]).to_string();
-    match text(&hit, &["ruleId"]) {
-        "def" => Some(Found::Def(def(&hit, name, file))),
+    parse(&hit)
+}
+
+pub(super) fn parse(hit: &Value) -> Option<Found> {
+    let name = text(hit, &["metaVariables", "single", "N", "text"]).to_string();
+    let file = text(hit, &["file"]).to_string();
+    match text(hit, &["ruleId"]) {
+        "def" => Some(Found::Def(def(hit, name, file))),
         "call" => Some(Found::Call(Call {
             line: line_of(&hit["range"]["start"]),
             name,

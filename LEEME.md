@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.27.0](CHANGELOG.md) · Ejecuta `ariki graph callers parse --json` para [comprobar el estado de la búsqueda](https://ariki.tools/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas) antes de usar los totales. Una llamada a `parse` podría pertenecer a otra biblioteca. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero.
+
 [Versión 0.26.0](CHANGELOG.md) · Compara la [actividad por copia de trabajo](https://ariki.tools/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo) con `ariki stats --checkout uno=. --checkout dos=../ejemplo --days 7`. Ejecuta el comando en la primera raíz de Git y sustituye `../ejemplo` por la segunda. Usa alias públicos porque aparecen en el informe.
 
 [Versión 0.25.1](CHANGELOG.md) · Cuando el control progresivo encuentra líneas añadidas dentro de un bloque duplicado, Ariki muestra la ruta, el rango del bloque y el primer tramo donde coinciden.
