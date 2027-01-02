@@ -15,11 +15,13 @@ model or a prescribed workflow.
 
 ## Design
 
-An explicit command. It adds no gate, hook, default or stored data.
+This proposed command would run only on explicit request. It adds no gate,
+hook, default or stored data. The example assumes a runner that can identify
+the selected test and assertion.
 
 ```sh
 ariki prove-fix --base origin/main --test tests/cart.py \
-  --expect "assert 0 == 10" -- python3 -m pytest -q tests/cart.py
+  --expect "cart-total" -- python3 -m pytest -q tests/cart.py
 ```
 
 1. Resolve one merge base. Copy its committed files to a temporary directory,
@@ -27,27 +29,52 @@ ariki prove-fix --base origin/main --test tests/cart.py \
    hooks or Git filters.
 2. **Control.** Run the command on that copy. A failure here means that the
    environment or the old suite is broken.
-3. **Before.** Copy the files named by `--test` over it and run again. This run
-   must fail.
-4. **After.** Copy HEAD to a second directory and run again. This run must pass.
+3. **Before.** Make a fresh copy of the base. Apply only the test additions
+   named by `--test` and run the command again. This run must fail.
+4. **After.** Copy HEAD to a third directory and run again. This run must pass.
    Refuse uncommitted changes, as `ariki ci` does.
 
 | Control | Before | After | Result |
 | --- | --- | --- | --- |
-| pass | fails with the `--expect` text | pass | `proven` |
-| pass | fails, text absent or not given | pass | `unconfirmed`: read the failure |
+| pass | fails the selected assertion | pass | `proven` |
+| pass | fails without confirming the selected assertion | pass | `unconfirmed`: read the failure |
 | pass | pass | any | `not_proven`: the test does not detect the bug |
-| pass | fail | fail | `not_fixed` |
+| pass | fails the selected assertion | fails the same assertion | `not_fixed` |
+| pass | fails | fails without confirming the same selected assertion in both runs | `unconfirmed` |
 | fail, timeout or missing tool | any | any | `unknown` |
 
-Only `proven` exits 0. The expected text matters because a new test that calls
-a function missing from the old code fails to compile. That is a failure, but
-it does not reproduce a bug.
+Before and After describe the new test. `unknown` takes precedence if any run
+is incomplete or invalid or an original case fails, disappears or changes.
 
-A test file that does not exist in the base makes the control fail when the
-command names it. In that case run the control without the file and report it
-as `not_run`. Whether `proven` may rest on a control that did not run is an
-open question for this review.
+Only `proven` would exit 0. Identify the test and expected assertion before
+running the experiment. A diagnostic can quote the expected text when a test
+fails to compile. Treating a substring as proof would accept that build failure.
+
+### Decision pilot
+
+Run `cargo test --test prove_fix` to exercise the [decision table](../../tests/prove_fix.rs)
+with synthetic observations. This is a test-only prototype. The installed CLI
+does not run the experiment or accept reports.
+
+The first trial covers a new test alongside at least one existing test. Use
+the same selector in three fresh copies. Run the original suite on the base.
+Add only the proposed test to another copy of the base. Run the suite on the
+fixed revision. Require byte-identical additions before and after. Existing
+tests, fixtures and test settings must match the control. A trusted runner
+must establish these identities. Missing or changed inputs yield `unknown`.
+Every original case must pass in all three runs. Match cases by
+stable ID, independent of order. The new case must fail at the intended
+assertion and then pass.
+
+If the control cannot run, return `unknown`. Never infer success from skipped,
+duplicate or missing cases, a different selection, inconsistent process status,
+a build error or a timeout. If the runner cannot identify the failed assertion,
+report `unconfirmed` for an otherwise valid failure followed by a pass.
+
+The pilot assumes a trusted runner can distinguish assertion failures from
+infrastructure errors. It does not parse logs or authenticate reports. Measure
+runner support before choosing a public interface. Keep execution explicit and
+independent of hooks and merge decisions.
 
 ### Limits
 
@@ -56,6 +83,7 @@ open question for this review.
 - The copy has no ignored files, such as `node_modules` or a virtual
   environment. Those projects get `unknown` until we agree on a safe setup step.
 - Tests inside the fixed source file cannot be copied without the fix.
+- A flaky test can mimic a fix. Repeat the experiment when results vary.
 - One failing example is not proof of correctness. The project suite still has
   to cover the behavior that must not change.
 - Report commit IDs, outcomes and durations. Leave commands and output out of
@@ -68,6 +96,18 @@ missing test command. The new end-to-end test failed on the old code at its own
 assertion and passed on the new code. The unit tests of the same change could
 not be used: their module does not exist in the old code. The before run took
 21 seconds, nearly all of it compilation in a separate target directory.
+
+### Path quoting regression replay
+
+In a separate manual run, we compared the parent of the [path quoting fix](https://github.com/ariki-tools/ariki/commit/af8ddbb2ac28e85e4c0d3b9d9da5a74a97f62c95)
+with the fix. The original five tests passed. Adding only the new regression
+test exposed exit 0 instead of 2 for an unquoted path with invalid UTF-8.
+Applying the two-line Git change made all six tests pass. We compared the
+resulting source tree with the fixed revision byte for byte. This replay
+illustrates the method without a machine-verified assertion ID. The five neighboring
+cases stayed green. The three test runs took 3.26, 3.23 and 3.63 seconds on one
+machine, excluding compilation. This is one project and one runner. It does
+not establish cross-language accuracy or a general time budget.
 
 ## Alternatives
 
