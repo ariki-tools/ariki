@@ -5,6 +5,10 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.28.0 · Find which Git hooks recorded failures
+
+Add `--git-phases` to `ariki stats --checkout LABEL=PATH` to group local results by Git hook. Use `--until` with a Unix timestamp to repeat a time window. The report reads existing events. Other stats reports stay unchanged. [Interpret the counts](/docs/reference/data-and-privacy/#git-hook-results).
+
 ## 0.27.0 · Check how much of a caller search ran
 
 `ariki graph callers NAME` labels possible calls and warns about namesakes. Add `--json` for aggregate counts and batch status. Partial and unavailable searches exit with a nonzero code. Scripts should check the status before interpreting a zero. This change affects only the caller search. Graph impact, hooks and local history keep their existing behavior. [Read the results](/docs/reference/commands/#check-a-caller-search).

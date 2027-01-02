@@ -3,6 +3,10 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.28.0 · Find which Git hooks recorded failures
+
+Add `--git-phases` to `ariki stats --checkout LABEL=PATH` to group local results by Git hook. Use `--until` with a Unix timestamp to repeat a time window. The report reads existing events. Other stats reports stay unchanged.
+
 ## 0.27.0 · Check how much of a caller search ran
 
 `ariki graph callers NAME` labels possible calls and warns about namesakes. Add `--json` for aggregate counts and batch status. Partial and unavailable searches exit with a nonzero code. Scripts should check the status before interpreting a zero. This change affects only the caller search. Graph impact, hooks and local history keep their existing behavior.

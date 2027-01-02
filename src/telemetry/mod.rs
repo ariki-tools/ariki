@@ -10,7 +10,7 @@ mod checkouts;
 mod stats;
 mod storage;
 
-pub use checkouts::{CheckoutStats, checkout_stats, render_checkouts};
+pub use checkouts::{CheckoutStats, GitPhases, checkout_stats, git_phases, render_checkouts};
 pub use stats::{EventStats, SessionStats, Stats, render, stats, stats_for};
 
 const SCHEMA: &str = "

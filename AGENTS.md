@@ -48,7 +48,9 @@ Exercise repeated `--checkout LABEL=PATH` with disposable Git roots and public
 aliases. Check that the [comparison](src/telemetry/checkouts.rs) keeps paths,
 session IDs and costs out of both formats. Distinguish a missing database from
 zero matching events. Verify that reading a WAL database fails without creating
-SQLite companion files.
+SQLite companion files. For `--git-phases`, test the inclusive start and exclusive
+end against fractional timestamps. Verify that unexpected names and decisions
+stay in fixed categories and that zero events never imply a successful push.
 
 ## Testing the Stop counter
 

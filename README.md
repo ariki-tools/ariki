@@ -345,6 +345,8 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.28.0](CHANGELOG.md) · From a Git root, run `ariki stats --git-phases --checkout first=.` to [see which Git hooks recorded failures](https://ariki.tools/docs/reference/data-and-privacy/#git-hook-results) in the last seven days. A retry can add another event.
+
 [Version 0.27.0](CHANGELOG.md) · Run `ariki graph callers parse --json` to [check the search status](https://ariki.tools/docs/reference/commands/#check-a-caller-search) before using the counts. A call named `parse` could belong to a different library. Partial and unavailable searches exit with a nonzero code.
 
 [Version 0.26.0](CHANGELOG.md) · Compare [activity by checkout](https://ariki.tools/docs/reference/data-and-privacy/#compare-checkouts) with `ariki stats --checkout first=. --checkout second=../sample --days 7`. Run it from the first Git root and replace `../sample` with the second root. The report shows your aliases, so use public labels.

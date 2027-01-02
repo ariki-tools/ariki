@@ -90,6 +90,12 @@ decisions and latency for each alias. Check the event mix and valid sample count
 before comparing p95. A missing database raises an error. Zero matching rows
 tell us only what was recorded in that window.
 
+If a checkout records Git failures, add `--git-phases` to that comparison.
+Use the same `--until` Unix second to compare the same time window.
+[Git hook results](../site/src/content/docs/docs/reference/data-and-privacy.md#git-hook-results)
+can point to a hook worth investigating. Verify the cause in its original
+diagnostic and the outcome in Git before changing a rule.
+
 A linked worktree has its own path. Moving a checkout leaves its history under the
 old path, and reusing that path can include earlier activity. A session can span
 several directories, so its recorded total may include work elsewhere. Multiple
