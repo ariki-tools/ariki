@@ -5,11 +5,20 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.30.0 · Choose your next step by task
+
+Use `ariki guide --task history` to find out how to review activity in this checkout. You can also resume work, inspect hooks or explore a change’s impact. Add `--json` for advice an agent can read without running the suggested command. [See the tasks](/docs/reference/commands/#choose-your-next-step).
+
+`ariki guide` now checks untracked files and submodule changes even when Git settings normally hide them. This can change the suggested next step. Git ignore rules still apply.
+
+Before using `ariki wt clean`, run `ariki wt clean --dry-run`. Cleanup keeps a checkout if Git warns during a file listing or if index flags such as `assume-unchanged` or `skip-worktree` can hide local changes. This includes sparse checkouts with skipped entries. Review those files separately. Ariki leaves the flags intact.
+
 ## 0.29.0 · Clean worktrees without losing local files
 
 `ariki wt clean` now keeps a worktree when a process works inside it or when Git ignores files there that exist nowhere else, such as `.env` or a local database. The report names the process or the files. Folders that a tool rebuilds, such as `node_modules` and `target`, still go, and so do exact copies of files in the main checkout. Add names or paths with `worktree.also_regenerable`. If Ariki cannot list the processes or the ignored files, the worktree stays. [What clean keeps](/docs/guides/worktrees/#what-clean-keeps).
 
 Cleanup rechecks the checkout before removal. Git can delete the branch only at the inspected commit. A later commit keeps the branch even if the folder is already gone. Neither preview nor cleanup prunes records of missing worktrees. A symbolic link cannot establish that an ignored file has another copy.
+
 ## 0.28.0 · Find which Git hooks recorded failures
 
 Add `--git-phases` to `ariki stats --checkout LABEL=PATH` to group local results by Git hook. Use `--until` with a Unix timestamp to repeat a time window. The report reads existing events. Other stats reports stay unchanged. [Interpret the counts](/docs/reference/data-and-privacy/#git-hook-results).

@@ -145,6 +145,29 @@ fn untracked_files_git_does_not_ignore_are_not_its_business() {
 }
 
 #[test]
+fn an_unreadable_ignored_directory_keeps_the_worktree() {
+    use std::fs::{Permissions, set_permissions};
+    use std::os::unix::fs::PermissionsExt;
+
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "data/only.db", "unique");
+    let data = tree.join("data");
+    let saved = fs::metadata(&data).unwrap().permissions();
+    set_permissions(&data, Permissions::from_mode(0o000)).unwrap();
+    let unreadable = fs::read_dir(&data).is_err();
+    let result = reason(&main, &tree, &[]);
+    set_permissions(&data, saved).unwrap();
+
+    // Privileged processes may still be able to enumerate the directory.
+    let expected = if unreadable {
+        "could not list"
+    } else {
+        "data/only.db"
+    };
+    assert!(result.unwrap().contains(expected));
+}
+
+#[test]
 fn a_listing_git_cannot_give_never_means_empty() {
     let dir = tempfile::tempdir().unwrap();
     let why = reason(dir.path(), &dir.path().join("gone"), &[]).unwrap();

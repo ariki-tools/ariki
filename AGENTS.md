@@ -36,6 +36,20 @@ Run `cargo test --lib tool::biome` with Biome 2.3.11 on PATH to exercise the rea
 Check excluded files alone and together with missing, oversized and invalid files.
 Keep the explanation separate from the knowledge checks in both assistant guides.
 
+## Testing task guidance
+
+Run `cargo test --test guide --test stats`. Exercise the [guide](src/commands/guide.rs)
+in disposable checkouts. Check the default against `--task change` and make
+conflicts take priority for every task. In JSON, check `schema` 1, `task`, `action`,
+readable `advice` and the Git `state` (`outside`, `empty`, `clean`, `working`,
+`staged`, `mixed` or `conflict`). Test that a suggestion never runs the command.
+Check that `hooks` points to `ariki doctor --hooks`. For `impact`, compare tracked
+edits against HEAD with `ariki graph impact` and committed changes against an
+explicit `--base`. If any file is untracked, check `git status` and review the
+change before suggesting impact analysis. With mixed changes, check status,
+`git diff` and `git diff --cached`. For a clean resume, choose the base
+independently and use it for both handoff and fresh CI.
+
 ## Testing local history
 
 Run `cargo test --lib telemetry` and `cargo test --test e2e telemetry`.
@@ -114,6 +128,9 @@ Verify both forms of the resource option and the required separator with `cargo 
 Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
 
 ## Testing worktree cleanup
+
+Test a clean Git status with edits hidden by index flags, a partial file listing
+with warnings and a known process directory with an unreadable process name.
 
 Exercise late commits before and after folder removal, a branch selected during deletion,
 recreation with and without a newer commit, an unavailable checkout directory,
@@ -199,6 +216,8 @@ READMEs and both languages of the site. Before tagging, follow the
 installed binaries and the public site unchanged. Group unreleased changes under
 the version being tagged. Compare both assistant guides with the release notes.
 Update the version in both READMEs and both `site/src/pages` home pages with `Cargo.toml`.
+When release branches overlap, check the intended order before tagging. Preserve
+each earlier release entry in both languages when resolving changelog conflicts.
 Keep assistant guides version-free. Link to the localized changelog and revise task
 advice when behavior changes. Put detailed instructions in the linked documentation.
 When CI output changes, check examples against a strict JSON run with missing

@@ -75,7 +75,7 @@ const schema = JSON.stringify({
         <pre><code>brew install ariki-tools/tap/ariki</code></pre>
       </div>
       <p class="actions"><a href="/es/docs/getting-started/quickstart/">Haz tu primera revisión</a></p>
-      <p class="small"><a href="/es/docs/changelog/">Ariki 0.29.0</a> · macOS · Linux · MIT</p>
+      <p class="small"><a href="/es/docs/changelog/">Ariki 0.30.0</a> · macOS · Linux · MIT</p>
     </div>
     <figure>
       <img src="/assets/hero.svg" width="1200" height="640" fetchpriority="high" alt="Cinco moai sobre un ahu, la plataforma de piedra de Rapa Nui. Cada piedra es un nivel de Ariki: edición, stage, push, revisión, CI.">
@@ -99,6 +99,7 @@ const schema = JSON.stringify({
 <p>Consulta a Ariki desde la terminal. Al guardar un cambio antes de prepararlo para el commit, te sugiere revisarlo, corregir el primer problema y repetir la revisión.</p>
 <pre class="term" lang="en"><span class="a">$ ariki guide</span>
 Run ariki check to review your changes. Fix the first problem it reports, then run it again.</pre>
+<p>¿Qué registró Ariki en esta copia? <code>ariki guide --task history</code> sugiere <code>ariki stats --current-checkout</code>. Al añadir el desglose por hook a Ariki, incluimos una prueba que rechaza combinar ese filtro con <code>--git-phases</code>. <a href="/es/docs/reference/commands/#elegir-el-siguiente-paso">Ver el ejemplo y las pruebas →</a></p>
 <p>¿Prefieres recibir avisos automáticos? Los hooks pueden avisar a Claude Code y Codex durante la edición, o a Cursor y Antigravity al terminar un turno. La <a href="/es/docs/reference/statusline/">línea de estado</a> depende del cliente. Codex usa sus propios campos.</p>
 <p>Antes de activar los hooks, <a href="/es/docs/troubleshooting/#revisa-los-hooks-de-git-antes-de-instalar">revisa los comandos locales</a> con <code>ariki doctor --hooks</code>. Esta inspección no confirma que un hook se haya ejecutado.</p>
 </div>

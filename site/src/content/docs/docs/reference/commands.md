@@ -7,7 +7,7 @@ description: Complete reference for every Ariki subcommand.
 |---|---|
 | `ariki run --resource tests -- <program> [args]` | [Share test slots](#test-queue) |
 | `ariki handoff --base <ref> [--json]` | Compare the Git revisions in a local CI report with your checkout. |
-| `ariki guide` | Suggest one next step for this repository without installing anything or running tests |
+| `ariki guide [--task TASK] [--json]` | [Choose your next step](#choose-your-next-step) based on your task and Git status. |
 | `ariki setup [--yes]` | Preview or install recommended tools for the languages in this repository |
 | `ariki updates [off/daily/session] [--tools …]` | Inspect or set personal Homebrew upgrades. Use `ariki init --no-git-hooks` to preserve existing Git hooks. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Wire local Git hooks, agent hooks, `justfile`, `.ariki.toml`, and `.kimun.toml` · [Agent attribution](/docs/reference/configuration/#agent-attribution) |
@@ -38,6 +38,65 @@ description: Complete reference for every Ariki subcommand.
 | `ariki stats --git-phases --checkout LABEL=PATH [--days N] [--until UNIX_SECONDS] [--json]` | Compare [Git hook results](/docs/reference/data-and-privacy/#git-hook-results) in one or more checkouts. `--until` sets the exclusive end of this report only. |
 | `ariki otel` | Print OpenTelemetry export settings for Claude Code and Codex |
 | `ariki hook AGENT EVENT`, `ariki git EVENT` | Internal entry points invoked by wired hooks |
+
+## Choose your next step
+
+The CLI suggests a step without running it. For every task, resolve any conflicts listed by `git status` first.
+
+`ariki guide --task history --json` returns five fields. On a clean checkout with a commit, `schema` is `1`, `task` is `history`, `state` is `clean` and `action` is `checkout_stats`. Validate the schema version and use `action` to identify the recommendation. Display `advice` as text. Never parse it for commands or execute it.
+
+| Task | What to review |
+|---|---|
+| `change` | The default for `ariki guide`. If you staged only part of a change, compare `git diff` and `git diff --cached`. |
+| `resume` | Review pending edits first. On a clean checkout with a commit, identify a trusted local ref independently of the report. If unsure, confirm the target before continuing. [Compare an existing CI report](#resume-work-with-a-local-report) with `ariki handoff --base BASE < report.json`. This only compares revisions. If the report is missing, run `ariki ci --fresh --base BASE` in a trusted project. Replace `BASE` with the same ref in both commands and `report.json` with the report path. |
+| `history` | Use `ariki stats --current-checkout` to limit history to this checkout. Unfiltered history can include other checkouts. |
+| `hooks` | Inspect registrations with `ariki doctor --hooks`. Verify execution separately. |
+| `impact` | If there are untracked files and nothing staged, start with `ariki check` even if tracked files also changed. If staged changes coexist with unstaged edits or untracked files, inspect `git status`, `git diff` and `git diff --cached`. Without `HEAD`, review the change first. After reviewing any mix, use `HEAD` as the baseline for pending tracked edits with `ariki graph impact`. For committed changes, replace `BASE` in `ariki graph impact --base BASE` with the target ref. |
+
+### An example from Ariki itself
+
+When reviewing [Ariki’s Git reporting change](https://github.com/ariki-tools/ariki/pull/107), how can you check which hooks recorded failures in this checkout? Run these commands from the Git root.
+
+```sh
+ariki guide --task history
+ariki stats --current-checkout
+ariki stats --git-phases --checkout demo=.
+```
+
+The second command summarizes local activity for this checkout. The third breaks down recorded results by hook and requires a public alias. A successful `pre-push` record cannot confirm that the server accepted a push.
+
+[The stats test](https://github.com/ariki-tools/ariki/blob/main/tests/stats.rs) requires `ariki stats --git-phases --current-checkout` to fail without printing a report. [The guide tests](https://github.com/ariki-tools/ariki/blob/main/tests/guide.rs) check that the history task recommends the current checkout filter.
+
+### Read a guide result
+
+Use Guide in trusted projects. Git can run configured filters while inspecting files. Only the human-readable `change` task in a checkout loads `.ariki.toml` and displays setup hints and any `required_sast` reminder. JSON advice uses the task and Git state alone. It cannot establish whether project configuration is valid or required checks passed.
+
+Check the exit code before reading JSON. Invalid arguments, missing Git, an unverifiable checkout path or a failed or unreadable Git status can produce a nonzero exit with no JSON report. Stop and inspect the diagnostic. A successful `outside` result means Ariki could not locate a Git root. Verify the directory and Git access before initializing anything.
+
+| `state` | What Git showed |
+|---|---|
+| `outside` | No repository located |
+| `empty` | No commit and no pending changes |
+| `clean` | A commit and no pending changes |
+| `working` | Unstaged or untracked changes only |
+| `staged` | Staged changes only |
+| `mixed` | Staged changes plus unstaged or untracked changes |
+| `conflict` | Unresolved conflicts |
+
+| `action` | Suggested next step |
+|---|---|
+| `open_project` | Locate the project folder |
+| `resolve_conflicts` | Resolve conflicts first |
+| `first_change` | Create the first project file |
+| `check` | Review pending edits |
+| `check_stage` | Review staged changes |
+| `review_diff` | Compare staged and unstaged changes |
+| `ci` | Check the latest commit in a trusted project |
+| `compare_report` | Compare revisions or obtain fresh evidence against the chosen base |
+| `checkout_stats` | Inspect this checkout’s history |
+| `inspect_hooks` | Review hook registrations |
+| `impact_head` | Inspect pending changes against `HEAD` |
+| `impact_base` | Inspect committed changes against the intended base |
 
 ## Check a caller search
 

@@ -42,3 +42,5 @@ Antes de eliminar la carpeta, Ariki vuelve a comprobar el worktree. Git solo pue
 Evita escribir en el worktree durante la limpieza. El sistema de archivos y las referencias de Git no se pueden bloquear juntos.
 
 El informe indica si la carpeta no está disponible. Si otro worktree ya había seleccionado la rama cuando Git la eliminó, Ariki intenta restaurar la referencia ausente sin reemplazar un commit más reciente.
+
+Antes de usar `ariki wt clean`, ejecuta `ariki wt clean --dry-run`. Ariki conserva el worktree si Git emite advertencias al listar archivos o si hay marcas del índice como `assume-unchanged` o `skip-worktree` que pueden ocultar cambios locales. Esto incluye los checkouts parciales con entradas omitidas. Revisa esos archivos por separado. Ariki mantiene las marcas intactas.

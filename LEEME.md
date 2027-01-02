@@ -2,7 +2,12 @@
 
 # Ariki
 
+[Versión 0.30.0](CHANGELOG.md) · Elige una tarea con `ariki guide --task`. Puedes usar `change` (predeterminada), `resume`, `history`, `hooks` o `impact`. Prueba `ariki guide --task history --json` para saber cómo consultar la actividad de esta copia. Usa `action` en tus scripts y muestra `advice` a quien lee.
+
+Antes de usar `ariki wt clean`, ejecuta `ariki wt clean --dry-run`. Ariki conserva el worktree si Git emite advertencias al listar archivos o si hay marcas del índice como `assume-unchanged` o `skip-worktree` que pueden ocultar cambios locales. Esto incluye los checkouts parciales con entradas omitidas. Revisa esos archivos por separado. Ariki mantiene las marcas intactas.
+
 [Versión 0.29.0](CHANGELOG.md) · `ariki wt clean` conserva los worktrees que un proceso está usando y los que tienen [archivos ignorados que no existen en otro lugar](https://ariki.tools/es/docs/guides/worktrees/#qué-conserva-clean), como `.env` o una base de datos local. Revisa antes con `--dry-run`.
+
 [Versión 0.28.0](CHANGELOG.md) · Desde la raíz de Git, ejecuta `ariki stats --git-phases --checkout uno=.` para [ver qué hooks de Git registraron fallos](https://ariki.tools/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en los últimos siete días. Un reintento puede contar como otro evento.
 
 [Versión 0.27.0](CHANGELOG.md) · Ejecuta `ariki graph callers parse --json` para [comprobar el estado de la búsqueda](https://ariki.tools/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas) antes de usar los totales. Una llamada a `parse` podría pertenecer a otra biblioteca. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero.
@@ -68,6 +73,16 @@ mostrar su ruta y los archivos que aún lo importan. Una función con el mismo
 nombre en otro archivo ya no oculta la eliminación. Confirma cada aviso con una prueba.
 
 Ejecuta `ariki guide` para saber por dónde empezar.
+
+¿Retomas una rama? Ejecuta `ariki guide --task resume`. Resuelve primero los
+conflictos y revisa los cambios pendientes. Cuando la copia esté limpia,
+identifica la revisión de destino antes de consultar el informe. Si es
+`origin/main` y tienes un informe de CI, ejecuta
+`ariki handoff --base origin/main < report.json`. La coincidencia solo confirma
+las revisiones de Git. Si falta el informe o necesitas resultados nuevos,
+ejecuta `ariki ci --fresh --base origin/main` en un proyecto de confianza.
+Usa en ambos comandos la misma base que elegiste por tu cuenta.
+
 Al hacer push se evalúan los archivos modificados. Para seguir comparando el
 puntaje global, usa `push_scope = "project"` en la sección `[gate]`.
 

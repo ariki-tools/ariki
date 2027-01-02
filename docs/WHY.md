@@ -77,6 +77,12 @@ an unavailable report leaves the count unknown.
 
 ## 5. Improve the defaults with data, without giving the data away
 
+Suppose you are editing Ariki and want to see failures in this checkout.
+Running plain `ariki stats` could include a failure from a different project.
+Run `ariki guide --task history` to find the scoped command. The
+[guide tests](../tests/guide.rs) check the recommendation. The
+[stats tests](../tests/stats.rs) check that another worktree's events stay out.
+
 Use `ariki stats --current-checkout --days 7` to inspect recorded activity in one
 Git worktree. The [command](../src/commands/stats.rs) resolves the checkout root
 and the [report](../src/telemetry/stats.rs) matches its stored path exactly before

@@ -137,6 +137,27 @@ class PublishedSite(unittest.TestCase):
                 home.one("a", href="https://github.com/ariki-tools/ariki/blob/main/CONTRIBUTING.md", hreflang="en")
                 self.assertIn("ariki check", home.text["code"])
 
+    def test_guide_tasks(self):
+        for base, anchor in (("/", "choose-your-next-step"), ("/es/", "elegir-el-siguiente-paso")):
+            with self.subTest(base=base):
+                route = base + "docs/reference/commands/"
+                home, reference = self.pages[base], self.pages[route]
+                home.one("a", href=route + "#" + anchor)
+                reference.one("h2", id=anchor)
+                for term in ("ariki guide --task history", "ariki stats --current-checkout", "--git-phases"):
+                    self.assertIn(term, home.text["code"])
+                for task in ("change", "resume", "history", "hooks", "impact"):
+                    self.assertIn(task, reference.text["code"])
+                for term in ("schema", "1", "task", "state", "action", "advice", "clean", "checkout_stats",
+                             "ariki handoff --base BASE < report.json", "ariki ci --fresh --base BASE",
+                             "ariki stats --git-phases --current-checkout"):
+                    self.assertIn(term, reference.text["code"])
+                project = "https://github.com/ariki-tools/ariki/"
+                for path in ("pull/107", "blob/main/tests/stats.rs", "blob/main/tests/guide.rs"):
+                    reference.one("a", href=project + path)
+                guide = (ROOT / base[1:] / "llms.txt").read_text()
+                self.assertIn("ariki guide --task history --json", guide)
+
     def test_choose_tools(self):
         for base, anchor, hook in (
             ("/", "tools", "review-git-hooks-before-installation"),

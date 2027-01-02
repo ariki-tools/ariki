@@ -38,7 +38,7 @@ enum Cmd {
         json: bool,
     },
     /// Show the next step for your project without installing anything
-    Guide,
+    Guide(GuideArgs),
     /// Check existing Ariki hook registrations. For branches use ariki wt sync
     Sync {
         /// Report drift without writing files or granting trust
@@ -254,7 +254,7 @@ fn dispatch(cmd: Cmd) -> Result<u8, String> {
             &base,
             json,
         )),
-        Cmd::Guide => cmd_guide(),
+        Cmd::Guide(args) => cmd_guide(args),
         Cmd::Init {
             agents,
             ci,

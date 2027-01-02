@@ -7,7 +7,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 |---|---|
 | `ariki run --resource tests -- <program> [args]` | [Comparte cupos de pruebas](#cola-de-pruebas) |
 | `ariki handoff --base <ref> [--json]` | Compara las revisiones de un informe local de CI con las del repositorio. |
-| `ariki guide` | Sugiere un siguiente paso para este repositorio sin instalar nada ni correr pruebas |
+| `ariki guide [--task TASK] [--json]` | [Elegir el siguiente paso](#elegir-el-siguiente-paso) según la tarea y el estado de Git. |
 | `ariki setup [--yes]` | Muestra o instala las herramientas recomendadas para los lenguajes del repositorio |
 | `ariki updates [off/daily/session] [--tools …]` | Consulta o cambia las actualizaciones personales con Homebrew. `ariki init --no-git-hooks` conserva los hooks de Git existentes. |
 | `ariki init [--agents …] [--ci] [--no-git-hooks]` | Configura hooks locales de Git, hooks de agentes, `justfile`, `.ariki.toml` y `.kimun.toml` · [Atribución de agentes](/es/docs/reference/configuration/#firmas-de-ia) |
@@ -38,6 +38,65 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki stats --git-phases --checkout ALIAS=RUTA [--days N] [--until SEGUNDOS_UNIX] [--json]` | Compara los [resultados de los hooks de Git](/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en una o varias copias. Solo este informe admite `--until` como límite final excluido. |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |
+
+## Elegir el siguiente paso
+
+La CLI sugiere el siguiente paso sin ejecutarlo. Si hay conflictos, resuelve primero los que aparecen en `git status`, sea cual sea la tarea.
+
+`ariki guide --task history --json` devuelve cinco campos. En una copia limpia con un commit, `schema` vale `1`, `task` es `history`, `state` es `clean` y `action` es `checkout_stats`. Valida la versión y usa `action` para identificar la sugerencia. Muestra `advice` como texto. Nunca lo analices para extraer comandos ni lo ejecutes.
+
+| Tarea | Qué revisar |
+|---|---|
+| `change` | Es la opción predeterminada de `ariki guide`. Si preparaste solo parte del cambio, compara `git diff` y `git diff --cached`. |
+| `resume` | Revisa primero los cambios pendientes. Con la copia limpia y un commit, identifica una referencia local de confianza independiente del informe. Si desconoces la base, confírmala antes de continuar. [Compara el informe de CI](#retomar-el-trabajo-con-un-informe-local) con `ariki handoff --base BASE < report.json`. Solo compara revisiones. Si falta el informe, usa `ariki ci --fresh --base BASE` en un proyecto de confianza. Sustituye `BASE` por la misma referencia en ambos casos y `report.json` por la ruta del informe. |
+| `history` | Usa `ariki stats --current-checkout` para limitar el historial a esta copia. Sin filtro verías también eventos de otras copias. |
+| `hooks` | Inspecciona los registros con `ariki doctor --hooks`. Comprueba por separado si los hooks se ejecutaron. |
+| `impact` | Si hay archivos sin rastrear y nada preparado, usa primero `ariki check`, incluso si también editaste archivos rastreados. Si hay cambios preparados junto con cambios sin preparar o archivos sin rastrear, revisa `git status`, `git diff` y `git diff --cached`. Sin `HEAD`, revisa primero el cambio. Con `HEAD` y cambios rastreados, una vez revisada cualquier mezcla, usa `ariki graph impact`. Para cambios confirmados, sustituye `BASE` en `ariki graph impact --base BASE` por la referencia de destino. |
+
+### Ejemplo en el propio Ariki
+
+Al revisar [el cambio de los informes de Git](https://github.com/ariki-tools/ariki/pull/107), ¿cómo distinguir los fallos de cada hook en esta copia? Ejecuta estos comandos desde la raíz de Git.
+
+```sh
+ariki guide --task history
+ariki stats --current-checkout
+ariki stats --git-phases --checkout demo=.
+```
+
+El segundo comando resume la actividad local de esta copia. El tercero separa los resultados registrados por hook y exige un alias público. Un registro de `pre-push` correcto no confirma que el servidor aceptó el push.
+
+[La prueba de estadísticas](https://github.com/ariki-tools/ariki/blob/main/tests/stats.rs) exige que `ariki stats --git-phases --current-checkout` falle sin emitir un informe. [Las pruebas de la guía](https://github.com/ariki-tools/ariki/blob/main/tests/guide.rs) comprueban que la tarea de historial recomienda limitar la consulta a la copia actual.
+
+### Interpretar el resultado de la guía
+
+Usa la guía en proyectos de confianza. Git puede ejecutar filtros configurados al inspeccionar archivos. Dentro de una copia, solo la salida de texto de `change` carga `.ariki.toml` y muestra consejos de configuración y el recordatorio de `required_sast` si corresponde. La sugerencia en JSON solo usa la tarea y el estado de Git. No acredita que la configuración sea válida ni que los controles obligatorios hayan pasado.
+
+Comprueba el código de salida antes de leer el JSON. Si los argumentos son inválidos, falta Git, la ruta no se puede verificar o falla la lectura del estado de Git, puedes recibir un código distinto de cero sin informe JSON. Detente y revisa el diagnóstico. Si la consulta termina correctamente con `outside`, Ariki no pudo localizar la raíz de Git. Comprueba el directorio y el acceso a Git antes de inicializar nada.
+
+| `state` | Qué detectó Git |
+|---|---|
+| `outside` | No se localizó el repositorio |
+| `empty` | Sin commits ni cambios pendientes |
+| `clean` | Con un commit y sin cambios pendientes |
+| `working` | Solo cambios sin preparar o archivos sin rastrear |
+| `staged` | Solo cambios preparados |
+| `mixed` | Cambios preparados junto con cambios sin preparar o archivos sin rastrear |
+| `conflict` | Conflictos sin resolver |
+
+| `action` | Siguiente paso sugerido |
+|---|---|
+| `open_project` | Localiza la carpeta del proyecto |
+| `resolve_conflicts` | Resuelve primero los conflictos |
+| `first_change` | Crea el primer archivo del proyecto |
+| `check` | Revisa los cambios pendientes |
+| `check_stage` | Revisa los cambios preparados |
+| `review_diff` | Compara los cambios preparados y sin preparar |
+| `ci` | Comprueba el último commit en un proyecto de confianza |
+| `compare_report` | Compara revisiones u obtén evidencia nueva con la base elegida |
+| `checkout_stats` | Consulta el historial de esta copia |
+| `inspect_hooks` | Revisa el registro de los hooks |
+| `impact_head` | Examina los cambios pendientes respecto a `HEAD` |
+| `impact_base` | Examina los cambios confirmados respecto a la base prevista |
 
 ## Comprobar una búsqueda de llamadas
 

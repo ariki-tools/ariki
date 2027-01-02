@@ -80,8 +80,10 @@ The build installs dependencies from the frozen lockfile. The tests in `tests/si
 check translated routes, the legacy configuration anchor, and language-specific
 assistant links. Both home pages and release histories must match Cargo.toml. Both `just test` and `just site` run these checks. Keep canonical URLs,
 translations, structured data, `sitemap.xml` and both `llms.txt` guides aligned.
-Check the first task and the complete localized index in both assistant guides
-with the published-site tests. Keep version numbers and release notes in the localized
+Check the first task and the complete localized index in both assistant guides.
+The published-site tests follow the history example from each home page to
+its command reference and check that both assistant guides include
+`ariki guide --task history --json`. Keep version numbers and release notes in the localized
 changelogs linked from each guide. Check both guides against the release and
 update affected tasks in place. Each guide has a 4,608-byte UTF-8 budget.
 Use the assistant guides as short entry points. Keep the complete instructions

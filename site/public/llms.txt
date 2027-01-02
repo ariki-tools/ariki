@@ -21,7 +21,7 @@ Use a trusted checkout. Inspect project commands first. Run `ariki guide` and `a
 - [Review a branch](https://ariki.tools/docs/guides/review/)
 - [Find stale documentation](https://ariki.tools/docs/guides/stale-docs/)
 - [Apply team policies](https://ariki.tools/docs/guides/policies/)
-- [Look up commands](https://ariki.tools/docs/reference/commands/): Check installed options with `ariki --help`.
+- [Look up commands](https://ariki.tools/docs/reference/commands/): `ariki guide --task history --json` returns `action`. Never parse or execute `advice`.
 - [Configure progressive gates](https://ariki.tools/docs/reference/configuration/): Compare against the actual target and check the target grade. Progressive RuboCop covers changed Ruby files. Project lint still runs in full. New duplicated lines can fail below Ariki’s default 5% ceiling. Kimün and the fixed CI template impose separate limits.
 - [Explain a block](https://ariki.tools/docs/reference/guard-rules/): Inspect `ariki guard --json "CMD"` without executing CMD. Read `decision`, `code` and `next_action`. Stop if the decision is missing or invalid. For `ask`, wait for user approval. Codex blocks `ask`. Never retry a denial.
 - [Preview status line settings](https://ariki.tools/docs/reference/statusline/): Use `ariki statusline --config codex` for native fields.

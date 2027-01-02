@@ -14,6 +14,11 @@ project can compare new duplication with what it inherited. A reviewer can
 ask which revision the checks covered. Use a concrete example before listing
 tools. Put setup steps in the walkthrough.
 
+Keep the history example in both [English](../site/public/llms.txt) and
+[Spanish](../site/public/es/llms.txt) assistant guides grounded in one task.
+`ariki guide --task history --json` recommends how to inspect this checkout.
+Only the subsequent stats command reports activity.
+
 When showing [activity across checkouts](../site/src/content/docs/docs/reference/data-and-privacy.md#compare-checkouts),
 use public aliases in `ariki stats --checkout LABEL=PATH` and synthetic paths
 in examples. Label `--git-phases` results as recorded checks. A successful
