@@ -83,6 +83,10 @@ walkthrough. Review the headline, search preview and evidence link together
 in both languages. Check that both home pages link to the same release
 described in the English and Spanish changelogs. The 500th commit is an illustration, not a measured outcome.
 
+Follow the [measurement checks](docs/LAUNCH.md#website-checks) in both languages.
+Keep the release SVG and CSV at `#dogfood`. Link to the release table and from
+there to the early commit archive. Load `history.js` only on the archive pages.
+
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
