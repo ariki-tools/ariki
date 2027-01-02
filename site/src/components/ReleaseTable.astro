@@ -1,0 +1,54 @@
+---
+import MeasurementPage from './MeasurementPage.astro';
+import { rows } from './releases';
+
+const { lang } = Astro.props;
+const es = lang === 'es';
+const title = es ? 'Ariki en cifras por versión' : 'Ariki by release';
+const description = es
+  ? 'Consulta las líneas de código, la nota de Kimün y las pruebas declaradas en cada versión medida de Ariki. Abre el commit o descarga los datos.'
+  : 'Explore code size, Kimün scores and declared tests for each measured Ariki release. Open the source commit or download the data.';
+const format = (n: number, digits = 0) => n.toLocaleString(es ? 'es-CL' : 'en-US', {
+  minimumFractionDigits: digits, maximumFractionDigits: digits
+});
+---
+<MeasurementPage lang={lang} page="releases" title={title} description={description}>
+  <h1>{title}</h1>
+  <p>{rows[0].ref} – {rows[rows.length - 1].ref} · Kimün 0.55.0</p>
+  <p>{es
+    ? 'Selecciona una versión para abrir su commit. Contamos las pruebas declaradas en Rust. La tabla no indica qué código cubren ni cuántas pasaron.'
+    : 'Select a release to open its commit. The Rust test count shows declarations. It cannot tell you what the tests cover or how many passed.'}</p>
+  <p><a href="/assets/releases.csv" download>{es ? 'Descargar datos (CSV)' : 'Download data (CSV)'}</a></p>
+  <details class="event">
+    <summary>{es ? 'Cómo repetir la medición' : 'How to reproduce the measurements'}</summary>
+    <p>{es
+      ? 'Kimün 0.55.0 midió una copia limpia de cada versión con la misma configuración. Contamos las líneas que empiezan con #[test] tras los espacios iniciales en los archivos Rust.'
+      : 'Kimün 0.55.0 measured a clean archive of each release with the same configuration. We counted lines starting with #[test] after whitespace in Rust files.'}</p>
+    <p>{es
+      ? 'Desde la raíz de un clon completo con etiquetas, usa Python 3.12 o superior y esa versión de Kimün.'
+      : 'From the root of a full clone with tags, use Python 3.12 or later and that version of Kimün.'}</p>
+    <p><code>python3 site/tools/releases.py</code></p>
+  </details>
+  <div class="releases">
+    <table>
+      <caption>{es ? 'Líneas medidas, nota de Kimün y pruebas declaradas' : 'Lines measured, Kimün score and declared tests'}</caption>
+      <thead><tr>
+        <th scope="col">{es ? 'Versión' : 'Release'}</th>
+        <th scope="col">{es ? 'Líneas' : 'Lines'}</th>
+        <th scope="col">{es ? 'Nota' : 'Score'}</th>
+        <th scope="col">{es ? 'Pruebas' : 'Tests'}</th>
+      </tr></thead>
+      <tbody>
+        {rows.map(row => (
+          <tr>
+            <th scope="row"><a href={'https://github.com/ariki-tools/ariki/commit/' + row.sha}>{row.ref}</a></th>
+            <td>{format(row.loc)}</td><td>{format(row.score, 5)}</td><td>{row.declared}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p><a href={es ? '/es/history/' : '/history/'}>{es
+    ? 'Explorar los primeros commits con Kimün 0.53.0'
+    : 'Explore the early commits with Kimün 0.53.0'}</a></p>
+</MeasurementPage>

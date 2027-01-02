@@ -5,7 +5,7 @@ const HOST = 'https://ariki.tools';
 
 export const GET: APIRoute = async () => {
   const docs = await getCollection('docs');
-  const routes = new Set<string>(['/', '/es/', '/name/', '/es/name/']);
+  const routes = new Set<string>(['/', '/es/', '/name/', '/es/name/', '/releases/', '/es/releases/', '/history/', '/es/history/']);
   for (const entry of docs) {
     const id = entry.id.replace(/\/index$/, '');
     routes.add(`/${id}/`);

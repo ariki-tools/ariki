@@ -273,7 +273,7 @@ Los cambios que afectan a todos los usuarios requieren un RFC.
 
 ### Cómo usamos Ariki en el propio proyecto
 
-[Explora los primeros 49 commits](https://ariki.tools/es/#dogfood) o descarga
+[Explora los primeros 49 commits](https://ariki.tools/es/history/) o descarga
 [las mediciones](site/public/assets/history.csv). El prototipo en Python obtuvo 89,18.
 El primer commit en Rust obtuvo 97,29 y la versión 0.5.0 alcanzó 98,48.
 La mayor parte de la diferencia coincide con la reescritura. Los ocho commits

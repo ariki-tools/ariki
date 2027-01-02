@@ -1,13 +1,8 @@
 ---
-import { readFileSync } from 'node:fs';
+import { rows } from './releases';
 
 const es = Astro.props.lang === 'es';
 const locale = es ? 'es-CL' : 'en-US';
-const csv = readFileSync('public/assets/releases.csv', 'utf8');
-const rows = csv.trim().split(/\r?\n/).slice(1).map((line) => {
-  const [ref, sha, , , score, loc, declared] = line.split(',');
-  return { ref, sha, score: Number(score), loc: Number(loc), declared: Number(declared) };
-});
 const first = rows[0];
 const last = rows[rows.length - 1];
 const format = (n: number, digits = 0) => n.toLocaleString(locale, {
@@ -35,19 +30,12 @@ const plots = [
       <p>{es
         ? 'Contar pruebas no indica cuántas pasaron ni qué código cubren. Estas cifras no permiten atribuir el resultado a Ariki.'
         : 'Test counts don’t measure coverage or show which tests passed. We can’t tell how much Ariki contributed.'}</p>
-      <details class="event">
-        <summary>{es ? 'Cómo repetir la medición' : 'How to reproduce the measurements'}</summary>
-        <p>{es
-          ? 'Kimün 0.55.0 midió una copia limpia de cada versión con la misma configuración. Contamos las líneas que empiezan con #[test] tras los espacios iniciales en los archivos Rust.'
-          : 'Kimün 0.55.0 measured a clean archive of each release with the same configuration. We counted lines starting with #[test] after whitespace in Rust files.'}</p>
-        <p>{es
-          ? 'Desde la raíz de un clon completo con etiquetas, usa Python 3.12 o superior y esa versión de Kimün.'
-          : 'From the root of a full clone with tags, use Python 3.12 or later and that version of Kimün.'}</p>
-        <p><code>python3 site/tools/releases.py</code></p>
-      </details>
+      <p><a href={es ? '/es/releases/' : '/releases/'}>{es
+        ? 'Ver los datos y commits por versión →'
+        : 'See the data and commits for each release →'}</a></p>
     </div>
     <figure class="growth">
-      <figcaption>{es ? '30 versiones de Ariki' : '30 Ariki releases'}</figcaption>
+      <figcaption>{es ? rows.length + " versiones de Ariki" : rows.length + " Ariki releases"}</figcaption>
       <p>{es ? 'Cada marca representa una versión, sin importar el tiempo entre lanzamientos.'
              : 'One point per release, equally spaced regardless of time between releases.'}</p>
       {plots.map(({key, name, min, max, digits}) => {
@@ -74,28 +62,4 @@ const plots = [
       <a href="/assets/releases.csv" download>{es ? 'Descargar la serie por versión (CSV)' : 'Download the release data (CSV)'}</a>
     </figure>
   </div>
-  <details class="wrap event releases">
-    <summary>{es ? 'Ver las 30 versiones y sus commits' : 'View all 30 releases and their commits'}</summary>
-    <table>
-      <caption>{es ? 'Líneas medidas, nota de Kimün y pruebas declaradas' : 'Lines measured, Kimün score and declared tests'}</caption>
-      <thead><tr>
-        <th scope="col">{es ? 'Versión' : 'Release'}</th>
-        <th scope="col">{es ? 'Líneas' : 'Lines'}</th>
-        <th scope="col">{es ? 'Nota' : 'Score'}</th>
-        <th scope="col">{es ? 'Pruebas' : 'Tests'}</th>
-      </tr></thead>
-      <tbody>
-        {rows.map(row => (
-          <tr>
-            <th scope="row"><a href={'https://github.com/ariki-tools/ariki/commit/' + row.sha}>{row.ref}</a></th>
-            <td>{format(row.loc)}</td><td>{format(row.score, 5)}</td><td>{row.declared}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </details>
-  <details class="wrap event">
-    <summary>{es ? 'Archivo de los primeros 49 commits con Kimün 0.53.0' : 'Archive of the first 49 commits with Kimün 0.53.0'}</summary>
-    <slot />
-  </details>
 </section>

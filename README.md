@@ -416,7 +416,7 @@ from daily use.
 
 ### How we used Ariki on Ariki
 
-[Explore the first 49 commits](https://ariki.tools/#dogfood) or download the
+[Explore the first 49 commits](https://ariki.tools/history/) or download the
 [measurements](site/public/assets/history.csv). The Python prototype scored 89.18.
 The first Rust commit scored 97.29 and v0.5.0 scored 98.48. Most of the difference
 came with the rewrite. The eight commits labeled `fix` include one security fix.
