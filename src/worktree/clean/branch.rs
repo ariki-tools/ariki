@@ -9,26 +9,12 @@ pub(crate) fn delete_if_unchanged(root: &Path, tree: &Tree) -> bool {
     if !available(root, &name, &tree.head) || !delete_ref(root, &name, &tree.head) {
         return false;
     }
-    forget_stack(root, &name, &tree.branch);
-    true
+    super::after_delete::finish(root, tree, &name)
 }
 
 pub(in crate::worktree) fn delete_ref(root: &Path, name: &str, expected: &str) -> bool {
     let delete = ["update-ref", "--no-deref", "-d", name, expected];
     git_output(&delete, root, 30).ok()
-}
-
-// Unlike branch -D, update-ref leaves tracking settings and ariki-parent behind.
-fn forget_stack(root: &Path, name: &str, branch: &str) {
-    let check = ["show-ref", "--verify", "--quiet", name];
-    if git_output(&check, root, 30).code == 1 {
-        let section = format!("branch.{branch}");
-        git_output(
-            &["config", "--local", "--remove-section", &section],
-            root,
-            30,
-        );
-    }
 }
 
 fn available(root: &Path, name: &str, head: &str) -> bool {

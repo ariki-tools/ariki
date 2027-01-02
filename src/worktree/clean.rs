@@ -1,6 +1,7 @@
 //! Remove the worktrees whose work has landed in the base (merged, rebased or squashed).
 //! What makes one stay is in `keep`.
 
+pub(super) mod after_delete;
 pub(super) mod branch;
 
 use super::keep::keep_reason;
@@ -30,8 +31,8 @@ fn remove(root: &Path, tree: &Tree) -> String {
         return format!("✓ removed {} ({path})", tree.branch);
     }
     format!(
-        "· removed {path}, could not safely delete branch {}",
-        tree.branch
+        "· removed {path}. Verify branch {} before continuing. Last inspected commit: {}",
+        tree.branch, tree.head
     )
 }
 

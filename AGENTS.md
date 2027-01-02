@@ -109,7 +109,8 @@ Keep the two CLI references and both assistant guides aligned with `ariki run --
 
 ## Testing worktree cleanup
 
-Exercise late commits before and after folder removal, a missing checkout record,
+Exercise late commits before and after folder removal, a branch selected during deletion,
+recreation with and without a newer commit, an unavailable checkout directory,
 and an ignored file whose apparent copy points back into the candidate. Only
 run destructive cleanup tests inside disposable repositories.
 `ariki wt clean` deletes folders, so every doubt keeps the worktree. Cover in `src/worktree/` a failed

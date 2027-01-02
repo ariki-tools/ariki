@@ -41,3 +41,5 @@ If Ariki cannot list the processes or the ignored files, it keeps the worktree. 
 Cleanup rechecks the checkout before removal. Git can delete the branch only at the inspected commit. A later commit keeps the branch even if the folder is already gone. Neither preview nor cleanup prunes records of missing worktrees. A symbolic link cannot establish that an ignored file has another copy.
 
 Avoid concurrent writes during cleanup. The filesystem and Git references cannot be locked together.
+
+If the checkout directory is unavailable, the report says so. If another checkout already selected the branch when Git deleted it, Ariki tries to restore the missing reference without replacing a newer commit.

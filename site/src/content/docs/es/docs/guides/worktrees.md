@@ -40,3 +40,5 @@ Si Ariki no puede listar los procesos o los archivos ignorados, conserva el work
 Antes de eliminar la carpeta, Ariki vuelve a comprobar el worktree. Git solo puede eliminar la rama si conserva el commit revisado. Un commit posterior protege la rama aunque la carpeta ya se haya eliminado. Ni la vista previa ni la limpieza purgan registros de worktrees ausentes. Un enlace simbólico no demuestra que exista otra copia de un archivo ignorado.
 
 Evita escribir en el worktree durante la limpieza. El sistema de archivos y las referencias de Git no se pueden bloquear juntos.
+
+El informe indica si la carpeta no está disponible. Si otro worktree ya había seleccionado la rama cuando Git la eliminó, Ariki intenta restaurar la referencia ausente sin reemplazar un commit más reciente.

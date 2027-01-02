@@ -314,7 +314,8 @@ fn clean_preserves_missing_worktree_records() {
     let (dir, app, wt) = landed_worktree();
     std::fs::rename(&wt, dir.path().join("offline")).unwrap();
     for apply in [false, true] {
-        clean(&app, &Config::default(), apply);
+        let report = clean(&app, &Config::default(), apply);
+        assert!(report.join("\n").contains("checkout directory unavailable"));
         assert!(list(&app).iter().any(|t| t.branch == "feat/w"));
     }
 }
@@ -362,4 +363,22 @@ fn a_recreated_branch_does_not_inherit_the_old_stack() {
     for key in ["branch.feat/w.ariki-parent", "branch.feat/w.merge"] {
         assert!(git(&["config", "--local", key], &app).is_empty());
     }
+}
+
+#[test]
+fn a_checkout_that_won_the_race_keeps_its_branch() {
+    let (_dir, app, wt) = landed_worktree();
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    let name = "refs/heads/feat/w";
+    assert!(clean::branch::delete_ref(&app, name, &tree.head));
+    assert!(!clean::after_delete::unused_after_delete(&app, &tree, name));
+    assert_eq!(git(&["rev-parse", "HEAD"], &wt), tree.head);
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: newer"]);
+    let newer = git(&["rev-parse", "HEAD"], &wt);
+    assert_ne!(newer, tree.head);
+    assert!(!clean::after_delete::unused_after_delete(&app, &tree, name));
+    assert_eq!(git(&["rev-parse", "HEAD"], &wt), newer);
 }

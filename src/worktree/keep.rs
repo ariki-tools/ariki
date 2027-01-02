@@ -14,6 +14,9 @@ fn blocker(tree: &Tree, base: &str) -> Option<&'static str> {
     if tree.branch == base {
         return Some("it is the base");
     }
+    if !tree.path.is_dir() {
+        return Some("checkout directory unavailable");
+    }
     if dirty(&tree.path) {
         return Some("uncommitted changes");
     }
