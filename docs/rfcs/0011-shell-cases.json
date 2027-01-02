@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "input": "scan && pack",
+    "facts": [["scan",0,4,"left","root"],["pack",8,12,"right","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 2,
+    "input": "scan | sort",
+    "facts": [["scan",0,4,"pipe-out","pipe1"],["sort",7,11,"pipe-in","pipe2"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 3,
+    "input": "if (probe); then build; fi",
+    "facts": [["probe",4,9,"condition","sub1"],["build",17,22,"body","root"]],
+    "verdict": "ask"
+  },
+  {
+    "id": 4,
+    "input": "if (probe) then build; fi",
+    "facts": [["probe",4,9,"condition","sub1"],["build",16,21,"body","root"]],
+    "verdict": "ask"
+  },
+  {
+    "id": 5,
+    "input": "while (ready) do assemble; done",
+    "facts": [["ready",7,12,"condition","sub1"],["assemble",17,25,"body","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 6,
+    "input": "if(check); then package; fi",
+    "facts": [["check",3,8,"condition","sub1"],["package",16,23,"body","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 7,
+    "input": "( (lint) ) > report",
+    "facts": [["lint",3,7,"command","sub2"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 8,
+    "input": "echo 'test; pack'",
+    "facts": [["echo",0,4,"command","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 9,
+    "input": "echo \"$(inspect)\"",
+    "facts": [["echo",0,4,"command","root"],["inspect",8,15,"substitution","sub1"]],
+    "verdict": "deny"
+  },
+  {
+    "id": 10,
+    "input": "cat <<'END'\nnotes\nEND\n",
+    "facts": [["cat",0,3,"command","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 11,
+    "input": "cat <<END\n$(inspect)\nEND\n",
+    "facts": [["cat",0,3,"command","root"],["inspect",12,19,"substitution","sub1"]],
+    "verdict": "deny"
+  },
+  {
+    "id": 12,
+    "input": "case \"$mode\" in a) alpha;; b) beta;; esac",
+    "facts": [["alpha",19,24,"case-arm","root"],["beta",30,34,"case-arm","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 13,
+    "input": "a=1 demo & finish",
+    "facts": [["demo",4,8,"background","job1"],["finish",11,17,"command","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 14,
+    "input": "\"$runner\" file",
+    "facts": [["?",0,9,"command","root"]],
+    "verdict": "unknown"
+  },
+  {
+    "id": 15,
+    "input": "scan |",
+    "facts": [],
+    "verdict": "unknown"
+  },
+  {
+    "id": 16,
+    "input": "if (check); then",
+    "facts": [],
+    "verdict": "unknown"
+  },
+  {
+    "id": 17,
+    "input": "probe \\\n&& build",
+    "facts": [["probe",0,5,"left","root"],["build",11,16,"right","root"]],
+    "verdict": "ask"
+  },
+  {
+    "id": 18,
+    "input": "ariki run --resource tests -- inspect",
+    "facts": [["ariki",0,5,"wrapper","root"],["inspect",30,37,"child","job1"]],
+    "verdict": "deny"
+  },
+  {
+    "id": 19,
+    "input": "(cd work && scan); pack",
+    "facts": [["cd",1,3,"change-dir","sub1"],["scan",12,16,"command","sub1"],["pack",19,23,"command","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 20,
+    "input": "unused() { inspect; }; echo ok",
+    "facts": [["inspect",11,18,"definition","fn1"],["echo",23,27,"command","root"]],
+    "verdict": "allow"
+  },
+  {
+    "id": 21,
+    "input": "build && inspect",
+    "facts": [["build",0,5,"left","root"],["inspect",9,16,"right","root"]],
+    "verdict": "deny"
+  },
+  {
+    "id": 22,
+    "input": "echo \"á\"; ariki run --resource=tests -- build",
+    "facts": [["echo",0,4,"command","root"],["ariki",11,16,"wrapper","root"],["build",41,46,"child","job1"]],
+    "verdict": "ask"
+  }
+]
