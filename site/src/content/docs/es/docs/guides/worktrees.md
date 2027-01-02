@@ -18,7 +18,7 @@ ariki wt clean             # elimina worktrees ya integrados en main (--dry-run 
 
 - **`main` está protegido:** hacer commit en una rama de `guard.protected_branches` falla e indica abrir un worktree (se permite el primer commit de un repo nuevo). Se desactiva con `worktree.protect_base = false`.
 - **Nunca reescribe historia compartida:** las ramas no publicadas hacen rebase; las publicadas hacen merge firmado (`worktree.update = "merge"` siempre hace merge). Los conflictos se abortan limpiamente.
-- **`clean` nunca pierde trabajo:** solo elimina worktrees cuyos commits ya están en la base (merge, rebase o squash). Conserva los worktrees en uso y los que tienen archivos locales. Consulta [qué conserva clean](#qué-conserva-clean).
+- **Qué comprueba `clean`:** solo elimina worktrees cuyos commits ya están en la base (merge, rebase o squash). Conserva los worktrees en uso y los que tienen archivos locales. Consulta [qué conserva clean](#qué-conserva-clean).
 - **Ramas apiladas:** `ariki wt sync --all` actualiza primero los padres y reasigna la rama a `main` cuando el padre se integra.
 
 ## Qué conserva clean
@@ -36,3 +36,7 @@ also_regenerable = ["tmp", "api/bin"] # un nombre en cualquier lugar, o una ruta
 ```
 
 Si Ariki no puede listar los procesos o los archivos ignorados, conserva el worktree. Ejecuta `ariki wt clean --dry-run` para ver el motivo de cada uno.
+
+Antes de eliminar la carpeta, Ariki vuelve a comprobar el worktree. Git solo puede eliminar la rama si conserva el commit revisado. Un commit posterior protege la rama aunque la carpeta ya se haya eliminado. Ni la vista previa ni la limpieza purgan registros de worktrees ausentes. Un enlace simbólico no demuestra que exista otra copia de un archivo ignorado.
+
+Evita escribir en el worktree durante la limpieza. El sistema de archivos y las referencias de Git no se pueden bloquear juntos.

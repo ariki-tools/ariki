@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor v
 
 `ariki wt clean` now keeps a worktree when a process works inside it or when Git ignores files there that exist nowhere else, such as `.env` or a local database. The report names the process or the files. Folders that a tool rebuilds, such as `node_modules` and `target`, still go, and so do exact copies of files in the main checkout. Add names or paths with `worktree.also_regenerable`. If Ariki cannot list the processes or the ignored files, the worktree stays.
 
+Cleanup rechecks the checkout before removal. Git can delete the branch only at the inspected commit. A later commit keeps the branch even if the folder is already gone. Neither preview nor cleanup prunes records of missing worktrees. A symbolic link cannot establish that an ignored file has another copy.
+
 ## 0.27.0 · Check how much of a caller search ran
 
 `ariki graph callers NAME` labels possible calls and warns about namesakes. Add `--json` for aggregate counts and batch status. Partial and unavailable searches exit with a nonzero code. Scripts should check the status before interpreting a zero. This change affects only the caller search. Graph impact, hooks and local history keep their existing behavior.

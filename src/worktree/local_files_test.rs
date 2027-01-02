@@ -74,6 +74,70 @@ fn a_copy_of_the_main_checkout_may_go_until_it_differs() {
 }
 
 #[test]
+fn a_link_to_the_only_file_cannot_save_it_from_removal() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "local.db", "only here");
+    std::os::unix::fs::symlink(tree.join("local.db"), main.join("local.db")).unwrap();
+    assert!(reason(&main, &tree, &[]).unwrap().contains("local.db"));
+}
+
+#[test]
+fn a_linked_directory_cannot_stand_in_for_a_copy() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "data/nested/notes", "only here");
+    std::os::unix::fs::symlink(tree.join("data"), main.join("data")).unwrap();
+    assert!(
+        reason(&main, &tree, &[])
+            .unwrap()
+            .contains("data/nested/notes")
+    );
+}
+
+#[test]
+fn a_link_in_the_worktree_is_not_a_regular_copy() {
+    let (_dir, main, tree) = checkouts();
+    put(&main, "local.db", "same target");
+    std::os::unix::fs::symlink(main.join("local.db"), tree.join("local.db")).unwrap();
+    assert!(reason(&main, &tree, &[]).unwrap().contains("local.db"));
+}
+
+#[test]
+fn special_files_are_not_empty_copies() {
+    // Socket addresses on macOS can be shorter than the runner's temporary path.
+    let dir = tempfile::tempdir_in("/tmp").unwrap();
+    let main = dir.path().join("main");
+    let tree = dir.path().join("tree");
+    fs::create_dir(&main).unwrap();
+    put(&tree, "local.db", "");
+    let _socket = std::os::unix::net::UnixListener::bind(main.join("local.db")).unwrap();
+    assert!(!copied(&main, &tree, "local.db"));
+    assert!(!copied(&tree, &main, "local.db"));
+}
+
+#[test]
+fn compare_empty_files_and_the_last_partial_block() {
+    let (_dir, main, tree) = checkouts();
+    let path = "data/nested/cache";
+    let text = "x".repeat(65_537);
+    for root in [&main, &tree] {
+        put(root, "empty.db", "");
+        put(root, path, &text);
+    }
+    assert_eq!(reason(&main, &tree, &[]), None);
+    put(&tree, path, &format!("{}y", &text[..65_536]));
+    assert!(reason(&main, &tree, &[]).unwrap().contains(path));
+}
+
+#[test]
+fn a_checkout_inside_the_tree_would_disappear_too() {
+    let (_dir, _main, tree) = checkouts();
+    let nested = tree.join("data");
+    put(&tree, "local.db", "same");
+    put(&nested, "local.db", "same");
+    assert!(!copied(&nested, &tree, "local.db"));
+}
+
+#[test]
 fn untracked_files_git_does_not_ignore_are_not_its_business() {
     let (_dir, main, tree) = checkouts();
     put(&tree, "notes.txt", "x");

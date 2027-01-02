@@ -108,6 +108,10 @@ Verify both forms of the resource option and the required separator with `cargo 
 Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
 
 ## Testing worktree cleanup
+
+Exercise late commits before and after folder removal, a missing checkout record,
+and an ignored file whose apparent copy points back into the candidate. Only
+run destructive cleanup tests inside disposable repositories.
 `ariki wt clean` deletes folders, so every doubt keeps the worktree. Cover in `src/worktree/` a failed
 process listing, a failed `git status` and a failed `git ls-files`. Test the look before removing by itself. Test ignored files, copies of the main checkout and a
 process inside a subfolder. Read file names with `run_bytes` (`src/util.rs`), since one

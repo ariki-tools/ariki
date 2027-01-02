@@ -292,3 +292,74 @@ fn untracked_files_do_not_stop_a_sync() {
     assert!(report.contains("up to date"), "{report}");
     assert_eq!(behind(&app, "origin/main"), 0);
 }
+
+#[test]
+fn clean_keeps_a_late_commit() {
+    let (_dir, app, wt) = landed_worktree();
+    let mut rules = rules::Rules::new(&app, &Config::default());
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: late"]);
+    let late = git(&["rev-parse", "HEAD"], &wt);
+    let said = clean::remove_if_safe(&app, &tree, &mut rules);
+    assert!(said.contains("kept feat/w"), "{said}");
+    assert!(wt.exists());
+    assert_eq!(git(&["rev-parse", "refs/heads/feat/w"], &app), late);
+}
+
+#[test]
+fn clean_preserves_missing_worktree_records() {
+    let (dir, app, wt) = landed_worktree();
+    std::fs::rename(&wt, dir.path().join("offline")).unwrap();
+    for apply in [false, true] {
+        clean(&app, &Config::default(), apply);
+        assert!(list(&app).iter().any(|t| t.branch == "feat/w"));
+    }
+}
+
+#[test]
+fn conditional_delete_preserves_checked_out_and_advanced_refs() {
+    let (_dir, app, wt) = landed_worktree();
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    assert!(!clean::delete_if_unchanged(&app, &tree));
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: late"]);
+    let late = git(&["rev-parse", "HEAD"], &wt);
+    sh(&wt, &["switch", "--detach"]);
+    assert!(!clean::branch::delete_ref(
+        &app,
+        "refs/heads/feat/w",
+        &tree.head
+    ));
+    assert!(!clean::delete_if_unchanged(&app, &tree));
+    assert_eq!(git(&["rev-parse", "refs/heads/feat/w"], &app), late);
+    assert!(clean::delete_if_unchanged(
+        &app,
+        &Tree { head: late, ..tree }
+    ));
+    assert!(!local_branch_exists(&app, "feat/w"));
+}
+
+#[test]
+fn a_recreated_branch_does_not_inherit_the_old_stack() {
+    let (_dir, app, _) = landed_worktree();
+    stack::set_parent(&app, "feat/w", "feat/other");
+    sh(
+        &app,
+        &[
+            "config",
+            "--local",
+            "branch.feat/w.merge",
+            "refs/heads/feat/other",
+        ],
+    );
+    clean(&app, &Config::default(), true);
+    sh(&app, &["branch", "feat/w"]);
+    for key in ["branch.feat/w.ariki-parent", "branch.feat/w.merge"] {
+        assert!(git(&["config", "--local", key], &app).is_empty());
+    }
+}

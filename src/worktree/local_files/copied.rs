@@ -1,18 +1,22 @@
 //! Whether an ignored file is a copy of one in the main checkout.
+mod content;
+mod regular;
 
-use std::fs;
+use regular::Candidate;
 use std::path::Path;
 
-fn size(file: &Path) -> Option<u64> {
-    fs::metadata(file).ok().map(|m| m.len())
-}
-
-/// Compared by size first: a local database can be large. What cannot be read is not a copy.
-fn same(ours: &Path, theirs: &Path) -> bool {
-    size(ours) == size(theirs)
-        && matches!((fs::read(ours), fs::read(theirs)), (Ok(a), Ok(b)) if a == b)
+fn compare(main: &Path, tree: &Path, path: &Path) -> Option<bool> {
+    let ours = Candidate::inspect(tree, path)?;
+    let theirs = Candidate::inspect(main, path)?;
+    Some(
+        ours.size() == theirs.size()
+            && theirs.independent_of(&ours)?
+            && content::same(&ours, &theirs)?
+            && ours.unchanged()?
+            && theirs.unchanged()?,
+    )
 }
 
 pub(super) fn copied(main: &Path, tree: &Path, path: &str) -> bool {
-    same(&tree.join(path), &main.join(path))
+    compare(main, tree, Path::new(path)).unwrap_or(false)
 }

@@ -41,7 +41,7 @@ pub(super) fn keep_reason(root: &Path, tree: &Tree, rules: &Rules) -> Option<Str
     if let Some(why) = blocker(tree, &rules.base) {
         return Some(why.into());
     }
-    if !landed(root, &tree.branch, &rules.base_ref) {
+    if !landed(root, &tree.head, &rules.base_ref) {
         return Some(format!("not merged into {}", rules.base_ref));
     }
     rules.at_risk(&tree.path)

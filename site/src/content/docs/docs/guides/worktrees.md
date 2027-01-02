@@ -18,7 +18,7 @@ ariki wt clean             # remove worktrees whose work is already in main (--d
 
 - **`main` is protected:** Committing on a branch in `guard.protected_branches` fails with instructions to open a worktree (the very first commit of a new repo is allowed). Disable with `worktree.protect_base = false`.
 - **Shared history is never rewritten:** Unpushed branches rebase; pushed branches receive a signed-off merge (`worktree.update = "merge"` always merges; `"rebase"` always rebases). Conflicts abort cleanly.
-- **`clean` never loses work:** A worktree is removed only when its commits are in the base (merged, rebased, or squashed). Uncommitted changes, unlanded commits, empty branches, worktrees in use and local files are kept. See [what clean keeps](#what-clean-keeps).
+- **What `clean` checks:** A worktree is removed only when its commits are in the base (merged, rebased, or squashed). Uncommitted changes, unlanded commits, empty branches, worktrees in use and local files are kept. See [what clean keeps](#what-clean-keeps).
 - **Stacked branches:** `ariki wt sync --all` updates parent branches first and automatically re-parents a branch to `main` once its parent lands.
 - **Local-only repos:** Without a remote, land a branch from the main checkout with `git merge --ff-only feat/cart`.
 
@@ -37,3 +37,7 @@ also_regenerable = ["tmp", "api/bin"] # a name anywhere, or a path from the root
 ```
 
 If Ariki cannot list the processes or the ignored files, it keeps the worktree. Run `ariki wt clean --dry-run` to see the reason for each one.
+
+Cleanup rechecks the checkout before removal. Git can delete the branch only at the inspected commit. A later commit keeps the branch even if the folder is already gone. Neither preview nor cleanup prunes records of missing worktrees. A symbolic link cannot establish that an ignored file has another copy.
+
+Avoid concurrent writes during cleanup. The filesystem and Git references cannot be locked together.
