@@ -13,6 +13,8 @@ and a human explanation. The guide leaves the suggested command for you to run.
 The guide now checks for untracked files and submodule changes even when
 Git status normally hides them. Use it in trusted projects. Git may run configured filters.
 
+Before using `ariki wt clean`, run `ariki wt clean --dry-run`. Cleanup keeps a checkout if Git warns during a file listing or if index flags such as `assume-unchanged` or `skip-worktree` can hide local changes. This includes sparse checkouts with skipped entries. Review those files separately. Ariki leaves the flags intact.
+
 ## 0.29.0 · Clean worktrees without losing local files
 
 `ariki wt clean` now keeps a worktree when a process works inside it or when Git ignores files there that exist nowhere else, such as `.env` or a local database. The report names the process or the files. Folders that a tool rebuilds, such as `node_modules` and `target`, still go, and so do exact copies of files in the main checkout. Add names or paths with `worktree.also_regenerable`. If Ariki cannot list the processes or the ignored files, the worktree stays.

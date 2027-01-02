@@ -43,3 +43,5 @@ Cleanup rechecks the checkout before removal. Git can delete the branch only at 
 Avoid concurrent writes during cleanup. The filesystem and Git references cannot be locked together.
 
 If the checkout directory is unavailable, the report says so. If another checkout already selected the branch when Git deleted it, Ariki tries to restore the missing reference without replacing a newer commit.
+
+Before using `ariki wt clean`, run `ariki wt clean --dry-run`. Cleanup keeps a checkout if Git warns during a file listing or if index flags such as `assume-unchanged` or `skip-worktree` can hide local changes. This includes sparse checkouts with skipped entries. Review those files separately. Ariki leaves the flags intact.

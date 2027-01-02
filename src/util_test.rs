@@ -112,7 +112,13 @@ fn bytes_come_whole_or_not_at_all() {
     let here = Path::new(".");
     let sh = |script: &str, secs| run_bytes(&["sh", "-c", script], here, secs);
     assert_eq!(sh(r"printf 'caf\351\0'", 10).unwrap(), b"caf\xe9\0");
-    assert_eq!(sh("echo x; exit 3", 10), None);
+    for script in [
+        "echo partial; echo warning >&2",
+        r"printf '\351' >&2",
+        "echo x; exit 3",
+    ] {
+        assert_eq!(sh(script, 10), None, "{script}");
+    }
     assert_eq!(sh("exec sleep 5", 0), None);
     assert_eq!(run_bytes(&["no-such-tool-here"], here, 10), None);
 }

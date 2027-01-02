@@ -4,6 +4,8 @@
 
 [Versión 0.30.0](CHANGELOG.md) · Elige una tarea con `ariki guide --task`. Puedes usar `change` (predeterminada), `resume`, `history`, `hooks` o `impact`. Prueba `ariki guide --task history --json` para saber cómo consultar la actividad de esta copia. Usa `action` en tus scripts y muestra `advice` a quien lee.
 
+Antes de usar `ariki wt clean`, ejecuta `ariki wt clean --dry-run`. Ariki conserva el worktree si Git emite advertencias al listar archivos o si hay marcas del índice como `assume-unchanged` o `skip-worktree` que pueden ocultar cambios locales. Esto incluye los checkouts parciales con entradas omitidas. Revisa esos archivos por separado. Ariki mantiene las marcas intactas.
+
 [Versión 0.29.0](CHANGELOG.md) · `ariki wt clean` conserva los worktrees que un proceso está usando y los que tienen [archivos ignorados que no existen en otro lugar](https://ariki.tools/es/docs/guides/worktrees/#qué-conserva-clean), como `.env` o una base de datos local. Revisa antes con `--dry-run`.
 
 [Versión 0.28.0](CHANGELOG.md) · Desde la raíz de Git, ejecuta `ariki stats --git-phases --checkout uno=.` para [ver qué hooks de Git registraron fallos](https://ariki.tools/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en los últimos siete días. Un reintento puede contar como otro evento.

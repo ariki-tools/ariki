@@ -3,6 +3,7 @@
 
 use super::{base_branch, base_ref, in_use, local_files, main_root};
 use crate::config::Config;
+use crate::util::run_bytes;
 use std::path::{Path, PathBuf};
 
 /// Read once for all of them.
@@ -30,6 +31,7 @@ impl Rules {
     /// A process works in it, or it has files that exist nowhere else.
     pub fn at_risk(&self, tree: &Path) -> Option<String> {
         in_use::reason(tree, self.processes.as_deref())
+            .or_else(|| hidden_edits(tree))
             .or_else(|| local_files::reason(&self.main, tree, &self.regenerable))
     }
 
@@ -39,4 +41,17 @@ impl Rules {
         self.processes = in_use::processes();
         self.at_risk(tree)
     }
+}
+
+// Git status can report a clean tree while these entries have local edits.
+// Keep the whole checkout rather than clearing flags or reading hidden files.
+fn hidden_edits(tree: &Path) -> Option<String> {
+    let args = ["git", "ls-files", "-v", "-z"];
+    let Some(bytes) = run_bytes(&args, tree, 60) else {
+        return Some("could not inspect index flags".into());
+    };
+    let mut entries = bytes.split(|&b| b == 0).filter(|row| !row.is_empty());
+    entries
+        .any(|row| !row.starts_with(b"H "))
+        .then(|| "index flags may hide local edits".into())
 }

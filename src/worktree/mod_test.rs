@@ -382,3 +382,22 @@ fn a_checkout_that_won_the_race_keeps_its_branch() {
     assert!(!clean::after_delete::unused_after_delete(&app, &tree, name));
     assert_eq!(git(&["rev-parse", "HEAD"], &wt), newer);
 }
+
+#[test]
+fn cleanup_preserves_edits_hidden_by_index_flags() {
+    for flag in ["--assume-unchanged", "--skip-worktree"] {
+        let (_dir, app, wt) = landed_worktree();
+        let cfg = Config::default();
+        sh(&wt, &["update-index", flag, ".gitignore"]);
+        std::fs::write(wt.join(".gitignore"), "local change").unwrap();
+        assert!(!dirty(&wt));
+        for apply in [false, true] {
+            let report = clean(&app, &cfg, apply).join("\n");
+            assert!(report.contains("index flags"), "{report}");
+            assert_eq!(
+                std::fs::read_to_string(wt.join(".gitignore")).unwrap(),
+                "local change"
+            );
+        }
+    }
+}

@@ -358,6 +358,8 @@ Adding a language means one entry in `checks/lint.rs`.
 For example, run `ariki guide --task history --json` to get the next step for this checkout.
 Read `action` in scripts and show `advice` to the reader.
 
+Before using `ariki wt clean`, run `ariki wt clean --dry-run`. Cleanup keeps a checkout if Git warns during a file listing or if index flags such as `assume-unchanged` or `skip-worktree` can hide local changes. This includes sparse checkouts with skipped entries. Review those files separately. Ariki leaves the flags intact.
+
 [Version 0.29.0](CHANGELOG.md) · `ariki wt clean` keeps worktrees that a process is using and those with [ignored files found nowhere else](https://ariki.tools/docs/guides/worktrees/#what-clean-keeps), such as `.env` or a local database. Preview with `--dry-run`.
 
 [Version 0.28.0](CHANGELOG.md) · From a Git root, run `ariki stats --git-phases --checkout first=.` to [see which Git hooks recorded failures](https://ariki.tools/docs/reference/data-and-privacy/#git-hook-results) in the last seven days. A retry can add another event.

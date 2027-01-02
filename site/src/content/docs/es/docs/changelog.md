@@ -11,6 +11,8 @@ Usa `ariki guide --task history` para consultar cómo revisar la actividad de es
 
 `ariki guide` ahora detecta archivos sin rastrear y cambios en submódulos aunque los ajustes de Git suelan ocultarlos. Esto puede cambiar la sugerencia. Las reglas de exclusión de Git siguen vigentes.
 
+Antes de usar `ariki wt clean`, ejecuta `ariki wt clean --dry-run`. Ariki conserva el worktree si Git emite advertencias al listar archivos o si hay marcas del índice como `assume-unchanged` o `skip-worktree` que pueden ocultar cambios locales. Esto incluye los checkouts parciales con entradas omitidas. Revisa esos archivos por separado. Ariki mantiene las marcas intactas.
+
 ## 0.29.0 · Limpia worktrees sin perder archivos locales
 
 `ariki wt clean` ahora conserva un worktree si un proceso trabaja dentro o si Git ignora allí archivos que no existen en otro lugar, como `.env` o una base de datos local. El informe nombra el proceso o los archivos. Las carpetas que una herramienta vuelve a crear, como `node_modules` y `target`, se eliminan igual, y también las copias exactas de archivos de la copia principal. Agrega nombres o rutas con `worktree.also_regenerable`. Si Ariki no puede listar los procesos o los archivos ignorados, el worktree se queda. [Qué conserva clean](/es/docs/guides/worktrees/#qué-conserva-clean).

@@ -129,6 +129,9 @@ Keep the two CLI references and both assistant guides aligned with `ariki run --
 
 ## Testing worktree cleanup
 
+Test a clean Git status with edits hidden by index flags, a partial file listing
+with warnings and a known process directory with an unreadable process name.
+
 Exercise late commits before and after folder removal, a branch selected during deletion,
 recreation with and without a newer commit, an unavailable checkout directory,
 and an ignored file whose apparent copy points back into the candidate. Only

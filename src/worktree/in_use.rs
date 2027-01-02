@@ -24,6 +24,9 @@ pub(super) struct Process {
 /// listing that does not place this very process where it is may be wrong about the others.
 pub(super) fn processes() -> Option<Vec<Process>> {
     let here = std::env::current_dir().ok()?.canonicalize().ok()?;
+    #[cfg(not(target_os = "macos"))]
+    let all = running()?;
+    #[cfg(target_os = "macos")]
     let all = running();
     all.iter()
         .any(|p| p.pid == std::process::id() && p.cwd == here)
