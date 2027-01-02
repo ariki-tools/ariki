@@ -8,6 +8,7 @@ mod in_use;
 mod keep;
 mod landed;
 mod local_files;
+mod rules;
 mod stack;
 mod sync;
 

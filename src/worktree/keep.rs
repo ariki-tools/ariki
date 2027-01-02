@@ -1,34 +1,10 @@
 //! Why a worktree must stay: anything that would be lost or interrupted without it.
 
 use super::landed::landed;
-use super::{Tree, base_branch, base_ref, dirty, in_use, local_files, main_root};
-use crate::config::Config;
+use super::rules::Rules;
+use super::{Tree, dirty};
 use crate::util::git;
-use std::path::{Path, PathBuf};
-
-/// What every worktree is compared with, read once.
-pub(super) struct Rules {
-    pub main: PathBuf,
-    base: String,
-    base_ref: String,
-    regenerable: Vec<String>,
-    processes: Option<Vec<in_use::Process>>,
-}
-
-impl Rules {
-    pub fn new(root: &Path, cfg: &Config) -> Self {
-        let base = base_branch(root, cfg);
-        let mut regenerable = cfg.worktree.regenerable.clone();
-        regenerable.extend(cfg.worktree.also_regenerable.clone());
-        Self {
-            main: main_root(root),
-            base_ref: base_ref(root, &base),
-            base,
-            regenerable,
-            processes: in_use::processes(),
-        }
-    }
-}
+use std::path::Path;
 
 /// What stops a worktree from going before its history is even looked at.
 fn blocker(tree: &Tree, base: &str) -> Option<&'static str> {
@@ -68,6 +44,5 @@ pub(super) fn keep_reason(root: &Path, tree: &Tree, rules: &Rules) -> Option<Str
     if !landed(root, &tree.branch, &rules.base_ref) {
         return Some(format!("not merged into {}", rules.base_ref));
     }
-    in_use::reason(&tree.path, rules.processes.as_deref())
-        .or_else(|| local_files::reason(&rules.main, &tree.path, &rules.regenerable))
+    rules.at_risk(&tree.path)
 }

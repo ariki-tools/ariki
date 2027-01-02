@@ -180,6 +180,20 @@ fn a_worktree_somebody_works_in_stays() {
 }
 
 #[test]
+fn a_file_written_after_the_first_look_is_seen_before_removing() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    let mut rules = rules::Rules::new(&app, &cfg);
+    let tree = list(&app).into_iter().find(|t| t.branch == "feat/w");
+    let tree = tree.unwrap();
+    assert_eq!(keep::keep_reason(&app, &tree, &rules), None);
+    std::fs::create_dir(wt.join("data")).unwrap();
+    std::fs::write(wt.join("data/late"), "x").unwrap();
+    let why = rules.at_risk_now(&wt).unwrap();
+    assert!(why.contains("data/late"), "{why}");
+}
+
+#[test]
 fn tidy_paths() {
     assert_eq!(
         tidy(Path::new("/a/shop/../shop.worktrees")),

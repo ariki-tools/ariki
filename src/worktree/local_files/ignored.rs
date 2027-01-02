@@ -1,10 +1,16 @@
 //! What git ignores in a checkout.
 
-use crate::util::run_data;
+use crate::util::command;
 use std::path::Path;
 
-/// Ignored paths, NUL-separated by git so any name survives. A folder ignored as a whole ends in
-/// `/` when `collapsed`. None when git fails.
+/// NUL-separated paths. None when one is not UTF-8: a name that cannot be told is not "no files".
+pub(super) fn paths(stdout: Vec<u8>) -> Option<Vec<String>> {
+    let text = String::from_utf8(stdout).ok()?;
+    let found = text.split('\0').filter(|p| !p.is_empty());
+    Some(found.map(String::from).collect())
+}
+
+/// A folder ignored as a whole is one path ending in `/` when `collapsed`. None when git fails.
 pub(super) fn ignored(tree: &Path, under: &str, collapsed: bool) -> Option<Vec<String>> {
     let mut argv = vec!["git", "--literal-pathspecs", "ls-files", "-z", "--others"];
     argv.extend(["--ignored", "--exclude-standard"]);
@@ -12,9 +18,8 @@ pub(super) fn ignored(tree: &Path, under: &str, collapsed: bool) -> Option<Vec<S
         argv.extend(["--directory", "--no-empty-directory"]);
     }
     argv.extend(["--", under]);
-    let out = run_data(&argv, tree, None, 60);
-    let paths = out.text.split('\0').filter(|p| !p.trim().is_empty());
-    out.ok().then(|| paths.map(String::from).collect())
+    let out = command(&argv, Some(tree), false).output().ok()?;
+    out.status.success().then(|| paths(out.stdout))?
 }
 
 /// The files of an ignored path: itself, or what a folder ignored as a whole holds.

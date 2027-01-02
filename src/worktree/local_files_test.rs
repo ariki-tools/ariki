@@ -86,3 +86,34 @@ fn a_listing_git_cannot_give_never_means_empty() {
     let why = reason(dir.path(), &dir.path().join("gone"), &[]).unwrap();
     assert!(why.contains("could not list"), "{why}");
 }
+
+#[test]
+fn a_name_that_is_not_utf8_never_means_empty() {
+    assert_eq!(ignored::paths(b"a\0b/\0".to_vec()).unwrap(), ["a", "b/"]);
+    assert_eq!(ignored::paths(b"caf\xe9.db\0.env\0".to_vec()), None);
+}
+
+/// macOS refuses such a name.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_file_with_such_a_name_keeps_the_worktree() {
+    use std::os::unix::ffi::OsStrExt;
+    let (_dir, main, tree) = checkouts();
+    put(&tree, ".env", "x");
+    fs::write(tree.join(std::ffi::OsStr::from_bytes(b"caf\xe9.db")), "x").unwrap();
+    assert!(
+        reason(&main, &tree, &[])
+            .unwrap()
+            .contains("could not list")
+    );
+}
+
+#[test]
+fn two_entries_that_cannot_be_read_are_not_copies() {
+    let (_dir, main, tree) = checkouts();
+    for (root, target) in [(&main, "one"), (&tree, "two")] {
+        fs::create_dir(root.join(target)).unwrap();
+        std::os::unix::fs::symlink(target, root.join(".env")).unwrap();
+    }
+    assert!(reason(&main, &tree, &[]).unwrap().contains(".env"));
+}

@@ -7,11 +7,10 @@ fn size(file: &Path) -> Option<u64> {
     fs::metadata(file).ok().map(|m| m.len())
 }
 
-/// Compared by size first: a local database can be large.
+/// Compared by size first: a local database can be large. What cannot be read is not a copy.
 fn same(ours: &Path, theirs: &Path) -> bool {
-    size(ours).is_some()
-        && size(ours) == size(theirs)
-        && fs::read(ours).ok() == fs::read(theirs).ok()
+    size(ours) == size(theirs)
+        && matches!((fs::read(ours), fs::read(theirs)), (Ok(a), Ok(b)) if a == b)
 }
 
 pub(super) fn copied(main: &Path, tree: &Path, path: &str) -> bool {

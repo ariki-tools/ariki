@@ -1,4 +1,3 @@
-use super::macos::parse;
 use super::*;
 
 fn at(cwd: &Path) -> Vec<Process> {
@@ -7,16 +6,6 @@ fn at(cwd: &Path) -> Vec<Process> {
         name: "zsh".into(),
         cwd: cwd.into(),
     }]
-}
-
-#[test]
-fn reads_the_fields_of_lsof() {
-    let text = "p12\nczsh\nfcwd\nn/a b/c\np13\ncnode\nfcwd\nn/d\n";
-    let found = parse(text);
-    assert_eq!(found.len(), 2);
-    assert_eq!((found[0].pid, found[0].name.as_str()), (12, "zsh"));
-    assert_eq!(found[0].cwd, Path::new("/a b/c"));
-    assert_eq!((found[1].pid, found[1].name.as_str()), (13, "node"));
 }
 
 #[test]
@@ -42,4 +31,20 @@ fn this_process_is_in_the_listing() {
     let all = processes().expect("a trusted listing");
     let me = all.iter().find(|p| p.pid == std::process::id()).unwrap();
     assert_eq!(me.cwd, here);
+}
+
+#[test]
+fn a_folder_with_accents_and_line_breaks_is_read_whole() {
+    let dir = tempfile::tempdir().unwrap();
+    let wt = dir.path().join("peñailillo\nx");
+    std::fs::create_dir(&wt).unwrap();
+    let mut child = std::process::Command::new("sleep")
+        .arg("60")
+        .current_dir(&wt)
+        .spawn()
+        .unwrap();
+    let why = reason(&wt, processes().as_deref());
+    child.kill().unwrap();
+    child.wait().unwrap();
+    assert_eq!(why, Some(format!("in use by sleep (pid {})", child.id())));
 }

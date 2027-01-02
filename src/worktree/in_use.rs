@@ -3,7 +3,7 @@
 
 #[cfg(not(target_os = "macos"))]
 mod linux;
-#[cfg(any(target_os = "macos", test))]
+#[cfg(target_os = "macos")]
 mod macos;
 
 #[cfg(not(target_os = "macos"))]
@@ -21,11 +21,12 @@ pub(super) struct Process {
 }
 
 /// Every process whose folder can be read, or None when the answer cannot be trusted: a
-/// listing without this very process is not a listing.
+/// listing that does not place this very process where it is may be wrong about the others.
 pub(super) fn processes() -> Option<Vec<Process>> {
+    let here = std::env::current_dir().ok()?.canonicalize().ok()?;
     let all = running();
     all.iter()
-        .any(|p| p.pid == std::process::id())
+        .any(|p| p.pid == std::process::id() && p.cwd == here)
         .then_some(all)
 }
 

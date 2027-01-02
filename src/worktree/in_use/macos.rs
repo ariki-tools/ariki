@@ -1,24 +1,27 @@
-//! macOS has no `/proc`: `lsof` tells the current directory of every process.
+//! macOS has no `/proc`: libproc tells the current directory of every process. Reading it here
+//! instead of parsing `lsof` keeps any path intact, whatever the locale.
+
+mod cwd;
+mod pids;
 
 use super::Process;
 
-/// One process of `lsof -Fpcn`: its pid, then a line per field (`c` command, `n` path).
-fn parse_record(record: &str) -> Option<Process> {
-    let field = |key: char| record.lines().find_map(|l| l.strip_prefix(key));
+fn name(pid: i32) -> String {
+    let mut buffer = [0_u8; 64];
+    // SAFETY: the kernel writes at most the length given.
+    let length = unsafe { libc::proc_name(pid, buffer.as_mut_ptr().cast(), 64) };
+    let length = usize::try_from(length).unwrap_or(0).min(buffer.len());
+    String::from_utf8_lossy(&buffer[..length]).into_owned()
+}
+
+fn process(pid: i32) -> Option<Process> {
     Some(Process {
-        pid: record.lines().next()?.parse().ok()?,
-        name: field('c')?.into(),
-        cwd: field('n')?.into(),
+        cwd: cwd::cwd(pid)?,
+        name: name(pid),
+        pid: u32::try_from(pid).ok()?,
     })
 }
 
-pub(super) fn parse(text: &str) -> Vec<Process> {
-    let records = text.strip_prefix('p').unwrap_or(text).split("\np");
-    records.filter_map(parse_record).collect()
-}
-
-#[cfg(target_os = "macos")]
 pub(super) fn running() -> Vec<Process> {
-    let argv = ["/usr/sbin/lsof", "-w", "-d", "cwd", "-Fpcn"];
-    parse(&crate::util::run(&argv, std::path::Path::new("/"), 30).text)
+    pids::pids().into_iter().filter_map(process).collect()
 }
