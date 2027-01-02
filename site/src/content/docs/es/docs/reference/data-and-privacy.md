@@ -67,6 +67,26 @@ La comparación con `--checkout` requiere el formato de diario de reversión que
 
 Para investigar una relación, ejecuta `ariki graph callers NOMBRE` en cada copia y revisa las llamadas. Usa `ariki graph impact --base REF` para examinar el efecto de un cambio frente a una referencia de Git. El informe de actividad no vincula automáticamente símbolos ni repositorios.
 
+### Resultados de los hooks de Git
+
+¿Los fallos aparecieron al revisar el mensaje del commit o antes del push? Desde la raíz de Git, ejecuta este comando y busca `fail` en cada hook.
+
+```bash
+ariki stats --git-phases --checkout uno=. --days 7 --json
+```
+
+Omite `--json` para leer el informe en texto. Repite `--checkout` para comparar raíces con las mismas reglas de alias públicos indicadas arriba. Ariki lee eventos locales ya registrados con `git` como agente. Ejecutar `ariki push-check` directamente no añade eventos a este informe.
+
+Para repetir el período, pasa a `--until` el valor de `until` del informe. Admite un número entero de segundos Unix entre 0 y 253402300799. Por defecto usa el segundo actual sin decimales. `--days` admite enteros positivos y vale 7 por defecto. El período incluye `since` y excluye `until`. Para consultar la semana anterior, usa el valor de `since` de la primera semana como nuevo `--until`.
+
+El JSON contiene `schema_version` (1), `since`, `until`, `days` y `checkouts`. Cada entrada incluye un `alias`, el total `git_events` y cuatro grupos en `git_by_event`:
+
+- `pre-commit`, `commit-msg` y `pre-push` cuentan los eventos de cada hook.
+- `other` agrupa los demás eventos de Git.
+- Cada grupo cuenta `ok`, `fail` y `unknown`. Al comparar fallos, mantén separados los resultados desconocidos.
+
+Dos fallos pueden ser reintentos de una misma acción. Consulta el diagnóstico original para conocer la causa y verifica en Git si se completó el commit o el push. Un cero indica que no hay registros coincidentes en ese período.
+
 ## Aprobaciones de comandos de Git
 
 [Aprobar comandos locales de Git](/es/docs/troubleshooting/#revisar-una-alerta-de-git-lfs) escribe un archivo por checkout en `~/.ariki-command-approvals/`. El archivo contiene una huella SHA-256, sin el texto de los comandos, URLs ni rutas del proyecto. Ariki ignora las aprobaciones si esa carpeta es un enlace, pertenece a otro usuario o permite acceso al grupo o a otros. `ariki doctor --hooks --forget-commands` borra el archivo del checkout actual.

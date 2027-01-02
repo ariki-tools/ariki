@@ -67,6 +67,26 @@ The `--checkout` comparison requires Ariki’s rollback journal format. It rejec
 
 To investigate a relationship, run `ariki graph callers NAME` in each checkout and inspect the calls. Use `ariki graph impact --base REF` to examine a change against a Git revision. The activity report does not automatically connect symbols or repositories.
 
+### Git hook results
+
+Did the failures appear when checking the commit message or before a push? From a Git root, run this command and look for `fail` under each hook.
+
+```bash
+ariki stats --git-phases --checkout first=. --days 7 --json
+```
+
+Omit `--json` for text. Repeat `--checkout` to compare roots using the same public alias rules as above. Ariki reads existing local events whose agent is `git`. Running `ariki push-check` directly adds no event to this report.
+
+To repeat a window, pass the returned `until` to `--until`. It accepts an integer Unix timestamp in seconds from 0 to 253402300799. The default is the current whole second. `--days` takes a positive integer and defaults to 7. The window includes `since` and excludes `until`. For the preceding week, use the first week’s `since` as the next `--until`.
+
+JSON includes `schema_version` (1), `since`, `until`, `days` and `checkouts`. Each entry has an `alias`, a total `git_events` and four groups under `git_by_event`:
+
+- `pre-commit`, `commit-msg` and `pre-push` count their respective hooks.
+- `other` covers the remaining Git events.
+- Each group counts `ok`, `fail` and `unknown`. Keep unrecognized results separate when comparing failures.
+
+Two failures can be retries of one action. Check the original diagnostic for the cause and verify in Git whether the commit or push completed. Zero means no matching records in this window.
+
 ## Git command approvals
 
 [Approving local Git commands](/docs/troubleshooting/#reviewing-a-git-lfs-warning) writes one file per checkout in `~/.ariki-command-approvals/`. The file holds a SHA-256 fingerprint, with no command text, URLs or project paths. Ariki ignores approvals if that directory is a link, belongs to another user or is accessible to group or others. `ariki doctor --hooks --forget-commands` removes the current checkout's file.
