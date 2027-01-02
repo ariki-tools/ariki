@@ -17,7 +17,7 @@ pub use stack::parent;
 pub use sync::{behind, sync, sync_base};
 
 use crate::config::Config;
-use crate::util::{git, run};
+use crate::util::{git, git_output, run};
 use std::path::{Path, PathBuf};
 
 /// One checkout of the repository.
@@ -183,10 +183,11 @@ pub(crate) fn modified(path: &Path) -> bool {
 }
 
 /// Untracked files count even when the user hides them (`status.showUntrackedFiles = no`), as git
-/// would then remove them without a word.
+/// would then remove them without a word. A status that fails is not a clean one.
 pub(crate) fn dirty(path: &Path) -> bool {
     let argv = ["status", "--porcelain", "--untracked-files=normal"];
-    !git(&argv, path).is_empty()
+    let out = git_output(&argv, path, 60);
+    !out.ok() || !out.text.is_empty()
 }
 
 #[cfg(test)]

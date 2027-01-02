@@ -204,6 +204,26 @@ fn untracked_files_count_even_when_status_hides_them() {
 }
 
 #[test]
+fn an_untracked_file_written_late_stops_the_removal() {
+    let (_dir, app, wt) = landed_worktree();
+    let mut rules = rules::Rules::new(&app, &Config::default());
+    let trees = list(&app);
+    let tree = trees.iter().find(|t| t.branch == "feat/w").unwrap();
+    sh(&app, &["config", "status.showUntrackedFiles", "no"]);
+    std::fs::write(wt.join("late.txt"), "x").unwrap();
+    let said = clean::remove_if_safe(&app, tree, &mut rules);
+    assert_eq!(said, "· kept feat/w: uncommitted changes");
+    assert!(wt.join("late.txt").exists());
+}
+
+#[test]
+fn a_status_that_fails_is_not_clean() {
+    let (dir, app, _) = landed_worktree();
+    assert!(!dirty(&app));
+    assert!(dirty(dir.path()));
+}
+
+#[test]
 fn tidy_paths() {
     assert_eq!(
         tidy(Path::new("/a/shop/../shop.worktrees")),

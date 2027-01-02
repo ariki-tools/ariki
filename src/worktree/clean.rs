@@ -8,7 +8,7 @@ use crate::config::Config;
 use crate::util::{git, run};
 use std::path::Path;
 
-fn remove_if_safe(root: &Path, tree: &Tree, rules: &mut Rules) -> String {
+pub(super) fn remove_if_safe(root: &Path, tree: &Tree, rules: &mut Rules) -> String {
     let late = || dirty(&tree.path).then(|| "uncommitted changes".into());
     match rules.at_risk_now(&tree.path).or_else(late) {
         Some(why) => format!("· kept {}: {why}", tree.branch),
