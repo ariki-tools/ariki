@@ -16,7 +16,9 @@ tools. Put setup steps in the walkthrough.
 
 When showing [activity across checkouts](../site/src/content/docs/docs/reference/data-and-privacy.md#compare-checkouts),
 use public aliases in `ariki stats --checkout LABEL=PATH` and synthetic paths
-in examples. Include the time window and the number of valid samples beside
+in examples. Label `--git-phases` results as recorded checks. A successful
+pre-push check cannot tell you whether the remote accepted the push.
+Include the time window and the number of valid samples beside
 each latency percentile. A higher event count can reflect retries. It cannot
 establish adoption, time saved or defects prevented.
 

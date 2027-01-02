@@ -35,6 +35,7 @@ description: Referencia completa de todos los subcomandos de Ariki.
 | `ariki statusline --config CLIENT` | Usa `ariki statusline --config` con `claude`, `cursor`, `agy` o `codex` para ver la configuración sin editar tu perfil. Codex usa campos nativos. |
 | `ariki stats [--current-checkout] [--days N] [--json]` | Consulta ejecuciones, latencia, reglas más activas y gasto por sesión en SQLite local. [Filtra por copia de trabajo](/es/docs/reference/data-and-privacy/#actividad-de-una-copia-de-trabajo). |
 | `ariki stats --checkout ALIAS=RUTA [--days N] [--json]` | Compara eventos, decisiones y latencia por alias. [Cómo leer la comparación](/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo). |
+| `ariki stats --git-phases --checkout ALIAS=RUTA [--days N] [--until SEGUNDOS_UNIX] [--json]` | Compara los [resultados de los hooks de Git](/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en una o varias copias. Solo este informe admite `--until` como límite final excluido. |
 | `ariki otel` | Imprime la configuración de OpenTelemetry para Claude Code y Codex |
 | `ariki hook AGENTE EVENTO`, `ariki git EVENTO` | Puntos de entrada internos llamados por los hooks |
 

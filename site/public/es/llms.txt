@@ -25,7 +25,7 @@ Usa un repositorio de confianza. Revisa los comandos del proyecto. Ejecuta `arik
 - [Configurar controles progresivos](https://ariki.tools/es/docs/reference/configuration/): Compara con la rama destino y la nota objetivo. RuboCop progresivo revisa cambios Ruby sin sustituir el lint completo. Nuevos duplicados pueden fallar bajo el 5% predeterminado de Ariki. Kimün y la plantilla de CI mantienen límites independientes.
 - [Entender un bloqueo](https://ariki.tools/es/docs/reference/guard-rules/): Consulta `ariki guard --json "CMD"` sin ejecutar CMD. Lee `decision`, `code` y `next_action`. Detente si falta la decisión o es inválida. Ante `ask`, espera la aprobación del usuario. Codex bloquea `ask`. Nunca reintentes un comando denegado.
 - [Ver la línea de estado](https://ariki.tools/es/docs/reference/statusline/): Usa `ariki statusline --config codex` para los campos nativos.
-- [Consultar el historial](https://ariki.tools/es/docs/reference/data-and-privacy/). Usa `ariki stats --current-checkout` o repite `--checkout ALIAS=RUTA` con alias públicos.
+- [Consultar el historial](https://ariki.tools/es/docs/reference/data-and-privacy/). Usa `ariki stats --current-checkout` o `ariki stats --checkout ALIAS=RUTA [--git-phases]` con alias públicos.
 - [Diagnosticar hooks](https://ariki.tools/es/docs/troubleshooting/): Usa `ariki doctor --hooks`. Revisa los registros antes de repararlos. Protege el inventario. El registro no prueba confianza ni ejecución.
 - [Consultar novedades](https://ariki.tools/es/docs/changelog/)
 

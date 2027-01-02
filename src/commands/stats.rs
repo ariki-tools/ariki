@@ -2,6 +2,7 @@
 use super::{cwd, root};
 use ariki::telemetry;
 use std::ffi::OsString;
+mod history;
 mod selection;
 
 #[derive(clap::Args)]
@@ -14,46 +15,45 @@ pub(crate) struct StatsArgs {
     checkout: Vec<OsString>,
     #[arg(long, default_value_t = 7)]
     days: u32,
+    /// Count recorded Git checks by phase for the selected checkouts
+    #[arg(long, requires = "checkout", conflicts_with = "current_checkout")]
+    git_phases: bool,
+    /// Exclusive cutoff in Unix seconds (defaults to the current whole second)
+    #[arg(long, requires = "git_phases", value_parser = clap::value_parser!(i64).range(0..=253402300799))]
+    until: Option<i64>,
     #[arg(long)]
     json: bool,
 }
 
 pub(crate) fn cmd_stats(args: StatsArgs) -> Result<u8, String> {
     if args.checkout.is_empty() {
-        return history(args.days, args.json, args.current_checkout);
+        return history::report(args.days, args.json, args.current_checkout);
     }
     let roots = selection::selected(&args.checkout)?;
-    let stats = telemetry::checkout_stats(args.days, &roots).map_err(checkout_error)?;
-    let text = if args.json {
-        serde_json::to_string_pretty(&stats).map_err(|_| "Cannot format checkout statistics.")?
-    } else {
-        telemetry::render_checkouts(&stats)
-    };
-    println!("{text}");
-    Ok(0)
-}
-
-fn checkout_key() -> Result<String, String> {
-    let path = root()?;
-    // Git output is trimmed. Never attribute a checkout ending in whitespace to its sibling.
-    if !cwd().starts_with(&path) {
-        return Err("Cannot verify the current checkout path".into());
+    if args.git_phases {
+        return phase_report(args, &roots);
     }
-    path.into_os_string()
-        .into_string()
-        .map_err(|_| "Checkout path is not UTF-8".into())
+    let stats = telemetry::checkout_stats(args.days, &roots).map_err(checkout_error)?;
+    display(&stats, args.json, telemetry::render_checkouts)
 }
 
-fn history(days: u32, json: bool, current_checkout: bool) -> Result<u8, String> {
-    let repo = current_checkout.then(checkout_key).transpose()?;
-    let stats = telemetry::stats_for(days, repo.as_deref()).map_err(|e| match e {
-        rusqlite::Error::InvalidPath(_) => "Cannot verify telemetry storage. Use an absolute directory outside Git with no links or shared write access. Check the owner and permissions of ariki.db and its SQLite companions.".to_string(),
-        _ => e.to_string(),
-    })?;
+fn phase_report(args: StatsArgs, roots: &[(String, String)]) -> Result<u8, String> {
+    if args.days == 0 {
+        return Err("Use at least one day for --git-phases.".into());
+    }
+    let phases = telemetry::git_phases(args.days, args.until, roots).map_err(checkout_error)?;
+    display(&phases, args.json, telemetry::GitPhases::render)
+}
+
+fn display<T: serde::Serialize>(
+    stats: &T,
+    json: bool,
+    render: fn(&T) -> String,
+) -> Result<u8, String> {
     let text = if json {
-        serde_json::to_string_pretty(&stats).map_err(|e| e.to_string())?
+        serde_json::to_string_pretty(stats).map_err(|_| "Cannot format statistics.")?
     } else {
-        telemetry::render(&stats)
+        render(stats)
     };
     println!("{text}");
     Ok(0)

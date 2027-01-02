@@ -254,8 +254,131 @@ fn wal_errors_explain_why_comparison_is_unavailable() {
     let db = Connection::open(data.path().join("ariki.db")).unwrap();
     db.execute_batch("PRAGMA journal_mode=WAL").unwrap();
     drop(db);
-    let out = stats(&root, data.path(), &["--checkout", "Demo=.", "--json"]);
-    assert!(!out.status.success() && out.stdout.is_empty());
-    let error = String::from_utf8_lossy(&out.stderr);
-    assert!(error.contains("WAL") && !error.contains("private-root"));
+    for args in [
+        &["--checkout", "Demo=.", "--json"][..],
+        &["--git-phases", "--checkout", "Demo=.", "--json"],
+    ] {
+        let out = stats(&root, data.path(), args);
+        assert!(!out.status.success() && out.stdout.is_empty());
+        let error = String::from_utf8_lossy(&out.stderr);
+        assert!(error.contains("WAL") && !error.contains("private-root"));
+        for suffix in ["-wal", "-shm"] {
+            assert!(!data.path().join(format!("ariki.db{suffix}")).exists());
+        }
+    }
+}
+
+fn phase_history(db: &Connection, root: &Path, sibling: &Path) {
+    db.execute(
+        "INSERT INTO events(ts, repo, agent, event, decision, detail)
+         VALUES (1699395199.75, ?1, 'git', 'pre-push', 'ok', NULL),
+                (1699395200, ?1, 'git', 'pre-commit', 'ok', 'private-detail'),
+                (1699395200.5, ?1, 'git', 'commit-msg', 'fail', NULL),
+                (1699395201, ?1, 'git', 'private-event', NULL, NULL),
+                (1699395202, ?1, 'git', 'pre-commit', 'private-decision', NULL),
+                (1699395203, ?1, 'codex', 'pre-commit', 'ok', NULL),
+                (1699999999.75, ?1, 'git', 'pre-push', 'fail', NULL),
+                (1700000000, ?1, 'git', 'pre-push', 'ok', NULL),
+                (1699999999.75, ?2, 'git', 'pre-push', 'ok', NULL)",
+        params![root.to_str(), sibling.to_str()],
+    )
+    .unwrap();
+}
+
+#[test]
+fn git_phases_bound_fractional_events_and_keep_only_public_labels() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let base = dir.path().canonicalize().unwrap();
+    let first = checkout(&base, "private-one/demo", data.path());
+    let second = checkout(&base, "private-two/demo", data.path());
+    let query = |args: &[&str]| stats(&base, data.path(), args);
+    report(query(&["--json"]));
+    let db = Connection::open(data.path().join("ariki.db")).unwrap();
+    phase_history(&db, &first, &second);
+    let args = [
+        "--git-phases",
+        "--checkout",
+        "Web=private-one/demo",
+        "--checkout",
+        "Api=private-two/demo",
+        "--days",
+        "7",
+        "--until",
+        "1700000000",
+    ];
+    let output = query(&[&args[..], &["--json"]].concat());
+    assert!(!String::from_utf8_lossy(&output.stderr).contains("private-"));
+    let out = report(output);
+    let zero = json!({"ok":0,"fail":0,"unknown":0});
+    assert_eq!(
+        out,
+        json!({
+            "schema_version":1, "days":7, "since":1699395200, "until":1700000000,
+            "checkouts":[
+                {"alias":"Web","git_events":5,"git_by_event":{
+                    "pre-commit":{"ok":1,"fail":0,"unknown":1},
+                    "commit-msg":{"ok":0,"fail":1,"unknown":0},
+                    "pre-push":{"ok":0,"fail":1,"unknown":0},
+                    "other":{"ok":0,"fail":0,"unknown":1}
+                }},
+                {"alias":"Api","git_events":1,"git_by_event":{
+                    "pre-commit":zero,"commit-msg":zero,
+                    "pre-push":{"ok":1,"fail":0,"unknown":0},"other":zero
+                }}
+            ]
+        })
+    );
+    let human = query(&args);
+    assert!(human.status.success());
+    let text = String::from_utf8_lossy(&human.stdout);
+    assert!(text.contains("Web") && text.contains("Api"));
+    assert!(
+        !text.contains("private-") && !String::from_utf8_lossy(&human.stderr).contains("private-")
+    );
+}
+
+#[test]
+fn git_phases_distinguish_missing_history_from_an_empty_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let root = checkout(dir.path(), "private-root", data.path());
+    let query = |args: &[&str]| stats(&root, data.path(), args);
+    let args = ["--git-phases", "--checkout", "Demo=.", "--json"];
+    let missing = query(&args);
+    assert!(!missing.status.success() && missing.stdout.is_empty());
+    assert!(!data.path().join("ariki.db").exists());
+    report(query(&["--json"]));
+    let legacy = report(query(&args[1..]));
+    assert!(legacy["checkouts"][0].get("git_by_event").is_none());
+    assert_eq!(legacy["checkouts"][0]["events"], 0);
+    let now = || std::time::UNIX_EPOCH.elapsed().unwrap().as_secs();
+    let before = now();
+    let empty = report(query(&args));
+    let until = empty["until"].as_u64().unwrap();
+    assert!((before..=now()).contains(&until));
+    assert_eq!(empty["days"], 7);
+    assert_eq!(empty["since"], until - 7 * 86400);
+    assert_eq!(empty["checkouts"][0]["git_events"], 0);
+    let human = query(&args[..3]);
+    assert!(human.status.success());
+    assert!(String::from_utf8_lossy(&human.stdout).contains("No recorded Git events"));
+}
+
+#[test]
+fn git_phase_flags_require_explicit_checkouts_and_valid_windows() {
+    let dir = tempfile::tempdir().unwrap();
+    let data = tempfile::tempdir().unwrap();
+    let root = checkout(dir.path(), "demo", data.path());
+    report(stats(&root, data.path(), &["--json"]));
+    for args in [
+        &["--git-phases"][..],
+        &["--git-phases", "--current-checkout"],
+        &["--until", "1700000000", "--checkout", "Demo=."],
+        &["--git-phases", "--checkout", "Demo=.", "--days", "0"],
+        &["--git-phases", "--checkout", "Demo=.", "--until", "1.5"],
+    ] {
+        let out = stats(&root, data.path(), args);
+        assert!(!out.status.success() && out.stdout.is_empty(), "{args:?}");
+    }
 }
