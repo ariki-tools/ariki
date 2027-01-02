@@ -16,7 +16,9 @@ tools. Put setup steps in the walkthrough.
 
 When showing [activity across checkouts](../site/src/content/docs/docs/reference/data-and-privacy.md#compare-checkouts),
 use public aliases in `ariki stats --checkout LABEL=PATH` and synthetic paths
-in examples. Include the time window and the number of valid samples beside
+in examples. Label `--git-phases` results as recorded checks. A successful
+pre-push check cannot tell you whether the remote accepted the push.
+Include the time window and the number of valid samples beside
 each latency percentile. A higher event count can reflect retries. It cannot
 establish adoption, time saved or defects prevented.
 
@@ -37,12 +39,16 @@ with zero matches cannot establish that a function is safe to remove.
   timing matters](../docs/WHY.md) explain why the terminal works on its
   own and why a connected agent should hear about problems while editing.
 - [Release growth](../site/public/assets/releases.csv) compares 30 releases from
-  v0.5.0 to v0.24.1 using Kimün 0.55.0 and the same configuration. The
-  [chart and table](../site/src/components/ReleaseGrowth.astro) use that CSV
-  at build time. [Reproduce the series](../site/tools/releases.py) in a full clone
+  v0.5.0 to v0.24.1 using Kimün 0.55.0 and the same configuration. Keep
+  the [home page chart](../site/src/components/ReleaseGrowth.astro) and CSV
+  at `#dogfood`. Link to the [English](https://ariki.tools/releases/) or
+  [Spanish](https://ariki.tools/es/releases/) table for the commits, download
+  and method. [Reproduce the series](../site/tools/releases.py) in a full clone
   with tags. Keep the version range explicit when the product advances.
 - [The earlier archive](../site/public/assets/history.csv) includes one
-  Python baseline and 48 Rust commits. Keep the rewrite separate. The
+  Python baseline and 48 Rust commits measured with Kimün 0.53.0. Link
+  each table to its interactive archive at `/history/` or `/es/history/`.
+  Keep the rewrite separate from the release trend. The
   measurements describe this project and cannot establish that Ariki caused
   the improvement or that people found the code easier to maintain.
 

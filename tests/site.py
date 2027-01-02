@@ -19,6 +19,8 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.tags = []
+        self.table_rows = []
+        self.in_row = False
         self.context = ""
         self.text = {}
         self.feed(path.read_text())
@@ -26,15 +28,24 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.tags.append((tag, dict(attrs)))
+        if tag == "tr":
+            self.in_row = True
+            self.table_rows.append([])
+        if self.in_row and tag == "a":
+            self.table_rows[-1].append(dict(attrs).get("href"))
         if tag in ("script", "title", "h1", "pre", "code"):
             self.context = tag
 
     def handle_endtag(self, tag):
+        if tag == "tr":
+            self.in_row = False
         if tag == self.context:
             self.context = ""
 
     def handle_data(self, data):
         self.text.setdefault(self.context, []).append(data)
+        if self.in_row and data.strip():
+            self.table_rows[-1].append(data.strip())
 
     def values(self, key):
         return [props[key] for _, props in self.tags if key in props]
@@ -82,7 +93,7 @@ class PublishedSite(unittest.TestCase):
         for key, value in {"description": desc, "url": HOST + route,
                            "site_name": "Ariki"}.items():
             page.one("meta", property="og:" + key, content=value)
-        if route in ("/", "/es/", "/name/", "/es/name/"):
+        if base in ("/", "/name/", "/releases/", "/history/"):
             for locale, path in (("en", base), ("es", "/es" + base), ("x-default", base)):
                 page.one("link", rel="alternate", hreflang=locale, href=HOST + path)
             page.one("script", type="application/ld+json")
@@ -220,6 +231,45 @@ class PublishedSite(unittest.TestCase):
                 for target in ("getting-started/install/", "reference/guard-rules/", "guides/local-ci/"):
                     self.assertIn(base + "docs/" + target, self.pages[base + "docs/"].values("href"))
 
+    def test_measurement_navigation(self):
+        for base in ("/", "/es/"):
+            with self.subTest(base=base):
+                home = self.pages[base]
+                releases = self.pages[base + "releases/"]
+                history = self.pages[base + "history/"]
+                other, lang = ("/es/", "es") if base == "/" else ("/", "en")
+                releases.one("a", href=other + "releases/", lang=lang)
+                history.one("a", href=other + "history/", lang=lang)
+                home.one("a", href=base + "releases/")
+                releases.one("a", href=base + "history/")
+                history.one("a", href=base + "releases/")
+                releases.one("a", href=base + "#dogfood")
+                self.assertNotIn("table", [tag for tag, _ in home.tags])
+                self.assertNotIn(base + "history/", home.values("href"))
+                for page in (home, releases):
+                    self.assertIn("download", page.one("a", href="/assets/releases.csv"))
+                    self.assertTrue({"commit", "scores", "tests"}.isdisjoint(page.values("id")))
+                    links = page.values("src") + page.values("href")
+                    for link in links:
+                        self.assertNotIn(urlsplit(urljoin(HOST + base, link)).path, (
+                            "/assets/history.js", "/assets/history-data.js", "/assets/history.csv"))
+                self.assertIn("download", history.one("a", href="/assets/history.csv"))
+                history.one("script", type="module", src="/assets/history.js")
+
+    def check_release_table(self, base, rows):
+        page = self.pages[base + "releases/"]
+        page.one("table")
+        self.assertEqual(len(page.table_rows), len(rows) + 1)
+        for row, cells in zip(rows, page.table_rows[1:]):
+            self.assertRegex(row["sha"], r"^[a-f0-9]{40}$")
+            link = "https://github.com/ariki-tools/ariki/commit/" + row["sha"]
+            page.one("a", href=link)
+            lines = format(int(row["loc"]), ",")
+            score = format(float(row["score"]), ".5f")
+            if base == "/es/":
+                lines, score = lines.replace(",", "."), score.replace(".", ",")
+            self.assertEqual(cells, [link, row["ref"], lines, score, row["declared"]])
+
     def test_release_growth(self):
         with (ROOT / "assets/releases.csv").open() as source:
             rows = list(csv.DictReader(source))
@@ -240,13 +290,8 @@ class PublishedSite(unittest.TestCase):
         for route in ("/", "/es/"):
             with self.subTest(route=route):
                 page = self.pages[route]
-                self.assertIn("download", page.one("a", href="/assets/releases.csv"))
+                self.check_release_table(route, rows)
                 page.one("section", id="dogfood", **{"aria-labelledby": "growth-title"})
-                for row in rows:
-                    self.assertRegex(row["sha"], r"^[a-f0-9]{40}$")
-                    page.one("a", href="https://github.com/ariki-tools/ariki/commit/" + row["sha"])
-                    score = format(float(row["score"]), ".5f")
-                    self.assertIn(score.replace(".", ",") if route == "/es/" else score, page.text[""])
                 for key, start, span in (("score", 95, 5), ("loc", 0, 20000)):
                     line = page.one("polyline", id="growth-" + key)
                     points = [(62 + 10 * i, 100 - 84 * (float(r[key]) - start) / span)
@@ -270,7 +315,7 @@ class PublishedSite(unittest.TestCase):
             self.assertRegex(row["commit"], r"^[a-f0-9]{40}$")
         for route in ("/", "/es/"):
             with self.subTest(route=route):
-                self.check_chart(self.pages[route], history[1:])
+                self.check_chart(self.pages[route + "history/"], history[1:])
 
     def check_chart(self, page, rows):
         page.one("input", id="commit", min="2", max=str(len(rows) + 1))
@@ -310,8 +355,11 @@ class PublishedSite(unittest.TestCase):
                         src.startswith(HOST + "/_astro/") or src.startswith(HOST + "/assets/"),
                         src,
                     )
+                archive = route in ("/history/", "/es/history/")
+                scripts = [urlsplit(src).path for src in srcs]
+                self.assertEqual(scripts.count("/assets/history.js"), int(archive))
                 if "scores" in page.values("id"):
-                    self.assertIn(HOST + "/assets/history.js", srcs)
+                    self.assertTrue(archive)
 
 
 if __name__ == "__main__":

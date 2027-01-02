@@ -1,6 +1,8 @@
 //! Report completed events by caller-selected checkout. Session totals can span checkouts.
 mod duration;
 mod journal;
+mod phases;
+pub use phases::{GitPhases, git_phases};
 mod reader;
 mod render;
 use super::data_path;

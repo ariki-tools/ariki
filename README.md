@@ -347,6 +347,7 @@ Adding a language means one entry in `checks/lint.rs`.
 ## Status
 
 [Version 0.29.0](CHANGELOG.md) · `ariki wt clean` keeps worktrees that a process is using and those with [ignored files found nowhere else](https://ariki.tools/docs/guides/worktrees/#what-clean-keeps), such as `.env` or a local database. Preview with `--dry-run`.
+[Version 0.28.0](CHANGELOG.md) · From a Git root, run `ariki stats --git-phases --checkout first=.` to [see which Git hooks recorded failures](https://ariki.tools/docs/reference/data-and-privacy/#git-hook-results) in the last seven days. A retry can add another event.
 
 [Version 0.27.0](CHANGELOG.md) · Run `ariki graph callers parse --json` to [check the search status](https://ariki.tools/docs/reference/commands/#check-a-caller-search) before using the counts. A call named `parse` could belong to a different library. Partial and unavailable searches exit with a nonzero code.
 
@@ -417,7 +418,7 @@ from daily use.
 
 ### How we used Ariki on Ariki
 
-[Explore the first 49 commits](https://ariki.tools/#dogfood) or download the
+[Explore the first 49 commits](https://ariki.tools/history/) or download the
 [measurements](site/public/assets/history.csv). The Python prototype scored 89.18.
 The first Rust commit scored 97.29 and v0.5.0 scored 98.48. Most of the difference
 came with the rewrite. The eight commits labeled `fix` include one security fix.

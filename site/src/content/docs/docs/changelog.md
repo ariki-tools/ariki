@@ -10,6 +10,9 @@ All notable releases of Ariki, following [Keep a Changelog](https://keepachangel
 `ariki wt clean` now keeps a worktree when a process works inside it or when Git ignores files there that exist nowhere else, such as `.env` or a local database. The report names the process or the files. Folders that a tool rebuilds, such as `node_modules` and `target`, still go, and so do exact copies of files in the main checkout. Add names or paths with `worktree.also_regenerable`. If Ariki cannot list the processes or the ignored files, the worktree stays. [What clean keeps](/docs/guides/worktrees/#what-clean-keeps).
 
 Cleanup rechecks the checkout before removal. Git can delete the branch only at the inspected commit. A later commit keeps the branch even if the folder is already gone. Neither preview nor cleanup prunes records of missing worktrees. A symbolic link cannot establish that an ignored file has another copy.
+## 0.28.0 · Find which Git hooks recorded failures
+
+Add `--git-phases` to `ariki stats --checkout LABEL=PATH` to group local results by Git hook. Use `--until` with a Unix timestamp to repeat a time window. The report reads existing events. Other stats reports stay unchanged. [Interpret the counts](/docs/reference/data-and-privacy/#git-hook-results).
 
 ## 0.27.0 · Check how much of a caller search ran
 
