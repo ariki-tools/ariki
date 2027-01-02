@@ -36,6 +36,20 @@ Run `cargo test --lib tool::biome` with Biome 2.3.11 on PATH to exercise the rea
 Check excluded files alone and together with missing, oversized and invalid files.
 Keep the explanation separate from the knowledge checks in both assistant guides.
 
+## Testing task guidance
+
+Run `cargo test --test guide --test stats`. Exercise the [guide](src/commands/guide.rs)
+in disposable checkouts. Check the default against `--task change` and make
+conflicts take priority for every task. In JSON, check `schema` 1, `task`, `action`,
+readable `advice` and the Git `state` (`outside`, `empty`, `clean`, `working`,
+`staged`, `mixed` or `conflict`). Test that a suggestion never runs the command.
+Check that `hooks` points to `ariki doctor --hooks`. For `impact`, compare tracked
+edits against HEAD with `ariki graph impact` and committed changes against an
+explicit `--base`. If any file is untracked, check `git status` and review the
+change before suggesting impact analysis. With mixed changes, check status,
+`git diff` and `git diff --cached`. For a clean resume, choose the base
+independently and use it for both handoff and fresh CI.
+
 ## Testing local history
 
 Run `cargo test --lib telemetry` and `cargo test --test e2e telemetry`.

@@ -3,6 +3,16 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
+## 0.29.0 · Choose the next step for your task
+
+Run `ariki guide --task history` to find the command for this checkout.
+You can also choose `resume`, `hooks` or `impact`. The default remains `change`.
+Git conflicts take priority for every task. Add `--json` to get a stable action
+and a human explanation. The guide leaves the suggested command for you to run.
+
+The guide now checks for untracked files and submodule changes even when
+Git status normally hides them. Use it in trusted projects. Git may run configured filters.
+
 ## 0.28.0 · Find which Git hooks recorded failures
 
 Add `--git-phases` to `ariki stats --checkout LABEL=PATH` to group local results by Git hook. Use `--until` with a Unix timestamp to repeat a time window. The report reads existing events. Other stats reports stay unchanged.

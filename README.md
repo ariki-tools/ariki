@@ -23,6 +23,14 @@ You can use it before setup, without an AI account. It runs no project tests and
 nothing. In a project you trust, try `ariki check` after an edit. Fix one problem, run the
 same check again and add a test that would catch the problem next time.
 
+Returning to a branch? Run `ariki guide --task resume`. Resolve conflicts first,
+then check pending changes. On a clean branch, identify the target revision
+before checking any report. If the target is `origin/main` and you have a CI
+report, run `ariki handoff --base origin/main < report.json`. A match covers Git
+revisions only. If you need fresh evidence or have no report, run
+`ariki ci --fresh --base origin/main` in a trusted project. Use the same
+independently chosen target for both commands.
+
 Teams can [require shared checks](docs/policy.md) with `ariki policy` or `ariki ci --policy`. Individual projects can skip this setup.
 
 ## Feedback in tiers: narrowest and fastest first
@@ -344,6 +352,10 @@ Adding a CLI means a parser and its answers in `adapters.rs` plus an installer i
 Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
+
+[Version 0.29.0](CHANGELOG.md) · Choose `change` (the default), `resume`, `history`, `hooks` or `impact` with `ariki guide --task`.
+For example, run `ariki guide --task history --json` to get the next step for this checkout.
+Read `action` in scripts and show `advice` to the reader.
 
 [Version 0.28.0](CHANGELOG.md) · From a Git root, run `ariki stats --git-phases --checkout first=.` to [see which Git hooks recorded failures](https://ariki.tools/docs/reference/data-and-privacy/#git-hook-results) in the last seven days. A retry can add another event.
 

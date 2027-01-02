@@ -5,7 +5,7 @@ pub(crate) use ci::*;
 mod doctor;
 pub(crate) use doctor::{cmd_codex_events, cmd_codex_inventory, cmd_codex_stream};
 mod guide;
-pub(crate) use guide::cmd_guide;
+pub(crate) use guide::{GuideArgs, cmd_guide};
 mod gate_cmds;
 mod git_cmd;
 mod policy_cmd;

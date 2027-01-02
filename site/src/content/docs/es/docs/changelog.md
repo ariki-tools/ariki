@@ -5,6 +5,12 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.29.0 · Elige el siguiente paso según tu tarea
+
+Usa `ariki guide --task history` para consultar cómo revisar la actividad de esta copia. También puedes retomar el trabajo, revisar hooks o explorar el impacto de un cambio. Con `--json`, un agente recibe la sugerencia sin ejecutar el comando recomendado. [Ver las tareas](/es/docs/reference/commands/#elegir-el-siguiente-paso).
+
+`ariki guide` ahora detecta archivos sin rastrear y cambios en submódulos aunque los ajustes de Git suelan ocultarlos. Esto puede cambiar la sugerencia. Las reglas de exclusión de Git siguen vigentes.
+
 ## 0.28.0 · Identifica qué hooks de Git registraron fallos
 
 Añade `--git-phases` a `ariki stats --checkout ALIAS=RUTA` para agrupar los resultados locales por hook de Git. Usa `--until` con una marca de tiempo Unix para repetir el período. El informe lee eventos existentes. Los demás informes de actividad siguen igual. [Cómo interpretar los totales](/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git).
