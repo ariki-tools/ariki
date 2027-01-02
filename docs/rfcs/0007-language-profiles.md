@@ -89,6 +89,8 @@ python = "on"
   duplicate keys, wrong types and invalid paths with the offending key.
   Never silently broaden a typo to auto. Older binaries reject this table.
   Upgrade all readers before committing it. Removing the table restores auto.
+- Keep profiles independent of `worktree.regenerable`. What `ariki wt clean` may delete is a list of
+  names in the configuration and never follows from the detected languages.
 - Keep repository-wide commit attribution independent of language selection. A change to a profile must never modify agent credit preferences.
 - Keep profile maps in deterministic key order, as Ariki does for
   `Review.models`. Two processes loading the same configuration must

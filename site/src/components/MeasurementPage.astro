@@ -1,0 +1,61 @@
+---
+interface Props {
+  lang: 'en' | 'es';
+  page: 'releases' | 'history';
+  title: string;
+  description: string;
+}
+const { lang, page, title, description } = Astro.props;
+const es = lang === 'es';
+const home = es ? '/es/' : '/';
+const host = 'https://ariki.tools';
+const path = '/' + page + '/';
+const url = host + home + page + '/';
+const schema = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'WebPage',
+  name: title, url, inLanguage: lang, description,
+  about: { '@id': host + '/#software' }
+});
+---
+<!DOCTYPE html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={url}>
+  <link rel="alternate" hreflang="en" href={host + path}>
+  <link rel="alternate" hreflang="es" href={host + '/es' + path}>
+  <link rel="alternate" hreflang="x-default" href={host + path}>
+  <link rel="alternate" type="text/plain" href={home + 'llms.txt'} title={es ? 'Guía para asistentes' : 'Assistant guide'}>
+  <link rel="icon" href="/assets/logo.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ariki">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={url}>
+  <meta property="og:locale" content={es ? 'es_CL' : 'en_US'}>
+  <meta property="og:locale:alternate" content={es ? 'en_US' : 'es_CL'}>
+  <meta property="og:image" content={host + '/assets/social-preview.png'}>
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json" set:html={schema} />
+</head>
+<body>
+  <nav>
+    <a class="brand" href={home}><img src="/assets/logo.svg" alt="">Ariki</a>
+    <a href={home + 'docs/'}>Docs</a>
+    <a href={home + 'docs/changelog/'}>{es ? 'Novedades' : 'Changelog'}</a>
+    <a href={es ? path : '/es' + path} lang={es ? 'en' : 'es'}>{es ? 'English' : 'Español'}</a>
+  </nav>
+  <main class="band doc">
+    <div class="wrap">
+      <p><a href={page === 'history' ? home + 'releases/' : home + '#dogfood'}>← {page === 'history'
+        ? (es ? 'Datos por versión' : 'Release data')
+        : (es ? 'Gráfico de crecimiento' : 'Growth chart')}</a></p>
+      <slot />
+    </div>
+  </main>
+</body>
+</html>

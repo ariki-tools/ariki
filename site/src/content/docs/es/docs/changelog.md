@@ -11,6 +11,12 @@ Usa `ariki guide --task history` para consultar cómo revisar la actividad de es
 
 `ariki guide` ahora detecta archivos sin rastrear y cambios en submódulos aunque los ajustes de Git suelan ocultarlos. Esto puede cambiar la sugerencia. Las reglas de exclusión de Git siguen vigentes.
 
+## 0.29.0 · Limpia worktrees sin perder archivos locales
+
+`ariki wt clean` ahora conserva un worktree si un proceso trabaja dentro o si Git ignora allí archivos que no existen en otro lugar, como `.env` o una base de datos local. El informe nombra el proceso o los archivos. Las carpetas que una herramienta vuelve a crear, como `node_modules` y `target`, se eliminan igual, y también las copias exactas de archivos de la copia principal. Agrega nombres o rutas con `worktree.also_regenerable`. Si Ariki no puede listar los procesos o los archivos ignorados, el worktree se queda. [Qué conserva clean](/es/docs/guides/worktrees/#qué-conserva-clean).
+
+Antes de eliminar la carpeta, Ariki vuelve a comprobar el worktree. Git solo puede eliminar la rama si conserva el commit revisado. Un commit posterior protege la rama aunque la carpeta ya se haya eliminado. Ni la vista previa ni la limpieza purgan registros de worktrees ausentes. Un enlace simbólico no demuestra que exista otra copia de un archivo ignorado.
+
 ## 0.28.0 · Identifica qué hooks de Git registraron fallos
 
 Añade `--git-phases` a `ariki stats --checkout ALIAS=RUTA` para agrupar los resultados locales por hook de Git. Usa `--until` con una marca de tiempo Unix para repetir el período. El informe lee eventos existentes. Los demás informes de actividad siguen igual. [Cómo interpretar los totales](/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git).

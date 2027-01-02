@@ -12,7 +12,8 @@
    checksums, installer, Homebrew formula and crates.io version before announcing it.
 4. Run `just site` from that same commit. Check the version on /, /es/, /docs/changelog/ and
    /es/docs/changelog/ at https://ariki.tools. Confirm the name links open /name/ and /es/name/.
-   Check the score chart at both #dogfood anchors. Keep the release notes in
+   From each `#dogfood` chart, follow the links to the release table and then
+   to the interactive archive in the same language. Keep the release notes in
    `site/src/content/docs/docs/changelog.md` and `site/src/content/docs/es/docs/changelog.md`.
    Update both command references when the CLI changes.
    Record the release link and deployment result. If a step fails, retry that step
@@ -50,14 +51,20 @@ The release chart at `#dogfood` covers 30 releases from v0.5.0 through
 v0.24.1. Reproduce its CSV using the instructions in `site/tools/releases.py`
 with a full clone, Python 3.12+ and Kimün 0.55.0. Show the last measured
 release explicitly. Keep the same measurement policy across the series.
-Compare the table, SVG and CSV in both languages before deployment.
+On both home pages, check the SVG and download `/assets/releases.csv`.
+Follow the link to `/releases/` or `/es/releases/`. Compare the 30 table rows
+and commit links with the CSV. Check the measurement instructions and confirm
+that the table and home page offer the same download.
 
-The archived history chart covers the first 49 commits through v0.5.0. Its CSV is a
-fixed snapshot, independent of the current release. `site/deploy.sh` builds the
+From each table, open `/history/` or `/es/history/`. Only these two pages
+should load `/assets/history.js`. The interactive chart covers the first
+49 commits through v0.5.0. Its CSV is a fixed snapshot, independent of
+the current release. `site/deploy.sh` builds the
 Astro + Starlight site into `site/dist/` and bundles `site/public/assets/history.js`,
 `site/public/assets/history-data.js` and the CSV together.
-Check that moving the slider updates the link to the selected commit. If the
-CSV fails to load, the static SVG should remain visible with a short notice.
+Check that moving the slider updates the link to the selected commit. If
+`/assets/history.csv` fails to load, the static SVG should remain visible
+with a short notice.
 
 To audit a point, count
 from 1 in `git rev-list --first-parent --reverse v0.5.0`. Unpack the corresponding

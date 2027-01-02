@@ -99,6 +99,10 @@ walkthrough. Review the headline, search preview and evidence link together
 in both languages. Check that both home pages link to the same release
 described in the English and Spanish changelogs. The 500th commit is an illustration, not a measured outcome.
 
+Follow the [measurement checks](docs/LAUNCH.md#website-checks) in both languages.
+Keep the release SVG and CSV at `#dogfood`. Link to the release table and from
+there to the early commit archive. Load `history.js` only on the archive pages.
+
 In both assistant guides, explain that a handoff match covers Git revisions only.
 Keep the first section of both assistant guides focused on checking a change.
 The next section links to every published documentation page in that language.
@@ -122,6 +126,19 @@ Use synthetic roots for queue and policy tests. See the [resource fixtures](src/
 Run `cargo test --lib resources::` and `cargo test --test resource_fifo --test resource_runner -- --test-threads=1`.
 Verify both forms of the resource option and the required separator with `cargo test --lib guard::tests`.
 Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
+
+## Testing worktree cleanup
+
+Exercise late commits before and after folder removal, a branch selected during deletion,
+recreation with and without a newer commit, an unavailable checkout directory,
+and an ignored file whose apparent copy points back into the candidate. Only
+run destructive cleanup tests inside disposable repositories.
+`ariki wt clean` deletes folders, so every doubt keeps the worktree. Cover in `src/worktree/` a failed
+process listing, a failed `git status` and a failed `git ls-files`. Test the look before removing by itself. Test ignored files, copies of the main checkout and a
+process inside a subfolder. Read file names with `run_bytes` (`src/util.rs`), since one
+that is not UTF-8 empties a text listing. Include such names, hidden untracked files, entries that cannot be read and a file
+written between the first look and the removal (`src/worktree/clean.rs`). Add to `worktree.regenerable` only what a tool rebuilds, never local state
+such as `.wrangler` or `.terraform`. Keep both worktree guides and both configuration references aligned.
 
 ## Testing installation and updates
 - Exercise `[commit].agent_attribution` from `templates/ariki.toml` with disposable projects.

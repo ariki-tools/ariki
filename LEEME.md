@@ -4,6 +4,8 @@
 
 [Versión 0.30.0](CHANGELOG.md) · Elige una tarea con `ariki guide --task`. Puedes usar `change` (predeterminada), `resume`, `history`, `hooks` o `impact`. Prueba `ariki guide --task history --json` para saber cómo consultar la actividad de esta copia. Usa `action` en tus scripts y muestra `advice` a quien lee.
 
+[Versión 0.29.0](CHANGELOG.md) · `ariki wt clean` conserva los worktrees que un proceso está usando y los que tienen [archivos ignorados que no existen en otro lugar](https://ariki.tools/es/docs/guides/worktrees/#qué-conserva-clean), como `.env` o una base de datos local. Revisa antes con `--dry-run`.
+
 [Versión 0.28.0](CHANGELOG.md) · Desde la raíz de Git, ejecuta `ariki stats --git-phases --checkout uno=.` para [ver qué hooks de Git registraron fallos](https://ariki.tools/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en los últimos siete días. Un reintento puede contar como otro evento.
 
 [Versión 0.27.0](CHANGELOG.md) · Ejecuta `ariki graph callers parse --json` para [comprobar el estado de la búsqueda](https://ariki.tools/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas) antes de usar los totales. Una llamada a `parse` podría pertenecer a otra biblioteca. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero.
@@ -126,7 +128,8 @@ ariki wt clean            # borra los worktrees cuyo trabajo ya está en main: m
 Al iniciar la sesión, ariki avanza la base en segundo plano y le avisa al agente cuando su rama va
 atrasada; la statusline muestra `↓N`. Las ramas apiladas siguen a su madre (de `--from`, del
 upstream o de la base del pull request) y `worktree.update = "merge"` nunca reescribe historia subida. `clean` nunca borra un worktree con cambios sin commit, con
-un commit que la base no tiene, o todavía sin commits.
+un commit que la base no tiene, todavía sin commits, en uso por un proceso
+o con archivos ignorados que no existen en otro lugar.
 
 ## CI local y tareas con just
 
@@ -285,7 +288,7 @@ Los cambios que afectan a todos los usuarios requieren un RFC.
 
 ### Cómo usamos Ariki en el propio proyecto
 
-[Explora los primeros 49 commits](https://ariki.tools/es/#dogfood) o descarga
+[Explora los primeros 49 commits](https://ariki.tools/es/history/) o descarga
 [las mediciones](site/public/assets/history.csv). El prototipo en Python obtuvo 89,18.
 El primer commit en Rust obtuvo 97,29 y la versión 0.5.0 alcanzó 98,48.
 La mayor parte de la diferencia coincide con la reescritura. Los ocho commits

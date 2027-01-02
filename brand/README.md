@@ -44,12 +44,16 @@ with zero matches cannot establish that a function is safe to remove.
   timing matters](../docs/WHY.md) explain why the terminal works on its
   own and why a connected agent should hear about problems while editing.
 - [Release growth](../site/public/assets/releases.csv) compares 30 releases from
-  v0.5.0 to v0.24.1 using Kimün 0.55.0 and the same configuration. The
-  [chart and table](../site/src/components/ReleaseGrowth.astro) use that CSV
-  at build time. [Reproduce the series](../site/tools/releases.py) in a full clone
+  v0.5.0 to v0.24.1 using Kimün 0.55.0 and the same configuration. Keep
+  the [home page chart](../site/src/components/ReleaseGrowth.astro) and CSV
+  at `#dogfood`. Link to the [English](https://ariki.tools/releases/) or
+  [Spanish](https://ariki.tools/es/releases/) table for the commits, download
+  and method. [Reproduce the series](../site/tools/releases.py) in a full clone
   with tags. Keep the version range explicit when the product advances.
 - [The earlier archive](../site/public/assets/history.csv) includes one
-  Python baseline and 48 Rust commits. Keep the rewrite separate. The
+  Python baseline and 48 Rust commits measured with Kimün 0.53.0. Link
+  each table to its interactive archive at `/history/` or `/es/history/`.
+  Keep the rewrite separate from the release trend. The
   measurements describe this project and cannot establish that Ariki caused
   the improvement or that people found the code easier to maintain.
 

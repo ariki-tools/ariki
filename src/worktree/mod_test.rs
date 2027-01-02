@@ -125,6 +125,104 @@ fn squash_merged_work_goes_extra_work_stays() {
     assert!(!wt.exists());
 }
 
+/// A worktree whose work is in main, in a repository that ignores `data/` and `node_modules/`.
+fn landed_worktree() -> (tempfile::TempDir, PathBuf, PathBuf) {
+    let (dir, app) = repo();
+    let wt = create(&app, &Config::default(), "feat/w", None).unwrap();
+    std::fs::write(wt.join(".gitignore"), "data/\nnode_modules/\n").unwrap();
+    sh(&wt, &["add", ".gitignore"]);
+    sh(&wt, &["commit", "-q", "-m", "feat: w"]);
+    sh(&app, &["merge", "-q", "--ff-only", "feat/w"]);
+    sh(&app, &["push", "-q", "origin", "main"]);
+    (dir, app, wt)
+}
+
+#[test]
+fn ignored_data_stays_and_rebuilt_folders_go() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    for folder in ["data", "node_modules"] {
+        std::fs::create_dir(wt.join(folder)).unwrap();
+        std::fs::write(wt.join(folder).join("a"), "x").unwrap();
+    }
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(
+        report.contains("kept feat/w: ignored files found nowhere else: data/a"),
+        "{report}"
+    );
+    assert!(wt.join("data/a").exists());
+    let mut cfg = cfg;
+    cfg.worktree.also_regenerable = vec!["data".into()];
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(report.contains("removed feat/w"), "{report}");
+    assert!(!wt.exists());
+}
+
+#[test]
+fn a_worktree_somebody_works_in_stays() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    let mut child = Command::new("sleep")
+        .arg("60")
+        .current_dir(&wt)
+        .spawn()
+        .unwrap();
+    let report = clean(&app, &cfg, true).join("\n");
+    let preview = clean(&app, &cfg, false).join("\n");
+    child.kill().unwrap();
+    child.wait().unwrap();
+    let why = format!("kept feat/w: in use by sleep (pid {})", child.id());
+    assert!(report.contains(&why), "{report}");
+    assert!(preview.contains(&why), "{preview}");
+    assert!(wt.exists());
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(report.contains("removed feat/w"), "{report}");
+}
+
+#[test]
+fn a_file_written_after_the_first_look_is_seen_before_removing() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    let mut rules = rules::Rules::new(&app, &cfg);
+    let tree = list(&app).into_iter().find(|t| t.branch == "feat/w");
+    let tree = tree.unwrap();
+    assert_eq!(keep::keep_reason(&app, &tree, &rules), None);
+    std::fs::create_dir(wt.join("data")).unwrap();
+    std::fs::write(wt.join("data/late"), "x").unwrap();
+    let why = rules.at_risk_now(&wt).unwrap();
+    assert!(why.contains("data/late"), "{why}");
+}
+
+#[test]
+fn untracked_files_count_even_when_status_hides_them() {
+    let (_dir, app, wt) = landed_worktree();
+    sh(&app, &["config", "status.showUntrackedFiles", "no"]);
+    std::fs::write(wt.join("notes.txt"), "x").unwrap();
+    let report = clean(&app, &Config::default(), true).join("\n");
+    assert!(report.contains("kept feat/w: uncommitted"), "{report}");
+    assert!(wt.join("notes.txt").exists());
+}
+
+#[test]
+fn an_untracked_file_written_late_stops_the_removal() {
+    let (_dir, app, wt) = landed_worktree();
+    let mut rules = rules::Rules::new(&app, &Config::default());
+    let trees = list(&app);
+    let tree = trees.iter().find(|t| t.branch == "feat/w").unwrap();
+    sh(&app, &["config", "status.showUntrackedFiles", "no"]);
+    std::fs::write(wt.join("late.txt"), "x").unwrap();
+    let said = clean::remove_if_safe(&app, tree, &mut rules);
+    assert_eq!(said, "· kept feat/w: uncommitted changes");
+    assert!(wt.join("late.txt").exists());
+}
+
+#[test]
+fn a_status_that_fails_is_not_clean() {
+    let (dir, app, _) = landed_worktree();
+    assert!(!dirty(&app));
+    assert!(dirty(dir.path()));
+}
+
 #[test]
 fn tidy_paths() {
     assert_eq!(
@@ -193,4 +291,94 @@ fn untracked_files_do_not_stop_a_sync() {
     let report = sync_base(&app, "main");
     assert!(report.contains("up to date"), "{report}");
     assert_eq!(behind(&app, "origin/main"), 0);
+}
+
+#[test]
+fn clean_keeps_a_late_commit() {
+    let (_dir, app, wt) = landed_worktree();
+    let mut rules = rules::Rules::new(&app, &Config::default());
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: late"]);
+    let late = git(&["rev-parse", "HEAD"], &wt);
+    let said = clean::remove_if_safe(&app, &tree, &mut rules);
+    assert!(said.contains("kept feat/w"), "{said}");
+    assert!(wt.exists());
+    assert_eq!(git(&["rev-parse", "refs/heads/feat/w"], &app), late);
+}
+
+#[test]
+fn clean_preserves_missing_worktree_records() {
+    let (dir, app, wt) = landed_worktree();
+    std::fs::rename(&wt, dir.path().join("offline")).unwrap();
+    for apply in [false, true] {
+        let report = clean(&app, &Config::default(), apply);
+        assert!(report.join("\n").contains("checkout directory unavailable"));
+        assert!(list(&app).iter().any(|t| t.branch == "feat/w"));
+    }
+}
+
+#[test]
+fn conditional_delete_preserves_checked_out_and_advanced_refs() {
+    let (_dir, app, wt) = landed_worktree();
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    assert!(!clean::delete_if_unchanged(&app, &tree));
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: late"]);
+    let late = git(&["rev-parse", "HEAD"], &wt);
+    sh(&wt, &["switch", "--detach"]);
+    assert!(!clean::branch::delete_ref(
+        &app,
+        "refs/heads/feat/w",
+        &tree.head
+    ));
+    assert!(!clean::delete_if_unchanged(&app, &tree));
+    assert_eq!(git(&["rev-parse", "refs/heads/feat/w"], &app), late);
+    assert!(clean::delete_if_unchanged(
+        &app,
+        &Tree { head: late, ..tree }
+    ));
+    assert!(!local_branch_exists(&app, "feat/w"));
+}
+
+#[test]
+fn a_recreated_branch_does_not_inherit_the_old_stack() {
+    let (_dir, app, _) = landed_worktree();
+    stack::set_parent(&app, "feat/w", "feat/other");
+    sh(
+        &app,
+        &[
+            "config",
+            "--local",
+            "branch.feat/w.merge",
+            "refs/heads/feat/other",
+        ],
+    );
+    clean(&app, &Config::default(), true);
+    sh(&app, &["branch", "feat/w"]);
+    for key in ["branch.feat/w.ariki-parent", "branch.feat/w.merge"] {
+        assert!(git(&["config", "--local", key], &app).is_empty());
+    }
+}
+
+#[test]
+fn a_checkout_that_won_the_race_keeps_its_branch() {
+    let (_dir, app, wt) = landed_worktree();
+    let tree = list(&app)
+        .into_iter()
+        .find(|t| t.branch == "feat/w")
+        .unwrap();
+    let name = "refs/heads/feat/w";
+    assert!(clean::branch::delete_ref(&app, name, &tree.head));
+    assert!(!clean::after_delete::unused_after_delete(&app, &tree, name));
+    assert_eq!(git(&["rev-parse", "HEAD"], &wt), tree.head);
+    sh(&wt, &["commit", "--allow-empty", "-qm", "fix: newer"]);
+    let newer = git(&["rev-parse", "HEAD"], &wt);
+    assert_ne!(newer, tree.head);
+    assert!(!clean::after_delete::unused_after_delete(&app, &tree, name));
+    assert_eq!(git(&["rev-parse", "HEAD"], &wt), newer);
 }
