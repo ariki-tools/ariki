@@ -1,10 +1,13 @@
 //! Work happens in worktrees, never on the base branch. `ariki wt new` starts one from the
 //! freshest base, `sync` keeps the base and the branches current, `clean` removes the
-//! worktrees whose work has landed, and never one with work that exists nowhere else.
+//! worktrees whose work has landed, and never one in use or with work that exists nowhere else.
 
 mod catch_up;
 mod clean;
+mod in_use;
+mod keep;
 mod landed;
+mod local_files;
 mod stack;
 mod sync;
 

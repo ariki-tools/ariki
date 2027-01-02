@@ -2,6 +2,8 @@
 
 # Ariki
 
+[Versión 0.29.0](CHANGELOG.md) · `ariki wt clean` conserva los worktrees que un proceso está usando y los que tienen [archivos ignorados que no existen en otro lugar](https://ariki.tools/es/docs/guides/worktrees/#qué-conserva-clean), como `.env` o una base de datos local. Revisa antes con `--dry-run`.
+
 [Versión 0.27.0](CHANGELOG.md) · Ejecuta `ariki graph callers parse --json` para [comprobar el estado de la búsqueda](https://ariki.tools/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas) antes de usar los totales. Una llamada a `parse` podría pertenecer a otra biblioteca. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero.
 
 [Versión 0.26.0](CHANGELOG.md) · Compara la [actividad por copia de trabajo](https://ariki.tools/es/docs/reference/data-and-privacy/#comparar-copias-de-trabajo) con `ariki stats --checkout uno=. --checkout dos=../ejemplo --days 7`. Ejecuta el comando en la primera raíz de Git y sustituye `../ejemplo` por la segunda. Usa alias públicos porque aparecen en el informe.
@@ -112,7 +114,8 @@ ariki wt clean            # borra los worktrees cuyo trabajo ya está en main: m
 Al iniciar la sesión, ariki avanza la base en segundo plano y le avisa al agente cuando su rama va
 atrasada; la statusline muestra `↓N`. Las ramas apiladas siguen a su madre (de `--from`, del
 upstream o de la base del pull request) y `worktree.update = "merge"` nunca reescribe historia subida. `clean` nunca borra un worktree con cambios sin commit, con
-un commit que la base no tiene, o todavía sin commits.
+un commit que la base no tiene, todavía sin commits, en uso por un proceso
+o con archivos ignorados que no existen en otro lugar.
 
 ## CI local y tareas con just
 

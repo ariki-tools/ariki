@@ -85,6 +85,18 @@ sync_on_start = true        # at session start: fetch, fast-forward the base (in
 protect_base = true         # commits on protected branches fail: work in a worktree branch
 update = "auto"             # how sync catches a branch up: auto (rebase if never pushed, else merge),
                             # merge (never rewrites history), rebase
+# `ariki wt clean` keeps a worktree with ignored files found nowhere else, except under these file or
+# folder names, which a tool rebuilds. Your list replaces this one: to add yours use also_regenerable
+regenerable = [
+  "node_modules", "target", "dist", "build", "coverage", "test-results", "playwright-report",
+  ".astro", ".next", ".nuxt", ".svelte-kit", ".turbo", ".parcel-cache", ".vite", ".cache",
+  "__pycache__", ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+  ".gradle", ".dart_tool", ".flutter-plugins", ".flutter-plugins-dependencies", "ephemeral",
+  "Generated.xcconfig", "flutter_export_environment.sh", "GeneratedPluginRegistrant.h",
+  "GeneratedPluginRegistrant.m", "GeneratedPluginRegistrant.java", "Pods", "DerivedData",
+  ".ariki-state", ".DS_Store",
+]
+also_regenerable = []       # more of them: names, or paths from the root, e.g. ["tmp", "api/bin"]
 
 [ci]
 steps = []                  # more commands `ariki ci` runs in parallel, e.g. ["just e2e"]

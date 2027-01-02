@@ -107,6 +107,12 @@ Run `cargo test --lib resources::` and `cargo test --test resource_fifo --test r
 Verify both forms of the resource option and the required separator with `cargo test --lib guard::tests`.
 Keep the two CLI references and both assistant guides aligned with `ariki run --help`.
 
+## Testing worktree cleanup
+`ariki wt clean` deletes folders, so every doubt keeps the worktree. Cover in `src/worktree/` a failed
+process listing and a failed `git ls-files`. Test ignored files, copies of the main checkout and a
+process inside a subfolder. Add to `worktree.regenerable` only what a tool rebuilds, never local state
+such as `.wrangler` or `.terraform`. Keep both worktree guides and both configuration references aligned.
+
 ## Testing installation and updates
 - Exercise `[commit].agent_attribution` from `templates/ariki.toml` with disposable projects.
   Check Claude Code settings separately from the shared instruction. Preserve human credits,

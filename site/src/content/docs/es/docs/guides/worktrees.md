@@ -18,5 +18,21 @@ ariki wt clean             # elimina worktrees ya integrados en main (--dry-run 
 
 - **`main` está protegido:** hacer commit en una rama de `guard.protected_branches` falla e indica abrir un worktree (se permite el primer commit de un repo nuevo). Se desactiva con `worktree.protect_base = false`.
 - **Nunca reescribe historia compartida:** las ramas no publicadas hacen rebase; las publicadas hacen merge firmado (`worktree.update = "merge"` siempre hace merge). Los conflictos se abortan limpiamente.
-- **`clean` nunca pierde trabajo:** solo elimina worktrees cuyos commits ya están en la base (merge, rebase o squash).
+- **`clean` nunca pierde trabajo:** solo elimina worktrees cuyos commits ya están en la base (merge, rebase o squash). Conserva los worktrees en uso y los que tienen archivos locales. Consulta [qué conserva clean](#qué-conserva-clean).
 - **Ramas apiladas:** `ariki wt sync --all` actualiza primero los padres y reasigna la rama a `main` cuando el padre se integra.
+
+## Qué conserva clean
+
+Una rama integrada demuestra que sus commits están a salvo. No dice nada de los archivos que Git ignora, así que `ariki wt clean` también comprueba esto antes de eliminar un worktree:
+
+- **Procesos:** el worktree se queda mientras la carpeta actual de un proceso esté dentro. El informe muestra el nombre y el pid. Ariki ve tus propios procesos y no busca los archivos que tengan abiertos.
+- **Archivos ignorados:** el worktree se queda si tiene archivos ignorados que no existen en otro lugar, como `.env` o una base de datos local. Las copias exactas de archivos de la copia principal no cuentan.
+
+Tampoco cuentan las carpetas que una herramienta vuelve a crear, como `node_modules`, `target` o `dist`. `worktree.regenerable` contiene los nombres predeterminados y tu lista la reemplaza. Agrega los tuyos en `.ariki.toml`:
+
+```toml
+[worktree]
+also_regenerable = ["tmp", "api/bin"] # un nombre en cualquier lugar, o una ruta desde la raíz
+```
+
+Si Ariki no puede listar los procesos o los archivos ignorados, conserva el worktree. Ejecuta `ariki wt clean --dry-run` para ver el motivo de cada uno.

@@ -1,0 +1,88 @@
+use super::*;
+use crate::util::run_data;
+use std::fs;
+use std::path::PathBuf;
+
+/// A repository that ignores some files, standing for a worktree, and a main checkout beside it.
+fn checkouts() -> (tempfile::TempDir, PathBuf, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let (main, tree) = (dir.path().join("main"), dir.path().join("tree"));
+    fs::create_dir(&main).unwrap();
+    assert!(run_data(&["git", "init", "-q", "tree"], dir.path(), None, 30).ok());
+    put(&tree, ".gitignore", ".env\n*.db\ndata/\nnode_modules/\n");
+    (dir, main, tree)
+}
+
+fn put(root: &Path, path: &str, text: &str) {
+    let file = root.join(path);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(file, text).unwrap();
+}
+
+fn names(list: &[&str]) -> Vec<String> {
+    list.iter().map(|n| n.to_string()).collect()
+}
+
+#[test]
+fn what_a_tool_rebuilds_may_go() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "node_modules/a/index.js", "x");
+    put(&tree, "web/node_modules/b/cache.db", "x");
+    put(&tree, "data/node_modules/c.js", "x");
+    assert_eq!(reason(&main, &tree, &names(&["node_modules"])), None);
+    assert!(reason(&main, &tree, &[]).is_some());
+}
+
+#[test]
+fn a_name_must_match_a_whole_part_of_the_path() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "data/build-notes.txt", "x");
+    assert!(reason(&main, &tree, &names(&["build"])).is_some());
+}
+
+#[test]
+fn a_path_counts_from_the_root_and_an_empty_name_matches_nothing() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "data/tmp/a", "x");
+    assert_eq!(reason(&main, &tree, &names(&["data/tmp"])), None);
+    for other in ["tmp/a", "data/tm", "web/data/tmp", "", "/"] {
+        assert!(reason(&main, &tree, &names(&[other])).is_some(), "{other}");
+    }
+}
+
+#[test]
+fn local_data_stays_and_is_named() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "data/año 1.txt", "x");
+    let why = reason(&main, &tree, &[]).unwrap();
+    assert_eq!(why, "ignored files found nowhere else: data/año 1.txt");
+    for n in 0..4 {
+        put(&tree, &format!("{n}.db"), "x");
+    }
+    let why = reason(&main, &tree, &[]).unwrap();
+    assert!(why.ends_with("and 2 more"), "{why}");
+}
+
+#[test]
+fn a_copy_of_the_main_checkout_may_go_until_it_differs() {
+    let (_dir, main, tree) = checkouts();
+    put(&main, ".env", "KEY=1");
+    put(&tree, ".env", "KEY=1");
+    assert_eq!(reason(&main, &tree, &[]), None);
+    put(&tree, ".env", "KEY=2");
+    assert!(reason(&main, &tree, &[]).unwrap().contains(".env"));
+}
+
+#[test]
+fn untracked_files_git_does_not_ignore_are_not_its_business() {
+    let (_dir, main, tree) = checkouts();
+    put(&tree, "notes.txt", "x");
+    assert_eq!(reason(&main, &tree, &[]), None);
+}
+
+#[test]
+fn a_listing_git_cannot_give_never_means_empty() {
+    let dir = tempfile::tempdir().unwrap();
+    let why = reason(dir.path(), &dir.path().join("gone"), &[]).unwrap();
+    assert!(why.contains("could not list"), "{why}");
+}

@@ -125,6 +125,60 @@ fn squash_merged_work_goes_extra_work_stays() {
     assert!(!wt.exists());
 }
 
+/// A worktree whose work is in main, in a repository that ignores `data/` and `node_modules/`.
+fn landed_worktree() -> (tempfile::TempDir, PathBuf, PathBuf) {
+    let (dir, app) = repo();
+    let wt = create(&app, &Config::default(), "feat/w", None).unwrap();
+    std::fs::write(wt.join(".gitignore"), "data/\nnode_modules/\n").unwrap();
+    sh(&wt, &["add", ".gitignore"]);
+    sh(&wt, &["commit", "-q", "-m", "feat: w"]);
+    sh(&app, &["merge", "-q", "--ff-only", "feat/w"]);
+    sh(&app, &["push", "-q", "origin", "main"]);
+    (dir, app, wt)
+}
+
+#[test]
+fn ignored_data_stays_and_rebuilt_folders_go() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    for folder in ["data", "node_modules"] {
+        std::fs::create_dir(wt.join(folder)).unwrap();
+        std::fs::write(wt.join(folder).join("a"), "x").unwrap();
+    }
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(
+        report.contains("kept feat/w: ignored files found nowhere else: data/a"),
+        "{report}"
+    );
+    assert!(wt.join("data/a").exists());
+    let mut cfg = cfg;
+    cfg.worktree.also_regenerable = vec!["data".into()];
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(report.contains("removed feat/w"), "{report}");
+    assert!(!wt.exists());
+}
+
+#[test]
+fn a_worktree_somebody_works_in_stays() {
+    let (_dir, app, wt) = landed_worktree();
+    let cfg = Config::default();
+    let mut child = Command::new("sleep")
+        .arg("60")
+        .current_dir(&wt)
+        .spawn()
+        .unwrap();
+    let report = clean(&app, &cfg, true).join("\n");
+    let preview = clean(&app, &cfg, false).join("\n");
+    child.kill().unwrap();
+    child.wait().unwrap();
+    let why = format!("kept feat/w: in use by sleep (pid {})", child.id());
+    assert!(report.contains(&why), "{report}");
+    assert!(preview.contains(&why), "{preview}");
+    assert!(wt.exists());
+    let report = clean(&app, &cfg, true).join("\n");
+    assert!(report.contains("removed feat/w"), "{report}");
+}
+
 #[test]
 fn tidy_paths() {
     assert_eq!(

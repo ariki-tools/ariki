@@ -5,6 +5,10 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
+## 0.29.0 · Limpia worktrees sin perder archivos locales
+
+`ariki wt clean` ahora conserva un worktree si un proceso trabaja dentro o si Git ignora allí archivos que no existen en otro lugar, como `.env` o una base de datos local. El informe nombra el proceso o los archivos. Las carpetas que una herramienta vuelve a crear, como `node_modules` y `target`, se eliminan igual, y también las copias exactas de archivos de la copia principal. Agrega nombres o rutas con `worktree.also_regenerable`. Si Ariki no puede listar los procesos o los archivos ignorados, el worktree se queda. [Qué conserva clean](/es/docs/guides/worktrees/#qué-conserva-clean).
+
 ## 0.27.0 · Comprueba qué parte de la búsqueda de llamadas se ejecutó
 
 `ariki graph callers NOMBRE` indica posibles llamadas y advierte de nombres compartidos. Añade `--json` para ver los totales y el estado de los lotes. Las búsquedas parciales o no disponibles devuelven un código de salida distinto de cero. Si usas un script, comprueba el estado antes de interpretar un cero. Solo cambia la búsqueda de llamadas. El análisis de impacto, los hooks y el historial local mantienen su comportamiento. [Cómo leer los resultados](/es/docs/reference/commands/#comprobar-una-búsqueda-de-llamadas).
