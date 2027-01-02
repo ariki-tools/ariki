@@ -98,6 +98,10 @@ With this option on, duplication limits in `.kimun.toml` apply too, including it
 
 The GitHub workflow written by `ariki init --ci` does not read this option. It runs `km dups --max-dup-ratio 5.0`, fails on debt above 5% and does not block added lines. Change that step before enabling the option.
 
+## Cleaning worktrees
+
+`worktree.regenerable` lists the file and folder names that `ariki wt clean` may delete with a landed worktree, because a tool rebuilds them. Your list replaces the default one. Use `worktree.also_regenerable` to add names, or paths from the root such as `"api/bin"`. Any other ignored file found nowhere else keeps the worktree. See [what clean keeps](/docs/guides/worktrees/#what-clean-keeps). Ariki before 0.29.0 rejects both keys, so update every installation before committing them.
+
 ## Agent attribution
 
 By default, `ariki init` asks agents to omit automatic AI credits from commits and PR or MR descriptions. Human credits and sign-offs stay intact.

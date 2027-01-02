@@ -98,6 +98,10 @@ Con esta opción activa, también se aplican los límites de duplicación de `.k
 
 El workflow de GitHub que escribe `ariki init --ci` no lee esta opción. Ejecuta `km dups --max-dup-ratio 5.0`, falla con deuda superior al 5 % y no bloquea líneas añadidas. Cambia ese paso antes de activar la opción.
 
+## Limpiar worktrees
+
+`worktree.regenerable` contiene los nombres de archivos y carpetas que `ariki wt clean` puede borrar junto con un worktree integrado, porque una herramienta los vuelve a crear. Tu lista reemplaza la predeterminada. Usa `worktree.also_regenerable` para agregar nombres, o rutas desde la raíz como `"api/bin"`. Cualquier otro archivo ignorado que no exista en otro lugar conserva el worktree. Consulta [qué conserva clean](/es/docs/guides/worktrees/#qué-conserva-clean). Las versiones de Ariki anteriores a 0.29.0 rechazan ambas claves, así que actualiza todas las instalaciones antes de incluirlas en el repositorio.
+
 ## Firmas de IA
 
 Por defecto, `ariki init` pide omitir créditos automáticos de IA en commits y descripciones de PR o MR. Conserva las firmas y los créditos humanos.

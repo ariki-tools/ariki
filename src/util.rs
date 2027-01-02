@@ -1,8 +1,10 @@
 //! Helpers every module shares: processes with a timeout, git, and output caps.
 
+mod bytes;
 mod data;
 mod git;
 mod offline;
+pub(crate) use bytes::run_bytes;
 use data::Capture;
 pub use data::run_data;
 mod search;

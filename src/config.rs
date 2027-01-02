@@ -159,6 +159,8 @@ pub struct Worktree {
     pub sync_on_start: bool,
     pub protect_base: bool,
     pub update: String,
+    pub regenerable: Vec<String>,
+    pub also_regenerable: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, Clone)]

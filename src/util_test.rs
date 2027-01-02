@@ -106,3 +106,13 @@ fn invalid_git_diagnostics_cannot_turn_into_a_clean_search() {
     assert_eq!(out.code, 2);
     assert!(out.text.is_empty());
 }
+
+#[test]
+fn bytes_come_whole_or_not_at_all() {
+    let here = Path::new(".");
+    let sh = |script: &str, secs| run_bytes(&["sh", "-c", script], here, secs);
+    assert_eq!(sh(r"printf 'caf\351\0'", 10).unwrap(), b"caf\xe9\0");
+    assert_eq!(sh("echo x; exit 3", 10), None);
+    assert_eq!(sh("exec sleep 5", 0), None);
+    assert_eq!(run_bytes(&["no-such-tool-here"], here, 10), None);
+}

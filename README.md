@@ -61,7 +61,8 @@ At session start ariki fast-forwards the base in the background and tells the ag
 branch is behind; the status line shows `↓N`. Stacked branches follow their parent (from
 `--from`, the upstream, or the pull request's base) and `worktree.update = "merge"` never rewrites
 pushed history. `clean` never removes a worktree with uncommitted
-changes, a commit the base lacks, or no commit yet.
+changes, a commit the base lacks, no commit yet, a process working in it,
+or ignored files found nowhere else.
 
 ## Local CI and tasks with just
 
@@ -345,6 +346,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
+[Version 0.29.0](CHANGELOG.md) · `ariki wt clean` keeps worktrees that a process is using and those with [ignored files found nowhere else](https://ariki.tools/docs/guides/worktrees/#what-clean-keeps), such as `.env` or a local database. Preview with `--dry-run`.
 [Version 0.28.0](CHANGELOG.md) · From a Git root, run `ariki stats --git-phases --checkout first=.` to [see which Git hooks recorded failures](https://ariki.tools/docs/reference/data-and-privacy/#git-hook-results) in the last seven days. A retry can add another event.
 
 [Version 0.27.0](CHANGELOG.md) · Run `ariki graph callers parse --json` to [check the search status](https://ariki.tools/docs/reference/commands/#check-a-caller-search) before using the counts. A call named `parse` could belong to a different library. Partial and unavailable searches exit with a nonzero code.

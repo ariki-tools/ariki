@@ -1,10 +1,14 @@
 //! Work happens in worktrees, never on the base branch. `ariki wt new` starts one from the
 //! freshest base, `sync` keeps the base and the branches current, `clean` removes the
-//! worktrees whose work has landed, and never one with work that exists nowhere else.
+//! worktrees whose work has landed, and never one in use or with work that exists nowhere else.
 
 mod catch_up;
 mod clean;
+mod in_use;
+mod keep;
 mod landed;
+mod local_files;
+mod rules;
 mod stack;
 mod sync;
 
@@ -13,7 +17,7 @@ pub use stack::parent;
 pub use sync::{behind, sync, sync_base};
 
 use crate::config::Config;
-use crate::util::{git, run};
+use crate::util::{git, git_output, run};
 use std::path::{Path, PathBuf};
 
 /// One checkout of the repository.
@@ -178,8 +182,12 @@ pub(crate) fn modified(path: &Path) -> bool {
     !git(&["status", "--porcelain", "--untracked-files=no"], path).is_empty()
 }
 
+/// Untracked files count even when the user hides them (`status.showUntrackedFiles = no`), as git
+/// would then remove them without a word. A status that fails is not a clean one.
 pub(crate) fn dirty(path: &Path) -> bool {
-    !git(&["status", "--porcelain"], path).is_empty()
+    let argv = ["status", "--porcelain", "--untracked-files=normal"];
+    let out = git_output(&argv, path, 60);
+    !out.ok() || !out.text.is_empty()
 }
 
 #[cfg(test)]
