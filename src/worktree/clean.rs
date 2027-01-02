@@ -3,13 +3,14 @@
 
 use super::keep::keep_reason;
 use super::rules::Rules;
-use super::{Tree, list};
+use super::{Tree, dirty, list};
 use crate::config::Config;
 use crate::util::{git, run};
 use std::path::Path;
 
 fn remove_if_safe(root: &Path, tree: &Tree, rules: &mut Rules) -> String {
-    match rules.at_risk_now(&tree.path) {
+    let late = || dirty(&tree.path).then(|| "uncommitted changes".into());
+    match rules.at_risk_now(&tree.path).or_else(late) {
         Some(why) => format!("· kept {}: {why}", tree.branch),
         None => remove(root, tree),
     }

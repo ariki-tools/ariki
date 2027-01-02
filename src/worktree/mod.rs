@@ -182,8 +182,11 @@ pub(crate) fn modified(path: &Path) -> bool {
     !git(&["status", "--porcelain", "--untracked-files=no"], path).is_empty()
 }
 
+/// Untracked files count even when the user hides them (`status.showUntrackedFiles = no`), as git
+/// would then remove them without a word.
 pub(crate) fn dirty(path: &Path) -> bool {
-    !git(&["status", "--porcelain"], path).is_empty()
+    let argv = ["status", "--porcelain", "--untracked-files=normal"];
+    !git(&argv, path).is_empty()
 }
 
 #[cfg(test)]

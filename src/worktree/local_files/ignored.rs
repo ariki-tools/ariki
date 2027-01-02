@@ -1,6 +1,6 @@
 //! What git ignores in a checkout.
 
-use crate::util::command;
+use crate::util::run_bytes;
 use std::path::Path;
 
 /// NUL-separated paths. None when one is not UTF-8: a name that cannot be told is not "no files".
@@ -18,8 +18,7 @@ pub(super) fn ignored(tree: &Path, under: &str, collapsed: bool) -> Option<Vec<S
         argv.extend(["--directory", "--no-empty-directory"]);
     }
     argv.extend(["--", under]);
-    let out = command(&argv, Some(tree), false).output().ok()?;
-    out.status.success().then(|| paths(out.stdout))?
+    paths(run_bytes(&argv, tree, 60)?)
 }
 
 /// The files of an ignored path: itself, or what a folder ignored as a whole holds.

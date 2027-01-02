@@ -194,6 +194,16 @@ fn a_file_written_after_the_first_look_is_seen_before_removing() {
 }
 
 #[test]
+fn untracked_files_count_even_when_status_hides_them() {
+    let (_dir, app, wt) = landed_worktree();
+    sh(&app, &["config", "status.showUntrackedFiles", "no"]);
+    std::fs::write(wt.join("notes.txt"), "x").unwrap();
+    let report = clean(&app, &Config::default(), true).join("\n");
+    assert!(report.contains("kept feat/w: uncommitted"), "{report}");
+    assert!(wt.join("notes.txt").exists());
+}
+
+#[test]
 fn tidy_paths() {
     assert_eq!(
         tidy(Path::new("/a/shop/../shop.worktrees")),
