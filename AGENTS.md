@@ -196,6 +196,8 @@ READMEs and both languages of the site. Before tagging, follow the
 installed binaries and the public site unchanged. Group unreleased changes under
 the version being tagged. Compare both assistant guides with the release notes.
 Update the version in both READMEs and both `site/src/pages` home pages with `Cargo.toml`.
+When release branches overlap, check the intended order before tagging. Preserve
+each earlier release entry in both languages when resolving changelog conflicts.
 Keep assistant guides version-free. Link to the localized changelog and revise task
 advice when behavior changes. Put detailed instructions in the linked documentation.
 When CI output changes, check examples against a strict JSON run with missing

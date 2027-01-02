@@ -353,7 +353,7 @@ Adding a language means one entry in `checks/lint.rs`.
 
 ## Status
 
-[Version 0.29.0](CHANGELOG.md) · Choose `change` (the default), `resume`, `history`, `hooks` or `impact` with `ariki guide --task`.
+[Version 0.30.0](CHANGELOG.md) · Choose `change` (the default), `resume`, `history`, `hooks` or `impact` with `ariki guide --task`.
 For example, run `ariki guide --task history --json` to get the next step for this checkout.
 Read `action` in scripts and show `advice` to the reader.
 

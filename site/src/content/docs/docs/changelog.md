@@ -5,7 +5,7 @@ description: Complete release history of Ariki from the first public release to 
 
 All notable releases of Ariki, following [Keep a Changelog](https://keepachangelog.com) and [Semantic Versioning](https://semver.org). See also [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) and [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## 0.29.0 · Choose your next step by task
+## 0.30.0 · Choose your next step by task
 
 Use `ariki guide --task history` to find out how to review activity in this checkout. You can also resume work, inspect hooks or explore a change’s impact. Add `--json` for advice an agent can read without running the suggested command. [See the tasks](/docs/reference/commands/#choose-your-next-step).
 

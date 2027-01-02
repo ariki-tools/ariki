@@ -3,7 +3,7 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) (before 1.0, a minor version may break).
 
-## 0.29.0 · Choose the next step for your task
+## 0.30.0 · Choose the next step for your task
 
 Run `ariki guide --task history` to find the command for this checkout.
 You can also choose `resume`, `hooks` or `impact`. The default remains `change`.

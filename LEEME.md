@@ -2,7 +2,7 @@
 
 # Ariki
 
-[Versión 0.29.0](CHANGELOG.md) · Elige una tarea con `ariki guide --task`. Puedes usar `change` (predeterminada), `resume`, `history`, `hooks` o `impact`. Prueba `ariki guide --task history --json` para saber cómo consultar la actividad de esta copia. Usa `action` en tus scripts y muestra `advice` a quien lee.
+[Versión 0.30.0](CHANGELOG.md) · Elige una tarea con `ariki guide --task`. Puedes usar `change` (predeterminada), `resume`, `history`, `hooks` o `impact`. Prueba `ariki guide --task history --json` para saber cómo consultar la actividad de esta copia. Usa `action` en tus scripts y muestra `advice` a quien lee.
 
 [Versión 0.28.0](CHANGELOG.md) · Desde la raíz de Git, ejecuta `ariki stats --git-phases --checkout uno=.` para [ver qué hooks de Git registraron fallos](https://ariki.tools/es/docs/reference/data-and-privacy/#resultados-de-los-hooks-de-git) en los últimos siete días. Un reintento puede contar como otro evento.
 

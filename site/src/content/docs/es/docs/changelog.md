@@ -5,7 +5,7 @@ description: Historial completo de versiones de Ariki desde el primer lanzamient
 
 Todos los lanzamientos relevantes de Ariki, siguiendo [Keep a Changelog](https://keepachangelog.com) y [Semantic Versioning](https://semver.org). Consulta también [`CHANGELOG.md`](https://github.com/ariki-tools/ariki/blob/main/CHANGELOG.md) y [GitHub Releases](https://github.com/ariki-tools/ariki/releases).
 
-## 0.29.0 · Elige el siguiente paso según tu tarea
+## 0.30.0 · Elige el siguiente paso según tu tarea
 
 Usa `ariki guide --task history` para consultar cómo revisar la actividad de esta copia. También puedes retomar el trabajo, revisar hooks o explorar el impacto de un cambio. Con `--json`, un agente recibe la sugerencia sin ejecutar el comando recomendado. [Ver las tareas](/es/docs/reference/commands/#elegir-el-siguiente-paso).
 
